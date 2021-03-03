@@ -1,0 +1,15 @@
+Bundle-Name: cms-importer-api
+Bundle-SymbolicName: ir.sain.cmsimporter.api
+Bundle-Version: 1.0.0
+Export-Package:\
+	ir.sain.cmsimporter.constants,\
+	ir.sain.cmsimporter.convert,\
+	ir.sain.cmsimporter.source,\
+	ir.sain.cmsimporter.database,\
+	ir.sain.cmsimporter.exception,\
+	ir.sain.cmsimporter.model,\
+	ir.sain.cmsimporter.rule.type,\
+	ir.sain.cmsimporter.service,\
+	ir.sain.cmsimporter.service.persistence
+-check: EXPORTS
+-includeresource: META-INF/service.xml=../cms-importer-service/service.xml

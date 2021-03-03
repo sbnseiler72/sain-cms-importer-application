@@ -1,0 +1,46 @@
+dependencies {
+//		compileOnly group: "com.liferay.portal", name: "release.portal.api", version: "7.2.0"
+
+//	compileOnly group: "com.liferay", name: "com.liferay.petra.io", version: "3.0.0"
+//	compileOnly group: "com.liferay", name: "com.liferay.petra.lang", version: "3.0.0"
+//	compileOnly group: "com.liferay", name: "com.liferay.petra.string", version: "3.0.0"
+//	compileOnly group: "com.liferay", name: "com.liferay.portal.aop.api", version: "1.0.0"
+//	compileOnly group: "com.liferay.portal", name: "com.liferay.portal.kernel", version: "4.4.0"
+//	compileOnly group: "com.liferay.portal", name: "release.portal.api", version: "7.3.3-ga4"
+	compileOnly group: "com.liferay.portal", name: "release.portal.api"
+	compileOnly group: "org.osgi", name: "org.osgi.annotation.versioning", version: "1.1.0"
+	compileOnly group: "org.osgi", name: "org.osgi.core", version: "6.0.0"
+	compileOnly group: "org.osgi", name: "org.osgi.service.component.annotations", version: "1.3.0"
+
+	compileOnly group: "com.liferay", name: "com.liferay.portal.dao.orm.custom.sql", version: "1.0.19"
+
+	compileOnly group: "com.microsoft.azure", name: "adal4j", version: "1.6.4"
+	compileOnly group: "com.microsoft.azure", name: "azure-keyvault", version: "1.2.2"
+	compileOnly group: "com.microsoft.rest", name: "client-runtime", version: "1.6.15"
+	compileOnly group: "com.microsoft.sqlserver", name: "mssql-jdbc", version: "7.4.0.jre8"
+	compileOnly group: "com.squareup.okhttp3", name: "okhttp", version: "3.12.2"
+	compileOnly group: "com.squareup.okio", name: "okio", version: "1.15.0"
+
+	compile group: "com.liferay", name:"com.liferay.journal.api"
+    compile group: 'org.apache.httpcomponents', name: 'httpclient', version: '4.5.5'
+    compile group: 'org.apache.httpcomponents', name: 'httpcore', version: '4.4.5'
+	compile group: 'net.htmlparser.jericho', name: 'jericho-html', version: '3.4'
+	compile group: 'org.apache.logging.log4j', name: 'log4j-api', version: '2.8'
+	compile group: 'org.apache.logging.log4j', name: 'log4j-core', version: '2.8'
+
+	compile group: 'org.apache.commons', name: 'commons-lang3', version: '3.9'
+	compileOnly group: "commons-lang", name: "commons-lang", version: "2.6"
+
+	// https://mvnrepository.com/artifact/commons-codec/commons-codec
+	compile group: 'commons-codec', name: 'commons-codec', version: '1.14'
+
+
+	compileOnly project(":modules:cms-importer-api")
+
+}
+
+buildService {
+	apiDir = "../cms-importer-api/src/main/java"
+}
+
+group = "ir.sain.cmsimporter"

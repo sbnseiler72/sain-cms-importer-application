@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+
+<root available-locales="en_US" default-locale="en_US">
+    <dynamic-element name="otherImages" type="document_library" index-type="keyword" instance-id="omjx">
+        <dynamic-content language-id="en_US">
+            <![CDATA[{"classPK":"185118","groupId":"158703","title":"bankTransmittanceList.PNG","type":"document","uuid":"3b7781c3-b157-7aae-c7f5-1390417122d8"}]]></dynamic-content>
+    </dynamic-element>
+    <dynamic-element name="otherImages" type="document_library" index-type="keyword" instance-id="fsex">
+        <dynamic-content language-id="en_US">
+            <![CDATA[{"classPK":"185130","groupId":"158703","title":"createAccount.PNG","type":"document","uuid":"d73fc945-1f47-9372-03ec-089a0451fe70"}]]></dynamic-content>
+    </dynamic-element>
+</root>
+
+
+<?xml version="1.0" encoding="UTF-8"?>
+<root default-locale="en_US" available-locales="en_US">
+    <dynamic-element default-language-id="en_US" name="otherImage" type="document_library" index-type="keyword" instance-id="sdlk">
+        <dynamic-content language-id="en_US">
+            <![CDATA[{"classPK":"186438","groupId":"158703","title":"1.JPG","type":"document","uuid":"55805da7-dfcd-684b-1917-6bb62644a10e"}]]>
+        </dynamic-content>
+    </dynamic-element>
+    <dynamic-element default-language-id="en_US" name="otherImage" type="document_library" index-type="keyword" instance-id="sdlk">
+        <dynamic-content language-id="en_US">
+            <![CDATA[{"classPK":"186420","groupId":"158703","title":"1.png","type":"document","uuid":"c53dacb3-3364-d21f-9fb6-d0e506fc263f"}]]>
+        </dynamic-content>
+    </dynamic-element>
+    <dynamic-element default-language-id="en_US" name="otherImage" type="document_library" index-type="keyword" instance-id="sdlk">
+        <dynamic-content language-id="en_US">
+            <![CDATA[{"classPK":"186402","groupId":"158703","title":"10.JPG","type":"document","uuid":"43c5757d-aa61-1a04-3b78-343992f79aef"}]]>
+        </dynamic-content>
+    </dynamic-element>
+</root>

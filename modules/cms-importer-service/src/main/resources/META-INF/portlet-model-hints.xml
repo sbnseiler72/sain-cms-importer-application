@@ -1,0 +1,86 @@
+<?xml version="1.0"?>
+
+<model-hints>
+	<model name="ir.sain.cmsimporter.model.CategoryMap">
+		<field name="categoryMapId" type="long" />
+		<field name="srcGroupId" type="String" />
+		<field name="desGroupId" type="long" />
+		<field name="srcTpID" type="long" />
+		<field name="desCategoryId" type="long" />
+		<field name="title" type="String">
+			<hint name="max-length">500</hint>
+		</field>
+		<field name="vocabulary" type="String" />
+		<field name="status" type="int" />
+	</model>
+	<model name="ir.sain.cmsimporter.model.ConvertSetting">
+		<field name="convertSettingId" type="long" />
+		<field name="companyId" type="long" />
+		<field name="userId" type="long" />
+		<field name="userName" type="String" />
+		<field name="createDate" type="Date" />
+		<field name="modifiedDate" type="Date" />
+		<field name="type" type="String" />
+		<field name="typeSettings" type="String">
+			<hint name="max-length">10000</hint>
+		</field>
+	</model>
+	<model name="ir.sain.cmsimporter.model.DocumentMap">
+		<field name="uuid" type="String" />
+		<field name="documentMapId" type="long" />
+		<field name="companyId" type="long" />
+		<field name="userId" type="long" />
+		<field name="userName" type="String" />
+		<field name="createDate" type="Date" />
+		<field name="modifiedDate" type="Date" />
+		<field name="srcGroupId" type="String" />
+		<field name="srcFolderId" type="String" />
+		<field name="srcParentFolderId" type="String" />
+		<field name="srcFileId" type="String" />
+		<field name="srcName" type="String">
+			<hint name="max-length">4000</hint>
+		</field>
+		<field name="desUrl" type="String" />
+		<field name="desFileEntryId" type="long" />
+		<field name="desFolderId" type="long" />
+		<field name="desParentFolderId" type="long" />
+		<field name="status" type="int" />
+		<field name="type" type="int" />
+		<field name="extension" type="String" />
+		<field name="contentType" type="int" />
+		<field name="title" type="String">
+			<hint name="max-length">4000</hint>
+		</field>
+		<field name="srcUrl" type="String">
+			<hint name="max-length">4000</hint>
+		</field>
+	</model>
+	<model name="ir.sain.cmsimporter.model.JournalMap">
+		<field name="uuid" type="String" />
+		<field name="journalMapId" type="long" />
+		<field name="srcGroupId" type="String" />
+		<field name="srcJournalId" type="String" />
+		<field name="desJournalId" type="long" />
+		<field name="status" type="int" />
+		<field name="type" type="String" />
+	</model>
+	<model name="ir.sain.cmsimporter.model.OrganizationMap">
+		<field name="uuid" type="String" />
+		<field name="organizationMapId" type="long" />
+		<field name="companyId" type="long" />
+		<field name="userId" type="long" />
+		<field name="userName" type="String" />
+		<field name="createDate" type="Date" />
+		<field name="modifiedDate" type="Date" />
+		<field name="srcOrganizationId" type="String" />
+		<field name="srcGroupId" type="String" />
+		<field name="srcDomain" type="String" />
+		<field name="srcURL" type="String" />
+		<field name="srcLanguageId" type="String" />
+		<field name="desOrganizationId" type="long" />
+		<field name="desGroupId" type="long" />
+		<field name="desLanguageId" type="String" />
+		<field name="desDomain" type="String" />
+		<field name="title" type="String" />
+	</model>
+</model-hints>

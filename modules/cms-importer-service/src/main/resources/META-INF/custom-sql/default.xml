@@ -1,0 +1,211 @@
+<?xml version="1.0"?>
+
+<custom-sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.findAllWebs">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				AllWebs
+			WHERE
+				DeleteTransactionId = 0
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.findByDN">
+		<![CDATA[
+			SELECT
+				AllDocs.id,content,LeafName
+			FROM
+				AllDocs
+			LEFT JOIN
+				AllDocStreams on AllDocs.id = AllDocStreams.id
+			WHERE
+				DirName like '[$DIR_NAME$]'  and DeleteTransactionId = 0
+		]]>
+	</sql>
+
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.findAllListsByW_F">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				AllLists AS al
+			WHERE
+				al.tp_WebId = '[$WEB_ID$]' AND
+				al.tp_FeatureId IN ([$FEATURE_ID$])
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.getRootWebId">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				AllDocs AS ad
+			WHERE
+				ad.WebId = '[$WEB_ID$]' and Type =2
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.findAllDocsByL_P_D_T">
+		<![CDATA[
+			SELECT
+				ad.*,ads.content
+			FROM
+				AllDocs ad
+			LEFT JOIN AllDocStreams ads
+				ON ads.Id = ad.Id
+			WHERE
+				ad.ListId = '[$LIST_ID$]' AND
+				ad.ParentId = '[$PARENT_ID$]' AND
+				ad.DirName = '[$DIR_NAME$]' AND
+				ad.Type = '[$TYPE$]' AND
+				ad.Extension IN ([$EXCLUDED_EXT$]) AND
+				ad.IsCurrentVersion = 1 AND
+				ad.DeleteTransactionId = 0
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.findAllDocsByL_P_D_T_DIRECTORYNAME">
+		<![CDATA[
+			SELECT
+				ad.*,ads.content
+			FROM
+				AllDocs ad
+			LEFT JOIN AllDocStreams ads
+				ON ads.Id = ad.Id
+			WHERE
+				ad.ListId = '[$LIST_ID$]' AND
+				ad.ParentId = '[$PARENT_ID$]' AND
+				ad.DirName LIKE '[$DIR_NAME$]%' AND
+				ad.Type = '[$TYPE$]' AND
+				ad.Extension IN ([$EXCLUDED_EXT$]) AND
+				ad.IsCurrentVersion = 1 AND
+				ad.DeleteTransactionId = 0
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.countAllDocsByL_P_D_T">
+		<![CDATA[
+			SELECT
+				COUNT(*) AS SUM_VALUE
+			FROM
+				AllDocs ad
+			LEFT JOIN AllDocStreams ads
+				ON ads.Id = ad.Id
+			WHERE
+				ad.ListId = '[$LIST_ID$]' AND
+				ad.ParentId = '[$PARENT_ID$]' AND
+				ad.DirName = '[$DIR_NAME$]' AND
+				ad.Type = '[$TYPE$]' AND
+				ad.Extension IN ([$EXCLUDED_EXT$]) AND
+				ad.IsCurrentVersion = 1 AND
+				ad.DeleteTransactionId = 0
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.countAllDocsByL_P_D_T_DIRECTORYNAME">
+		<![CDATA[
+			SELECT
+				COUNT(*) AS SUM_VALUE
+			FROM
+				AllDocs ad
+			LEFT JOIN AllDocStreams ads
+				ON ads.Id = ad.Id
+			WHERE
+				ad.ListId = '[$LIST_ID$]' AND
+				ad.ParentId = '[$PARENT_ID$]' AND
+				ad.DirName LIKE '[$DIR_NAME$]%' AND
+				ad.Type = '[$TYPE$]' AND
+				ad.Extension IN ([$EXCLUDED_EXT$]) AND
+				ad.IsCurrentVersion = 1 AND
+				ad.DeleteTransactionId = 0
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.getUserDataDocument">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				AllUserData aud
+			WHERE
+				aud.tp_DocId = '[$DOC_ID$]'
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.getDocById">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				AllDocs ad
+			WHERE
+				ad.Id = '[$ID$]'
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.getUserDataByListId">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				AllUserData aud
+			WHERE
+				aud.tp_ListId = '[$LIST_ID$]'
+			AND aud.tp_IsCurrentVersion = 1 AND aud.tp_DeleteTransactionId = ''
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.getUserDataByTp_ID">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				AllUserData aud
+			WHERE
+				aud.tp_ID = '[$tp_ID$]'
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.countUserDataByListId">
+		<![CDATA[
+			SELECT
+				COUNT(*) AS SUM_VALUE
+			FROM
+				AllUserData aud
+			WHERE
+				aud.tp_ListId = '[$LIST_ID$]'
+			AND aud.tp_IsCurrentVersion = 1
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.getListCategories">
+		<![CDATA[
+			select distinct AllUserData.nvarchar3 from AllUserData where tp_ListId = '[$LIST_ID$]'
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.SBUFinder.getWebPartsByPageId_WebId">
+		<![CDATA[
+			SELECT [AllWebParts].[tp_ID], [Webs].[Title] ,[Webs].[FullUrl] ,[Pages].[LeafName] ,[Pages].[Id] as tp_DocId ,[tp_DisplayName] ,[tp_CreationTime] ,[Pages].[DirName], [AllWebParts].[tp_ID] AS guidstring ,[Webs].[Id] AS webId
+				FROM [AllWebParts]
+				LEFT JOIN [Webs] as Webs
+				ON [Webs].[SiteId] = [tp_SiteId]
+				INNER JOIN [AllDocs] as Pages
+				ON tp_PageUrlID = Pages.Id
+				WHERE
+ 					Webs.Id = '[$WEB_ID$]'
+					AND Pages.Id = '[$PAGE_ID$]'
+					AND [tp_IsIncluded] = 1
+					AND [tp_Deleted] = 0
+ 					AND [IsCurrentVersion] = 1
+ 					AND [tp_IsCurrentVersion] = 1
+					ORDER BY Pages.TimeCreated
+		]]>
+	</sql>
+
+</custom-sql>

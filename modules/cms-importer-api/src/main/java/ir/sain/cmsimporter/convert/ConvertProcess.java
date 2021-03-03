@@ -1,0 +1,51 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
+package ir.sain.cmsimporter.convert;
+
+import ir.sain.cmsimporter.model.OrganizationMap;
+import org.osgi.annotation.versioning.ProviderType;
+
+import javax.servlet.http.HttpServletRequest;
+
+/**
+ * @author Iván Zaera
+ */
+@ProviderType
+
+public interface ConvertProcess {
+
+	public void convert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest);
+
+//	public String getConfigurationErrorMessage();
+//
+//	public String getDescription();
+//
+//	public String getParameterDescription();
+//
+//	public String[] getParameterNames();
+//
+//	public String getPath();
+
+	public boolean isEnabled();
+
+	public String getKey();
+
+	public String getConfigurationMVCRenderCommand();
+
+//	public void setParameterValues(String[] values);
+//
+//	public void validate() throws ConvertException;
+
+}

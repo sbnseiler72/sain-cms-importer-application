@@ -1,0 +1,5 @@
+Bundle-Name: cms-importer-web
+Bundle-SymbolicName: ir.sain.cmsimporter
+Bundle-Version: 1.0.0
+Export-Package: ir.sain.cmsimporter.web.internal.constants
+-includeresource:\

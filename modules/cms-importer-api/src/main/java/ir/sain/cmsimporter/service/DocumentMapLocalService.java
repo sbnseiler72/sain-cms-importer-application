@@ -1,0 +1,346 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
+package ir.sain.cmsimporter.service;
+
+import com.liferay.exportimport.kernel.lar.PortletDataContext;
+import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.dao.orm.ExportActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
+import com.liferay.portal.kernel.dao.orm.Projection;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.SystemException;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.repository.model.Folder;
+import com.liferay.portal.kernel.search.Indexable;
+import com.liferay.portal.kernel.search.IndexableType;
+import com.liferay.portal.kernel.service.BaseLocalService;
+import com.liferay.portal.kernel.service.PersistedModelLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.transaction.Isolation;
+import com.liferay.portal.kernel.transaction.Propagation;
+import com.liferay.portal.kernel.transaction.Transactional;
+import com.liferay.portal.kernel.util.OrderByComparator;
+
+import ir.sain.cmsimporter.model.DocumentMap;
+
+import java.io.Serializable;
+
+import java.util.List;
+
+import org.osgi.annotation.versioning.ProviderType;
+
+/**
+ * Provides the local service interface for DocumentMap. Methods of this
+ * service will not have security checks based on the propagated JAAS
+ * credentials because this service can only be accessed from within the same
+ * VM.
+ *
+ * @author Nader Jafari
+ * @see DocumentMapLocalServiceUtil
+ * @generated
+ */
+@ProviderType
+@Transactional(
+	isolation = Isolation.PORTAL,
+	rollbackFor = {PortalException.class, SystemException.class}
+)
+public interface DocumentMapLocalService
+	extends BaseLocalService, PersistedModelLocalService {
+
+	/*
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never modify or reference this interface directly. Always use {@link DocumentMapLocalServiceUtil} to access the document map local service. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.DocumentMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface.
+	 */
+
+	/**
+	 * Adds the document map to the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param documentMap the document map
+	 * @return the document map that was added
+	 */
+	@Indexable(type = IndexableType.REINDEX)
+	public DocumentMap addDocumentMap(DocumentMap documentMap);
+
+	public DocumentMap addFileDocumentMap(
+			long desGroupId, long parentFolderId, String srcGroupId,
+			String srcParentFolderId, String srcFileId, String srcName,
+			String description, String srcUrl, byte[] byteArray,
+			ServiceContext serviceContext)
+		throws PortalException, SystemException;
+
+	public DocumentMap addFolderDocumentMap(
+			long desGroupId, long parentFolderId, String srcGroupId,
+			String srcParentFolderId, String srcFolderId, String srcName,
+			String description, String title, ServiceContext serviceContext)
+		throws PortalException, SystemException;
+
+	public DocumentMap addOrFetchFolderDocumentMap(
+			long desGroupId, long parentFolderId, String srcGroupId,
+			String srcParentFolderId, String srcFolderId, String srcName,
+			String description, String title, ServiceContext serviceContext)
+		throws PortalException, SystemException;
+
+	public Folder addOrFetchRootFolder(
+			long groupId, String name, String description,
+			ServiceContext serviceContext)
+		throws PortalException;
+
+	public List<DocumentMap> contentTypeDocumentMaps(
+		String srcGroupId, int contentType);
+
+	/**
+	 * Creates a new document map with the primary key. Does not add the document map to the database.
+	 *
+	 * @param documentMapId the primary key for the new document map
+	 * @return the new document map
+	 */
+	@Transactional(enabled = false)
+	public DocumentMap createDocumentMap(long documentMapId);
+
+	/**
+	 * @throws PortalException
+	 */
+	public PersistedModel createPersistedModel(Serializable primaryKeyObj)
+		throws PortalException;
+
+	/**
+	 * Deletes the document map from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param documentMap the document map
+	 * @return the document map that was removed
+	 */
+	@Indexable(type = IndexableType.DELETE)
+	public DocumentMap deleteDocumentMap(DocumentMap documentMap);
+
+	/**
+	 * Deletes the document map with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * @param documentMapId the primary key of the document map
+	 * @return the document map that was removed
+	 * @throws PortalException if a document map with the primary key could not be found
+	 */
+	@Indexable(type = IndexableType.DELETE)
+	public DocumentMap deleteDocumentMap(long documentMapId)
+		throws PortalException;
+
+	public void deleteDocumentMaps(long organizationId);
+
+	/**
+	 * @throws PortalException
+	 */
+	@Override
+	public PersistedModel deletePersistedModel(PersistedModel persistedModel)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DynamicQuery dynamicQuery();
+
+	/**
+	 * Performs a dynamic query on the database and returns the matching rows.
+	 *
+	 * @param dynamicQuery the dynamic query
+	 * @return the matching rows
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public <T> List<T> dynamicQuery(DynamicQuery dynamicQuery);
+
+	/**
+	 * Performs a dynamic query on the database and returns a range of the matching rows.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>ir.sain.cmsimporter.model.impl.DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param dynamicQuery the dynamic query
+	 * @param start the lower bound of the range of model instances
+	 * @param end the upper bound of the range of model instances (not inclusive)
+	 * @return the range of matching rows
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end);
+
+	/**
+	 * Performs a dynamic query on the database and returns an ordered range of the matching rows.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>ir.sain.cmsimporter.model.impl.DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param dynamicQuery the dynamic query
+	 * @param start the lower bound of the range of model instances
+	 * @param end the upper bound of the range of model instances (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching rows
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end,
+		OrderByComparator<T> orderByComparator);
+
+	/**
+	 * Returns the number of rows matching the dynamic query.
+	 *
+	 * @param dynamicQuery the dynamic query
+	 * @return the number of rows matching the dynamic query
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public long dynamicQueryCount(DynamicQuery dynamicQuery);
+
+	/**
+	 * Returns the number of rows matching the dynamic query.
+	 *
+	 * @param dynamicQuery the dynamic query
+	 * @param projection the projection to apply to the query
+	 * @return the number of rows matching the dynamic query
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public long dynamicQueryCount(
+		DynamicQuery dynamicQuery, Projection projection);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap fetchDocumentMap(long documentMapId);
+
+	/**
+	 * Returns the document map with the matching UUID and company.
+	 *
+	 * @param uuid the document map's UUID
+	 * @param companyId the primary key of the company
+	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap fetchDocumentMapByUuidAndCompanyId(
+		String uuid, long companyId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap fetchFileDocumentMaps(
+		String srcGroupId, String srcFileId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap fetchFolderDocumentMaps(
+		String srcGroupId, String srcFolderId);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public ActionableDynamicQuery getActionableDynamicQuery();
+
+	/**
+	 * Returns the document map with the primary key.
+	 *
+	 * @param documentMapId the primary key of the document map
+	 * @return the document map
+	 * @throws PortalException if a document map with the primary key could not be found
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap getDocumentMap(long documentMapId)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap getDocumentMapBySrcGroupIdSrcUrl(
+		String srcGroupId, String srcUrl);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap getDocumentMapBySrcUrl(String srcUrl);
+
+	/**
+	 * Returns the document map with the matching UUID and company.
+	 *
+	 * @param uuid the document map's UUID
+	 * @param companyId the primary key of the company
+	 * @return the matching document map
+	 * @throws PortalException if a matching document map could not be found
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public DocumentMap getDocumentMapByUuidAndCompanyId(
+			String uuid, long companyId)
+		throws PortalException;
+
+	/**
+	 * Returns a range of all the document maps.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>com.liferay.portal.kernel.dao.orm.QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>ir.sain.cmsimporter.model.impl.DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @return the range of document maps
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<DocumentMap> getDocumentMaps(int start, int end);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<DocumentMap> getDocumentMaps(
+			String srcGroupId, long desParentFolderId, int type, int start,
+			int end)
+		throws PortalException;
+
+	/**
+	 * Returns the number of document maps.
+	 *
+	 * @return the number of document maps
+	 */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getDocumentMapsCount();
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public int getDocumentMapsCount(
+			String srcGroupId, long desParentFolderId, int type)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public ExportActionableDynamicQuery getExportActionableDynamicQuery(
+		PortletDataContext portletDataContext);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public FileEntry getFileEntry(long fileEntryId) throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public IndexableActionableDynamicQuery getIndexableActionableDynamicQuery();
+
+	/**
+	 * Returns the OSGi service identifier.
+	 *
+	 * @return the OSGi service identifier
+	 */
+	public String getOSGiServiceIdentifier();
+
+	/**
+	 * @throws PortalException
+	 */
+	@Override
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public PersistedModel getPersistedModel(Serializable primaryKeyObj)
+		throws PortalException;
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public long getWebRootFolderIdByName(long groupId, String name)
+		throws PortalException;
+
+	public DocumentMap setContentTypeDocumentMap(
+		long documentMapId, int contentType);
+
+	/**
+	 * Updates the document map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * @param documentMap the document map
+	 * @return the document map that was updated
+	 */
+	@Indexable(type = IndexableType.REINDEX)
+	public DocumentMap updateDocumentMap(DocumentMap documentMap);
+
+}

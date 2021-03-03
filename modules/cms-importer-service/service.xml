@@ -1,0 +1,355 @@
+<?xml version="1.0"?>
+<!DOCTYPE service-builder PUBLIC "-//Liferay//DTD Service Builder 7.3.0//EN" "http://www.liferay.com/dtd/liferay-service-builder_7_3_0.dtd">
+
+<service-builder dependency-injector="ds" package-path="ir.sain.cmsimporter">
+	<author>Nader Jafari</author>
+	<namespace>CI</namespace>
+
+	<entity name="OrganizationMap" local-service="true" remote-service="false" uuid="true">
+
+		<!-- PK fields -->
+
+		<column name="organizationMapId" type="long" primary="true"/>
+
+		<!-- Audit fields -->
+
+		<column name="companyId" type="long" />
+		<column name="userId" type="long" />
+		<column name="userName" type="String" />
+		<column name="createDate" type="Date" />
+		<column name="modifiedDate" type="Date" />
+
+		<!-- Other fields -->
+
+		<column name="srcOrganizationId" type="String"/>
+		<column name="srcGroupId" type="String"/>
+		<column name="srcDomain" type="String"/>
+		<column name="srcURL" type="String"/>
+		<column name="srcLanguageId" type="String"/>
+		<column name="desOrganizationId" type="long"/>
+		<column name="desGroupId" type="long"/>
+		<column name="desLanguageId" type="String"/>
+		<column name="desDomain" type="String"/>
+		<column name="title" type="String"/>
+
+		<!-- Order -->
+
+		<order by="desc">
+			<order-column name="companyId"/>
+			<order-column name="modifiedDate"/>
+		</order>
+
+		<!-- Finder methods -->
+
+		<finder name="C_SO" return-type="Collection">
+			<finder-column name="companyId"/>
+			<finder-column name="srcOrganizationId"/>
+		</finder>
+
+		<finder name="C_SG" return-type="Collection">
+			<finder-column name="companyId"/>
+			<finder-column name="srcGroupId"/>
+		</finder>
+
+		<finder name="C_DO" return-type="Collection">
+			<finder-column name="companyId"/>
+			<finder-column name="desOrganizationId"/>
+		</finder>
+
+		<finder name="C_DG" return-type="Collection">
+			<finder-column name="companyId"/>
+			<finder-column name="desGroupId"/>
+		</finder>
+
+		<finder name="CompanyId" return-type="Collection">
+			<finder-column name="companyId"/>
+		</finder>
+
+		<!-- References -->
+
+		<reference entity="User" package-path="com.liferay.portal" />
+
+	</entity>
+
+	<entity name="DocumentMap" local-service="true" remote-service="true" uuid="true">
+
+
+		<!-- PK fields -->
+
+		<column name="documentMapId" type="long" primary="true"/>
+
+		<!-- Audit fields -->
+
+		<column name="companyId" type="long" />
+		<column name="userId" type="long" />
+		<column name="userName" type="String" />
+		<column name="createDate" type="Date" />
+		<column name="modifiedDate" type="Date" />
+
+		<!-- Other fields -->
+		<column name="srcGroupId" type="String"/>
+		<column name="srcFolderId" type="String"/>
+		<column name="srcParentFolderId" type="String"/>
+		<column name="srcFileId" type="String"/>
+		<column name="srcName" type="String"/>
+		<column name="desUrl" type="String"/>
+		<column name="desFileEntryId" type="long"/>
+		<column name="desFolderId" type="long"/>
+		<column name="desParentFolderId" type="long"/>
+		<column name="status" type="int"/>
+		<column name="type" type="int"/>
+		<column name="extension" type="String"/>
+		<column name="contentType" type="int"/>
+		<column name="title" type="String"/>
+		<column name="srcUrl" type="String"/>
+
+
+		<!-- Order -->
+
+		<order by="asc">
+			<order-column name="documentMapId"/>
+		</order>
+
+		<!-- Finder methods -->
+
+		<finder name="srcGroupId" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+		</finder>
+
+        <finder name="SG_SU" return-type="Collection">
+            <finder-column name="srcGroupId"/>
+            <finder-column name="srcUrl"/>
+        </finder>
+
+		<finder name="SU" return-type="Collection">
+			<finder-column name="srcUrl"/>
+		</finder>
+
+		<finder name="SF_SN" return-type="Collection">
+			<finder-column name="srcFolderId"/>
+			<finder-column name="srcName"/>
+		</finder>
+
+		<finder name="SF_T" return-type="Collection">
+			<finder-column name="srcFolderId"/>
+			<finder-column name="type"/>
+		</finder>
+
+		<finder name="SG_T_S" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="type"/>
+			<finder-column name="status"/>
+		</finder>
+
+		<finder name="SG_SF" return-type="DocumentMap" unique="true">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="srcFileId"/>
+		</finder>
+
+		<!--<finder name="SF" return-type="Collection">
+			<finder-column name="srcFileId"/>
+		</finder>-->
+
+		<finder name="SG_SFD" return-type="DocumentMap" unique="true">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="srcFolderId"/>
+		</finder>
+
+		<finder name="SG_DPF_T" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="desParentFolderId"/>
+			<finder-column name="type"/>
+		</finder>
+
+		<finder name="desFileEntryId" return-type="Collection">
+			<finder-column name="desFileEntryId"/>
+		</finder>
+
+		<finder name="desUrl" return-type="Collection">
+			<finder-column name="desUrl"/>
+		</finder>
+
+
+		<finder name="status" return-type="Collection">
+			<finder-column name="status"/>
+		</finder>
+
+		<finder name="srcName" return-type="Collection">
+			<finder-column name="srcName"/>
+		</finder>
+
+		<finder name="SG_CT" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="contentType"/>
+		</finder>
+
+		<!-- References -->
+
+		<reference entity="DLApp" package-path="com.liferay.portlet.documentlibrary" />
+
+	</entity>
+
+	<entity name="JournalMap" local-service="true" remote-service="true" uuid="true">
+
+		<!-- PK fields -->
+		<column name="journalMapId" type="long" primary="true"/>
+
+
+		<!-- Other fields -->
+		<column name="srcGroupId" type="String"/>
+		<column name="srcJournalId" type="String"/>
+		<column name="desJournalId" type="long"/>
+		<column name="status" type="int"/>
+		<column name="type" type="String"/>
+
+		<!-- Order -->
+
+		<order by="asc">
+			<order-column name="journalMapId"/>
+		</order>
+
+		<!-- Finder methods -->
+
+		<finder name="srcGroupId" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+		</finder>
+
+		<finder name="desJournalId" return-type="Collection">
+			<finder-column name="desJournalId"/>
+		</finder>
+
+		<finder name="SG_S_T" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="status"/>
+			<finder-column name="type"/>
+
+		</finder>
+
+		<finder name="SJ_T" return-type="Collection">
+			<finder-column name="srcJournalId"/>
+			<finder-column name="type"/>
+		</finder>
+
+		<finder name="SJ_S" return-type="Collection">
+			<finder-column name="srcJournalId"/>
+			<finder-column name="status"/>
+		</finder>
+
+		<finder name="SG_SJ_T" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="srcJournalId"/>
+			<finder-column name="type"/>
+		</finder>
+
+		<finder name="SG_T" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="type"/>
+		</finder>
+
+		<finder name="status" return-type="Collection">
+			<finder-column name="status"/>
+		</finder>
+
+		<reference entity="JournalArticle" package-path="com.liferay.journal" />
+		<reference entity="AssetEntry" package-path="com.liferay.portlet.asset" />
+		<reference entity="JournalFolder" package-path="com.liferay.journal" />
+		<reference package-path="com.liferay.portlet.asset" entity="AssetEntry" />
+		<reference package-path="com.liferay.portlet.asset" entity="AssetLink" />
+
+
+	</entity>
+
+	<entity name="CategoryMap" local-service="true" remote-service="true" cache-enabled="false">
+		<!-- PK fields -->
+		<column name="categoryMapId" type="long" primary="true"/>
+
+		<!-- Other fields -->
+		<column name="srcGroupId" type="String"/>
+		<column name="desGroupId" type="long"/>
+		<column name="srcTpID" type="long"/>
+		<column name="desCategoryId" type="long"/>
+		<column name="title" type="String"/>
+		<column name="vocabulary" type="String"/>
+		<column name="status" type="int"/>
+
+		<!-- Order -->
+
+		<order by="asc">
+			<order-column name="srcTpID"/>
+		</order>
+
+		<!-- Finder methods -->
+
+		<finder name="SG_STP_V_T" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="srcTpID"/>
+			<finder-column name="vocabulary"/>
+			<finder-column name="title"/>
+		</finder>
+
+		<finder name="SG_V_T" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="vocabulary"/>
+			<finder-column name="title"/>
+		</finder>
+
+		<finder name="SG_STP_V" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+			<finder-column name="srcTpID"/>
+			<finder-column name="vocabulary"/>
+		</finder>
+
+		<finder name="SrcGroupId" return-type="Collection">
+			<finder-column name="srcGroupId"/>
+		</finder>
+
+		<reference package-path="com.liferay.portlet.asset" entity="AssetEntry" />
+		<reference package-path="com.liferay.portlet.asset" entity="AssetLink" />
+
+	</entity>
+
+	<entity local-service="true" name="ConvertSetting" remote-service="true">
+
+		<!-- PK fields -->
+		<column name="convertSettingId" primary="true" type="long" />
+		<!-- Audit fields -->
+
+		<column name="companyId" type="long" />
+		<column name="userId" type="long" />
+		<column name="userName" type="String" />
+		<column name="createDate" type="Date" />
+		<column name="modifiedDate" type="Date" />
+
+		<!-- Other fields -->
+
+		<column name="type" type="String" />
+		<column name="typeSettings" type="String" />
+
+		<!-- Order -->
+
+		<order by="desc">
+			<order-column name="createDate" />
+		</order>
+
+		<!-- Finder methods -->
+
+		<finder name="Type" return-type="Collection">
+			<finder-column name="type" />
+		</finder>
+	</entity>
+
+
+	<exceptions>
+		<exception>DuplicateSrcFile</exception>
+		<exception>DuplicateSrcFolder</exception>
+		<exception>DuplicateSrcJournal</exception>
+		<exception>NullCurrentDatabaseSetting</exception>
+		<exception>NullImageGallerySetting</exception>
+		<exception>NullWebPartSetting</exception>
+		<exception>NullPersianDatabaseSetting</exception>
+		<exception>NullEnglishDatabaseSetting</exception>
+		<exception>NullNewsSetting</exception>
+		<exception>NullDocumentSetting</exception>
+	</exceptions>
+
+</service-builder>
