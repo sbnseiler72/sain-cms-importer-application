@@ -43,11 +43,11 @@ public class CategoryMapWrapper
 
 		attributes.put("categoryMapId", getCategoryMapId());
 		attributes.put("srcGroupId", getSrcGroupId());
+		attributes.put("srcCategoryId", getSrcCategoryId());
+		attributes.put("desVocabularyId", getDesVocabularyId());
 		attributes.put("desGroupId", getDesGroupId());
-		attributes.put("srcTpID", getSrcTpID());
 		attributes.put("desCategoryId", getDesCategoryId());
 		attributes.put("title", getTitle());
-		attributes.put("vocabulary", getVocabulary());
 		attributes.put("status", getStatus());
 
 		return attributes;
@@ -67,16 +67,22 @@ public class CategoryMapWrapper
 			setSrcGroupId(srcGroupId);
 		}
 
+		Long srcCategoryId = (Long)attributes.get("srcCategoryId");
+
+		if (srcCategoryId != null) {
+			setSrcCategoryId(srcCategoryId);
+		}
+
+		Long desVocabularyId = (Long)attributes.get("desVocabularyId");
+
+		if (desVocabularyId != null) {
+			setDesVocabularyId(desVocabularyId);
+		}
+
 		Long desGroupId = (Long)attributes.get("desGroupId");
 
 		if (desGroupId != null) {
 			setDesGroupId(desGroupId);
-		}
-
-		Long srcTpID = (Long)attributes.get("srcTpID");
-
-		if (srcTpID != null) {
-			setSrcTpID(srcTpID);
 		}
 
 		Long desCategoryId = (Long)attributes.get("desCategoryId");
@@ -89,12 +95,6 @@ public class CategoryMapWrapper
 
 		if (title != null) {
 			setTitle(title);
-		}
-
-		String vocabulary = (String)attributes.get("vocabulary");
-
-		if (vocabulary != null) {
-			setVocabulary(vocabulary);
 		}
 
 		Integer status = (Integer)attributes.get("status");
@@ -135,6 +135,16 @@ public class CategoryMapWrapper
 	}
 
 	/**
+	 * Returns the des vocabulary ID of this category map.
+	 *
+	 * @return the des vocabulary ID of this category map
+	 */
+	@Override
+	public long getDesVocabularyId() {
+		return model.getDesVocabularyId();
+	}
+
+	/**
 	 * Returns the primary key of this category map.
 	 *
 	 * @return the primary key of this category map
@@ -145,6 +155,16 @@ public class CategoryMapWrapper
 	}
 
 	/**
+	 * Returns the src category ID of this category map.
+	 *
+	 * @return the src category ID of this category map
+	 */
+	@Override
+	public long getSrcCategoryId() {
+		return model.getSrcCategoryId();
+	}
+
+	/**
 	 * Returns the src group ID of this category map.
 	 *
 	 * @return the src group ID of this category map
@@ -152,16 +172,6 @@ public class CategoryMapWrapper
 	@Override
 	public String getSrcGroupId() {
 		return model.getSrcGroupId();
-	}
-
-	/**
-	 * Returns the src tp ID of this category map.
-	 *
-	 * @return the src tp ID of this category map
-	 */
-	@Override
-	public long getSrcTpID() {
-		return model.getSrcTpID();
 	}
 
 	/**
@@ -182,16 +192,6 @@ public class CategoryMapWrapper
 	@Override
 	public String getTitle() {
 		return model.getTitle();
-	}
-
-	/**
-	 * Returns the vocabulary of this category map.
-	 *
-	 * @return the vocabulary of this category map
-	 */
-	@Override
-	public String getVocabulary() {
-		return model.getVocabulary();
 	}
 
 	@Override
@@ -230,6 +230,16 @@ public class CategoryMapWrapper
 	}
 
 	/**
+	 * Sets the des vocabulary ID of this category map.
+	 *
+	 * @param desVocabularyId the des vocabulary ID of this category map
+	 */
+	@Override
+	public void setDesVocabularyId(long desVocabularyId) {
+		model.setDesVocabularyId(desVocabularyId);
+	}
+
+	/**
 	 * Sets the primary key of this category map.
 	 *
 	 * @param primaryKey the primary key of this category map
@@ -240,6 +250,16 @@ public class CategoryMapWrapper
 	}
 
 	/**
+	 * Sets the src category ID of this category map.
+	 *
+	 * @param srcCategoryId the src category ID of this category map
+	 */
+	@Override
+	public void setSrcCategoryId(long srcCategoryId) {
+		model.setSrcCategoryId(srcCategoryId);
+	}
+
+	/**
 	 * Sets the src group ID of this category map.
 	 *
 	 * @param srcGroupId the src group ID of this category map
@@ -247,16 +267,6 @@ public class CategoryMapWrapper
 	@Override
 	public void setSrcGroupId(String srcGroupId) {
 		model.setSrcGroupId(srcGroupId);
-	}
-
-	/**
-	 * Sets the src tp ID of this category map.
-	 *
-	 * @param srcTpID the src tp ID of this category map
-	 */
-	@Override
-	public void setSrcTpID(long srcTpID) {
-		model.setSrcTpID(srcTpID);
 	}
 
 	/**
@@ -277,16 +287,6 @@ public class CategoryMapWrapper
 	@Override
 	public void setTitle(String title) {
 		model.setTitle(title);
-	}
-
-	/**
-	 * Sets the vocabulary of this category map.
-	 *
-	 * @param vocabulary the vocabulary of this category map
-	 */
-	@Override
-	public void setVocabulary(String vocabulary) {
-		model.setVocabulary(vocabulary);
 	}
 
 	@Override

@@ -28,6 +28,21 @@
             <portlet:param name="redirect" value="<%= currentURL %>"/>
         </liferay-portlet:renderURL>
 
+<%--Todo just test--%>
+        <liferay-portlet:actionURL name="editLiferay6DocumentMap" var="generateAllLiferay6DocumentMap">
+          <portlet:param name="redirect" value="<%= currentURL %>"/>
+        </liferay-portlet:actionURL>
+
+
+        <liferay-portlet:actionURL name="editLiferay6OrganizationMap" var="generateAllLiferay6OrganizaionMap">
+          <portlet:param name="redirect" value="<%= currentURL %>"/>
+        </liferay-portlet:actionURL>
+
+
+        <liferay-portlet:actionURL name="editLiferay6CategoryMap" var="generateAllLiferay6CategoryMap">
+            <portlet:param name="redirect" value="<%= currentURL %>"/>
+        </liferay-portlet:actionURL>
+
         <liferay-frontend:add-menu
                 inline="<%= true %>"
         >
@@ -36,6 +51,15 @@
                     url="<%= generateAllOrganizationmapsURL %>"
             />
         </liferay-frontend:add-menu>
+
+        <%--Todo just test--%>
+        <liferay-frontend:management-bar-button href="<%=generateAllLiferay6OrganizaionMap%>" label="add-liferay6"/>
+
+        <liferay-frontend:management-bar-button href="<%=generateAllLiferay6CategoryMap%>" label="add-liferay6-categories"/>
+
+        <liferay-frontend:management-bar-button href="<%=generateAllLiferay6DocumentMap%>" label="add-liferay6-documnts"/>
+
+
     </liferay-frontend:management-bar-buttons>
 
 </liferay-frontend:management-bar>

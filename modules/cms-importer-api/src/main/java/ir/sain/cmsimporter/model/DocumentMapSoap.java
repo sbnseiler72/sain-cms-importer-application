@@ -24,8 +24,10 @@ import java.util.List;
  * This class is used by SOAP remote services, specifically {@link ir.sain.cmsimporter.service.http.DocumentMapServiceSoap}.
  *
  * @author Nader Jafari
+ * @deprecated As of Athanasius (7.3.x), with no direct replacement
  * @generated
  */
+@Deprecated
 public class DocumentMapSoap implements Serializable {
 
 	public static DocumentMapSoap toSoapModel(DocumentMap model) {

@@ -41,6 +41,10 @@ public class CategoryMapLocalServiceUtil {
 	/**
 	 * Adds the category map to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param categoryMap the category map
 	 * @return the category map that was added
 	 */
@@ -51,14 +55,15 @@ public class CategoryMapLocalServiceUtil {
 	}
 
 	public static ir.sain.cmsimporter.model.CategoryMap addCategoryMap(
-		String srcGroupId, long desGroupId, long srcTpID, String vocabulary,
-		String title, long vocabularyId,
-		com.liferay.portal.kernel.service.ServiceContext
-			categoryServiceContext) {
+			String srcGroupId, long desGroupId, long desParentCategoryId,
+			long srcCategoryId, String name, long desVocabularyId,
+			com.liferay.portal.kernel.service.ServiceContext
+				categoryServiceContext)
+		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return getService().addCategoryMap(
-			srcGroupId, desGroupId, srcTpID, vocabulary, title, vocabularyId,
-			categoryServiceContext);
+			srcGroupId, desGroupId, desParentCategoryId, srcCategoryId, name,
+			desVocabularyId, categoryServiceContext);
 	}
 
 	public static com.liferay.asset.kernel.model.AssetVocabulary
@@ -96,6 +101,10 @@ public class CategoryMapLocalServiceUtil {
 	/**
 	 * Deletes the category map from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param categoryMap the category map
 	 * @return the category map that was removed
 	 */
@@ -107,6 +116,10 @@ public class CategoryMapLocalServiceUtil {
 
 	/**
 	 * Deletes the category map with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param categoryMapId the primary key of the category map
 	 * @return the category map that was removed
@@ -310,6 +323,10 @@ public class CategoryMapLocalServiceUtil {
 
 	/**
 	 * Updates the category map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param categoryMap the category map
 	 * @return the category map that was updated

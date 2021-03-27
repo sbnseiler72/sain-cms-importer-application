@@ -5,7 +5,6 @@ public interface SourceOrganization {
 
     public String getName();
 
-
     public String getDomain();
 
     abstract String getURL();

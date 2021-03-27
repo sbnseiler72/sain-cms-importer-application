@@ -84,6 +84,10 @@ public abstract class DocumentMapLocalServiceBaseImpl
 	/**
 	 * Adds the document map to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param documentMap the document map
 	 * @return the document map that was added
 	 */
@@ -110,6 +114,10 @@ public abstract class DocumentMapLocalServiceBaseImpl
 	/**
 	 * Deletes the document map with the primary key from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param documentMapId the primary key of the document map
 	 * @return the document map that was removed
 	 * @throws PortalException if a document map with the primary key could not be found
@@ -124,6 +132,10 @@ public abstract class DocumentMapLocalServiceBaseImpl
 
 	/**
 	 * Deletes the document map from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param documentMap the document map
 	 * @return the document map that was removed
@@ -441,6 +453,10 @@ public abstract class DocumentMapLocalServiceBaseImpl
 
 	/**
 	 * Updates the document map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param documentMap the document map
 	 * @return the document map that was updated

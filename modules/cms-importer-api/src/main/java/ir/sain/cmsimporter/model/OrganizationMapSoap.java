@@ -24,8 +24,10 @@ import java.util.List;
  * This class is used by SOAP remote services.
  *
  * @author Nader Jafari
+ * @deprecated As of Athanasius (7.3.x), with no direct replacement
  * @generated
  */
+@Deprecated
 public class OrganizationMapSoap implements Serializable {
 
 	public static OrganizationMapSoap toSoapModel(OrganizationMap model) {

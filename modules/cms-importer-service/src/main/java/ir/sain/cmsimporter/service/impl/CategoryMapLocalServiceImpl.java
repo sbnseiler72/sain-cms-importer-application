@@ -14,22 +14,31 @@
 
 package ir.sain.cmsimporter.service.impl;
 
+import com.liferay.asset.kernel.exception.NoSuchVocabularyException;
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
-import com.liferay.asset.kernel.service.AssetCategoryLocalServiceUtil;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalServiceUtil;
+import com.liferay.asset.kernel.service.*;
 import com.liferay.portal.aop.AopService;
 
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.LocalizationUtil;
 import com.liferay.portal.kernel.util.Validator;
 import ir.sain.cmsimporter.constants.CategoryMapConstants;
+import ir.sain.cmsimporter.exception.NoSuchCategoryMapException;
 import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.service.base.CategoryMapLocalServiceBaseImpl;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * The implementation of the category map local service.
@@ -54,37 +63,33 @@ public class CategoryMapLocalServiceImpl
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.CategoryMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.CategoryMapLocalServiceUtil</code>.
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.CategoryMapLocalService</code>
+	 * via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use
+	 *  <code>ir.sain.cmsimporter.service.CategoryMapLocalServiceUtil</code>.
 	 */
 
-	public CategoryMap addCategoryMap(String srcGroupId, long desGroupId, long srcTpID, String vocabulary, String title, long vocabularyId, ServiceContext categoryServiceContext){
-
-		List<CategoryMap> categoryMaps = categoryMapPersistence.findBySG_V_T(srcGroupId, vocabulary, title);
-		if (Validator.isNotNull(categoryMaps) && categoryMaps.size() > 0){
-			CategoryMap current = categoryMaps.get(0);
-			long currentId = current.getDesCategoryId();
-			System.err.println("this category before converted. categoryId = " + currentId);
-			return null;
-		}
-
+	public CategoryMap addCategoryMap(String srcGroupId, long desGroupId, long desParentCategoryId, long srcCategoryId,
+									  String name, long desVocabularyId, ServiceContext categoryServiceContext) throws PortalException {
 
 		long categoryMapId = counterLocalService.increment();
 		CategoryMap categoryMap = categoryMapPersistence.create(categoryMapId);
+		Map<Locale, String> titleMap = new HashMap<>();
+		titleMap.put(LocaleUtil.getDefault(),name);
+
 		categoryMap.setSrcGroupId(srcGroupId);
-		categoryMap.setSrcTpID(srcTpID);
+		categoryMap.setSrcCategoryId(srcCategoryId);
+
 		categoryMap.setDesGroupId(desGroupId);
-		categoryMap.setTitle(title);
-		categoryMap.setVocabulary(vocabulary);
-		AssetCategory assetCategory = null;
-		try {
-			assetCategory = AssetCategoryLocalServiceUtil.addCategory(categoryServiceContext.getUserId(), desGroupId, title, vocabularyId, categoryServiceContext);
-		}catch (Exception e){
-			System.err.println(e.getMessage());
-		}
-		if (Validator.isNotNull(assetCategory)){
+		categoryMap.setTitle(name);
+		categoryMap.setDesVocabularyId(desVocabularyId);
+
+		AssetCategory assetCategory = _assetCategoryLocalService.addCategory(categoryServiceContext.getUserId(), desGroupId,
+				desParentCategoryId, titleMap, null, desVocabularyId, null, categoryServiceContext);
+
+		if (Validator.isNotNull(assetCategory)) {
 			categoryMap.setStatus(CategoryMapConstants.STATUS_CONVERTED);
 			categoryMap.setDesCategoryId(assetCategory.getCategoryId());
-		}else {
+		} else {
 			categoryMap.setStatus(CategoryMapConstants.STATUS_FAILED_TO_CONVERT);
 		}
 
@@ -93,27 +98,63 @@ public class CategoryMapLocalServiceImpl
 		return categoryMap;
 	}
 
+
+
 	public CategoryMap getCategoryMapBySG_V_T(String srcGroupId, String vocabulary, String title){
-		List<CategoryMap> categoryMaps = categoryMapPersistence.findBySG_V_T(srcGroupId, vocabulary, title);
-		if (Validator.isNull(categoryMaps) || categoryMaps.size() == 0){
-			return null;
-		}
-		return categoryMaps.get(0);
+//		List<CategoryMap> categoryMaps = categoryMapPersistence.findBySG_V_T(srcGroupId, vocabulary, title);
+//		if (Validator.isNull(categoryMaps) || categoryMaps.size() == 0){
+//			return null;
+//		}
+//		return categoryMaps.get(0);
+		return null;
+
 	}
 
 	public CategoryMap getCategoryMapBySG_STP_V(String srcGroupId, long srcTpID, String vocabulary){
-		List<CategoryMap> categoryMaps = categoryMapPersistence.findBySG_STP_V(srcGroupId, srcTpID, vocabulary);
-		if (Validator.isNull(categoryMaps) || categoryMaps.size() == 0){
-			return null;
-		}
-		return categoryMaps.get(0);
+//		List<CategoryMap> categoryMaps = categoryMapPersistence.findBySG_STP_V(srcGroupId, srcTpID, vocabulary);
+//		if (Validator.isNull(categoryMaps) || categoryMaps.size() == 0){
+//			return null;
+//		}
+//		return categoryMaps.get(0);
+		return null;
+	}
+
+	public CategoryMap getCategoryMap(long srcCategoryId) throws PortalException {
+		return categoryMapPersistence.fetchBysrcCategoryId(srcCategoryId);
 	}
 
 	public AssetVocabulary addOrFetchVocabulary(long groupId, String title, ServiceContext serviceContext) throws PortalException {
 		AssetVocabulary assetVocabulary = AssetVocabularyLocalServiceUtil.fetchGroupVocabulary(groupId, title);
+
 		if (Validator.isNull(assetVocabulary)){
 			assetVocabulary = AssetVocabularyLocalServiceUtil.addVocabulary(serviceContext.getUserId(), groupId, title, serviceContext);
 		}
+
 		return assetVocabulary;
 	}
+
+//	protected AssetVocabulary addOrGetAssetVocabulary(long groupId,String name) {
+//
+//		AssetVocabulary assetVocabulary = null;
+//
+//		try {
+//			assetVocabulary = _assetVocabularyLocalService.getGroupVocabulary(groupId,name);
+//		} catch (NoSuchVocabularyException nsve) {
+//
+//		}
+//
+//		if(assetVocabulary == null){
+//			assetVocabulary = _assetVocabularyLocalService.addVocabulary()
+//		}
+//	}
+
+//	@Reference
+//	private AssetVocabularyLocalService _assetVocabularyLocalService;
+
+	@Reference
+	private AssetCategoryLocalService _assetCategoryLocalService;
+
+	private static final Log _log = LogFactoryUtil.getLog(
+			CategoryMapLocalServiceImpl.class);
+
 }

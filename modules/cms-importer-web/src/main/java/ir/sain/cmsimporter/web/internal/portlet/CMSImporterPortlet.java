@@ -8,16 +8,16 @@ import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.WebKeys;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
+import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.service.DocumentMapLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
 import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.util.Properties;
+import java.util.HashMap;
+import java.util.List;
 
 import javax.portlet.Portlet;
 import javax.portlet.PortletException;
@@ -85,6 +85,30 @@ public class CMSImporterPortlet extends MVCPortlet {
 
         System.out.println("HERE View ");
 
+
+        List<HashMap> hashMapList = null;
+//        try {
+////            hashMapList = liferay6FinderUtils.getFinder().findSiteGroups(154);
+////            hashMapList = liferay6FinderUtils.getFinder().findOrganizations(154,0);
+//
+//
+//
+//        } catch (SQLException throwables) {
+//            throwables.printStackTrace();
+//        } catch (ClassNotFoundException e) {
+//            e.printStackTrace();
+//        }
+
+/* 
+        for (int i = 0; i < hashMapList.size(); i++) {
+            HashMap hashMap = hashMapList.get(i);
+            String friendlyurl = (String) hashMap.get("friendlyurl");
+
+            System.out.println("friendlyurl = " + friendlyurl);
+        }
+*/
+
+
         super.doView(renderRequest, renderResponse);
     }
 
@@ -112,5 +136,8 @@ public class CMSImporterPortlet extends MVCPortlet {
             _convertProcessUtils;
     @Reference
     SBUFinderUtils sbuFinderUtils;
+
+    @Reference
+    Liferay6FinderUtils liferay6FinderUtils;
 
 }

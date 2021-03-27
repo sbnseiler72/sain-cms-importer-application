@@ -24,8 +24,10 @@ import java.util.List;
  * This class is used by SOAP remote services, specifically {@link ir.sain.cmsimporter.service.http.ConvertSettingServiceSoap}.
  *
  * @author Nader Jafari
+ * @deprecated As of Athanasius (7.3.x), with no direct replacement
  * @generated
  */
+@Deprecated
 public class ConvertSettingSoap implements Serializable {
 
 	public static ConvertSettingSoap toSoapModel(ConvertSetting model) {

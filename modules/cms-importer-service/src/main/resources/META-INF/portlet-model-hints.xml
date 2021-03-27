@@ -4,13 +4,13 @@
 	<model name="ir.sain.cmsimporter.model.CategoryMap">
 		<field name="categoryMapId" type="long" />
 		<field name="srcGroupId" type="String" />
+		<field name="srcCategoryId" type="long" />
+		<field name="desVocabularyId" type="long" />
 		<field name="desGroupId" type="long" />
-		<field name="srcTpID" type="long" />
 		<field name="desCategoryId" type="long" />
 		<field name="title" type="String">
 			<hint name="max-length">500</hint>
 		</field>
-		<field name="vocabulary" type="String" />
 		<field name="status" type="int" />
 	</model>
 	<model name="ir.sain.cmsimporter.model.ConvertSetting">

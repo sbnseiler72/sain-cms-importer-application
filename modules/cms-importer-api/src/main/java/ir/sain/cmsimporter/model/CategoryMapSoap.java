@@ -23,8 +23,10 @@ import java.util.List;
  * This class is used by SOAP remote services, specifically {@link ir.sain.cmsimporter.service.http.CategoryMapServiceSoap}.
  *
  * @author Nader Jafari
+ * @deprecated As of Athanasius (7.3.x), with no direct replacement
  * @generated
  */
+@Deprecated
 public class CategoryMapSoap implements Serializable {
 
 	public static CategoryMapSoap toSoapModel(CategoryMap model) {
@@ -32,11 +34,11 @@ public class CategoryMapSoap implements Serializable {
 
 		soapModel.setCategoryMapId(model.getCategoryMapId());
 		soapModel.setSrcGroupId(model.getSrcGroupId());
+		soapModel.setSrcCategoryId(model.getSrcCategoryId());
+		soapModel.setDesVocabularyId(model.getDesVocabularyId());
 		soapModel.setDesGroupId(model.getDesGroupId());
-		soapModel.setSrcTpID(model.getSrcTpID());
 		soapModel.setDesCategoryId(model.getDesCategoryId());
 		soapModel.setTitle(model.getTitle());
-		soapModel.setVocabulary(model.getVocabulary());
 		soapModel.setStatus(model.getStatus());
 
 		return soapModel;
@@ -107,20 +109,28 @@ public class CategoryMapSoap implements Serializable {
 		_srcGroupId = srcGroupId;
 	}
 
+	public long getSrcCategoryId() {
+		return _srcCategoryId;
+	}
+
+	public void setSrcCategoryId(long srcCategoryId) {
+		_srcCategoryId = srcCategoryId;
+	}
+
+	public long getDesVocabularyId() {
+		return _desVocabularyId;
+	}
+
+	public void setDesVocabularyId(long desVocabularyId) {
+		_desVocabularyId = desVocabularyId;
+	}
+
 	public long getDesGroupId() {
 		return _desGroupId;
 	}
 
 	public void setDesGroupId(long desGroupId) {
 		_desGroupId = desGroupId;
-	}
-
-	public long getSrcTpID() {
-		return _srcTpID;
-	}
-
-	public void setSrcTpID(long srcTpID) {
-		_srcTpID = srcTpID;
 	}
 
 	public long getDesCategoryId() {
@@ -139,14 +149,6 @@ public class CategoryMapSoap implements Serializable {
 		_title = title;
 	}
 
-	public String getVocabulary() {
-		return _vocabulary;
-	}
-
-	public void setVocabulary(String vocabulary) {
-		_vocabulary = vocabulary;
-	}
-
 	public int getStatus() {
 		return _status;
 	}
@@ -157,11 +159,11 @@ public class CategoryMapSoap implements Serializable {
 
 	private long _categoryMapId;
 	private String _srcGroupId;
+	private long _srcCategoryId;
+	private long _desVocabularyId;
 	private long _desGroupId;
-	private long _srcTpID;
 	private long _desCategoryId;
 	private String _title;
-	private String _vocabulary;
 	private int _status;
 
 }

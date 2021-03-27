@@ -109,9 +109,6 @@ public class EditOrganizationMapMVCActionCommand extends BaseMVCActionCommand {
 
 		System.out.println(" **** EditOrganizationMapMVCActionCommand.updateCommerceWishList");
 
-
-
-
 		SourceOrganizationService sourceOrganizationService = _sourceOrganizationUtils.getSourceOrganizationService("sbu");
 
         List<SourceOrganization> sourceOrganizationList =  sourceOrganizationService.getAllSrcOrganizations();

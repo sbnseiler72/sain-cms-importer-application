@@ -21,6 +21,7 @@ import java.util.List;
 
 @Component(
         immediate = true,
+        enabled = false,
         property = "cms.importer.source.organization.key=" + SBUSourceOrganizationService.KEY,
         service = SourceOrganizationService.class
 )

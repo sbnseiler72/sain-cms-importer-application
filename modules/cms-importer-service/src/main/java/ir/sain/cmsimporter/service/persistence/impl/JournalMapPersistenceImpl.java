@@ -16,6 +16,7 @@ package ir.sain.cmsimporter.service.persistence.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.configuration.Configuration;
+import com.liferay.portal.kernel.dao.orm.ArgumentsResolver;
 import com.liferay.portal.kernel.dao.orm.EntityCache;
 import com.liferay.portal.kernel.dao.orm.FinderCache;
 import com.liferay.portal.kernel.dao.orm.FinderPath;
@@ -26,7 +27,9 @@ import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.dao.orm.SessionFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.service.persistence.impl.BasePersistenceImpl;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -45,13 +48,17 @@ import java.io.Serializable;
 import java.lang.reflect.InvocationHandler;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.sql.DataSource;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -5340,8 +5347,6 @@ public class JournalMapPersistenceImpl
 	public void cacheResult(JournalMap journalMap) {
 		entityCache.putResult(
 			JournalMapImpl.class, journalMap.getPrimaryKey(), journalMap);
-
-		journalMap.resetOriginalValues();
 	}
 
 	/**
@@ -5356,9 +5361,6 @@ public class JournalMapPersistenceImpl
 					JournalMapImpl.class, journalMap.getPrimaryKey()) == null) {
 
 				cacheResult(journalMap);
-			}
-			else {
-				journalMap.resetOriginalValues();
 			}
 		}
 	}
@@ -5388,21 +5390,13 @@ public class JournalMapPersistenceImpl
 	 */
 	@Override
 	public void clearCache(JournalMap journalMap) {
-		entityCache.removeResult(
-			JournalMapImpl.class, journalMap.getPrimaryKey());
-
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
+		entityCache.removeResult(JournalMapImpl.class, journalMap);
 	}
 
 	@Override
 	public void clearCache(List<JournalMap> journalMaps) {
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
-
 		for (JournalMap journalMap : journalMaps) {
-			entityCache.removeResult(
-				JournalMapImpl.class, journalMap.getPrimaryKey());
+			entityCache.removeResult(JournalMapImpl.class, journalMap);
 		}
 	}
 
@@ -5556,10 +5550,8 @@ public class JournalMapPersistenceImpl
 		try {
 			session = openSession();
 
-			if (journalMap.isNew()) {
+			if (isNew) {
 				session.save(journalMap);
-
-				journalMap.setNew(false);
 			}
 			else {
 				journalMap = (JournalMap)session.merge(journalMap);
@@ -5572,283 +5564,12 @@ public class JournalMapPersistenceImpl
 			closeSession(session);
 		}
 
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
+		entityCache.putResult(
+			JournalMapImpl.class, journalMapModelImpl, false, true);
 
 		if (isNew) {
-			Object[] args = new Object[] {journalMapModelImpl.getUuid()};
-
-			finderCache.removeResult(_finderPathCountByUuid, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByUuid, args);
-
-			args = new Object[] {journalMapModelImpl.getSrcGroupId()};
-
-			finderCache.removeResult(_finderPathCountBysrcGroupId, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBysrcGroupId, args);
-
-			args = new Object[] {journalMapModelImpl.getDesJournalId()};
-
-			finderCache.removeResult(_finderPathCountBydesJournalId, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBydesJournalId, args);
-
-			args = new Object[] {
-				journalMapModelImpl.getSrcGroupId(),
-				journalMapModelImpl.getStatus(), journalMapModelImpl.getType()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_S_T, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySG_S_T, args);
-
-			args = new Object[] {
-				journalMapModelImpl.getSrcJournalId(),
-				journalMapModelImpl.getType()
-			};
-
-			finderCache.removeResult(_finderPathCountBySJ_T, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySJ_T, args);
-
-			args = new Object[] {
-				journalMapModelImpl.getSrcJournalId(),
-				journalMapModelImpl.getStatus()
-			};
-
-			finderCache.removeResult(_finderPathCountBySJ_S, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySJ_S, args);
-
-			args = new Object[] {
-				journalMapModelImpl.getSrcGroupId(),
-				journalMapModelImpl.getSrcJournalId(),
-				journalMapModelImpl.getType()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_SJ_T, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySG_SJ_T, args);
-
-			args = new Object[] {
-				journalMapModelImpl.getSrcGroupId(),
-				journalMapModelImpl.getType()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_T, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySG_T, args);
-
-			args = new Object[] {journalMapModelImpl.getStatus()};
-
-			finderCache.removeResult(_finderPathCountBystatus, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBystatus, args);
-
-			finderCache.removeResult(_finderPathCountAll, FINDER_ARGS_EMPTY);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindAll, FINDER_ARGS_EMPTY);
+			journalMap.setNew(false);
 		}
-		else {
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByUuid.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalUuid()
-				};
-
-				finderCache.removeResult(_finderPathCountByUuid, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid, args);
-
-				args = new Object[] {journalMapModelImpl.getUuid()};
-
-				finderCache.removeResult(_finderPathCountByUuid, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBysrcGroupId.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalSrcGroupId()
-				};
-
-				finderCache.removeResult(_finderPathCountBysrcGroupId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBysrcGroupId, args);
-
-				args = new Object[] {journalMapModelImpl.getSrcGroupId()};
-
-				finderCache.removeResult(_finderPathCountBysrcGroupId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBysrcGroupId, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBydesJournalId.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalDesJournalId()
-				};
-
-				finderCache.removeResult(_finderPathCountBydesJournalId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBydesJournalId, args);
-
-				args = new Object[] {journalMapModelImpl.getDesJournalId()};
-
-				finderCache.removeResult(_finderPathCountBydesJournalId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBydesJournalId, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySG_S_T.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalSrcGroupId(),
-					journalMapModelImpl.getOriginalStatus(),
-					journalMapModelImpl.getOriginalType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_S_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_S_T, args);
-
-				args = new Object[] {
-					journalMapModelImpl.getSrcGroupId(),
-					journalMapModelImpl.getStatus(),
-					journalMapModelImpl.getType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_S_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_S_T, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySJ_T.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalSrcJournalId(),
-					journalMapModelImpl.getOriginalType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySJ_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySJ_T, args);
-
-				args = new Object[] {
-					journalMapModelImpl.getSrcJournalId(),
-					journalMapModelImpl.getType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySJ_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySJ_T, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySJ_S.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalSrcJournalId(),
-					journalMapModelImpl.getOriginalStatus()
-				};
-
-				finderCache.removeResult(_finderPathCountBySJ_S, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySJ_S, args);
-
-				args = new Object[] {
-					journalMapModelImpl.getSrcJournalId(),
-					journalMapModelImpl.getStatus()
-				};
-
-				finderCache.removeResult(_finderPathCountBySJ_S, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySJ_S, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySG_SJ_T.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalSrcGroupId(),
-					journalMapModelImpl.getOriginalSrcJournalId(),
-					journalMapModelImpl.getOriginalType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_SJ_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_SJ_T, args);
-
-				args = new Object[] {
-					journalMapModelImpl.getSrcGroupId(),
-					journalMapModelImpl.getSrcJournalId(),
-					journalMapModelImpl.getType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_SJ_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_SJ_T, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySG_T.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalSrcGroupId(),
-					journalMapModelImpl.getOriginalType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_T, args);
-
-				args = new Object[] {
-					journalMapModelImpl.getSrcGroupId(),
-					journalMapModelImpl.getType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_T, args);
-			}
-
-			if ((journalMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBystatus.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					journalMapModelImpl.getOriginalStatus()
-				};
-
-				finderCache.removeResult(_finderPathCountBystatus, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBystatus, args);
-
-				args = new Object[] {journalMapModelImpl.getStatus()};
-
-				finderCache.removeResult(_finderPathCountBystatus, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBystatus, args);
-			}
-		}
-
-		entityCache.putResult(
-			JournalMapImpl.class, journalMap.getPrimaryKey(), journalMap,
-			false);
 
 		journalMap.resetOriginalValues();
 
@@ -6113,213 +5834,217 @@ public class JournalMapPersistenceImpl
 	 * Initializes the journal map persistence.
 	 */
 	@Activate
-	public void activate() {
-		_finderPathWithPaginationFindAll = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findAll", new String[0]);
+	public void activate(BundleContext bundleContext) {
+		_bundleContext = bundleContext;
 
-		_finderPathWithoutPaginationFindAll = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findAll", new String[0]);
+		_argumentsResolverServiceRegistration = _bundleContext.registerService(
+			ArgumentsResolver.class, new JournalMapModelArgumentsResolver(),
+			MapUtil.singletonDictionary(
+				"model.class.name", JournalMap.class.getName()));
 
-		_finderPathCountAll = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countAll",
-			new String[0]);
+		_finderPathWithPaginationFindAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findAll", new String[0],
+			new String[0], true);
 
-		_finderPathWithPaginationFindByUuid = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByUuid",
+		_finderPathWithoutPaginationFindAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findAll", new String[0],
+			new String[0], true);
+
+		_finderPathCountAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countAll",
+			new String[0], new String[0], false);
+
+		_finderPathWithPaginationFindByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByUuid",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"uuid_"}, true);
 
-		_finderPathWithoutPaginationFindByUuid = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findByUuid", new String[] {String.class.getName()},
-			JournalMapModelImpl.UUID_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByUuid",
+			new String[] {String.class.getName()}, new String[] {"uuid_"},
+			true);
 
-		_finderPathCountByUuid = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByUuid", new String[] {String.class.getName()});
+		_finderPathCountByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByUuid",
+			new String[] {String.class.getName()}, new String[] {"uuid_"},
+			false);
 
-		_finderPathWithPaginationFindBysrcGroupId = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBysrcGroupId",
+		_finderPathWithPaginationFindBysrcGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBysrcGroupId",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId"}, true);
 
-		_finderPathWithoutPaginationFindBysrcGroupId = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBysrcGroupId", new String[] {String.class.getName()},
-			JournalMapModelImpl.SRCGROUPID_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBysrcGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBysrcGroupId",
+			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
+			true);
 
-		_finderPathCountBysrcGroupId = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBysrcGroupId", new String[] {String.class.getName()});
+		_finderPathCountBysrcGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBysrcGroupId",
+			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
+			false);
 
-		_finderPathWithPaginationFindBydesJournalId = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBydesJournalId",
+		_finderPathWithPaginationFindBydesJournalId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBydesJournalId",
 			new String[] {
 				Long.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"desJournalId"}, true);
 
-		_finderPathWithoutPaginationFindBydesJournalId = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBydesJournalId", new String[] {Long.class.getName()},
-			JournalMapModelImpl.DESJOURNALID_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBydesJournalId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBydesJournalId",
+			new String[] {Long.class.getName()}, new String[] {"desJournalId"},
+			true);
 
-		_finderPathCountBydesJournalId = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBydesJournalId", new String[] {Long.class.getName()});
+		_finderPathCountBydesJournalId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBydesJournalId",
+			new String[] {Long.class.getName()}, new String[] {"desJournalId"},
+			false);
 
-		_finderPathWithPaginationFindBySG_S_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySG_S_T",
+		_finderPathWithPaginationFindBySG_S_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_S_T",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "status", "type_"}, true);
 
-		_finderPathWithoutPaginationFindBySG_S_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySG_S_T",
+		_finderPathWithoutPaginationFindBySG_S_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_S_T",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				String.class.getName()
 			},
-			JournalMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			JournalMapModelImpl.STATUS_COLUMN_BITMASK |
-			JournalMapModelImpl.TYPE_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "status", "type_"}, true);
 
-		_finderPathCountBySG_S_T = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_S_T",
+		_finderPathCountBySG_S_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_S_T",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				String.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "status", "type_"}, false);
 
-		_finderPathWithPaginationFindBySJ_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySJ_T",
+		_finderPathWithPaginationFindBySJ_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySJ_T",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcJournalId", "type_"}, true);
 
-		_finderPathWithoutPaginationFindBySJ_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySJ_T",
+		_finderPathWithoutPaginationFindBySJ_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySJ_T",
 			new String[] {String.class.getName(), String.class.getName()},
-			JournalMapModelImpl.SRCJOURNALID_COLUMN_BITMASK |
-			JournalMapModelImpl.TYPE_COLUMN_BITMASK);
+			new String[] {"srcJournalId", "type_"}, true);
 
-		_finderPathCountBySJ_T = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySJ_T",
-			new String[] {String.class.getName(), String.class.getName()});
+		_finderPathCountBySJ_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySJ_T",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcJournalId", "type_"}, false);
 
-		_finderPathWithPaginationFindBySJ_S = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySJ_S",
+		_finderPathWithPaginationFindBySJ_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySJ_S",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcJournalId", "status"}, true);
 
-		_finderPathWithoutPaginationFindBySJ_S = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySJ_S",
+		_finderPathWithoutPaginationFindBySJ_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySJ_S",
 			new String[] {String.class.getName(), Integer.class.getName()},
-			JournalMapModelImpl.SRCJOURNALID_COLUMN_BITMASK |
-			JournalMapModelImpl.STATUS_COLUMN_BITMASK);
+			new String[] {"srcJournalId", "status"}, true);
 
-		_finderPathCountBySJ_S = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySJ_S",
-			new String[] {String.class.getName(), Integer.class.getName()});
+		_finderPathCountBySJ_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySJ_S",
+			new String[] {String.class.getName(), Integer.class.getName()},
+			new String[] {"srcJournalId", "status"}, false);
 
-		_finderPathWithPaginationFindBySG_SJ_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySG_SJ_T",
+		_finderPathWithPaginationFindBySG_SJ_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_SJ_T",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "srcJournalId", "type_"}, true);
 
-		_finderPathWithoutPaginationFindBySG_SJ_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySG_SJ_T",
+		_finderPathWithoutPaginationFindBySG_SJ_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_SJ_T",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				String.class.getName()
 			},
-			JournalMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			JournalMapModelImpl.SRCJOURNALID_COLUMN_BITMASK |
-			JournalMapModelImpl.TYPE_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "srcJournalId", "type_"}, true);
 
-		_finderPathCountBySG_SJ_T = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_SJ_T",
+		_finderPathCountBySG_SJ_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SJ_T",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				String.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "srcJournalId", "type_"}, false);
 
-		_finderPathWithPaginationFindBySG_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySG_T",
+		_finderPathWithPaginationFindBySG_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_T",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "type_"}, true);
 
-		_finderPathWithoutPaginationFindBySG_T = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySG_T",
+		_finderPathWithoutPaginationFindBySG_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_T",
 			new String[] {String.class.getName(), String.class.getName()},
-			JournalMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			JournalMapModelImpl.TYPE_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "type_"}, true);
 
-		_finderPathCountBySG_T = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_T",
-			new String[] {String.class.getName(), String.class.getName()});
+		_finderPathCountBySG_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_T",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "type_"}, false);
 
-		_finderPathWithPaginationFindBystatus = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBystatus",
+		_finderPathWithPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBystatus",
 			new String[] {
 				Integer.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"status"}, true);
 
-		_finderPathWithoutPaginationFindBystatus = new FinderPath(
-			JournalMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBystatus", new String[] {Integer.class.getName()},
-			JournalMapModelImpl.STATUS_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			true);
 
-		_finderPathCountBystatus = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBystatus", new String[] {Integer.class.getName()});
+		_finderPathCountBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			false);
 	}
 
 	@Deactivate
 	public void deactivate() {
 		entityCache.removeCache(JournalMapImpl.class.getName());
-		finderCache.removeCache(FINDER_CLASS_NAME_ENTITY);
-		finderCache.removeCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.removeCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
+
+		_argumentsResolverServiceRegistration.unregister();
+
+		for (ServiceRegistration<FinderPath> serviceRegistration :
+				_serviceRegistrations) {
+
+			serviceRegistration.unregister();
+		}
 	}
 
 	@Override
@@ -6347,6 +6072,8 @@ public class JournalMapPersistenceImpl
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		super.setSessionFactory(sessionFactory);
 	}
+
+	private BundleContext _bundleContext;
 
 	@Reference
 	protected EntityCache entityCache;
@@ -6387,6 +6114,104 @@ public class JournalMapPersistenceImpl
 		catch (ClassNotFoundException classNotFoundException) {
 			throw new ExceptionInInitializerError(classNotFoundException);
 		}
+	}
+
+	private FinderPath _createFinderPath(
+		String cacheName, String methodName, String[] params,
+		String[] columnNames, boolean baseModelResult) {
+
+		FinderPath finderPath = new FinderPath(
+			cacheName, methodName, params, columnNames, baseModelResult);
+
+		if (!cacheName.equals(FINDER_CLASS_NAME_LIST_WITH_PAGINATION)) {
+			_serviceRegistrations.add(
+				_bundleContext.registerService(
+					FinderPath.class, finderPath,
+					MapUtil.singletonDictionary("cache.name", cacheName)));
+		}
+
+		return finderPath;
+	}
+
+	private ServiceRegistration<ArgumentsResolver>
+		_argumentsResolverServiceRegistration;
+	private Set<ServiceRegistration<FinderPath>> _serviceRegistrations =
+		new HashSet<>();
+
+	private static class JournalMapModelArgumentsResolver
+		implements ArgumentsResolver {
+
+		@Override
+		public Object[] getArguments(
+			FinderPath finderPath, BaseModel<?> baseModel, boolean checkColumn,
+			boolean original) {
+
+			String[] columnNames = finderPath.getColumnNames();
+
+			if ((columnNames == null) || (columnNames.length == 0)) {
+				if (baseModel.isNew()) {
+					return FINDER_ARGS_EMPTY;
+				}
+
+				return null;
+			}
+
+			JournalMapModelImpl journalMapModelImpl =
+				(JournalMapModelImpl)baseModel;
+
+			long columnBitmask = journalMapModelImpl.getColumnBitmask();
+
+			if (!checkColumn || (columnBitmask == 0)) {
+				return _getValue(journalMapModelImpl, columnNames, original);
+			}
+
+			Long finderPathColumnBitmask = _finderPathColumnBitmasksCache.get(
+				finderPath);
+
+			if (finderPathColumnBitmask == null) {
+				finderPathColumnBitmask = 0L;
+
+				for (String columnName : columnNames) {
+					finderPathColumnBitmask |=
+						journalMapModelImpl.getColumnBitmask(columnName);
+				}
+
+				_finderPathColumnBitmasksCache.put(
+					finderPath, finderPathColumnBitmask);
+			}
+
+			if ((columnBitmask & finderPathColumnBitmask) != 0) {
+				return _getValue(journalMapModelImpl, columnNames, original);
+			}
+
+			return null;
+		}
+
+		private Object[] _getValue(
+			JournalMapModelImpl journalMapModelImpl, String[] columnNames,
+			boolean original) {
+
+			Object[] arguments = new Object[columnNames.length];
+
+			for (int i = 0; i < arguments.length; i++) {
+				String columnName = columnNames[i];
+
+				if (original) {
+					arguments[i] = journalMapModelImpl.getColumnOriginalValue(
+						columnName);
+				}
+				else {
+					arguments[i] = journalMapModelImpl.getColumnValue(
+						columnName);
+				}
+			}
+
+			return arguments;
+		}
+
+		private static Map<FinderPath, Long> _finderPathColumnBitmasksCache =
+			new ConcurrentHashMap<>();
+
 	}
 
 }

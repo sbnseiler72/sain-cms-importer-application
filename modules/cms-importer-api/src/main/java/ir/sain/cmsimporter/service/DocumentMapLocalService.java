@@ -64,11 +64,15 @@ public interface DocumentMapLocalService
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this interface directly. Always use {@link DocumentMapLocalServiceUtil} to access the document map local service. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.DocumentMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface.
+	 * Never modify this interface directly. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.DocumentMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the document map local service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link DocumentMapLocalServiceUtil} if injection and service tracking are not available.
 	 */
 
 	/**
 	 * Adds the document map to the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param documentMap the document map
 	 * @return the document map that was added
@@ -83,16 +87,27 @@ public interface DocumentMapLocalService
 			ServiceContext serviceContext)
 		throws PortalException, SystemException;
 
+	public DocumentMap addFileDocumentMap(
+			long desGroupId, long parentFolderId, String srcGroupId,
+			String srcParentFolderId, String srcFileId, String srcName,
+			String title, String mimeType, String extension, String description,
+			String srcUrl, byte[] byteArray, long fileEntryId,
+			ServiceContext serviceContext,
+			ServiceContext dlFileEntryServiceContext)
+		throws PortalException, SystemException;
+
 	public DocumentMap addFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFolderId, String srcName,
-			String description, String title, ServiceContext serviceContext)
+			String description, String title, ServiceContext serviceContext,
+			ServiceContext folderServiceContext)
 		throws PortalException, SystemException;
 
 	public DocumentMap addOrFetchFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFolderId, String srcName,
-			String description, String title, ServiceContext serviceContext)
+			String description, String title, ServiceContext serviceContext,
+			ServiceContext dlFolderEntryServiceContext)
 		throws PortalException, SystemException;
 
 	public Folder addOrFetchRootFolder(
@@ -121,6 +136,10 @@ public interface DocumentMapLocalService
 	/**
 	 * Deletes the document map from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param documentMap the document map
 	 * @return the document map that was removed
 	 */
@@ -129,6 +148,10 @@ public interface DocumentMapLocalService
 
 	/**
 	 * Deletes the document map with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param documentMapId the primary key of the document map
 	 * @return the document map that was removed
@@ -336,6 +359,10 @@ public interface DocumentMapLocalService
 
 	/**
 	 * Updates the document map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param documentMap the document map
 	 * @return the document map that was updated

@@ -14,6 +14,7 @@
 
 package ir.sain.cmsimporter.service;
 
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
@@ -33,12 +34,11 @@ import com.liferay.portal.kernel.util.OrderByComparator;
 
 import ir.sain.cmsimporter.model.JournalMap;
 
+import java.io.File;
 import java.io.Serializable;
 
-import java.util.Date;
+import java.util.*;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 
 import org.osgi.annotation.versioning.ProviderType;
 
@@ -63,11 +63,15 @@ public interface JournalMapLocalService
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this interface directly. Always use {@link JournalMapLocalServiceUtil} to access the journal map local service. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.JournalMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface.
+	 * Never modify this interface directly. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.JournalMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the journal map local service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link JournalMapLocalServiceUtil} if injection and service tracking are not available.
 	 */
 
 	/**
 	 * Adds the journal map to the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was added
@@ -77,13 +81,32 @@ public interface JournalMapLocalService
 
 	public JournalMap addJournalMap(
 		String srcGroupId, String srcJournalId, String type, long desGroupId,
+		String rootFolderName, String folderName,
+		java.util.Map<java.util.Locale, String> titleMap,
+		java.util.Map<java.util.Locale, String> descriptionMap,
+		String journalContent, String structureKey, long structureId,
+		String templateKey, java.util.Date createDate,
+		java.util.Date modifiedDate, java.util.Date displayDate,
+		LayoutPageTemplateEntry layoutPageTemplateEntry, boolean indexable,
+		boolean smallImage, String smallImageURL, File smallImageFile,
+		ServiceContext journalFolderServiceContext,
+		ServiceContext journalArticleServiceContext,
+		ServiceContext assetDisplayServiceContext);
+
+	@Deprecated
+	public JournalMap addJournalMap(
+		String srcGroupId, String srcJournalId, String type, long desGroupId,
 		String srcNameDocumentMap, String titleDocumentMap,
-		Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
+		java.util.Map<java.util.Locale, String> titleMap,
+		java.util.Map<java.util.Locale, String> descriptionMap,
 		String journalContent, String structureKey, String templateKey,
-		long structureId, Date createDate, Date modifiedDate, Date displayDate,
+		long structureId, java.util.Date createDate,
+		java.util.Date modifiedDate, java.util.Date displayDate,
 		String rootFolderName, ServiceContext serviceContext,
 		ServiceContext pageTemplateServiceContext,
 		ServiceContext assetDisplayServiceContext);
+
+	public boolean alreadyConverted(String srcJournalId);
 
 	/**
 	 * Creates a new journal map with the primary key. Does not add the journal map to the database.
@@ -103,6 +126,10 @@ public interface JournalMapLocalService
 	/**
 	 * Deletes the journal map from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was removed
 	 */
@@ -111,6 +138,10 @@ public interface JournalMapLocalService
 
 	/**
 	 * Deletes the journal map with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param journalMapId the primary key of the journal map
 	 * @return the journal map that was removed
@@ -260,6 +291,10 @@ public interface JournalMapLocalService
 
 	/**
 	 * Updates the journal map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was updated

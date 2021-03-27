@@ -9,4 +9,8 @@ public interface Finder {
     public default List<HashMap> executeQuery(String sql) throws SQLException, ClassNotFoundException {
         throw new UnsupportedOperationException();
     }
+
+    public default void closeConnection() throws SQLException, ClassNotFoundException {
+        throw new UnsupportedOperationException();
+    }
 }

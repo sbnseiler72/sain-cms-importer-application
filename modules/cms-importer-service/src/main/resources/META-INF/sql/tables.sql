@@ -1,11 +1,11 @@
 create table CI_CategoryMap (
 	categoryMapId LONG not null primary key,
 	srcGroupId VARCHAR(75) null,
+	srcCategoryId LONG,
+	desVocabularyId LONG,
 	desGroupId LONG,
-	srcTpID LONG,
 	desCategoryId LONG,
 	title VARCHAR(500) null,
-	vocabulary VARCHAR(75) null,
 	status INTEGER
 );
 

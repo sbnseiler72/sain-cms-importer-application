@@ -54,13 +54,9 @@ public class SourceOrganizationServiceRegistryImpl
 
 	@Activate
 	protected void activate(BundleContext bundleContext) {
-		System.out.println("Activeeeeeee666eeee");
 		_serviceTrackerMap = ServiceTrackerMapFactory.openSingleValueMap(
 			bundleContext, SourceOrganizationService.class,
 			"cms.importer.source.organization.key");
-		for (String key : _serviceTrackerMap.keySet()) {
-			System.out.println("key SourceOrganizationServiceRegistryImpl = " + key);
-		}
 	}
 
 	@Deactivate

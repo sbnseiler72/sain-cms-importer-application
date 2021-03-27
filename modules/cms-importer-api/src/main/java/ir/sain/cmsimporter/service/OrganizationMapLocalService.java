@@ -63,7 +63,7 @@ public interface OrganizationMapLocalService
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this interface directly. Always use {@link OrganizationMapLocalServiceUtil} to access the organization map local service. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.OrganizationMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface.
+	 * Never modify this interface directly. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.OrganizationMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the organization map local service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link OrganizationMapLocalServiceUtil} if injection and service tracking are not available.
 	 */
 	public OrganizationMap addOrganizationMap(
 			long companyId, String srcOrganizationId, String srcGroupId,
@@ -74,6 +74,10 @@ public interface OrganizationMapLocalService
 
 	/**
 	 * Adds the organization map to the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param organizationMap the organization map
 	 * @return the organization map that was added
@@ -99,6 +103,10 @@ public interface OrganizationMapLocalService
 	/**
 	 * Deletes the organization map with the primary key from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param organizationMapId the primary key of the organization map
 	 * @return the organization map that was removed
 	 * @throws PortalException if a organization map with the primary key could not be found
@@ -113,6 +121,10 @@ public interface OrganizationMapLocalService
 
 	/**
 	 * Deletes the organization map from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param organizationMap the organization map
 	 * @return the organization map that was removed
@@ -281,6 +293,10 @@ public interface OrganizationMapLocalService
 
 	/**
 	 * Updates the organization map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param organizationMap the organization map
 	 * @return the organization map that was updated

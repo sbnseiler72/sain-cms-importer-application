@@ -14,10 +14,16 @@ public class FinderImpl implements Finder {
 
     @Override
     public List executeQuery(String sql) throws SQLException, ClassNotFoundException {
+        try {
+            return _databaseConnector.executeQuery(sql);
+        } catch (Exception e) {
+            throw new SQLException(e);
+        }
+    }
 
-        System.out.println("sql = " + sql);
-
-        return _databaseConnector.executeQuery(sql);
+    @Override
+    public void closeConnection() throws SQLException, ClassNotFoundException {
+        throw new UnsupportedOperationException();
     }
 
     protected static final String ORDER_BY_ASC = " ASC";

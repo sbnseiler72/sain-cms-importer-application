@@ -78,6 +78,10 @@ public abstract class JournalMapLocalServiceBaseImpl
 	/**
 	 * Adds the journal map to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was added
 	 */
@@ -104,6 +108,10 @@ public abstract class JournalMapLocalServiceBaseImpl
 	/**
 	 * Deletes the journal map with the primary key from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param journalMapId the primary key of the journal map
 	 * @return the journal map that was removed
 	 * @throws PortalException if a journal map with the primary key could not be found
@@ -118,6 +126,10 @@ public abstract class JournalMapLocalServiceBaseImpl
 
 	/**
 	 * Deletes the journal map from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was removed
@@ -336,6 +348,10 @@ public abstract class JournalMapLocalServiceBaseImpl
 
 	/**
 	 * Updates the journal map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was updated

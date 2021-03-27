@@ -70,9 +70,9 @@ public class CategoryMapModelImpl
 
 	public static final Object[][] TABLE_COLUMNS = {
 		{"categoryMapId", Types.BIGINT}, {"srcGroupId", Types.VARCHAR},
-		{"desGroupId", Types.BIGINT}, {"srcTpID", Types.BIGINT},
-		{"desCategoryId", Types.BIGINT}, {"title", Types.VARCHAR},
-		{"vocabulary", Types.VARCHAR}, {"status", Types.INTEGER}
+		{"srcCategoryId", Types.BIGINT}, {"desVocabularyId", Types.BIGINT},
+		{"desGroupId", Types.BIGINT}, {"desCategoryId", Types.BIGINT},
+		{"title", Types.VARCHAR}, {"status", Types.INTEGER}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -81,24 +81,24 @@ public class CategoryMapModelImpl
 	static {
 		TABLE_COLUMNS_MAP.put("categoryMapId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("srcGroupId", Types.VARCHAR);
+		TABLE_COLUMNS_MAP.put("srcCategoryId", Types.BIGINT);
+		TABLE_COLUMNS_MAP.put("desVocabularyId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("desGroupId", Types.BIGINT);
-		TABLE_COLUMNS_MAP.put("srcTpID", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("desCategoryId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("title", Types.VARCHAR);
-		TABLE_COLUMNS_MAP.put("vocabulary", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("status", Types.INTEGER);
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table CI_CategoryMap (categoryMapId LONG not null primary key,srcGroupId VARCHAR(75) null,desGroupId LONG,srcTpID LONG,desCategoryId LONG,title VARCHAR(500) null,vocabulary VARCHAR(75) null,status INTEGER)";
+		"create table CI_CategoryMap (categoryMapId LONG not null primary key,srcGroupId VARCHAR(75) null,srcCategoryId LONG,desVocabularyId LONG,desGroupId LONG,desCategoryId LONG,title VARCHAR(500) null,status INTEGER)";
 
 	public static final String TABLE_SQL_DROP = "drop table CI_CategoryMap";
 
 	public static final String ORDER_BY_JPQL =
-		" ORDER BY categoryMap.srcTpID ASC";
+		" ORDER BY categoryMap.srcCategoryId ASC";
 
 	public static final String ORDER_BY_SQL =
-		" ORDER BY CI_CategoryMap.srcTpID ASC";
+		" ORDER BY CI_CategoryMap.srcCategoryId ASC";
 
 	public static final String DATA_SOURCE = "liferayDataSource";
 
@@ -106,13 +106,11 @@ public class CategoryMapModelImpl
 
 	public static final String TX_MANAGER = "liferayTransactionManager";
 
-	public static final long SRCGROUPID_COLUMN_BITMASK = 1L;
-
-	public static final long SRCTPID_COLUMN_BITMASK = 2L;
-
-	public static final long TITLE_COLUMN_BITMASK = 4L;
-
-	public static final long VOCABULARY_COLUMN_BITMASK = 8L;
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
+	public static final long SRCCATEGORYID_COLUMN_BITMASK = 1L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
@@ -133,7 +131,9 @@ public class CategoryMapModelImpl
 	 *
 	 * @param soapModel the soap model instance to convert
 	 * @return the normal model instance
+	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
 	 */
+	@Deprecated
 	public static CategoryMap toModel(CategoryMapSoap soapModel) {
 		if (soapModel == null) {
 			return null;
@@ -143,11 +143,11 @@ public class CategoryMapModelImpl
 
 		model.setCategoryMapId(soapModel.getCategoryMapId());
 		model.setSrcGroupId(soapModel.getSrcGroupId());
+		model.setSrcCategoryId(soapModel.getSrcCategoryId());
+		model.setDesVocabularyId(soapModel.getDesVocabularyId());
 		model.setDesGroupId(soapModel.getDesGroupId());
-		model.setSrcTpID(soapModel.getSrcTpID());
 		model.setDesCategoryId(soapModel.getDesCategoryId());
 		model.setTitle(soapModel.getTitle());
-		model.setVocabulary(soapModel.getVocabulary());
 		model.setStatus(soapModel.getStatus());
 
 		return model;
@@ -158,7 +158,9 @@ public class CategoryMapModelImpl
 	 *
 	 * @param soapModels the soap model instances to convert
 	 * @return the normal model instances
+	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
 	 */
+	@Deprecated
 	public static List<CategoryMap> toModels(CategoryMapSoap[] soapModels) {
 		if (soapModels == null) {
 			return null;
@@ -307,13 +309,20 @@ public class CategoryMapModelImpl
 		attributeSetterBiConsumers.put(
 			"srcGroupId",
 			(BiConsumer<CategoryMap, String>)CategoryMap::setSrcGroupId);
+		attributeGetterFunctions.put(
+			"srcCategoryId", CategoryMap::getSrcCategoryId);
+		attributeSetterBiConsumers.put(
+			"srcCategoryId",
+			(BiConsumer<CategoryMap, Long>)CategoryMap::setSrcCategoryId);
+		attributeGetterFunctions.put(
+			"desVocabularyId", CategoryMap::getDesVocabularyId);
+		attributeSetterBiConsumers.put(
+			"desVocabularyId",
+			(BiConsumer<CategoryMap, Long>)CategoryMap::setDesVocabularyId);
 		attributeGetterFunctions.put("desGroupId", CategoryMap::getDesGroupId);
 		attributeSetterBiConsumers.put(
 			"desGroupId",
 			(BiConsumer<CategoryMap, Long>)CategoryMap::setDesGroupId);
-		attributeGetterFunctions.put("srcTpID", CategoryMap::getSrcTpID);
-		attributeSetterBiConsumers.put(
-			"srcTpID", (BiConsumer<CategoryMap, Long>)CategoryMap::setSrcTpID);
 		attributeGetterFunctions.put(
 			"desCategoryId", CategoryMap::getDesCategoryId);
 		attributeSetterBiConsumers.put(
@@ -322,10 +331,6 @@ public class CategoryMapModelImpl
 		attributeGetterFunctions.put("title", CategoryMap::getTitle);
 		attributeSetterBiConsumers.put(
 			"title", (BiConsumer<CategoryMap, String>)CategoryMap::setTitle);
-		attributeGetterFunctions.put("vocabulary", CategoryMap::getVocabulary);
-		attributeSetterBiConsumers.put(
-			"vocabulary",
-			(BiConsumer<CategoryMap, String>)CategoryMap::setVocabulary);
 		attributeGetterFunctions.put("status", CategoryMap::getStatus);
 		attributeSetterBiConsumers.put(
 			"status", (BiConsumer<CategoryMap, Integer>)CategoryMap::setStatus);
@@ -344,6 +349,10 @@ public class CategoryMapModelImpl
 
 	@Override
 	public void setCategoryMapId(long categoryMapId) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_categoryMapId = categoryMapId;
 	}
 
@@ -360,17 +369,51 @@ public class CategoryMapModelImpl
 
 	@Override
 	public void setSrcGroupId(String srcGroupId) {
-		_columnBitmask |= SRCGROUPID_COLUMN_BITMASK;
-
-		if (_originalSrcGroupId == null) {
-			_originalSrcGroupId = _srcGroupId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcGroupId = srcGroupId;
 	}
 
-	public String getOriginalSrcGroupId() {
-		return GetterUtil.getString(_originalSrcGroupId);
+	@JSON
+	@Override
+	public long getSrcCategoryId() {
+		return _srcCategoryId;
+	}
+
+	@Override
+	public void setSrcCategoryId(long srcCategoryId) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_srcCategoryId = srcCategoryId;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public long getOriginalSrcCategoryId() {
+		return GetterUtil.getLong(
+			this.<Long>getColumnOriginalValue("srcCategoryId"));
+	}
+
+	@JSON
+	@Override
+	public long getDesVocabularyId() {
+		return _desVocabularyId;
+	}
+
+	@Override
+	public void setDesVocabularyId(long desVocabularyId) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_desVocabularyId = desVocabularyId;
 	}
 
 	@JSON
@@ -381,30 +424,11 @@ public class CategoryMapModelImpl
 
 	@Override
 	public void setDesGroupId(long desGroupId) {
-		_desGroupId = desGroupId;
-	}
-
-	@JSON
-	@Override
-	public long getSrcTpID() {
-		return _srcTpID;
-	}
-
-	@Override
-	public void setSrcTpID(long srcTpID) {
-		_columnBitmask = -1L;
-
-		if (!_setOriginalSrcTpID) {
-			_setOriginalSrcTpID = true;
-
-			_originalSrcTpID = _srcTpID;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
-		_srcTpID = srcTpID;
-	}
-
-	public long getOriginalSrcTpID() {
-		return _originalSrcTpID;
+		_desGroupId = desGroupId;
 	}
 
 	@JSON
@@ -415,6 +439,10 @@ public class CategoryMapModelImpl
 
 	@Override
 	public void setDesCategoryId(long desCategoryId) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_desCategoryId = desCategoryId;
 	}
 
@@ -431,43 +459,11 @@ public class CategoryMapModelImpl
 
 	@Override
 	public void setTitle(String title) {
-		_columnBitmask |= TITLE_COLUMN_BITMASK;
-
-		if (_originalTitle == null) {
-			_originalTitle = _title;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_title = title;
-	}
-
-	public String getOriginalTitle() {
-		return GetterUtil.getString(_originalTitle);
-	}
-
-	@JSON
-	@Override
-	public String getVocabulary() {
-		if (_vocabulary == null) {
-			return "";
-		}
-		else {
-			return _vocabulary;
-		}
-	}
-
-	@Override
-	public void setVocabulary(String vocabulary) {
-		_columnBitmask |= VOCABULARY_COLUMN_BITMASK;
-
-		if (_originalVocabulary == null) {
-			_originalVocabulary = _vocabulary;
-		}
-
-		_vocabulary = vocabulary;
-	}
-
-	public String getOriginalVocabulary() {
-		return GetterUtil.getString(_originalVocabulary);
 	}
 
 	@JSON
@@ -478,10 +474,32 @@ public class CategoryMapModelImpl
 
 	@Override
 	public void setStatus(int status) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_status = status;
 	}
 
 	public long getColumnBitmask() {
+		if (_columnBitmask > 0) {
+			return _columnBitmask;
+		}
+
+		if ((_columnOriginalValues == null) ||
+			(_columnOriginalValues == Collections.EMPTY_MAP)) {
+
+			return 0;
+		}
+
+		for (Map.Entry<String, Object> entry :
+				_columnOriginalValues.entrySet()) {
+
+			if (entry.getValue() != getColumnValue(entry.getKey())) {
+				_columnBitmask |= _columnBitmasks.get(entry.getKey());
+			}
+		}
+
 		return _columnBitmask;
 	}
 
@@ -519,11 +537,11 @@ public class CategoryMapModelImpl
 
 		categoryMapImpl.setCategoryMapId(getCategoryMapId());
 		categoryMapImpl.setSrcGroupId(getSrcGroupId());
+		categoryMapImpl.setSrcCategoryId(getSrcCategoryId());
+		categoryMapImpl.setDesVocabularyId(getDesVocabularyId());
 		categoryMapImpl.setDesGroupId(getDesGroupId());
-		categoryMapImpl.setSrcTpID(getSrcTpID());
 		categoryMapImpl.setDesCategoryId(getDesCategoryId());
 		categoryMapImpl.setTitle(getTitle());
-		categoryMapImpl.setVocabulary(getVocabulary());
 		categoryMapImpl.setStatus(getStatus());
 
 		categoryMapImpl.resetOriginalValues();
@@ -535,10 +553,10 @@ public class CategoryMapModelImpl
 	public int compareTo(CategoryMap categoryMap) {
 		int value = 0;
 
-		if (getSrcTpID() < categoryMap.getSrcTpID()) {
+		if (getSrcCategoryId() < categoryMap.getSrcCategoryId()) {
 			value = -1;
 		}
-		else if (getSrcTpID() > categoryMap.getSrcTpID()) {
+		else if (getSrcCategoryId() > categoryMap.getSrcCategoryId()) {
 			value = 1;
 		}
 		else {
@@ -599,21 +617,9 @@ public class CategoryMapModelImpl
 
 	@Override
 	public void resetOriginalValues() {
-		CategoryMapModelImpl categoryMapModelImpl = this;
+		_columnOriginalValues = Collections.emptyMap();
 
-		categoryMapModelImpl._originalSrcGroupId =
-			categoryMapModelImpl._srcGroupId;
-
-		categoryMapModelImpl._originalSrcTpID = categoryMapModelImpl._srcTpID;
-
-		categoryMapModelImpl._setOriginalSrcTpID = false;
-
-		categoryMapModelImpl._originalTitle = categoryMapModelImpl._title;
-
-		categoryMapModelImpl._originalVocabulary =
-			categoryMapModelImpl._vocabulary;
-
-		categoryMapModelImpl._columnBitmask = 0;
+		_columnBitmask = 0;
 	}
 
 	@Override
@@ -631,9 +637,11 @@ public class CategoryMapModelImpl
 			categoryMapCacheModel.srcGroupId = null;
 		}
 
-		categoryMapCacheModel.desGroupId = getDesGroupId();
+		categoryMapCacheModel.srcCategoryId = getSrcCategoryId();
 
-		categoryMapCacheModel.srcTpID = getSrcTpID();
+		categoryMapCacheModel.desVocabularyId = getDesVocabularyId();
+
+		categoryMapCacheModel.desGroupId = getDesGroupId();
 
 		categoryMapCacheModel.desCategoryId = getDesCategoryId();
 
@@ -643,14 +651,6 @@ public class CategoryMapModelImpl
 
 		if ((title != null) && (title.length() == 0)) {
 			categoryMapCacheModel.title = null;
-		}
-
-		categoryMapCacheModel.vocabulary = getVocabulary();
-
-		String vocabulary = categoryMapCacheModel.vocabulary;
-
-		if ((vocabulary != null) && (vocabulary.length() == 0)) {
-			categoryMapCacheModel.vocabulary = null;
 		}
 
 		categoryMapCacheModel.status = getStatus();
@@ -664,7 +664,7 @@ public class CategoryMapModelImpl
 			getAttributeGetterFunctions();
 
 		StringBundler sb = new StringBundler(
-			4 * attributeGetterFunctions.size() + 2);
+			(4 * attributeGetterFunctions.size()) + 2);
 
 		sb.append("{");
 
@@ -696,7 +696,7 @@ public class CategoryMapModelImpl
 			getAttributeGetterFunctions();
 
 		StringBundler sb = new StringBundler(
-			5 * attributeGetterFunctions.size() + 4);
+			(5 * attributeGetterFunctions.size()) + 4);
 
 		sb.append("<model><model-name>");
 		sb.append(getModelClassName());
@@ -730,17 +730,80 @@ public class CategoryMapModelImpl
 
 	private long _categoryMapId;
 	private String _srcGroupId;
-	private String _originalSrcGroupId;
+	private long _srcCategoryId;
+	private long _desVocabularyId;
 	private long _desGroupId;
-	private long _srcTpID;
-	private long _originalSrcTpID;
-	private boolean _setOriginalSrcTpID;
 	private long _desCategoryId;
 	private String _title;
-	private String _originalTitle;
-	private String _vocabulary;
-	private String _originalVocabulary;
 	private int _status;
+
+	public <T> T getColumnValue(String columnName) {
+		Function<CategoryMap, Object> function = _attributeGetterFunctions.get(
+			columnName);
+
+		if (function == null) {
+			throw new IllegalArgumentException(
+				"No attribute getter function found for " + columnName);
+		}
+
+		return (T)function.apply((CategoryMap)this);
+	}
+
+	public <T> T getColumnOriginalValue(String columnName) {
+		if (_columnOriginalValues == null) {
+			return null;
+		}
+
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		return (T)_columnOriginalValues.get(columnName);
+	}
+
+	private void _setColumnOriginalValues() {
+		_columnOriginalValues = new HashMap<String, Object>();
+
+		_columnOriginalValues.put("categoryMapId", _categoryMapId);
+		_columnOriginalValues.put("srcGroupId", _srcGroupId);
+		_columnOriginalValues.put("srcCategoryId", _srcCategoryId);
+		_columnOriginalValues.put("desVocabularyId", _desVocabularyId);
+		_columnOriginalValues.put("desGroupId", _desGroupId);
+		_columnOriginalValues.put("desCategoryId", _desCategoryId);
+		_columnOriginalValues.put("title", _title);
+		_columnOriginalValues.put("status", _status);
+	}
+
+	private transient Map<String, Object> _columnOriginalValues;
+
+	public static long getColumnBitmask(String columnName) {
+		return _columnBitmasks.get(columnName);
+	}
+
+	private static final Map<String, Long> _columnBitmasks;
+
+	static {
+		Map<String, Long> columnBitmasks = new HashMap<>();
+
+		columnBitmasks.put("categoryMapId", 1L);
+
+		columnBitmasks.put("srcGroupId", 2L);
+
+		columnBitmasks.put("srcCategoryId", 4L);
+
+		columnBitmasks.put("desVocabularyId", 8L);
+
+		columnBitmasks.put("desGroupId", 16L);
+
+		columnBitmasks.put("desCategoryId", 32L);
+
+		columnBitmasks.put("title", 64L);
+
+		columnBitmasks.put("status", 128L);
+
+		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
+	}
+
 	private long _columnBitmask;
 	private CategoryMap _escapedModel;
 

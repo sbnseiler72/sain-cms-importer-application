@@ -13,13 +13,13 @@ import java.util.List;
 public interface DatabaseConnector {
 
 	public default List<HashMap> executeQuery(String SQL)
-		throws ClassNotFoundException, SQLException {
+			throws Exception {
 
 		throw new UnsupportedOperationException();
 	}
 
 	public default Connection getConnection()
-		throws ClassNotFoundException, SQLException {
+			throws Exception {
 
 		throw new UnsupportedOperationException();
 	}

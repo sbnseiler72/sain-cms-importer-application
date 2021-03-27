@@ -67,16 +67,16 @@ public class CategoryMapCacheModel
 		sb.append(categoryMapId);
 		sb.append(", srcGroupId=");
 		sb.append(srcGroupId);
+		sb.append(", srcCategoryId=");
+		sb.append(srcCategoryId);
+		sb.append(", desVocabularyId=");
+		sb.append(desVocabularyId);
 		sb.append(", desGroupId=");
 		sb.append(desGroupId);
-		sb.append(", srcTpID=");
-		sb.append(srcTpID);
 		sb.append(", desCategoryId=");
 		sb.append(desCategoryId);
 		sb.append(", title=");
 		sb.append(title);
-		sb.append(", vocabulary=");
-		sb.append(vocabulary);
 		sb.append(", status=");
 		sb.append(status);
 		sb.append("}");
@@ -97,8 +97,9 @@ public class CategoryMapCacheModel
 			categoryMapImpl.setSrcGroupId(srcGroupId);
 		}
 
+		categoryMapImpl.setSrcCategoryId(srcCategoryId);
+		categoryMapImpl.setDesVocabularyId(desVocabularyId);
 		categoryMapImpl.setDesGroupId(desGroupId);
-		categoryMapImpl.setSrcTpID(srcTpID);
 		categoryMapImpl.setDesCategoryId(desCategoryId);
 
 		if (title == null) {
@@ -106,13 +107,6 @@ public class CategoryMapCacheModel
 		}
 		else {
 			categoryMapImpl.setTitle(title);
-		}
-
-		if (vocabulary == null) {
-			categoryMapImpl.setVocabulary("");
-		}
-		else {
-			categoryMapImpl.setVocabulary(vocabulary);
 		}
 
 		categoryMapImpl.setStatus(status);
@@ -127,13 +121,14 @@ public class CategoryMapCacheModel
 		categoryMapId = objectInput.readLong();
 		srcGroupId = objectInput.readUTF();
 
-		desGroupId = objectInput.readLong();
+		srcCategoryId = objectInput.readLong();
 
-		srcTpID = objectInput.readLong();
+		desVocabularyId = objectInput.readLong();
+
+		desGroupId = objectInput.readLong();
 
 		desCategoryId = objectInput.readLong();
 		title = objectInput.readUTF();
-		vocabulary = objectInput.readUTF();
 
 		status = objectInput.readInt();
 	}
@@ -149,9 +144,11 @@ public class CategoryMapCacheModel
 			objectOutput.writeUTF(srcGroupId);
 		}
 
-		objectOutput.writeLong(desGroupId);
+		objectOutput.writeLong(srcCategoryId);
 
-		objectOutput.writeLong(srcTpID);
+		objectOutput.writeLong(desVocabularyId);
+
+		objectOutput.writeLong(desGroupId);
 
 		objectOutput.writeLong(desCategoryId);
 
@@ -162,23 +159,16 @@ public class CategoryMapCacheModel
 			objectOutput.writeUTF(title);
 		}
 
-		if (vocabulary == null) {
-			objectOutput.writeUTF("");
-		}
-		else {
-			objectOutput.writeUTF(vocabulary);
-		}
-
 		objectOutput.writeInt(status);
 	}
 
 	public long categoryMapId;
 	public String srcGroupId;
+	public long srcCategoryId;
+	public long desVocabularyId;
 	public long desGroupId;
-	public long srcTpID;
 	public long desCategoryId;
 	public String title;
-	public String vocabulary;
 	public int status;
 
 }

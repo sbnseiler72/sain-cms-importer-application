@@ -61,11 +61,15 @@ public interface ConvertSettingLocalService
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this interface directly. Always use {@link ConvertSettingLocalServiceUtil} to access the convert setting local service. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.ConvertSettingLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface.
+	 * Never modify this interface directly. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.ConvertSettingLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the convert setting local service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link ConvertSettingLocalServiceUtil} if injection and service tracking are not available.
 	 */
 
 	/**
 	 * Adds the convert setting to the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was added
@@ -96,6 +100,10 @@ public interface ConvertSettingLocalService
 	/**
 	 * Deletes the convert setting from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was removed
 	 */
@@ -104,6 +112,10 @@ public interface ConvertSettingLocalService
 
 	/**
 	 * Deletes the convert setting with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param convertSettingId the primary key of the convert setting
 	 * @return the convert setting that was removed
@@ -254,6 +266,10 @@ public interface ConvertSettingLocalService
 
 	/**
 	 * Updates the convert setting in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was updated

@@ -78,6 +78,10 @@ public abstract class CategoryMapLocalServiceBaseImpl
 	/**
 	 * Adds the category map to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param categoryMap the category map
 	 * @return the category map that was added
 	 */
@@ -104,6 +108,10 @@ public abstract class CategoryMapLocalServiceBaseImpl
 	/**
 	 * Deletes the category map with the primary key from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param categoryMapId the primary key of the category map
 	 * @return the category map that was removed
 	 * @throws PortalException if a category map with the primary key could not be found
@@ -118,6 +126,10 @@ public abstract class CategoryMapLocalServiceBaseImpl
 
 	/**
 	 * Deletes the category map from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param categoryMap the category map
 	 * @return the category map that was removed
@@ -338,6 +350,10 @@ public abstract class CategoryMapLocalServiceBaseImpl
 
 	/**
 	 * Updates the category map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect CategoryMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param categoryMap the category map
 	 * @return the category map that was updated

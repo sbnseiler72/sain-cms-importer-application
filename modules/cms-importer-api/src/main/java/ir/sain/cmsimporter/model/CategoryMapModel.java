@@ -83,6 +83,34 @@ public interface CategoryMapModel extends BaseModel<CategoryMap> {
 	public void setSrcGroupId(String srcGroupId);
 
 	/**
+	 * Returns the src category ID of this category map.
+	 *
+	 * @return the src category ID of this category map
+	 */
+	public long getSrcCategoryId();
+
+	/**
+	 * Sets the src category ID of this category map.
+	 *
+	 * @param srcCategoryId the src category ID of this category map
+	 */
+	public void setSrcCategoryId(long srcCategoryId);
+
+	/**
+	 * Returns the des vocabulary ID of this category map.
+	 *
+	 * @return the des vocabulary ID of this category map
+	 */
+	public long getDesVocabularyId();
+
+	/**
+	 * Sets the des vocabulary ID of this category map.
+	 *
+	 * @param desVocabularyId the des vocabulary ID of this category map
+	 */
+	public void setDesVocabularyId(long desVocabularyId);
+
+	/**
 	 * Returns the des group ID of this category map.
 	 *
 	 * @return the des group ID of this category map
@@ -95,20 +123,6 @@ public interface CategoryMapModel extends BaseModel<CategoryMap> {
 	 * @param desGroupId the des group ID of this category map
 	 */
 	public void setDesGroupId(long desGroupId);
-
-	/**
-	 * Returns the src tp ID of this category map.
-	 *
-	 * @return the src tp ID of this category map
-	 */
-	public long getSrcTpID();
-
-	/**
-	 * Sets the src tp ID of this category map.
-	 *
-	 * @param srcTpID the src tp ID of this category map
-	 */
-	public void setSrcTpID(long srcTpID);
 
 	/**
 	 * Returns the des category ID of this category map.
@@ -138,21 +152,6 @@ public interface CategoryMapModel extends BaseModel<CategoryMap> {
 	 * @param title the title of this category map
 	 */
 	public void setTitle(String title);
-
-	/**
-	 * Returns the vocabulary of this category map.
-	 *
-	 * @return the vocabulary of this category map
-	 */
-	@AutoEscape
-	public String getVocabulary();
-
-	/**
-	 * Sets the vocabulary of this category map.
-	 *
-	 * @param vocabulary the vocabulary of this category map
-	 */
-	public void setVocabulary(String vocabulary);
 
 	/**
 	 * Returns the status of this category map.

@@ -16,6 +16,7 @@ package ir.sain.cmsimporter.service.persistence.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.configuration.Configuration;
+import com.liferay.portal.kernel.dao.orm.ArgumentsResolver;
 import com.liferay.portal.kernel.dao.orm.EntityCache;
 import com.liferay.portal.kernel.dao.orm.FinderCache;
 import com.liferay.portal.kernel.dao.orm.FinderPath;
@@ -26,10 +27,12 @@ import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.dao.orm.SessionFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.persistence.impl.BasePersistenceImpl;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -49,13 +52,17 @@ import java.lang.reflect.InvocationHandler;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.sql.DataSource;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -3985,8 +3992,6 @@ public class OrganizationMapPersistenceImpl
 		entityCache.putResult(
 			OrganizationMapImpl.class, organizationMap.getPrimaryKey(),
 			organizationMap);
-
-		organizationMap.resetOriginalValues();
 	}
 
 	/**
@@ -4002,9 +4007,6 @@ public class OrganizationMapPersistenceImpl
 					organizationMap.getPrimaryKey()) == null) {
 
 				cacheResult(organizationMap);
-			}
-			else {
-				organizationMap.resetOriginalValues();
 			}
 		}
 	}
@@ -4034,21 +4036,14 @@ public class OrganizationMapPersistenceImpl
 	 */
 	@Override
 	public void clearCache(OrganizationMap organizationMap) {
-		entityCache.removeResult(
-			OrganizationMapImpl.class, organizationMap.getPrimaryKey());
-
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
+		entityCache.removeResult(OrganizationMapImpl.class, organizationMap);
 	}
 
 	@Override
 	public void clearCache(List<OrganizationMap> organizationMaps) {
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
-
 		for (OrganizationMap organizationMap : organizationMaps) {
 			entityCache.removeResult(
-				OrganizationMapImpl.class, organizationMap.getPrimaryKey());
+				OrganizationMapImpl.class, organizationMap);
 		}
 	}
 
@@ -4231,10 +4226,8 @@ public class OrganizationMapPersistenceImpl
 		try {
 			session = openSession();
 
-			if (organizationMap.isNew()) {
+			if (isNew) {
 				session.save(organizationMap);
-
-				organizationMap.setNew(false);
 			}
 			else {
 				organizationMap = (OrganizationMap)session.merge(
@@ -4248,228 +4241,12 @@ public class OrganizationMapPersistenceImpl
 			closeSession(session);
 		}
 
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
+		entityCache.putResult(
+			OrganizationMapImpl.class, organizationMapModelImpl, false, true);
 
 		if (isNew) {
-			Object[] args = new Object[] {organizationMapModelImpl.getUuid()};
-
-			finderCache.removeResult(_finderPathCountByUuid, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByUuid, args);
-
-			args = new Object[] {
-				organizationMapModelImpl.getUuid(),
-				organizationMapModelImpl.getCompanyId()
-			};
-
-			finderCache.removeResult(_finderPathCountByUuid_C, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByUuid_C, args);
-
-			args = new Object[] {
-				organizationMapModelImpl.getCompanyId(),
-				organizationMapModelImpl.getSrcOrganizationId()
-			};
-
-			finderCache.removeResult(_finderPathCountByC_SO, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByC_SO, args);
-
-			args = new Object[] {
-				organizationMapModelImpl.getCompanyId(),
-				organizationMapModelImpl.getSrcGroupId()
-			};
-
-			finderCache.removeResult(_finderPathCountByC_SG, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByC_SG, args);
-
-			args = new Object[] {
-				organizationMapModelImpl.getCompanyId(),
-				organizationMapModelImpl.getDesOrganizationId()
-			};
-
-			finderCache.removeResult(_finderPathCountByC_DO, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByC_DO, args);
-
-			args = new Object[] {
-				organizationMapModelImpl.getCompanyId(),
-				organizationMapModelImpl.getDesGroupId()
-			};
-
-			finderCache.removeResult(_finderPathCountByC_DG, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByC_DG, args);
-
-			args = new Object[] {organizationMapModelImpl.getCompanyId()};
-
-			finderCache.removeResult(_finderPathCountByCompanyId, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByCompanyId, args);
-
-			finderCache.removeResult(_finderPathCountAll, FINDER_ARGS_EMPTY);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindAll, FINDER_ARGS_EMPTY);
+			organizationMap.setNew(false);
 		}
-		else {
-			if ((organizationMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByUuid.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					organizationMapModelImpl.getOriginalUuid()
-				};
-
-				finderCache.removeResult(_finderPathCountByUuid, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid, args);
-
-				args = new Object[] {organizationMapModelImpl.getUuid()};
-
-				finderCache.removeResult(_finderPathCountByUuid, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid, args);
-			}
-
-			if ((organizationMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByUuid_C.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					organizationMapModelImpl.getOriginalUuid(),
-					organizationMapModelImpl.getOriginalCompanyId()
-				};
-
-				finderCache.removeResult(_finderPathCountByUuid_C, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid_C, args);
-
-				args = new Object[] {
-					organizationMapModelImpl.getUuid(),
-					organizationMapModelImpl.getCompanyId()
-				};
-
-				finderCache.removeResult(_finderPathCountByUuid_C, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid_C, args);
-			}
-
-			if ((organizationMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByC_SO.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					organizationMapModelImpl.getOriginalCompanyId(),
-					organizationMapModelImpl.getOriginalSrcOrganizationId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_SO, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_SO, args);
-
-				args = new Object[] {
-					organizationMapModelImpl.getCompanyId(),
-					organizationMapModelImpl.getSrcOrganizationId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_SO, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_SO, args);
-			}
-
-			if ((organizationMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByC_SG.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					organizationMapModelImpl.getOriginalCompanyId(),
-					organizationMapModelImpl.getOriginalSrcGroupId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_SG, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_SG, args);
-
-				args = new Object[] {
-					organizationMapModelImpl.getCompanyId(),
-					organizationMapModelImpl.getSrcGroupId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_SG, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_SG, args);
-			}
-
-			if ((organizationMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByC_DO.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					organizationMapModelImpl.getOriginalCompanyId(),
-					organizationMapModelImpl.getOriginalDesOrganizationId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_DO, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_DO, args);
-
-				args = new Object[] {
-					organizationMapModelImpl.getCompanyId(),
-					organizationMapModelImpl.getDesOrganizationId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_DO, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_DO, args);
-			}
-
-			if ((organizationMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByC_DG.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					organizationMapModelImpl.getOriginalCompanyId(),
-					organizationMapModelImpl.getOriginalDesGroupId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_DG, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_DG, args);
-
-				args = new Object[] {
-					organizationMapModelImpl.getCompanyId(),
-					organizationMapModelImpl.getDesGroupId()
-				};
-
-				finderCache.removeResult(_finderPathCountByC_DG, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByC_DG, args);
-			}
-
-			if ((organizationMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByCompanyId.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					organizationMapModelImpl.getOriginalCompanyId()
-				};
-
-				finderCache.removeResult(_finderPathCountByCompanyId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByCompanyId, args);
-
-				args = new Object[] {organizationMapModelImpl.getCompanyId()};
-
-				finderCache.removeResult(_finderPathCountByCompanyId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByCompanyId, args);
-			}
-		}
-
-		entityCache.putResult(
-			OrganizationMapImpl.class, organizationMap.getPrimaryKey(),
-			organizationMap, false);
 
 		organizationMap.resetOriginalValues();
 
@@ -4736,176 +4513,170 @@ public class OrganizationMapPersistenceImpl
 	 * Initializes the organization map persistence.
 	 */
 	@Activate
-	public void activate() {
-		_finderPathWithPaginationFindAll = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findAll", new String[0]);
+	public void activate(BundleContext bundleContext) {
+		_bundleContext = bundleContext;
 
-		_finderPathWithoutPaginationFindAll = new FinderPath(
-			OrganizationMapImpl.class,
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findAll",
-			new String[0]);
+		_argumentsResolverServiceRegistration = _bundleContext.registerService(
+			ArgumentsResolver.class,
+			new OrganizationMapModelArgumentsResolver(),
+			MapUtil.singletonDictionary(
+				"model.class.name", OrganizationMap.class.getName()));
 
-		_finderPathCountAll = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countAll",
-			new String[0]);
+		_finderPathWithPaginationFindAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findAll", new String[0],
+			new String[0], true);
 
-		_finderPathWithPaginationFindByUuid = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByUuid",
+		_finderPathWithoutPaginationFindAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findAll", new String[0],
+			new String[0], true);
+
+		_finderPathCountAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countAll",
+			new String[0], new String[0], false);
+
+		_finderPathWithPaginationFindByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByUuid",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"uuid_"}, true);
 
-		_finderPathWithoutPaginationFindByUuid = new FinderPath(
-			OrganizationMapImpl.class,
+		_finderPathWithoutPaginationFindByUuid = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByUuid",
-			new String[] {String.class.getName()},
-			OrganizationMapModelImpl.UUID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.COMPANYID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.MODIFIEDDATE_COLUMN_BITMASK);
+			new String[] {String.class.getName()}, new String[] {"uuid_"},
+			true);
 
-		_finderPathCountByUuid = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByUuid", new String[] {String.class.getName()});
+		_finderPathCountByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByUuid",
+			new String[] {String.class.getName()}, new String[] {"uuid_"},
+			false);
 
-		_finderPathWithPaginationFindByUuid_C = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByUuid_C",
+		_finderPathWithPaginationFindByUuid_C = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByUuid_C",
 			new String[] {
 				String.class.getName(), Long.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"uuid_", "companyId"}, true);
 
-		_finderPathWithoutPaginationFindByUuid_C = new FinderPath(
-			OrganizationMapImpl.class,
+		_finderPathWithoutPaginationFindByUuid_C = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByUuid_C",
 			new String[] {String.class.getName(), Long.class.getName()},
-			OrganizationMapModelImpl.UUID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.COMPANYID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.MODIFIEDDATE_COLUMN_BITMASK);
+			new String[] {"uuid_", "companyId"}, true);
 
-		_finderPathCountByUuid_C = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByUuid_C",
-			new String[] {String.class.getName(), Long.class.getName()});
+		_finderPathCountByUuid_C = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByUuid_C",
+			new String[] {String.class.getName(), Long.class.getName()},
+			new String[] {"uuid_", "companyId"}, false);
 
-		_finderPathWithPaginationFindByC_SO = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByC_SO",
+		_finderPathWithPaginationFindByC_SO = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_SO",
 			new String[] {
 				Long.class.getName(), String.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"companyId", "srcOrganizationId"}, true);
 
-		_finderPathWithoutPaginationFindByC_SO = new FinderPath(
-			OrganizationMapImpl.class,
+		_finderPathWithoutPaginationFindByC_SO = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_SO",
 			new String[] {Long.class.getName(), String.class.getName()},
-			OrganizationMapModelImpl.COMPANYID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.SRCORGANIZATIONID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.MODIFIEDDATE_COLUMN_BITMASK);
+			new String[] {"companyId", "srcOrganizationId"}, true);
 
-		_finderPathCountByC_SO = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByC_SO",
-			new String[] {Long.class.getName(), String.class.getName()});
+		_finderPathCountByC_SO = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByC_SO",
+			new String[] {Long.class.getName(), String.class.getName()},
+			new String[] {"companyId", "srcOrganizationId"}, false);
 
-		_finderPathWithPaginationFindByC_SG = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByC_SG",
+		_finderPathWithPaginationFindByC_SG = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_SG",
 			new String[] {
 				Long.class.getName(), String.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"companyId", "srcGroupId"}, true);
 
-		_finderPathWithoutPaginationFindByC_SG = new FinderPath(
-			OrganizationMapImpl.class,
+		_finderPathWithoutPaginationFindByC_SG = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_SG",
 			new String[] {Long.class.getName(), String.class.getName()},
-			OrganizationMapModelImpl.COMPANYID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.MODIFIEDDATE_COLUMN_BITMASK);
+			new String[] {"companyId", "srcGroupId"}, true);
 
-		_finderPathCountByC_SG = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByC_SG",
-			new String[] {Long.class.getName(), String.class.getName()});
+		_finderPathCountByC_SG = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByC_SG",
+			new String[] {Long.class.getName(), String.class.getName()},
+			new String[] {"companyId", "srcGroupId"}, false);
 
-		_finderPathWithPaginationFindByC_DO = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByC_DO",
+		_finderPathWithPaginationFindByC_DO = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_DO",
 			new String[] {
 				Long.class.getName(), Long.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"companyId", "desOrganizationId"}, true);
 
-		_finderPathWithoutPaginationFindByC_DO = new FinderPath(
-			OrganizationMapImpl.class,
+		_finderPathWithoutPaginationFindByC_DO = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_DO",
 			new String[] {Long.class.getName(), Long.class.getName()},
-			OrganizationMapModelImpl.COMPANYID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.DESORGANIZATIONID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.MODIFIEDDATE_COLUMN_BITMASK);
+			new String[] {"companyId", "desOrganizationId"}, true);
 
-		_finderPathCountByC_DO = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByC_DO",
-			new String[] {Long.class.getName(), Long.class.getName()});
+		_finderPathCountByC_DO = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByC_DO",
+			new String[] {Long.class.getName(), Long.class.getName()},
+			new String[] {"companyId", "desOrganizationId"}, false);
 
-		_finderPathWithPaginationFindByC_DG = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByC_DG",
+		_finderPathWithPaginationFindByC_DG = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_DG",
 			new String[] {
 				Long.class.getName(), Long.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"companyId", "desGroupId"}, true);
 
-		_finderPathWithoutPaginationFindByC_DG = new FinderPath(
-			OrganizationMapImpl.class,
+		_finderPathWithoutPaginationFindByC_DG = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_DG",
 			new String[] {Long.class.getName(), Long.class.getName()},
-			OrganizationMapModelImpl.COMPANYID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.DESGROUPID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.MODIFIEDDATE_COLUMN_BITMASK);
+			new String[] {"companyId", "desGroupId"}, true);
 
-		_finderPathCountByC_DG = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByC_DG",
-			new String[] {Long.class.getName(), Long.class.getName()});
+		_finderPathCountByC_DG = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByC_DG",
+			new String[] {Long.class.getName(), Long.class.getName()},
+			new String[] {"companyId", "desGroupId"}, false);
 
-		_finderPathWithPaginationFindByCompanyId = new FinderPath(
-			OrganizationMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByCompanyId",
+		_finderPathWithPaginationFindByCompanyId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByCompanyId",
 			new String[] {
 				Long.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"companyId"}, true);
 
-		_finderPathWithoutPaginationFindByCompanyId = new FinderPath(
-			OrganizationMapImpl.class,
+		_finderPathWithoutPaginationFindByCompanyId = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByCompanyId",
-			new String[] {Long.class.getName()},
-			OrganizationMapModelImpl.COMPANYID_COLUMN_BITMASK |
-			OrganizationMapModelImpl.MODIFIEDDATE_COLUMN_BITMASK);
+			new String[] {Long.class.getName()}, new String[] {"companyId"},
+			true);
 
-		_finderPathCountByCompanyId = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByCompanyId", new String[] {Long.class.getName()});
+		_finderPathCountByCompanyId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByCompanyId",
+			new String[] {Long.class.getName()}, new String[] {"companyId"},
+			false);
 	}
 
 	@Deactivate
 	public void deactivate() {
 		entityCache.removeCache(OrganizationMapImpl.class.getName());
-		finderCache.removeCache(FINDER_CLASS_NAME_ENTITY);
-		finderCache.removeCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.removeCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
+
+		_argumentsResolverServiceRegistration.unregister();
+
+		for (ServiceRegistration<FinderPath> serviceRegistration :
+				_serviceRegistrations) {
+
+			serviceRegistration.unregister();
+		}
 	}
 
 	@Override
@@ -4933,6 +4704,8 @@ public class OrganizationMapPersistenceImpl
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		super.setSessionFactory(sessionFactory);
 	}
+
+	private BundleContext _bundleContext;
 
 	@Reference
 	protected EntityCache entityCache;
@@ -4973,6 +4746,107 @@ public class OrganizationMapPersistenceImpl
 		catch (ClassNotFoundException classNotFoundException) {
 			throw new ExceptionInInitializerError(classNotFoundException);
 		}
+	}
+
+	private FinderPath _createFinderPath(
+		String cacheName, String methodName, String[] params,
+		String[] columnNames, boolean baseModelResult) {
+
+		FinderPath finderPath = new FinderPath(
+			cacheName, methodName, params, columnNames, baseModelResult);
+
+		if (!cacheName.equals(FINDER_CLASS_NAME_LIST_WITH_PAGINATION)) {
+			_serviceRegistrations.add(
+				_bundleContext.registerService(
+					FinderPath.class, finderPath,
+					MapUtil.singletonDictionary("cache.name", cacheName)));
+		}
+
+		return finderPath;
+	}
+
+	private ServiceRegistration<ArgumentsResolver>
+		_argumentsResolverServiceRegistration;
+	private Set<ServiceRegistration<FinderPath>> _serviceRegistrations =
+		new HashSet<>();
+
+	private static class OrganizationMapModelArgumentsResolver
+		implements ArgumentsResolver {
+
+		@Override
+		public Object[] getArguments(
+			FinderPath finderPath, BaseModel<?> baseModel, boolean checkColumn,
+			boolean original) {
+
+			String[] columnNames = finderPath.getColumnNames();
+
+			if ((columnNames == null) || (columnNames.length == 0)) {
+				if (baseModel.isNew()) {
+					return FINDER_ARGS_EMPTY;
+				}
+
+				return null;
+			}
+
+			OrganizationMapModelImpl organizationMapModelImpl =
+				(OrganizationMapModelImpl)baseModel;
+
+			long columnBitmask = organizationMapModelImpl.getColumnBitmask();
+
+			if (!checkColumn || (columnBitmask == 0)) {
+				return _getValue(
+					organizationMapModelImpl, columnNames, original);
+			}
+
+			Long finderPathColumnBitmask = _finderPathColumnBitmasksCache.get(
+				finderPath);
+
+			if (finderPathColumnBitmask == null) {
+				finderPathColumnBitmask = 0L;
+
+				for (String columnName : columnNames) {
+					finderPathColumnBitmask |=
+						organizationMapModelImpl.getColumnBitmask(columnName);
+				}
+
+				_finderPathColumnBitmasksCache.put(
+					finderPath, finderPathColumnBitmask);
+			}
+
+			if ((columnBitmask & finderPathColumnBitmask) != 0) {
+				return _getValue(
+					organizationMapModelImpl, columnNames, original);
+			}
+
+			return null;
+		}
+
+		private Object[] _getValue(
+			OrganizationMapModelImpl organizationMapModelImpl,
+			String[] columnNames, boolean original) {
+
+			Object[] arguments = new Object[columnNames.length];
+
+			for (int i = 0; i < arguments.length; i++) {
+				String columnName = columnNames[i];
+
+				if (original) {
+					arguments[i] =
+						organizationMapModelImpl.getColumnOriginalValue(
+							columnName);
+				}
+				else {
+					arguments[i] = organizationMapModelImpl.getColumnValue(
+						columnName);
+				}
+			}
+
+			return arguments;
+		}
+
+		private static Map<FinderPath, Long> _finderPathColumnBitmasksCache =
+			new ConcurrentHashMap<>();
+
 	}
 
 }

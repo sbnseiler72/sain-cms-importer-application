@@ -16,7 +16,9 @@ package ir.sain.cmsimporter.service.impl;
 
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
+import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.document.library.kernel.util.DLUtil;
+import com.liferay.document.library.util.DLURLHelperUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.aop.AopService;
 
@@ -74,7 +76,7 @@ public class DocumentMapLocalServiceImpl
 			throws PortalException, SystemException {
 
 		if (Validator.isNotNull(fetchFileDocumentMaps(srcGroupId, srcFileId))) {
-			System.err.println("this file before converted. srcFileId = " + srcFileId);
+			System.err.println("This file before converted. srcFileId = " + srcFileId);
 			return null;
 		}
 
@@ -120,9 +122,73 @@ public class DocumentMapLocalServiceImpl
 		return documentMap;
 	}
 
+	public DocumentMap addFileDocumentMap(
+			long desGroupId, long parentFolderId, String srcGroupId, String srcParentFolderId, String srcFileId,
+			String srcName, String title, String mimeType, String extension, String description, String srcUrl,
+			byte[] byteArray,long fileEntryId, ServiceContext serviceContext,
+			ServiceContext dlFileEntryServiceContext
+	)
+			throws PortalException, SystemException {
+
+		DocumentMap documentMap = fetchFileDocumentMaps(srcGroupId, srcFileId);
+
+		if (Validator.isNotNull(fetchFileDocumentMaps(srcGroupId, srcFileId))) {
+			_log.info("This file before converted With src File Id = " + srcFileId);
+			return documentMap;
+		}
+
+		validateFileDocumentMap(srcGroupId, srcFileId);
+
+		User user = userLocalService.getUser(serviceContext.getUserId());
+
+		long documentMapId = counterLocalService.increment();
+		documentMap = documentMapPersistence.create(documentMapId);
+		documentMap.setCompanyId(serviceContext.getCompanyId());
+		documentMap.setUserId(serviceContext.getUserId());
+		documentMap.setUserName(user.getFullName());
+		documentMap.setSrcFileId(srcFileId);
+		documentMap.setSrcGroupId(srcGroupId);
+		documentMap.setSrcParentFolderId(srcParentFolderId);
+		documentMap.setSrcName(srcName);
+		documentMap.setType(DocumentMapConstants.TYPE_FILE);
+		documentMap.setSrcUrl(srcUrl);
+
+		FileEntry fileEntry = null;
+		String previewURL = StringPool.BLANK;
+		try {
+
+			if (fileEntryId == 0) {
+				fileEntry = addFileEntry(desGroupId, parentFolderId, title, mimeType, extension, srcName,
+						description, byteArray, dlFileEntryServiceContext);
+			} else {
+				fileEntry = getFileEntry(fileEntryId);
+			}
+
+
+			previewURL = DLURLHelperUtil.getDownloadURL(
+					fileEntry, fileEntry.getLatestFileVersion(), null,
+					StringPool.BLANK, false, false);
+		} catch (Exception e) {
+			_log.error(e);
+		}
+
+		if (Validator.isNotNull(fileEntry)) {
+			documentMap.setDesFileEntryId(fileEntry.getFileEntryId());
+			documentMap.setDesParentFolderId(parentFolderId);
+			documentMap.setDesUrl(previewURL);
+			documentMap.setStatus(DocumentMapConstants.STATUS_CONVERTED);
+		} else {
+			documentMap.setStatus(DocumentMapConstants.STATUS_FAILD_TO_CONVERT);
+		}
+
+		documentMapPersistence.update(documentMap);
+
+		return documentMap;
+	}
+
 	public DocumentMap addOrFetchFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId, String srcParentFolderId, String srcFolderId,
-			String srcName, String description, String title, ServiceContext serviceContext
+			String srcName, String description, String title, ServiceContext serviceContext, ServiceContext dlFolderEntryServiceContext
 	)
 			throws PortalException, SystemException {
 
@@ -151,7 +217,7 @@ public class DocumentMapLocalServiceImpl
 		Folder folder = null;
 
 		try {
-			folder = addFolder(desGroupId, parentFolderId, srcName, description, serviceContext);
+			folder = addFolder(desGroupId, parentFolderId, srcName, description, dlFolderEntryServiceContext);
 		} catch (Exception e) {
 			_log.error(e);
 		}
@@ -172,7 +238,7 @@ public class DocumentMapLocalServiceImpl
 
 	public DocumentMap addFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId, String srcParentFolderId, String srcFolderId,
-			String srcName, String description, String title, ServiceContext serviceContext
+			String srcName, String description, String title, ServiceContext serviceContext,ServiceContext folderServiceContext
 	)
 			throws PortalException, SystemException {
 
@@ -200,7 +266,7 @@ public class DocumentMapLocalServiceImpl
 		Folder folder = null;
 
 		try {
-			folder = addFolder(desGroupId, parentFolderId, srcName, description, serviceContext);
+			folder = addFolder(desGroupId, parentFolderId, srcName, description, folderServiceContext);
 		} catch (Exception e) {
 			_log.error(e);
 		}
@@ -253,11 +319,14 @@ public class DocumentMapLocalServiceImpl
 		return documentMapPersistence.countBySG_DPF_T(srcGroupId, desParentFolderId, type);
 	}
 
+//	Todo: This function must returtn jus One document map not a list!!!
 	public DocumentMap getDocumentMapBySrcUrl(String srcUrl){
 		List<DocumentMap> documentMaps = documentMapPersistence.findBySU(srcUrl);
+
 		if (documentMaps.size() > 0){
 			return documentMaps.get(0);
 		}
+
 		return null;
 	}
 
@@ -340,6 +409,20 @@ public class DocumentMapLocalServiceImpl
 				fileName, description, StringPool.BLANK, byteArray,
 				serviceContext);
 	}
+
+	private FileEntry addFileEntry(
+			long groupId, long parentFolderId,
+			String title, String mimeType, String extension,
+			String fileName, String description, byte[] byteArray, ServiceContext serviceContext)
+			throws PortalException {
+
+		return dlAppLocalService.addFileEntry(
+				serviceContext.getUserId(), groupId, parentFolderId
+				, fileName + extension, mimeType,
+				title, description, StringPool.BLANK, byteArray,
+				serviceContext);
+	}
+
 
 	public FileEntry getFileEntry(long fileEntryId) throws PortalException {
 		return dlAppLocalService.getFileEntry(fileEntryId);

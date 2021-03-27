@@ -54,7 +54,8 @@ public class SBUDocumentConvert extends BaseConvertProcess {
 
         String rootFolderName = _organizationMap.getSrcURL();
         rootFolderName = rootFolderName.replace('/', '_');
-        DocumentMap documentMap = _documentMapLocalService.addOrFetchFolderDocumentMap(_organizationMap.getDesGroupId(), 0, _organizationMap.getSrcGroupId(), null, null, rootFolderName, "Root Folder", rootFolderName, serviceContext);
+        DocumentMap documentMap = _documentMapLocalService.addOrFetchFolderDocumentMap(_organizationMap.getDesGroupId(),
+                0, _organizationMap.getSrcGroupId(), null, null, rootFolderName, "Root Folder", rootFolderName, serviceContext, serviceContext);
 
 
         for (int i = 0; i < allDoCTypeListIds.length; i++) {
@@ -225,7 +226,7 @@ public class SBUDocumentConvert extends BaseConvertProcess {
 
             documentMap = _documentMapLocalService.addFolderDocumentMap(_organizationMap.getDesGroupId(),
                     desParentFolderId, _organizationMap.getSrcGroupId(),
-                    srcParentFolderId, srcFolderId, folderName, "", title, serviceContext);
+                    srcParentFolderId, srcFolderId, folderName, "", title, serviceContext,serviceContext);
             System.err.println("convert one folder");
         }
         if (Validator.isNotNull(allChildFolders) && allChildFolders.size() > 0) {

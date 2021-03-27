@@ -52,6 +52,10 @@ public class OrganizationMapLocalServiceWrapper
 	/**
 	 * Adds the organization map to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param organizationMap the organization map
 	 * @return the organization map that was added
 	 */
@@ -90,6 +94,10 @@ public class OrganizationMapLocalServiceWrapper
 	/**
 	 * Deletes the organization map with the primary key from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param organizationMapId the primary key of the organization map
 	 * @return the organization map that was removed
 	 * @throws PortalException if a organization map with the primary key could not be found
@@ -115,6 +123,10 @@ public class OrganizationMapLocalServiceWrapper
 
 	/**
 	 * Deletes the organization map from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param organizationMap the organization map
 	 * @return the organization map that was removed
@@ -362,6 +374,10 @@ public class OrganizationMapLocalServiceWrapper
 
 	/**
 	 * Updates the organization map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect OrganizationMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param organizationMap the organization map
 	 * @return the organization map that was updated

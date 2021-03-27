@@ -32,31 +32,34 @@ public class DatabaseConnectorImpl implements DatabaseConnector {
 
     @Override
     public List<HashMap> executeQuery(String sql)
-            throws ClassNotFoundException, SQLException {
+            throws Exception {
         Statement statement = null;
-		ResultSet resultSet = null;
+        ResultSet resultSet = null;
 
         long startTime = System.currentTimeMillis();
-
         Connection connection = getConnection();
         try {
-			statement = connection.createStatement();
+            statement = connection.createStatement();
             resultSet = statement.executeQuery(sql);
-			ResultSetMetaData md = resultSet.getMetaData();
+            ResultSetMetaData md = resultSet.getMetaData();
 
-			int columns = md.getColumnCount();
-			ArrayList list = new ArrayList(50);
-			while (resultSet.next()){
-				HashMap row = new HashMap(columns);
-				for(int i=1; i<=columns; ++i){
-					row.put(md.getColumnName(i),resultSet.getObject(i));
-				}
-				list.add(row);
-			}
+            int columns = md.getColumnCount();
+            ArrayList list = new ArrayList(50);
 
-			return list;
+            while (resultSet.next()) {
+
+                HashMap row = new HashMap(columns);
+                for (int i = 1; i <= columns; ++i) {
+                    row.put(md.getColumnName(i), resultSet.getObject(i));
+                }
+                list.add(row);
+
+            }
+
+            return list;
+
         } finally {
-            if(Validator.isNotNull(connection)){
+            if (Validator.isNotNull(connection)) {
                 connection.close();
             }
 
@@ -71,8 +74,8 @@ public class DatabaseConnectorImpl implements DatabaseConnector {
             long endTime = System.currentTimeMillis();
 
             if (_log.isDebugEnabled()) {
-                _log.debug("The query is: " + sql );
-                _log.debug("Query executed in " + (endTime-startTime) + " ms and connection closed successfully.");
+                _log.debug("The query is: " + sql);
+                _log.debug("Query executed in " + (endTime - startTime) + " ms and connection closed successfully.");
             }
         }
 
@@ -84,7 +87,7 @@ public class DatabaseConnectorImpl implements DatabaseConnector {
 
     @Override
     public Connection getConnection()
-            throws ClassNotFoundException, SQLException {
+            throws Exception {
 
         Class.forName(this._classForName);
         Connection connection = DriverManager.getConnection(getJdbcURL());

@@ -38,7 +38,7 @@ public abstract class BaseConvertProcess implements ConvertProcess {
                                 String.valueOf(stopWatch.getTime()), " ms"));
             }
         } catch (Exception e) {
-
+            _log.error(e);
         } finally {
             if (_log.isInfoEnabled()) {
                 Class<?> clazz = getClass();

@@ -133,32 +133,89 @@ public class DocumentMapModelImpl
 
 	public static final String TX_MANAGER = "liferayTransactionManager";
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long COMPANYID_COLUMN_BITMASK = 1L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long CONTENTTYPE_COLUMN_BITMASK = 2L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long DESFILEENTRYID_COLUMN_BITMASK = 4L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long DESPARENTFOLDERID_COLUMN_BITMASK = 8L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long DESURL_COLUMN_BITMASK = 16L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long SRCFILEID_COLUMN_BITMASK = 32L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long SRCFOLDERID_COLUMN_BITMASK = 64L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long SRCGROUPID_COLUMN_BITMASK = 128L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long SRCNAME_COLUMN_BITMASK = 256L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long SRCURL_COLUMN_BITMASK = 512L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long STATUS_COLUMN_BITMASK = 1024L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long TYPE_COLUMN_BITMASK = 2048L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long UUID_COLUMN_BITMASK = 4096L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *		#getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long DOCUMENTMAPID_COLUMN_BITMASK = 8192L;
 
 	/**
@@ -180,7 +237,9 @@ public class DocumentMapModelImpl
 	 *
 	 * @param soapModel the soap model instance to convert
 	 * @return the normal model instance
+	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
 	 */
+	@Deprecated
 	public static DocumentMap toModel(DocumentMapSoap soapModel) {
 		if (soapModel == null) {
 			return null;
@@ -219,7 +278,9 @@ public class DocumentMapModelImpl
 	 *
 	 * @param soapModels the soap model instances to convert
 	 * @return the normal model instances
+	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
 	 */
+	@Deprecated
 	public static List<DocumentMap> toModels(DocumentMapSoap[] soapModels) {
 		if (soapModels == null) {
 			return null;
@@ -468,17 +529,20 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setUuid(String uuid) {
-		_columnBitmask |= UUID_COLUMN_BITMASK;
-
-		if (_originalUuid == null) {
-			_originalUuid = _uuid;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_uuid = uuid;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalUuid() {
-		return GetterUtil.getString(_originalUuid);
+		return getColumnOriginalValue("uuid_");
 	}
 
 	@JSON
@@ -489,7 +553,9 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setDocumentMapId(long documentMapId) {
-		_columnBitmask = -1L;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
 
 		_documentMapId = documentMapId;
 	}
@@ -502,19 +568,21 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setCompanyId(long companyId) {
-		_columnBitmask |= COMPANYID_COLUMN_BITMASK;
-
-		if (!_setOriginalCompanyId) {
-			_setOriginalCompanyId = true;
-
-			_originalCompanyId = _companyId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_companyId = companyId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public long getOriginalCompanyId() {
-		return _originalCompanyId;
+		return GetterUtil.getLong(
+			this.<Long>getColumnOriginalValue("companyId"));
 	}
 
 	@JSON
@@ -525,6 +593,10 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setUserId(long userId) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_userId = userId;
 	}
 
@@ -557,6 +629,10 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setUserName(String userName) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_userName = userName;
 	}
 
@@ -568,6 +644,10 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setCreateDate(Date createDate) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_createDate = createDate;
 	}
 
@@ -585,6 +665,10 @@ public class DocumentMapModelImpl
 	public void setModifiedDate(Date modifiedDate) {
 		_setModifiedDate = true;
 
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_modifiedDate = modifiedDate;
 	}
 
@@ -601,17 +685,20 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setSrcGroupId(String srcGroupId) {
-		_columnBitmask |= SRCGROUPID_COLUMN_BITMASK;
-
-		if (_originalSrcGroupId == null) {
-			_originalSrcGroupId = _srcGroupId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcGroupId = srcGroupId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalSrcGroupId() {
-		return GetterUtil.getString(_originalSrcGroupId);
+		return getColumnOriginalValue("srcGroupId");
 	}
 
 	@JSON
@@ -627,17 +714,20 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setSrcFolderId(String srcFolderId) {
-		_columnBitmask |= SRCFOLDERID_COLUMN_BITMASK;
-
-		if (_originalSrcFolderId == null) {
-			_originalSrcFolderId = _srcFolderId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcFolderId = srcFolderId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalSrcFolderId() {
-		return GetterUtil.getString(_originalSrcFolderId);
+		return getColumnOriginalValue("srcFolderId");
 	}
 
 	@JSON
@@ -653,6 +743,10 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setSrcParentFolderId(String srcParentFolderId) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_srcParentFolderId = srcParentFolderId;
 	}
 
@@ -669,17 +763,20 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setSrcFileId(String srcFileId) {
-		_columnBitmask |= SRCFILEID_COLUMN_BITMASK;
-
-		if (_originalSrcFileId == null) {
-			_originalSrcFileId = _srcFileId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcFileId = srcFileId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalSrcFileId() {
-		return GetterUtil.getString(_originalSrcFileId);
+		return getColumnOriginalValue("srcFileId");
 	}
 
 	@JSON
@@ -695,17 +792,20 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setSrcName(String srcName) {
-		_columnBitmask |= SRCNAME_COLUMN_BITMASK;
-
-		if (_originalSrcName == null) {
-			_originalSrcName = _srcName;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcName = srcName;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalSrcName() {
-		return GetterUtil.getString(_originalSrcName);
+		return getColumnOriginalValue("srcName");
 	}
 
 	@JSON
@@ -721,17 +821,20 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setDesUrl(String desUrl) {
-		_columnBitmask |= DESURL_COLUMN_BITMASK;
-
-		if (_originalDesUrl == null) {
-			_originalDesUrl = _desUrl;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_desUrl = desUrl;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalDesUrl() {
-		return GetterUtil.getString(_originalDesUrl);
+		return getColumnOriginalValue("desUrl");
 	}
 
 	@JSON
@@ -742,19 +845,21 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setDesFileEntryId(long desFileEntryId) {
-		_columnBitmask |= DESFILEENTRYID_COLUMN_BITMASK;
-
-		if (!_setOriginalDesFileEntryId) {
-			_setOriginalDesFileEntryId = true;
-
-			_originalDesFileEntryId = _desFileEntryId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_desFileEntryId = desFileEntryId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public long getOriginalDesFileEntryId() {
-		return _originalDesFileEntryId;
+		return GetterUtil.getLong(
+			this.<Long>getColumnOriginalValue("desFileEntryId"));
 	}
 
 	@JSON
@@ -765,6 +870,10 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setDesFolderId(long desFolderId) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_desFolderId = desFolderId;
 	}
 
@@ -776,19 +885,21 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setDesParentFolderId(long desParentFolderId) {
-		_columnBitmask |= DESPARENTFOLDERID_COLUMN_BITMASK;
-
-		if (!_setOriginalDesParentFolderId) {
-			_setOriginalDesParentFolderId = true;
-
-			_originalDesParentFolderId = _desParentFolderId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_desParentFolderId = desParentFolderId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public long getOriginalDesParentFolderId() {
-		return _originalDesParentFolderId;
+		return GetterUtil.getLong(
+			this.<Long>getColumnOriginalValue("desParentFolderId"));
 	}
 
 	@JSON
@@ -799,19 +910,21 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setStatus(int status) {
-		_columnBitmask |= STATUS_COLUMN_BITMASK;
-
-		if (!_setOriginalStatus) {
-			_setOriginalStatus = true;
-
-			_originalStatus = _status;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_status = status;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public int getOriginalStatus() {
-		return _originalStatus;
+		return GetterUtil.getInteger(
+			this.<Integer>getColumnOriginalValue("status"));
 	}
 
 	@JSON
@@ -822,19 +935,21 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setType(int type) {
-		_columnBitmask |= TYPE_COLUMN_BITMASK;
-
-		if (!_setOriginalType) {
-			_setOriginalType = true;
-
-			_originalType = _type;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_type = type;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public int getOriginalType() {
-		return _originalType;
+		return GetterUtil.getInteger(
+			this.<Integer>getColumnOriginalValue("type_"));
 	}
 
 	@JSON
@@ -850,6 +965,10 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setExtension(String extension) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_extension = extension;
 	}
 
@@ -861,19 +980,21 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setContentType(int contentType) {
-		_columnBitmask |= CONTENTTYPE_COLUMN_BITMASK;
-
-		if (!_setOriginalContentType) {
-			_setOriginalContentType = true;
-
-			_originalContentType = _contentType;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_contentType = contentType;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public int getOriginalContentType() {
-		return _originalContentType;
+		return GetterUtil.getInteger(
+			this.<Integer>getColumnOriginalValue("contentType"));
 	}
 
 	@JSON
@@ -889,6 +1010,10 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setTitle(String title) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
 		_title = title;
 	}
 
@@ -905,17 +1030,20 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void setSrcUrl(String srcUrl) {
-		_columnBitmask |= SRCURL_COLUMN_BITMASK;
-
-		if (_originalSrcUrl == null) {
-			_originalSrcUrl = _srcUrl;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcUrl = srcUrl;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalSrcUrl() {
-		return GetterUtil.getString(_originalSrcUrl);
+		return getColumnOriginalValue("srcUrl");
 	}
 
 	@Override
@@ -925,6 +1053,24 @@ public class DocumentMapModelImpl
 	}
 
 	public long getColumnBitmask() {
+		if (_columnBitmask > 0) {
+			return _columnBitmask;
+		}
+
+		if ((_columnOriginalValues == null) ||
+			(_columnOriginalValues == Collections.EMPTY_MAP)) {
+
+			return 0;
+		}
+
+		for (Map.Entry<String, Object> entry :
+				_columnOriginalValues.entrySet()) {
+
+			if (entry.getValue() != getColumnValue(entry.getKey())) {
+				_columnBitmask |= _columnBitmasks.get(entry.getKey());
+			}
+		}
+
 		return _columnBitmask;
 	}
 
@@ -1056,56 +1202,11 @@ public class DocumentMapModelImpl
 
 	@Override
 	public void resetOriginalValues() {
-		DocumentMapModelImpl documentMapModelImpl = this;
+		_columnOriginalValues = Collections.emptyMap();
 
-		documentMapModelImpl._originalUuid = documentMapModelImpl._uuid;
+		_setModifiedDate = false;
 
-		documentMapModelImpl._originalCompanyId =
-			documentMapModelImpl._companyId;
-
-		documentMapModelImpl._setOriginalCompanyId = false;
-
-		documentMapModelImpl._setModifiedDate = false;
-
-		documentMapModelImpl._originalSrcGroupId =
-			documentMapModelImpl._srcGroupId;
-
-		documentMapModelImpl._originalSrcFolderId =
-			documentMapModelImpl._srcFolderId;
-
-		documentMapModelImpl._originalSrcFileId =
-			documentMapModelImpl._srcFileId;
-
-		documentMapModelImpl._originalSrcName = documentMapModelImpl._srcName;
-
-		documentMapModelImpl._originalDesUrl = documentMapModelImpl._desUrl;
-
-		documentMapModelImpl._originalDesFileEntryId =
-			documentMapModelImpl._desFileEntryId;
-
-		documentMapModelImpl._setOriginalDesFileEntryId = false;
-
-		documentMapModelImpl._originalDesParentFolderId =
-			documentMapModelImpl._desParentFolderId;
-
-		documentMapModelImpl._setOriginalDesParentFolderId = false;
-
-		documentMapModelImpl._originalStatus = documentMapModelImpl._status;
-
-		documentMapModelImpl._setOriginalStatus = false;
-
-		documentMapModelImpl._originalType = documentMapModelImpl._type;
-
-		documentMapModelImpl._setOriginalType = false;
-
-		documentMapModelImpl._originalContentType =
-			documentMapModelImpl._contentType;
-
-		documentMapModelImpl._setOriginalContentType = false;
-
-		documentMapModelImpl._originalSrcUrl = documentMapModelImpl._srcUrl;
-
-		documentMapModelImpl._columnBitmask = 0;
+		_columnBitmask = 0;
 	}
 
 	@Override
@@ -1246,7 +1347,7 @@ public class DocumentMapModelImpl
 			getAttributeGetterFunctions();
 
 		StringBundler sb = new StringBundler(
-			4 * attributeGetterFunctions.size() + 2);
+			(4 * attributeGetterFunctions.size()) + 2);
 
 		sb.append("{");
 
@@ -1278,7 +1379,7 @@ public class DocumentMapModelImpl
 			getAttributeGetterFunctions();
 
 		StringBundler sb = new StringBundler(
-			5 * attributeGetterFunctions.size() + 4);
+			(5 * attributeGetterFunctions.size()) + 4);
 
 		sb.append("<model><model-name>");
 		sb.append(getModelClassName());
@@ -1311,47 +1412,151 @@ public class DocumentMapModelImpl
 	}
 
 	private String _uuid;
-	private String _originalUuid;
 	private long _documentMapId;
 	private long _companyId;
-	private long _originalCompanyId;
-	private boolean _setOriginalCompanyId;
 	private long _userId;
 	private String _userName;
 	private Date _createDate;
 	private Date _modifiedDate;
 	private boolean _setModifiedDate;
 	private String _srcGroupId;
-	private String _originalSrcGroupId;
 	private String _srcFolderId;
-	private String _originalSrcFolderId;
 	private String _srcParentFolderId;
 	private String _srcFileId;
-	private String _originalSrcFileId;
 	private String _srcName;
-	private String _originalSrcName;
 	private String _desUrl;
-	private String _originalDesUrl;
 	private long _desFileEntryId;
-	private long _originalDesFileEntryId;
-	private boolean _setOriginalDesFileEntryId;
 	private long _desFolderId;
 	private long _desParentFolderId;
-	private long _originalDesParentFolderId;
-	private boolean _setOriginalDesParentFolderId;
 	private int _status;
-	private int _originalStatus;
-	private boolean _setOriginalStatus;
 	private int _type;
-	private int _originalType;
-	private boolean _setOriginalType;
 	private String _extension;
 	private int _contentType;
-	private int _originalContentType;
-	private boolean _setOriginalContentType;
 	private String _title;
 	private String _srcUrl;
-	private String _originalSrcUrl;
+
+	public <T> T getColumnValue(String columnName) {
+		columnName = _attributeNames.getOrDefault(columnName, columnName);
+
+		Function<DocumentMap, Object> function = _attributeGetterFunctions.get(
+			columnName);
+
+		if (function == null) {
+			throw new IllegalArgumentException(
+				"No attribute getter function found for " + columnName);
+		}
+
+		return (T)function.apply((DocumentMap)this);
+	}
+
+	public <T> T getColumnOriginalValue(String columnName) {
+		if (_columnOriginalValues == null) {
+			return null;
+		}
+
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		return (T)_columnOriginalValues.get(columnName);
+	}
+
+	private void _setColumnOriginalValues() {
+		_columnOriginalValues = new HashMap<String, Object>();
+
+		_columnOriginalValues.put("uuid_", _uuid);
+		_columnOriginalValues.put("documentMapId", _documentMapId);
+		_columnOriginalValues.put("companyId", _companyId);
+		_columnOriginalValues.put("userId", _userId);
+		_columnOriginalValues.put("userName", _userName);
+		_columnOriginalValues.put("createDate", _createDate);
+		_columnOriginalValues.put("modifiedDate", _modifiedDate);
+		_columnOriginalValues.put("srcGroupId", _srcGroupId);
+		_columnOriginalValues.put("srcFolderId", _srcFolderId);
+		_columnOriginalValues.put("srcParentFolderId", _srcParentFolderId);
+		_columnOriginalValues.put("srcFileId", _srcFileId);
+		_columnOriginalValues.put("srcName", _srcName);
+		_columnOriginalValues.put("desUrl", _desUrl);
+		_columnOriginalValues.put("desFileEntryId", _desFileEntryId);
+		_columnOriginalValues.put("desFolderId", _desFolderId);
+		_columnOriginalValues.put("desParentFolderId", _desParentFolderId);
+		_columnOriginalValues.put("status", _status);
+		_columnOriginalValues.put("type_", _type);
+		_columnOriginalValues.put("extension", _extension);
+		_columnOriginalValues.put("contentType", _contentType);
+		_columnOriginalValues.put("title", _title);
+		_columnOriginalValues.put("srcUrl", _srcUrl);
+	}
+
+	private static final Map<String, String> _attributeNames;
+
+	static {
+		Map<String, String> attributeNames = new HashMap<>();
+
+		attributeNames.put("uuid_", "uuid");
+		attributeNames.put("type_", "type");
+
+		_attributeNames = Collections.unmodifiableMap(attributeNames);
+	}
+
+	private transient Map<String, Object> _columnOriginalValues;
+
+	public static long getColumnBitmask(String columnName) {
+		return _columnBitmasks.get(columnName);
+	}
+
+	private static final Map<String, Long> _columnBitmasks;
+
+	static {
+		Map<String, Long> columnBitmasks = new HashMap<>();
+
+		columnBitmasks.put("uuid_", 1L);
+
+		columnBitmasks.put("documentMapId", 2L);
+
+		columnBitmasks.put("companyId", 4L);
+
+		columnBitmasks.put("userId", 8L);
+
+		columnBitmasks.put("userName", 16L);
+
+		columnBitmasks.put("createDate", 32L);
+
+		columnBitmasks.put("modifiedDate", 64L);
+
+		columnBitmasks.put("srcGroupId", 128L);
+
+		columnBitmasks.put("srcFolderId", 256L);
+
+		columnBitmasks.put("srcParentFolderId", 512L);
+
+		columnBitmasks.put("srcFileId", 1024L);
+
+		columnBitmasks.put("srcName", 2048L);
+
+		columnBitmasks.put("desUrl", 4096L);
+
+		columnBitmasks.put("desFileEntryId", 8192L);
+
+		columnBitmasks.put("desFolderId", 16384L);
+
+		columnBitmasks.put("desParentFolderId", 32768L);
+
+		columnBitmasks.put("status", 65536L);
+
+		columnBitmasks.put("type_", 131072L);
+
+		columnBitmasks.put("extension", 262144L);
+
+		columnBitmasks.put("contentType", 524288L);
+
+		columnBitmasks.put("title", 1048576L);
+
+		columnBitmasks.put("srcUrl", 2097152L);
+
+		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
+	}
+
 	private long _columnBitmask;
 	private DocumentMap _escapedModel;
 

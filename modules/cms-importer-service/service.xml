@@ -265,46 +265,43 @@
 
 		<!-- Other fields -->
 		<column name="srcGroupId" type="String"/>
+		<column name="srcCategoryId" type="long"/>
+		<column name="desVocabularyId" type="long"/>
 		<column name="desGroupId" type="long"/>
-		<column name="srcTpID" type="long"/>
 		<column name="desCategoryId" type="long"/>
 		<column name="title" type="String"/>
-		<column name="vocabulary" type="String"/>
 		<column name="status" type="int"/>
 
 		<!-- Order -->
 
 		<order by="asc">
-			<order-column name="srcTpID"/>
+			<order-column name="srcCategoryId"/>
 		</order>
 
 		<!-- Finder methods -->
 
-		<finder name="SG_STP_V_T" return-type="Collection">
-			<finder-column name="srcGroupId"/>
-			<finder-column name="srcTpID"/>
-			<finder-column name="vocabulary"/>
-			<finder-column name="title"/>
+		<finder name="srcCategoryId" return-type="CategoryMap" unique="true">
+			<finder-column name="srcCategoryId"/>
 		</finder>
 
-		<finder name="SG_V_T" return-type="Collection">
-			<finder-column name="srcGroupId"/>
-			<finder-column name="vocabulary"/>
-			<finder-column name="title"/>
-		</finder>
+		<!--		<finder name="SG_V_T" return-type="Collection">-->
+		<!--			<finder-column name="srcGroupId"/>-->
+		<!--			<finder-column name="vocabulary"/>-->
+		<!--			<finder-column name="title"/>-->
+		<!--		</finder>-->
 
-		<finder name="SG_STP_V" return-type="Collection">
-			<finder-column name="srcGroupId"/>
-			<finder-column name="srcTpID"/>
-			<finder-column name="vocabulary"/>
-		</finder>
+		<!--		<finder name="SG_STP_V" return-type="Collection">-->
+		<!--			<finder-column name="srcGroupId"/>-->
+		<!--			<finder-column name="srcTpID"/>-->
+		<!--			<finder-column name="vocabulary"/>-->
+		<!--		</finder>-->
 
-		<finder name="SrcGroupId" return-type="Collection">
-			<finder-column name="srcGroupId"/>
-		</finder>
+		<!--		<finder name="SrcGroupId" return-type="Collection">-->
+		<!--			<finder-column name="srcGroupId"/>-->
+		<!--		</finder>-->
 
-		<reference package-path="com.liferay.portlet.asset" entity="AssetEntry" />
-		<reference package-path="com.liferay.portlet.asset" entity="AssetLink" />
+		<reference package-path="com.liferay.portlet.asset" entity="AssetEntry"/>
+		<reference package-path="com.liferay.portlet.asset" entity="AssetLink"/>
 
 	</entity>
 

@@ -36,6 +36,10 @@ public class DocumentMapLocalServiceWrapper
 	/**
 	 * Adds the document map to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param documentMap the document map
 	 * @return the document map that was added
 	 */
@@ -61,17 +65,38 @@ public class DocumentMapLocalServiceWrapper
 	}
 
 	@Override
+	public ir.sain.cmsimporter.model.DocumentMap addFileDocumentMap(
+			long desGroupId, long parentFolderId, String srcGroupId,
+			String srcParentFolderId, String srcFileId, String srcName,
+			String title, String mimeType, String extension, String description,
+			String srcUrl, byte[] byteArray, long fileEntryId,
+			com.liferay.portal.kernel.service.ServiceContext serviceContext,
+			com.liferay.portal.kernel.service.ServiceContext
+				dlFileEntryServiceContext)
+		throws com.liferay.portal.kernel.exception.PortalException,
+			   com.liferay.portal.kernel.exception.SystemException {
+
+		return _documentMapLocalService.addFileDocumentMap(
+			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
+			srcFileId, srcName, title, mimeType, extension, description, srcUrl,
+			byteArray, fileEntryId, serviceContext, dlFileEntryServiceContext);
+	}
+
+	@Override
 	public ir.sain.cmsimporter.model.DocumentMap addFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFolderId, String srcName,
 			String description, String title,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
+			com.liferay.portal.kernel.service.ServiceContext serviceContext,
+			com.liferay.portal.kernel.service.ServiceContext
+				folderServiceContext)
 		throws com.liferay.portal.kernel.exception.PortalException,
 			   com.liferay.portal.kernel.exception.SystemException {
 
 		return _documentMapLocalService.addFolderDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
-			srcFolderId, srcName, description, title, serviceContext);
+			srcFolderId, srcName, description, title, serviceContext,
+			folderServiceContext);
 	}
 
 	@Override
@@ -79,13 +104,16 @@ public class DocumentMapLocalServiceWrapper
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFolderId, String srcName,
 			String description, String title,
-			com.liferay.portal.kernel.service.ServiceContext serviceContext)
+			com.liferay.portal.kernel.service.ServiceContext serviceContext,
+			com.liferay.portal.kernel.service.ServiceContext
+				dlFolderEntryServiceContext)
 		throws com.liferay.portal.kernel.exception.PortalException,
 			   com.liferay.portal.kernel.exception.SystemException {
 
 		return _documentMapLocalService.addOrFetchFolderDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
-			srcFolderId, srcName, description, title, serviceContext);
+			srcFolderId, srcName, description, title, serviceContext,
+			dlFolderEntryServiceContext);
 	}
 
 	@Override
@@ -134,6 +162,10 @@ public class DocumentMapLocalServiceWrapper
 	/**
 	 * Deletes the document map from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param documentMap the document map
 	 * @return the document map that was removed
 	 */
@@ -146,6 +178,10 @@ public class DocumentMapLocalServiceWrapper
 
 	/**
 	 * Deletes the document map with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param documentMapId the primary key of the document map
 	 * @return the document map that was removed
@@ -468,6 +504,10 @@ public class DocumentMapLocalServiceWrapper
 
 	/**
 	 * Updates the document map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect DocumentMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param documentMap the document map
 	 * @return the document map that was updated

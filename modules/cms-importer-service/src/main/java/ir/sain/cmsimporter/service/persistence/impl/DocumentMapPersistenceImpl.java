@@ -16,6 +16,7 @@ package ir.sain.cmsimporter.service.persistence.impl;
 
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.configuration.Configuration;
+import com.liferay.portal.kernel.dao.orm.ArgumentsResolver;
 import com.liferay.portal.kernel.dao.orm.EntityCache;
 import com.liferay.portal.kernel.dao.orm.FinderCache;
 import com.liferay.portal.kernel.dao.orm.FinderPath;
@@ -26,10 +27,12 @@ import com.liferay.portal.kernel.dao.orm.Session;
 import com.liferay.portal.kernel.dao.orm.SessionFactory;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.BaseModel;
 import com.liferay.portal.kernel.security.auth.CompanyThreadLocal;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.persistence.impl.BasePersistenceImpl;
+import com.liferay.portal.kernel.util.MapUtil;
 import com.liferay.portal.kernel.util.OrderByComparator;
 import com.liferay.portal.kernel.util.ProxyUtil;
 import com.liferay.portal.kernel.util.SetUtil;
@@ -49,13 +52,17 @@ import java.lang.reflect.InvocationHandler;
 
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.sql.DataSource;
 
+import org.osgi.framework.BundleContext;
+import org.osgi.framework.ServiceRegistration;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -8557,8 +8564,6 @@ public class DocumentMapPersistenceImpl
 				documentMap.getSrcGroupId(), documentMap.getSrcFolderId()
 			},
 			documentMap);
-
-		documentMap.resetOriginalValues();
 	}
 
 	/**
@@ -8574,9 +8579,6 @@ public class DocumentMapPersistenceImpl
 						null) {
 
 				cacheResult(documentMap);
-			}
-			else {
-				documentMap.resetOriginalValues();
 			}
 		}
 	}
@@ -8606,25 +8608,13 @@ public class DocumentMapPersistenceImpl
 	 */
 	@Override
 	public void clearCache(DocumentMap documentMap) {
-		entityCache.removeResult(
-			DocumentMapImpl.class, documentMap.getPrimaryKey());
-
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
-
-		clearUniqueFindersCache((DocumentMapModelImpl)documentMap, true);
+		entityCache.removeResult(DocumentMapImpl.class, documentMap);
 	}
 
 	@Override
 	public void clearCache(List<DocumentMap> documentMaps) {
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
-
 		for (DocumentMap documentMap : documentMaps) {
-			entityCache.removeResult(
-				DocumentMapImpl.class, documentMap.getPrimaryKey());
-
-			clearUniqueFindersCache((DocumentMapModelImpl)documentMap, true);
+			entityCache.removeResult(DocumentMapImpl.class, documentMap);
 		}
 	}
 
@@ -8661,54 +8651,6 @@ public class DocumentMapPersistenceImpl
 			_finderPathCountBySG_SFD, args, Long.valueOf(1), false);
 		finderCache.putResult(
 			_finderPathFetchBySG_SFD, args, documentMapModelImpl, false);
-	}
-
-	protected void clearUniqueFindersCache(
-		DocumentMapModelImpl documentMapModelImpl, boolean clearCurrent) {
-
-		if (clearCurrent) {
-			Object[] args = new Object[] {
-				documentMapModelImpl.getSrcGroupId(),
-				documentMapModelImpl.getSrcFileId()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_SF, args);
-			finderCache.removeResult(_finderPathFetchBySG_SF, args);
-		}
-
-		if ((documentMapModelImpl.getColumnBitmask() &
-			 _finderPathFetchBySG_SF.getColumnBitmask()) != 0) {
-
-			Object[] args = new Object[] {
-				documentMapModelImpl.getOriginalSrcGroupId(),
-				documentMapModelImpl.getOriginalSrcFileId()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_SF, args);
-			finderCache.removeResult(_finderPathFetchBySG_SF, args);
-		}
-
-		if (clearCurrent) {
-			Object[] args = new Object[] {
-				documentMapModelImpl.getSrcGroupId(),
-				documentMapModelImpl.getSrcFolderId()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_SFD, args);
-			finderCache.removeResult(_finderPathFetchBySG_SFD, args);
-		}
-
-		if ((documentMapModelImpl.getColumnBitmask() &
-			 _finderPathFetchBySG_SFD.getColumnBitmask()) != 0) {
-
-			Object[] args = new Object[] {
-				documentMapModelImpl.getOriginalSrcGroupId(),
-				documentMapModelImpl.getOriginalSrcFolderId()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_SFD, args);
-			finderCache.removeResult(_finderPathFetchBySG_SFD, args);
-		}
 	}
 
 	/**
@@ -8876,10 +8818,8 @@ public class DocumentMapPersistenceImpl
 		try {
 			session = openSession();
 
-			if (documentMap.isNew()) {
+			if (isNew) {
 				session.save(documentMap);
-
-				documentMap.setNew(false);
 			}
 			else {
 				documentMap = (DocumentMap)session.merge(documentMap);
@@ -8892,427 +8832,14 @@ public class DocumentMapPersistenceImpl
 			closeSession(session);
 		}
 
-		finderCache.clearCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
+		entityCache.putResult(
+			DocumentMapImpl.class, documentMapModelImpl, false, true);
+
+		cacheUniqueFindersCache(documentMapModelImpl);
 
 		if (isNew) {
-			Object[] args = new Object[] {documentMapModelImpl.getUuid()};
-
-			finderCache.removeResult(_finderPathCountByUuid, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByUuid, args);
-
-			args = new Object[] {
-				documentMapModelImpl.getUuid(),
-				documentMapModelImpl.getCompanyId()
-			};
-
-			finderCache.removeResult(_finderPathCountByUuid_C, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindByUuid_C, args);
-
-			args = new Object[] {documentMapModelImpl.getSrcGroupId()};
-
-			finderCache.removeResult(_finderPathCountBysrcGroupId, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBysrcGroupId, args);
-
-			args = new Object[] {
-				documentMapModelImpl.getSrcGroupId(),
-				documentMapModelImpl.getSrcUrl()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_SU, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySG_SU, args);
-
-			args = new Object[] {documentMapModelImpl.getSrcUrl()};
-
-			finderCache.removeResult(_finderPathCountBySU, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySU, args);
-
-			args = new Object[] {
-				documentMapModelImpl.getSrcFolderId(),
-				documentMapModelImpl.getSrcName()
-			};
-
-			finderCache.removeResult(_finderPathCountBySF_SN, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySF_SN, args);
-
-			args = new Object[] {
-				documentMapModelImpl.getSrcFolderId(),
-				documentMapModelImpl.getType()
-			};
-
-			finderCache.removeResult(_finderPathCountBySF_T, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySF_T, args);
-
-			args = new Object[] {
-				documentMapModelImpl.getSrcGroupId(),
-				documentMapModelImpl.getType(), documentMapModelImpl.getStatus()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_T_S, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySG_T_S, args);
-
-			args = new Object[] {
-				documentMapModelImpl.getSrcGroupId(),
-				documentMapModelImpl.getDesParentFolderId(),
-				documentMapModelImpl.getType()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_DPF_T, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySG_DPF_T, args);
-
-			args = new Object[] {documentMapModelImpl.getDesFileEntryId()};
-
-			finderCache.removeResult(_finderPathCountBydesFileEntryId, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBydesFileEntryId, args);
-
-			args = new Object[] {documentMapModelImpl.getDesUrl()};
-
-			finderCache.removeResult(_finderPathCountBydesUrl, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBydesUrl, args);
-
-			args = new Object[] {documentMapModelImpl.getStatus()};
-
-			finderCache.removeResult(_finderPathCountBystatus, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBystatus, args);
-
-			args = new Object[] {documentMapModelImpl.getSrcName()};
-
-			finderCache.removeResult(_finderPathCountBysrcName, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBysrcName, args);
-
-			args = new Object[] {
-				documentMapModelImpl.getSrcGroupId(),
-				documentMapModelImpl.getContentType()
-			};
-
-			finderCache.removeResult(_finderPathCountBySG_CT, args);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindBySG_CT, args);
-
-			finderCache.removeResult(_finderPathCountAll, FINDER_ARGS_EMPTY);
-			finderCache.removeResult(
-				_finderPathWithoutPaginationFindAll, FINDER_ARGS_EMPTY);
+			documentMap.setNew(false);
 		}
-		else {
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByUuid.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalUuid()
-				};
-
-				finderCache.removeResult(_finderPathCountByUuid, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid, args);
-
-				args = new Object[] {documentMapModelImpl.getUuid()};
-
-				finderCache.removeResult(_finderPathCountByUuid, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindByUuid_C.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalUuid(),
-					documentMapModelImpl.getOriginalCompanyId()
-				};
-
-				finderCache.removeResult(_finderPathCountByUuid_C, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid_C, args);
-
-				args = new Object[] {
-					documentMapModelImpl.getUuid(),
-					documentMapModelImpl.getCompanyId()
-				};
-
-				finderCache.removeResult(_finderPathCountByUuid_C, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindByUuid_C, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBysrcGroupId.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcGroupId()
-				};
-
-				finderCache.removeResult(_finderPathCountBysrcGroupId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBysrcGroupId, args);
-
-				args = new Object[] {documentMapModelImpl.getSrcGroupId()};
-
-				finderCache.removeResult(_finderPathCountBysrcGroupId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBysrcGroupId, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySG_SU.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcGroupId(),
-					documentMapModelImpl.getOriginalSrcUrl()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_SU, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_SU, args);
-
-				args = new Object[] {
-					documentMapModelImpl.getSrcGroupId(),
-					documentMapModelImpl.getSrcUrl()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_SU, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_SU, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySU.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcUrl()
-				};
-
-				finderCache.removeResult(_finderPathCountBySU, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySU, args);
-
-				args = new Object[] {documentMapModelImpl.getSrcUrl()};
-
-				finderCache.removeResult(_finderPathCountBySU, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySU, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySF_SN.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcFolderId(),
-					documentMapModelImpl.getOriginalSrcName()
-				};
-
-				finderCache.removeResult(_finderPathCountBySF_SN, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySF_SN, args);
-
-				args = new Object[] {
-					documentMapModelImpl.getSrcFolderId(),
-					documentMapModelImpl.getSrcName()
-				};
-
-				finderCache.removeResult(_finderPathCountBySF_SN, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySF_SN, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySF_T.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcFolderId(),
-					documentMapModelImpl.getOriginalType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySF_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySF_T, args);
-
-				args = new Object[] {
-					documentMapModelImpl.getSrcFolderId(),
-					documentMapModelImpl.getType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySF_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySF_T, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySG_T_S.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcGroupId(),
-					documentMapModelImpl.getOriginalType(),
-					documentMapModelImpl.getOriginalStatus()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_T_S, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_T_S, args);
-
-				args = new Object[] {
-					documentMapModelImpl.getSrcGroupId(),
-					documentMapModelImpl.getType(),
-					documentMapModelImpl.getStatus()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_T_S, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_T_S, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySG_DPF_T.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcGroupId(),
-					documentMapModelImpl.getOriginalDesParentFolderId(),
-					documentMapModelImpl.getOriginalType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_DPF_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_DPF_T, args);
-
-				args = new Object[] {
-					documentMapModelImpl.getSrcGroupId(),
-					documentMapModelImpl.getDesParentFolderId(),
-					documentMapModelImpl.getType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_DPF_T, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_DPF_T, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBydesFileEntryId.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalDesFileEntryId()
-				};
-
-				finderCache.removeResult(
-					_finderPathCountBydesFileEntryId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBydesFileEntryId, args);
-
-				args = new Object[] {documentMapModelImpl.getDesFileEntryId()};
-
-				finderCache.removeResult(
-					_finderPathCountBydesFileEntryId, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBydesFileEntryId, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBydesUrl.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalDesUrl()
-				};
-
-				finderCache.removeResult(_finderPathCountBydesUrl, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBydesUrl, args);
-
-				args = new Object[] {documentMapModelImpl.getDesUrl()};
-
-				finderCache.removeResult(_finderPathCountBydesUrl, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBydesUrl, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBystatus.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalStatus()
-				};
-
-				finderCache.removeResult(_finderPathCountBystatus, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBystatus, args);
-
-				args = new Object[] {documentMapModelImpl.getStatus()};
-
-				finderCache.removeResult(_finderPathCountBystatus, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBystatus, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBysrcName.
-					 getColumnBitmask()) != 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcName()
-				};
-
-				finderCache.removeResult(_finderPathCountBysrcName, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBysrcName, args);
-
-				args = new Object[] {documentMapModelImpl.getSrcName()};
-
-				finderCache.removeResult(_finderPathCountBysrcName, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBysrcName, args);
-			}
-
-			if ((documentMapModelImpl.getColumnBitmask() &
-				 _finderPathWithoutPaginationFindBySG_CT.getColumnBitmask()) !=
-					 0) {
-
-				Object[] args = new Object[] {
-					documentMapModelImpl.getOriginalSrcGroupId(),
-					documentMapModelImpl.getOriginalContentType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_CT, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_CT, args);
-
-				args = new Object[] {
-					documentMapModelImpl.getSrcGroupId(),
-					documentMapModelImpl.getContentType()
-				};
-
-				finderCache.removeResult(_finderPathCountBySG_CT, args);
-				finderCache.removeResult(
-					_finderPathWithoutPaginationFindBySG_CT, args);
-			}
-		}
-
-		entityCache.putResult(
-			DocumentMapImpl.class, documentMap.getPrimaryKey(), documentMap,
-			false);
-
-		clearUniqueFindersCache(documentMapModelImpl, false);
-		cacheUniqueFindersCache(documentMapModelImpl);
 
 		documentMap.resetOriginalValues();
 
@@ -9577,328 +9104,329 @@ public class DocumentMapPersistenceImpl
 	 * Initializes the document map persistence.
 	 */
 	@Activate
-	public void activate() {
-		_finderPathWithPaginationFindAll = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findAll", new String[0]);
+	public void activate(BundleContext bundleContext) {
+		_bundleContext = bundleContext;
 
-		_finderPathWithoutPaginationFindAll = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findAll", new String[0]);
+		_argumentsResolverServiceRegistration = _bundleContext.registerService(
+			ArgumentsResolver.class, new DocumentMapModelArgumentsResolver(),
+			MapUtil.singletonDictionary(
+				"model.class.name", DocumentMap.class.getName()));
 
-		_finderPathCountAll = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countAll",
-			new String[0]);
+		_finderPathWithPaginationFindAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findAll", new String[0],
+			new String[0], true);
 
-		_finderPathWithPaginationFindByUuid = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByUuid",
+		_finderPathWithoutPaginationFindAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findAll", new String[0],
+			new String[0], true);
+
+		_finderPathCountAll = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countAll",
+			new String[0], new String[0], false);
+
+		_finderPathWithPaginationFindByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByUuid",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"uuid_"}, true);
 
-		_finderPathWithoutPaginationFindByUuid = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findByUuid", new String[] {String.class.getName()},
-			DocumentMapModelImpl.UUID_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByUuid",
+			new String[] {String.class.getName()}, new String[] {"uuid_"},
+			true);
 
-		_finderPathCountByUuid = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByUuid", new String[] {String.class.getName()});
+		_finderPathCountByUuid = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByUuid",
+			new String[] {String.class.getName()}, new String[] {"uuid_"},
+			false);
 
-		_finderPathWithPaginationFindByUuid_C = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findByUuid_C",
+		_finderPathWithPaginationFindByUuid_C = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByUuid_C",
 			new String[] {
 				String.class.getName(), Long.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"uuid_", "companyId"}, true);
 
-		_finderPathWithoutPaginationFindByUuid_C = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findByUuid_C",
+		_finderPathWithoutPaginationFindByUuid_C = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByUuid_C",
 			new String[] {String.class.getName(), Long.class.getName()},
-			DocumentMapModelImpl.UUID_COLUMN_BITMASK |
-			DocumentMapModelImpl.COMPANYID_COLUMN_BITMASK);
+			new String[] {"uuid_", "companyId"}, true);
 
-		_finderPathCountByUuid_C = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countByUuid_C",
-			new String[] {String.class.getName(), Long.class.getName()});
+		_finderPathCountByUuid_C = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByUuid_C",
+			new String[] {String.class.getName(), Long.class.getName()},
+			new String[] {"uuid_", "companyId"}, false);
 
-		_finderPathWithPaginationFindBysrcGroupId = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBysrcGroupId",
+		_finderPathWithPaginationFindBysrcGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBysrcGroupId",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId"}, true);
 
-		_finderPathWithoutPaginationFindBysrcGroupId = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBysrcGroupId", new String[] {String.class.getName()},
-			DocumentMapModelImpl.SRCGROUPID_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBysrcGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBysrcGroupId",
+			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
+			true);
 
-		_finderPathCountBysrcGroupId = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBysrcGroupId", new String[] {String.class.getName()});
+		_finderPathCountBysrcGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBysrcGroupId",
+			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
+			false);
 
-		_finderPathWithPaginationFindBySG_SU = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySG_SU",
+		_finderPathWithPaginationFindBySG_SU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_SU",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "srcUrl"}, true);
 
-		_finderPathWithoutPaginationFindBySG_SU = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySG_SU",
+		_finderPathWithoutPaginationFindBySG_SU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_SU",
 			new String[] {String.class.getName(), String.class.getName()},
-			DocumentMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			DocumentMapModelImpl.SRCURL_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "srcUrl"}, true);
 
-		_finderPathCountBySG_SU = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_SU",
-			new String[] {String.class.getName(), String.class.getName()});
+		_finderPathCountBySG_SU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SU",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcUrl"}, false);
 
-		_finderPathWithPaginationFindBySU = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySU",
+		_finderPathWithPaginationFindBySU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySU",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcUrl"}, true);
 
-		_finderPathWithoutPaginationFindBySU = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySU", new String[] {String.class.getName()},
-			DocumentMapModelImpl.SRCURL_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBySU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySU",
+			new String[] {String.class.getName()}, new String[] {"srcUrl"},
+			true);
 
-		_finderPathCountBySU = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySU",
-			new String[] {String.class.getName()});
+		_finderPathCountBySU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySU",
+			new String[] {String.class.getName()}, new String[] {"srcUrl"},
+			false);
 
-		_finderPathWithPaginationFindBySF_SN = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySF_SN",
+		_finderPathWithPaginationFindBySF_SN = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySF_SN",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcFolderId", "srcName"}, true);
 
-		_finderPathWithoutPaginationFindBySF_SN = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySF_SN",
+		_finderPathWithoutPaginationFindBySF_SN = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySF_SN",
 			new String[] {String.class.getName(), String.class.getName()},
-			DocumentMapModelImpl.SRCFOLDERID_COLUMN_BITMASK |
-			DocumentMapModelImpl.SRCNAME_COLUMN_BITMASK);
+			new String[] {"srcFolderId", "srcName"}, true);
 
-		_finderPathCountBySF_SN = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySF_SN",
-			new String[] {String.class.getName(), String.class.getName()});
+		_finderPathCountBySF_SN = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySF_SN",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcFolderId", "srcName"}, false);
 
-		_finderPathWithPaginationFindBySF_T = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySF_T",
+		_finderPathWithPaginationFindBySF_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySF_T",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcFolderId", "type_"}, true);
 
-		_finderPathWithoutPaginationFindBySF_T = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySF_T",
+		_finderPathWithoutPaginationFindBySF_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySF_T",
 			new String[] {String.class.getName(), Integer.class.getName()},
-			DocumentMapModelImpl.SRCFOLDERID_COLUMN_BITMASK |
-			DocumentMapModelImpl.TYPE_COLUMN_BITMASK);
+			new String[] {"srcFolderId", "type_"}, true);
 
-		_finderPathCountBySF_T = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySF_T",
-			new String[] {String.class.getName(), Integer.class.getName()});
+		_finderPathCountBySF_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySF_T",
+			new String[] {String.class.getName(), Integer.class.getName()},
+			new String[] {"srcFolderId", "type_"}, false);
 
-		_finderPathWithPaginationFindBySG_T_S = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySG_T_S",
+		_finderPathWithPaginationFindBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_T_S",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "type_", "status"}, true);
 
-		_finderPathWithoutPaginationFindBySG_T_S = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySG_T_S",
+		_finderPathWithoutPaginationFindBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_T_S",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName()
 			},
-			DocumentMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			DocumentMapModelImpl.TYPE_COLUMN_BITMASK |
-			DocumentMapModelImpl.STATUS_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "type_", "status"}, true);
 
-		_finderPathCountBySG_T_S = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_T_S",
+		_finderPathCountBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_T_S",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "type_", "status"}, false);
 
-		_finderPathFetchBySG_SF = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_ENTITY, "fetchBySG_SF",
+		_finderPathFetchBySG_SF = _createFinderPath(
+			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SF",
 			new String[] {String.class.getName(), String.class.getName()},
-			DocumentMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			DocumentMapModelImpl.SRCFILEID_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "srcFileId"}, true);
 
-		_finderPathCountBySG_SF = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_SF",
-			new String[] {String.class.getName(), String.class.getName()});
-
-		_finderPathFetchBySG_SFD = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_ENTITY, "fetchBySG_SFD",
+		_finderPathCountBySG_SF = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SF",
 			new String[] {String.class.getName(), String.class.getName()},
-			DocumentMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			DocumentMapModelImpl.SRCFOLDERID_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "srcFileId"}, false);
 
-		_finderPathCountBySG_SFD = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_SFD",
-			new String[] {String.class.getName(), String.class.getName()});
+		_finderPathFetchBySG_SFD = _createFinderPath(
+			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SFD",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcFolderId"}, true);
 
-		_finderPathWithPaginationFindBySG_DPF_T = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySG_DPF_T",
+		_finderPathCountBySG_SFD = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SFD",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcFolderId"}, false);
+
+		_finderPathWithPaginationFindBySG_DPF_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_DPF_T",
 			new String[] {
 				String.class.getName(), Long.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "desParentFolderId", "type_"}, true);
 
-		_finderPathWithoutPaginationFindBySG_DPF_T = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySG_DPF_T",
+		_finderPathWithoutPaginationFindBySG_DPF_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_DPF_T",
 			new String[] {
 				String.class.getName(), Long.class.getName(),
 				Integer.class.getName()
 			},
-			DocumentMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			DocumentMapModelImpl.DESPARENTFOLDERID_COLUMN_BITMASK |
-			DocumentMapModelImpl.TYPE_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "desParentFolderId", "type_"}, true);
 
-		_finderPathCountBySG_DPF_T = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_DPF_T",
+		_finderPathCountBySG_DPF_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_DPF_T",
 			new String[] {
 				String.class.getName(), Long.class.getName(),
 				Integer.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "desParentFolderId", "type_"}, false);
 
-		_finderPathWithPaginationFindBydesFileEntryId = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBydesFileEntryId",
+		_finderPathWithPaginationFindBydesFileEntryId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBydesFileEntryId",
 			new String[] {
 				Long.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"desFileEntryId"}, true);
 
-		_finderPathWithoutPaginationFindBydesFileEntryId = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBydesFileEntryId", new String[] {Long.class.getName()},
-			DocumentMapModelImpl.DESFILEENTRYID_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBydesFileEntryId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBydesFileEntryId",
+			new String[] {Long.class.getName()},
+			new String[] {"desFileEntryId"}, true);
 
-		_finderPathCountBydesFileEntryId = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBydesFileEntryId", new String[] {Long.class.getName()});
+		_finderPathCountBydesFileEntryId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBydesFileEntryId",
+			new String[] {Long.class.getName()},
+			new String[] {"desFileEntryId"}, false);
 
-		_finderPathWithPaginationFindBydesUrl = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBydesUrl",
+		_finderPathWithPaginationFindBydesUrl = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBydesUrl",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"desUrl"}, true);
 
-		_finderPathWithoutPaginationFindBydesUrl = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBydesUrl", new String[] {String.class.getName()},
-			DocumentMapModelImpl.DESURL_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBydesUrl = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBydesUrl",
+			new String[] {String.class.getName()}, new String[] {"desUrl"},
+			true);
 
-		_finderPathCountBydesUrl = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBydesUrl", new String[] {String.class.getName()});
+		_finderPathCountBydesUrl = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBydesUrl",
+			new String[] {String.class.getName()}, new String[] {"desUrl"},
+			false);
 
-		_finderPathWithPaginationFindBystatus = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBystatus",
+		_finderPathWithPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBystatus",
 			new String[] {
 				Integer.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"status"}, true);
 
-		_finderPathWithoutPaginationFindBystatus = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBystatus", new String[] {Integer.class.getName()},
-			DocumentMapModelImpl.STATUS_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			true);
 
-		_finderPathCountBystatus = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBystatus", new String[] {Integer.class.getName()});
+		_finderPathCountBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			false);
 
-		_finderPathWithPaginationFindBysrcName = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBysrcName",
+		_finderPathWithPaginationFindBysrcName = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBysrcName",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcName"}, true);
 
-		_finderPathWithoutPaginationFindBysrcName = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBysrcName", new String[] {String.class.getName()},
-			DocumentMapModelImpl.SRCNAME_COLUMN_BITMASK);
+		_finderPathWithoutPaginationFindBysrcName = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBysrcName",
+			new String[] {String.class.getName()}, new String[] {"srcName"},
+			true);
 
-		_finderPathCountBysrcName = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBysrcName", new String[] {String.class.getName()});
+		_finderPathCountBysrcName = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBysrcName",
+			new String[] {String.class.getName()}, new String[] {"srcName"},
+			false);
 
-		_finderPathWithPaginationFindBySG_CT = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITH_PAGINATION,
-			"findBySG_CT",
+		_finderPathWithPaginationFindBySG_CT = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_CT",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
 				OrderByComparator.class.getName()
-			});
+			},
+			new String[] {"srcGroupId", "contentType"}, true);
 
-		_finderPathWithoutPaginationFindBySG_CT = new FinderPath(
-			DocumentMapImpl.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"findBySG_CT",
+		_finderPathWithoutPaginationFindBySG_CT = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_CT",
 			new String[] {String.class.getName(), Integer.class.getName()},
-			DocumentMapModelImpl.SRCGROUPID_COLUMN_BITMASK |
-			DocumentMapModelImpl.CONTENTTYPE_COLUMN_BITMASK);
+			new String[] {"srcGroupId", "contentType"}, true);
 
-		_finderPathCountBySG_CT = new FinderPath(
-			Long.class, FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION,
-			"countBySG_CT",
-			new String[] {String.class.getName(), Integer.class.getName()});
+		_finderPathCountBySG_CT = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_CT",
+			new String[] {String.class.getName(), Integer.class.getName()},
+			new String[] {"srcGroupId", "contentType"}, false);
 	}
 
 	@Deactivate
 	public void deactivate() {
 		entityCache.removeCache(DocumentMapImpl.class.getName());
-		finderCache.removeCache(FINDER_CLASS_NAME_ENTITY);
-		finderCache.removeCache(FINDER_CLASS_NAME_LIST_WITH_PAGINATION);
-		finderCache.removeCache(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION);
+
+		_argumentsResolverServiceRegistration.unregister();
+
+		for (ServiceRegistration<FinderPath> serviceRegistration :
+				_serviceRegistrations) {
+
+			serviceRegistration.unregister();
+		}
 	}
 
 	@Override
@@ -9926,6 +9454,8 @@ public class DocumentMapPersistenceImpl
 	public void setSessionFactory(SessionFactory sessionFactory) {
 		super.setSessionFactory(sessionFactory);
 	}
+
+	private BundleContext _bundleContext;
 
 	@Reference
 	protected EntityCache entityCache;
@@ -9966,6 +9496,104 @@ public class DocumentMapPersistenceImpl
 		catch (ClassNotFoundException classNotFoundException) {
 			throw new ExceptionInInitializerError(classNotFoundException);
 		}
+	}
+
+	private FinderPath _createFinderPath(
+		String cacheName, String methodName, String[] params,
+		String[] columnNames, boolean baseModelResult) {
+
+		FinderPath finderPath = new FinderPath(
+			cacheName, methodName, params, columnNames, baseModelResult);
+
+		if (!cacheName.equals(FINDER_CLASS_NAME_LIST_WITH_PAGINATION)) {
+			_serviceRegistrations.add(
+				_bundleContext.registerService(
+					FinderPath.class, finderPath,
+					MapUtil.singletonDictionary("cache.name", cacheName)));
+		}
+
+		return finderPath;
+	}
+
+	private ServiceRegistration<ArgumentsResolver>
+		_argumentsResolverServiceRegistration;
+	private Set<ServiceRegistration<FinderPath>> _serviceRegistrations =
+		new HashSet<>();
+
+	private static class DocumentMapModelArgumentsResolver
+		implements ArgumentsResolver {
+
+		@Override
+		public Object[] getArguments(
+			FinderPath finderPath, BaseModel<?> baseModel, boolean checkColumn,
+			boolean original) {
+
+			String[] columnNames = finderPath.getColumnNames();
+
+			if ((columnNames == null) || (columnNames.length == 0)) {
+				if (baseModel.isNew()) {
+					return FINDER_ARGS_EMPTY;
+				}
+
+				return null;
+			}
+
+			DocumentMapModelImpl documentMapModelImpl =
+				(DocumentMapModelImpl)baseModel;
+
+			long columnBitmask = documentMapModelImpl.getColumnBitmask();
+
+			if (!checkColumn || (columnBitmask == 0)) {
+				return _getValue(documentMapModelImpl, columnNames, original);
+			}
+
+			Long finderPathColumnBitmask = _finderPathColumnBitmasksCache.get(
+				finderPath);
+
+			if (finderPathColumnBitmask == null) {
+				finderPathColumnBitmask = 0L;
+
+				for (String columnName : columnNames) {
+					finderPathColumnBitmask |=
+						documentMapModelImpl.getColumnBitmask(columnName);
+				}
+
+				_finderPathColumnBitmasksCache.put(
+					finderPath, finderPathColumnBitmask);
+			}
+
+			if ((columnBitmask & finderPathColumnBitmask) != 0) {
+				return _getValue(documentMapModelImpl, columnNames, original);
+			}
+
+			return null;
+		}
+
+		private Object[] _getValue(
+			DocumentMapModelImpl documentMapModelImpl, String[] columnNames,
+			boolean original) {
+
+			Object[] arguments = new Object[columnNames.length];
+
+			for (int i = 0; i < arguments.length; i++) {
+				String columnName = columnNames[i];
+
+				if (original) {
+					arguments[i] = documentMapModelImpl.getColumnOriginalValue(
+						columnName);
+				}
+				else {
+					arguments[i] = documentMapModelImpl.getColumnValue(
+						columnName);
+				}
+			}
+
+			return arguments;
+		}
+
+		private static Map<FinderPath, Long> _finderPathColumnBitmasksCache =
+			new ConcurrentHashMap<>();
+
 	}
 
 }

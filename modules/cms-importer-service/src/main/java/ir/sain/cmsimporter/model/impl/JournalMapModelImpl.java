@@ -105,18 +105,47 @@ public class JournalMapModelImpl
 
 	public static final String TX_MANAGER = "liferayTransactionManager";
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long DESJOURNALID_COLUMN_BITMASK = 1L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long SRCGROUPID_COLUMN_BITMASK = 2L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long SRCJOURNALID_COLUMN_BITMASK = 4L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long STATUS_COLUMN_BITMASK = 8L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long TYPE_COLUMN_BITMASK = 16L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long UUID_COLUMN_BITMASK = 32L;
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *		#getColumnBitmask(String)
+	 */
+	@Deprecated
 	public static final long JOURNALMAPID_COLUMN_BITMASK = 64L;
 
 	/**
@@ -138,7 +167,9 @@ public class JournalMapModelImpl
 	 *
 	 * @param soapModel the soap model instance to convert
 	 * @return the normal model instance
+	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
 	 */
+	@Deprecated
 	public static JournalMap toModel(JournalMapSoap soapModel) {
 		if (soapModel == null) {
 			return null;
@@ -162,7 +193,9 @@ public class JournalMapModelImpl
 	 *
 	 * @param soapModels the soap model instances to convert
 	 * @return the normal model instances
+	 * @deprecated As of Athanasius (7.3.x), with no direct replacement
 	 */
+	@Deprecated
 	public static List<JournalMap> toModels(JournalMapSoap[] soapModels) {
 		if (soapModels == null) {
 			return null;
@@ -348,17 +381,20 @@ public class JournalMapModelImpl
 
 	@Override
 	public void setUuid(String uuid) {
-		_columnBitmask |= UUID_COLUMN_BITMASK;
-
-		if (_originalUuid == null) {
-			_originalUuid = _uuid;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_uuid = uuid;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalUuid() {
-		return GetterUtil.getString(_originalUuid);
+		return getColumnOriginalValue("uuid_");
 	}
 
 	@JSON
@@ -369,7 +405,9 @@ public class JournalMapModelImpl
 
 	@Override
 	public void setJournalMapId(long journalMapId) {
-		_columnBitmask = -1L;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
 
 		_journalMapId = journalMapId;
 	}
@@ -387,17 +425,20 @@ public class JournalMapModelImpl
 
 	@Override
 	public void setSrcGroupId(String srcGroupId) {
-		_columnBitmask |= SRCGROUPID_COLUMN_BITMASK;
-
-		if (_originalSrcGroupId == null) {
-			_originalSrcGroupId = _srcGroupId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcGroupId = srcGroupId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalSrcGroupId() {
-		return GetterUtil.getString(_originalSrcGroupId);
+		return getColumnOriginalValue("srcGroupId");
 	}
 
 	@JSON
@@ -413,17 +454,20 @@ public class JournalMapModelImpl
 
 	@Override
 	public void setSrcJournalId(String srcJournalId) {
-		_columnBitmask |= SRCJOURNALID_COLUMN_BITMASK;
-
-		if (_originalSrcJournalId == null) {
-			_originalSrcJournalId = _srcJournalId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_srcJournalId = srcJournalId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalSrcJournalId() {
-		return GetterUtil.getString(_originalSrcJournalId);
+		return getColumnOriginalValue("srcJournalId");
 	}
 
 	@JSON
@@ -434,19 +478,21 @@ public class JournalMapModelImpl
 
 	@Override
 	public void setDesJournalId(long desJournalId) {
-		_columnBitmask |= DESJOURNALID_COLUMN_BITMASK;
-
-		if (!_setOriginalDesJournalId) {
-			_setOriginalDesJournalId = true;
-
-			_originalDesJournalId = _desJournalId;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_desJournalId = desJournalId;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public long getOriginalDesJournalId() {
-		return _originalDesJournalId;
+		return GetterUtil.getLong(
+			this.<Long>getColumnOriginalValue("desJournalId"));
 	}
 
 	@JSON
@@ -457,19 +503,21 @@ public class JournalMapModelImpl
 
 	@Override
 	public void setStatus(int status) {
-		_columnBitmask |= STATUS_COLUMN_BITMASK;
-
-		if (!_setOriginalStatus) {
-			_setOriginalStatus = true;
-
-			_originalStatus = _status;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_status = status;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public int getOriginalStatus() {
-		return _originalStatus;
+		return GetterUtil.getInteger(
+			this.<Integer>getColumnOriginalValue("status"));
 	}
 
 	@JSON
@@ -485,20 +533,41 @@ public class JournalMapModelImpl
 
 	@Override
 	public void setType(String type) {
-		_columnBitmask |= TYPE_COLUMN_BITMASK;
-
-		if (_originalType == null) {
-			_originalType = _type;
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
 		}
 
 		_type = type;
 	}
 
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
 	public String getOriginalType() {
-		return GetterUtil.getString(_originalType);
+		return getColumnOriginalValue("type_");
 	}
 
 	public long getColumnBitmask() {
+		if (_columnBitmask > 0) {
+			return _columnBitmask;
+		}
+
+		if ((_columnOriginalValues == null) ||
+			(_columnOriginalValues == Collections.EMPTY_MAP)) {
+
+			return 0;
+		}
+
+		for (Map.Entry<String, Object> entry :
+				_columnOriginalValues.entrySet()) {
+
+			if (entry.getValue() != getColumnValue(entry.getKey())) {
+				_columnBitmask |= _columnBitmasks.get(entry.getKey());
+			}
+		}
+
 		return _columnBitmask;
 	}
 
@@ -615,28 +684,9 @@ public class JournalMapModelImpl
 
 	@Override
 	public void resetOriginalValues() {
-		JournalMapModelImpl journalMapModelImpl = this;
+		_columnOriginalValues = Collections.emptyMap();
 
-		journalMapModelImpl._originalUuid = journalMapModelImpl._uuid;
-
-		journalMapModelImpl._originalSrcGroupId =
-			journalMapModelImpl._srcGroupId;
-
-		journalMapModelImpl._originalSrcJournalId =
-			journalMapModelImpl._srcJournalId;
-
-		journalMapModelImpl._originalDesJournalId =
-			journalMapModelImpl._desJournalId;
-
-		journalMapModelImpl._setOriginalDesJournalId = false;
-
-		journalMapModelImpl._originalStatus = journalMapModelImpl._status;
-
-		journalMapModelImpl._setOriginalStatus = false;
-
-		journalMapModelImpl._originalType = journalMapModelImpl._type;
-
-		journalMapModelImpl._columnBitmask = 0;
+		_columnBitmask = 0;
 	}
 
 	@Override
@@ -690,7 +740,7 @@ public class JournalMapModelImpl
 			getAttributeGetterFunctions();
 
 		StringBundler sb = new StringBundler(
-			4 * attributeGetterFunctions.size() + 2);
+			(4 * attributeGetterFunctions.size()) + 2);
 
 		sb.append("{");
 
@@ -722,7 +772,7 @@ public class JournalMapModelImpl
 			getAttributeGetterFunctions();
 
 		StringBundler sb = new StringBundler(
-			5 * attributeGetterFunctions.size() + 4);
+			(5 * attributeGetterFunctions.size()) + 4);
 
 		sb.append("<model><model-name>");
 		sb.append(getModelClassName());
@@ -755,20 +805,90 @@ public class JournalMapModelImpl
 	}
 
 	private String _uuid;
-	private String _originalUuid;
 	private long _journalMapId;
 	private String _srcGroupId;
-	private String _originalSrcGroupId;
 	private String _srcJournalId;
-	private String _originalSrcJournalId;
 	private long _desJournalId;
-	private long _originalDesJournalId;
-	private boolean _setOriginalDesJournalId;
 	private int _status;
-	private int _originalStatus;
-	private boolean _setOriginalStatus;
 	private String _type;
-	private String _originalType;
+
+	public <T> T getColumnValue(String columnName) {
+		columnName = _attributeNames.getOrDefault(columnName, columnName);
+
+		Function<JournalMap, Object> function = _attributeGetterFunctions.get(
+			columnName);
+
+		if (function == null) {
+			throw new IllegalArgumentException(
+				"No attribute getter function found for " + columnName);
+		}
+
+		return (T)function.apply((JournalMap)this);
+	}
+
+	public <T> T getColumnOriginalValue(String columnName) {
+		if (_columnOriginalValues == null) {
+			return null;
+		}
+
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		return (T)_columnOriginalValues.get(columnName);
+	}
+
+	private void _setColumnOriginalValues() {
+		_columnOriginalValues = new HashMap<String, Object>();
+
+		_columnOriginalValues.put("uuid_", _uuid);
+		_columnOriginalValues.put("journalMapId", _journalMapId);
+		_columnOriginalValues.put("srcGroupId", _srcGroupId);
+		_columnOriginalValues.put("srcJournalId", _srcJournalId);
+		_columnOriginalValues.put("desJournalId", _desJournalId);
+		_columnOriginalValues.put("status", _status);
+		_columnOriginalValues.put("type_", _type);
+	}
+
+	private static final Map<String, String> _attributeNames;
+
+	static {
+		Map<String, String> attributeNames = new HashMap<>();
+
+		attributeNames.put("uuid_", "uuid");
+		attributeNames.put("type_", "type");
+
+		_attributeNames = Collections.unmodifiableMap(attributeNames);
+	}
+
+	private transient Map<String, Object> _columnOriginalValues;
+
+	public static long getColumnBitmask(String columnName) {
+		return _columnBitmasks.get(columnName);
+	}
+
+	private static final Map<String, Long> _columnBitmasks;
+
+	static {
+		Map<String, Long> columnBitmasks = new HashMap<>();
+
+		columnBitmasks.put("uuid_", 1L);
+
+		columnBitmasks.put("journalMapId", 2L);
+
+		columnBitmasks.put("srcGroupId", 4L);
+
+		columnBitmasks.put("srcJournalId", 8L);
+
+		columnBitmasks.put("desJournalId", 16L);
+
+		columnBitmasks.put("status", 32L);
+
+		columnBitmasks.put("type_", 64L);
+
+		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
+	}
+
 	private long _columnBitmask;
 	private JournalMap _escapedModel;
 

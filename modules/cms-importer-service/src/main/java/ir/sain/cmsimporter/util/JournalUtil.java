@@ -1,12 +1,18 @@
 package ir.sain.cmsimporter.util;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.xml.Document;
-import com.liferay.portal.kernel.xml.Element;
-import com.liferay.portal.kernel.xml.SAXReaderUtil;
+import com.liferay.portal.kernel.xml.*;
+import com.liferay.portal.xml.QNameImpl;
+import org.osgi.service.component.annotations.Reference;
 
+import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -49,7 +55,7 @@ public class JournalUtil {
     }
 
 
-    public static void addDynamicElementElement(
+    public static Element addDynamicElementElement(
             Element rootElement, String fieldName,String type,String indexType, String instanceId,
             HashMap<String,String> filedValues) {
 
@@ -59,9 +65,38 @@ public class JournalUtil {
             String value = filedValues.get(key);
             addDynamicContentElement(dynamicElementElement, value, key);
         }
-//        addDynamicContentElements(
-//                dynamicElementElement, ptDynamicContentDataArray,
-//                LocaleUtil.BRAZIL);
+        return dynamicElementElement;
+    }
+
+    public static Element addDynamicElement(
+            Element rootElement, String fieldName,String type,String indexType, String instanceId,
+            HashMap<String,String> filedValues) {
+
+        Element dynamicElementElement = createDynamicElementElement(
+                rootElement, fieldName,type,indexType,instanceId);
+        for (String key: filedValues.keySet()){
+            String value = filedValues.get(key);
+            addDynamicContentElement(dynamicElementElement, value, key);
+        }
+
+        return dynamicElementElement;
+
+    }
+
+    public static Element addDynamicDocumentElement(
+            Element rootElement, String fieldName, String documentType, String type, String indexType, String instanceId,
+            HashMap<String, FileEntry> fileEntries) {
+
+        Element dynamicElementElement = createDynamicElementElement(
+                rootElement, fieldName,type,indexType,instanceId);
+
+        for (String key: fileEntries.keySet()){
+            FileEntry fileEntry = fileEntries.get(key);
+            addDynamicDocumentContentElement(dynamicElementElement,fileEntry, documentType, key);
+        }
+
+        return dynamicElementElement;
+
     }
 
 
@@ -74,6 +109,47 @@ public class JournalUtil {
         dynamicContentElement.addAttribute(
                 "language-id", languageId);
         dynamicContentElement.addCDATA(dynamicContent);
+    }
+
+    protected static void addDynamicDocumentContentElement(
+            Element dynamicElementElement, FileEntry fileEntry,String type,
+            String languageId) {
+
+        String json = _generateDocumentJSONOString(fileEntry,type);
+
+        Element dynamicContentElement = dynamicElementElement.addElement(
+                "dynamic-content");
+        dynamicContentElement.addAttribute(
+                "language-id", languageId);
+        dynamicContentElement.addCDATA(json);
+    }
+
+    private static String _generateDocumentJSONOString(FileEntry fileEntry, String type){
+
+        return JSONUtil.put(
+                "classPK",
+                GetterUtil.getString(
+                        fileEntry.getFileEntryId())
+        ).put(
+                "alt",
+                GetterUtil.getString(
+                        fileEntry.getTitle())
+        ).put(
+                "fileEntryId", fileEntry.getFileEntryId()
+        ).put(
+                "groupId", fileEntry.getGroupId()
+        ).put(
+                "name",
+                fileEntry.getFileName()
+        ).put(
+                "title",
+                    fileEntry.getTitle()
+        ).put(
+                "type", type
+        ).put(
+                "uuid", fileEntry.getUuid()
+        ).toString();
+
     }
 
 //    protected static void addDynamicElementElement(
@@ -102,18 +178,31 @@ public class JournalUtil {
         return dynamicElementElement;
     }
 
+
+
     private static String getLanguageId(Locale locale){
         return LocaleUtil.toLanguageId(locale);
     }
 
 
+    public static final String DOCUMENT_TYPE_DOCUMENT = "document";
+    public static final String DOCUMENT_TYPE_JOURNAL = "journal";
+
     public static final String ELEMENT_TYPE_DOCUMENT_LIBRARY = "document_library";
+    public static final String ELEMENT_TYPE_IMAGE = "image";
     public static final String ELEMENT_TYPE_TEXT_AREA = "text_area";
     public static final String ELEMENT_TYPE_TEXT_BOX = "text_box";
+    public static final String ELEMENT_TYPE_TEXT = "text";
+    public static final String ELEMENT_TYPE_BOOLEAN = "boolean";
+
     public static final String ELEMENT_INDEX_TYPE_KEYWORD = "keyword";
-    public static final String ELEMENT_INDEX_TYPE_TEXT = "keyword";
+    public static final String ELEMENT_INDEX_TYPE_TEXT = "text";
     public static final String ELEMENT_INDEX_TYPE_NONE = StringPool.BLANK;
+
     public static final String ELEMENT_OTHER_IMAGE_FILED_NAME = "otherImages";
+
+    @Reference
+    private static SAXReader _saxReader;
 
 
 }

@@ -47,6 +47,7 @@ public class ConvertProcessRegistryImpl
     public Map<String, ConvertProcess> getConvertProcesses(String sourceOrganizationKey) {
         Map<String, ConvertProcess> convertProcessMap =
                 new HashMap<>();
+
         List<ConvertProcess> convertProcesses = _serviceTrackerMap.getService(sourceOrganizationKey);
 
         for (int i = 0; i < convertProcesses.size(); i++) {
@@ -60,7 +61,6 @@ public class ConvertProcessRegistryImpl
 
     @Activate
     protected void activate(BundleContext bundleContext) {
-        System.out.println("Active ConvertProcessRegistryImpl ...");
         _serviceTrackerMap = ServiceTrackerMapFactory.openMultiValueMap(
                 bundleContext, ConvertProcess.class,
                 "cms.importer.source.organization.key");

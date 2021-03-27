@@ -5,6 +5,7 @@ Export-Package:\
 	ir.sain.cmsimporter.util.database,\
 	ir.sain.cmsimporter.util.impl,\
 	ir.sain.cmsimporter.finders,\
+	ir.sain.cmsimporter.finders.oy,\
     ir.sain.cmsimporter.internal.sbu.*
 Import-Package:\
 	!afu.org.checkerframework.*,\

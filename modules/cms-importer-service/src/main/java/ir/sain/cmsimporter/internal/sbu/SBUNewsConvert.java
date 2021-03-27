@@ -249,7 +249,9 @@ public class SBUNewsConvert extends BaseConvertProcess {
 
         try {
 
-            JournalMap journalMap = _journalMapLocalService.addJournalMap(_organizationMap.getSrcGroupId(), pageId, KEY, _organizationMap.getDesGroupId(), null, null, titleMap, descriptionMap, document.asXML(), getStructureKey(), getTemplateKey(), getStructureId(), createDate, modifiedDate, displayDate, rootFolderName, serviceContext, pageTemplateServiceContext, assetDisplayPageEntryServiceContext);
+            JournalMap journalMap = _journalMapLocalService.addJournalMap(_organizationMap.getSrcGroupId(),
+                    pageId, KEY, _organizationMap.getDesGroupId(), null, null, titleMap,
+                    descriptionMap, document.asXML(), getStructureKey(), getTemplateKey(), getStructureId(), createDate, modifiedDate, displayDate, rootFolderName, serviceContext, pageTemplateServiceContext, assetDisplayPageEntryServiceContext);
 
             if (journalMap != null) {
                 System.out.println(" **** convert successfully journalMap by id  " + journalMap.getJournalMapId() + "  **** ");
@@ -392,7 +394,7 @@ public class SBUNewsConvert extends BaseConvertProcess {
             String srcGroupId = _organizationMap.getSrcGroupId();
             long desGroupId = _organizationMap.getDesGroupId();
             AssetVocabulary assetVocabulary = _categoryMapLocalService.addOrFetchVocabulary(desGroupId, getVocabularyNews(), serviceContext);
-            _categoryMapLocalService.addCategoryMap(srcGroupId, desGroupId, 0, getVocabularyNews(), title, assetVocabulary.getVocabularyId(), serviceContext);
+//            _categoryMapLocalService.addCategoryMap(srcGroupId, desGroupId, 0, getVocabularyNews(), title, assetVocabulary.getVocabularyId(), serviceContext);
         }
     }
 
@@ -405,7 +407,7 @@ public class SBUNewsConvert extends BaseConvertProcess {
             int srcTpID = (int)resource.get("tp_ID");
             long desGroupId = _organizationMap.getDesGroupId();
             AssetVocabulary assetVocabulary = _categoryMapLocalService.addOrFetchVocabulary(desGroupId, getVocabularyNewsResource(), serviceContext);
-            _categoryMapLocalService.addCategoryMap(srcGroupId, desGroupId, srcTpID, getVocabularyNewsResource(), title, assetVocabulary.getVocabularyId(), serviceContext);
+//            _categoryMapLocalService.addCategoryMap(srcGroupId, desGroupId, srcTpID, getVocabularyNewsResource(), title, assetVocabulary.getVocabularyId(), serviceContext);
         }
     }
 

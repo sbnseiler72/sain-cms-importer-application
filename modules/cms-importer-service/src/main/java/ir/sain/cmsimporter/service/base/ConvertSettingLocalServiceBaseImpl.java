@@ -78,6 +78,10 @@ public abstract class ConvertSettingLocalServiceBaseImpl
 	/**
 	 * Adds the convert setting to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was added
 	 */
@@ -104,6 +108,10 @@ public abstract class ConvertSettingLocalServiceBaseImpl
 	/**
 	 * Deletes the convert setting with the primary key from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param convertSettingId the primary key of the convert setting
 	 * @return the convert setting that was removed
 	 * @throws PortalException if a convert setting with the primary key could not be found
@@ -118,6 +126,10 @@ public abstract class ConvertSettingLocalServiceBaseImpl
 
 	/**
 	 * Deletes the convert setting from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was removed
@@ -339,6 +351,10 @@ public abstract class ConvertSettingLocalServiceBaseImpl
 
 	/**
 	 * Updates the convert setting in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect ConvertSettingLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was updated

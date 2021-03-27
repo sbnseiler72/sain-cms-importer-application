@@ -35,6 +35,10 @@ public class JournalMapLocalServiceWrapper
 	/**
 	 * Adds the journal map to the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was added
 	 */
@@ -45,6 +49,36 @@ public class JournalMapLocalServiceWrapper
 		return _journalMapLocalService.addJournalMap(journalMap);
 	}
 
+	@Override
+	public ir.sain.cmsimporter.model.JournalMap addJournalMap(
+		String srcGroupId, String srcJournalId, String type, long desGroupId,
+		String rootFolderName, String folderName,
+		java.util.Map<java.util.Locale, String> titleMap,
+		java.util.Map<java.util.Locale, String> descriptionMap,
+		String journalContent, String structureKey, long structureId,
+		String templateKey, java.util.Date createDate,
+		java.util.Date modifiedDate, java.util.Date displayDate,
+		com.liferay.layout.page.template.model.LayoutPageTemplateEntry
+			layoutPageTemplateEntry,
+		boolean indexable, boolean smallImage, String smallImageURL,
+		java.io.File smallImageFile,
+		com.liferay.portal.kernel.service.ServiceContext
+			journalFolderServiceContext,
+		com.liferay.portal.kernel.service.ServiceContext
+			journalArticleServiceContext,
+		com.liferay.portal.kernel.service.ServiceContext
+			assetDisplayServiceContext) {
+
+		return _journalMapLocalService.addJournalMap(
+			srcGroupId, srcJournalId, type, desGroupId, rootFolderName,
+			folderName, titleMap, descriptionMap, journalContent, structureKey,
+			structureId, templateKey, createDate, modifiedDate, displayDate,
+			layoutPageTemplateEntry, indexable, smallImage, smallImageURL,
+			smallImageFile, journalFolderServiceContext,
+			journalArticleServiceContext, assetDisplayServiceContext);
+	}
+
+	@Deprecated
 	@Override
 	public ir.sain.cmsimporter.model.JournalMap addJournalMap(
 		String srcGroupId, String srcJournalId, String type, long desGroupId,
@@ -67,6 +101,11 @@ public class JournalMapLocalServiceWrapper
 			structureKey, templateKey, structureId, createDate, modifiedDate,
 			displayDate, rootFolderName, serviceContext,
 			pageTemplateServiceContext, assetDisplayServiceContext);
+	}
+
+	@Override
+	public boolean alreadyConverted(String srcJournalId) {
+		return _journalMapLocalService.alreadyConverted(srcJournalId);
 	}
 
 	/**
@@ -96,6 +135,10 @@ public class JournalMapLocalServiceWrapper
 	/**
 	 * Deletes the journal map from the database. Also notifies the appropriate model listeners.
 	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
+	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was removed
 	 */
@@ -108,6 +151,10 @@ public class JournalMapLocalServiceWrapper
 
 	/**
 	 * Deletes the journal map with the primary key from the database. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param journalMapId the primary key of the journal map
 	 * @return the journal map that was removed
@@ -330,6 +377,10 @@ public class JournalMapLocalServiceWrapper
 
 	/**
 	 * Updates the journal map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
+	 *
+	 * <p>
+	 * <strong>Important:</strong> Inspect JournalMapLocalServiceImpl for overloaded versions of the method. If provided, use these entry points to the API, as the implementation logic may require the additional parameters defined there.
+	 * </p>
 	 *
 	 * @param journalMap the journal map
 	 * @return the journal map that was updated

@@ -51,7 +51,9 @@ package ir.sain.cmsimporter.service.http;
  *
  * @author Nader Jafari
  * @see ConvertSettingServiceHttp
+ * @deprecated As of Athanasius (7.3.x), with no direct replacement
  * @generated
  */
+@Deprecated
 public class ConvertSettingServiceSoap {
 }

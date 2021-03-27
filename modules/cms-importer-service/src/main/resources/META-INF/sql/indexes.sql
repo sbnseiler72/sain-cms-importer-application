@@ -1,5 +1,4 @@
-create index IX_B1FE64F8 on CI_CategoryMap (srcGroupId[$COLUMN_LENGTH:75$], srcTpID, vocabulary[$COLUMN_LENGTH:75$], title[$COLUMN_LENGTH:500$]);
-create index IX_501E6C59 on CI_CategoryMap (srcGroupId[$COLUMN_LENGTH:75$], vocabulary[$COLUMN_LENGTH:75$], title[$COLUMN_LENGTH:500$]);
+create unique index IX_66027E42 on CI_CategoryMap (srcCategoryId);
 
 create index IX_D7F7F5D9 on CI_ConvertSetting (type_[$COLUMN_LENGTH:75$]);
 

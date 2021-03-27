@@ -208,4 +208,184 @@
 		]]>
 	</sql>
 
+<!--	Liferay 6 finders -->
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findSiteGroupsBy_C">
+		<![CDATA[
+			SELECT
+				  *
+			FROM group_
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND site = true
+		 		AND active_ = true
+		 		AND (type_ = 3 OR type_ = 1)
+		 		AND classnameid = 2
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findGlobalGroupBy_C">
+		<![CDATA[
+			SELECT
+				  *
+			FROM group_
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND active_ = true
+		 		AND classnameid = 22
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findGroupBy_C_CP">
+		<![CDATA[
+			SELECT
+				  *
+			FROM group_
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND classpk = [$CLASSPK$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findOrganizationsByC_P">
+		<![CDATA[
+			SELECT
+				  *
+			FROM organization_
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND parentorganizationid = [$PARENT_ORGANIZATION_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlFoldersByC_G_PF">
+		<![CDATA[
+			SELECT
+				  *
+			FROM dlfolder
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND groupid = [$GROUP_ID$]
+		 		AND parentfolderid = [$PARENT_FOLDER_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlFileEntriesByC_G">
+		<![CDATA[
+			SELECT
+				  *
+			FROM dlfileentry
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND groupid = [$GROUP_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findJournalArticleByC_G_A">
+		<![CDATA[
+			SELECT
+				  *
+			FROM journalarticle
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND groupid = [$GROUP_ID$]
+		 		AND articleid = '[$ARTICLE_ID$]'
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findJournalArticleByC_G_A">
+		<![CDATA[
+			SELECT
+				  *
+			FROM journalarticle
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND groupid = [$GROUP_ID$]
+		 		AND articleid = '[$ARTICLE_ID$]'
+			ORDER BY
+			 	version DESC
+			LIMIT 1
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findJournalArticlesByC_G_S">
+		<![CDATA[
+			SELECT
+				  articleid, max(version)
+			FROM journalarticle
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND groupid = [$GROUP_ID$]
+		 		AND structureid = '[$STRUCTURE_ID$]'
+			GROUP BY
+			 	articleid,groupid
+			ORDER By
+				articleid DESC
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetVocabularyByC_G">
+		<![CDATA[
+			SELECT
+				  *
+			FROM assetvocabulary
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND groupid = [$GROUP_ID$]
+			ORDER By
+				vocabularyid DESC
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetCategoryByV_PC">
+		<![CDATA[
+			SELECT
+				  *
+			FROM assetcategory
+		 	WHERE
+		 		vocabularyid = [$VOCABULARY_ID$]
+		 		AND parentcategoryid = [$PARENT_CATEGORY_ID$]
+			ORDER By
+				parentcategoryid ASC
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetEntriesAssetCategoriesByC">
+		<![CDATA[
+			SELECT
+				  t1.*
+			FROM assetentry
+			INNER JOIN assetentries_assetcategories t1
+    			ON assetentry.entryid = t1.entryid
+		 	WHERE
+		 		classpk = [$CLASSPK$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetEntriesAssetTagsByC">
+		<![CDATA[
+			SELECT
+				  t2.*
+			FROM assetentry
+			INNER JOIN assetentries_assettags t1
+    			ON assetentry.entryid = t1.entryid
+			INNER JOIN assettag t2
+    			ON t1.tagid = t2.tagid
+		 	WHERE
+		 		classpk = [$CLASSPK$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findImageByI">
+		<![CDATA[
+			SELECT
+				  *
+			FROM image
+		 	WHERE
+		 		imageid = [$IMAGEID$]
+		]]>
+	</sql>
+
+
+
 </custom-sql>
