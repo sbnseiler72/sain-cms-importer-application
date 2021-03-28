@@ -285,6 +285,12 @@ public class JournalMapLocalServiceUtil {
 		return getService().getActionableDynamicQuery();
 	}
 
+	public static ir.sain.cmsimporter.model.JournalMap getFailedJournalMap(
+		String srcJournalId) {
+
+		return getService().getFailedJournalMap(srcJournalId);
+	}
+
 	public static
 		com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery
 			getIndexableActionableDynamicQuery() {

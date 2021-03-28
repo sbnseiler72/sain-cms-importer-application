@@ -298,6 +298,13 @@ public class JournalMapLocalServiceWrapper
 	}
 
 	@Override
+	public ir.sain.cmsimporter.model.JournalMap getFailedJournalMap(
+		String srcJournalId) {
+
+		return _journalMapLocalService.getFailedJournalMap(srcJournalId);
+	}
+
+	@Override
 	public com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery
 		getIndexableActionableDynamicQuery() {
 

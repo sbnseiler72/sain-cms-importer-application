@@ -124,7 +124,7 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 
     public JournalMap addJournalMap(String srcGroupId, String srcJournalId, String type, long desGroupId,
                                     String rootFolderName, String folderName, Map<Locale, String> titleMap,
-                                    Map<Locale, String> descriptionMap, String journalContent, String structureKey,long structureId,
+                                    Map<Locale, String> descriptionMap, String journalContent, String structureKey, long structureId,
                                     String templateKey, Date createDate, Date modifiedDate,
                                     Date displayDate, LayoutPageTemplateEntry layoutPageTemplateEntry,
                                     boolean indexable, boolean smallImage,
@@ -136,23 +136,28 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
             return getJournalMapBYSJ_S(srcJournalId, JournalMapConstants.STATUS_CONVERTED).get(0);
         }
 
-        long journalMapId = counterLocalService.increment();
+        JournalMap journalMap = getFailedJournalMap(srcJournalId);
 
-        JournalMap journalMap = journalMapPersistence.create(journalMapId);
+        if (journalMap == null) {
+            long journalMapId = counterLocalService.increment();
+            journalMap = journalMapPersistence.create(journalMapId);
+        }
+
+
         journalMap.setSrcGroupId(srcGroupId);
         journalMap.setSrcJournalId(srcJournalId);
         journalMap.setType(type);
 
         JournalArticle journalArticle = null;
-        JournalFolder journalFolder;
+        JournalFolder journalFolder = null;
 
         try {
 
             journalFolder = addOrFetchJournalFolder(desGroupId, folderName, rootFolderName, journalFolderServiceContext);
 
             journalArticle = addJournalArticle(desGroupId, journalFolder.getFolderId(), titleMap, descriptionMap,
-                    journalContent, structureKey,templateKey,structureId, createDate, modifiedDate, displayDate, layoutPageTemplateEntry,
-                    indexable, smallImage, smallImageURL, smallImageFile, journalArticleServiceContext,assetDisplayServiceContext);
+                    journalContent, structureKey, templateKey, structureId, createDate, modifiedDate, displayDate, layoutPageTemplateEntry,
+                    indexable, smallImage, smallImageURL, smallImageFile, journalArticleServiceContext, assetDisplayServiceContext);
 
         } catch (Exception e) {
             _log.error(e);
@@ -163,11 +168,11 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
             journalMap.setStatus(JournalMapConstants.STATUS_CONVERTED);
             journalMap.setDesJournalId(journalArticle.getResourcePrimKey());
 
-            _log.warn("The Journal Article has been converted. Journal Article Id = " + journalArticle.getArticleId());
+            _log.warn("The Journal Article has been converted. Journal Article Id: " + journalArticle.getArticleId());
 
         } else {
 
-            _log.error("Failed to convert journal article with src journal ID: " + srcJournalId);
+            _log.error("Failed to convert Journal Article with src journal ID: " + srcJournalId);
 
             journalMap.setStatus(JournalMapConstants.STATUS_FAILED_TO_CONVERT);
 
@@ -176,7 +181,7 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
         return journalMapPersistence.update(journalMap);
     }
 
-    public boolean alreadyConverted(String srcJournalId){
+    public boolean alreadyConverted(String srcJournalId) {
 
         List<JournalMap> journalMaps = getJournalMapBYSJ_S(srcJournalId, JournalMapConstants.STATUS_CONVERTED);
 
@@ -188,6 +193,15 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
             return true;
         } else {
             return false;
+        }
+    }
+
+    public JournalMap getFailedJournalMap(String srcJournalId) {
+        List<JournalMap> journalMaps = getJournalMapBYSJ_S(srcJournalId, JournalMapConstants.STATUS_FAILED_TO_CONVERT);
+        if (journalMaps != null && journalMaps.size() > 0) {
+            return journalMaps.get(0);
+        } else {
+            return null;
         }
     }
 
@@ -322,11 +336,11 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
                 assetDisplayPageEntry = _assetDisplayPageEntryLocalService.addAssetDisplayPageEntry(journalServiceContext.getUserId(), groupId, classNameId, journalArticle.getResourcePrimKey(),
                         layoutPageTemplateEntry.getLayoutPageTemplateEntryId(), AssetDisplayPageConstants.TYPE_DEFAULT, assetDisplayServiceContext);
 
-                _log.warn("AssetDisplayPageEntry added with id: "+assetDisplayPageEntry.getAssetDisplayPageEntryId());
+                _log.warn("AssetDisplayPageEntry added with id: " + assetDisplayPageEntry.getAssetDisplayPageEntryId());
 
             } else {
 
-                _log.warn("AssetDisplayPageEntry exist with id: "+assetDisplayPageEntry.getAssetDisplayPageEntryId());
+                _log.warn("AssetDisplayPageEntry exist with id: " + assetDisplayPageEntry.getAssetDisplayPageEntryId());
 
                 _assetDisplayPageEntryLocalService.updateAssetDisplayPageEntry(
                         assetDisplayPageEntry.getAssetDisplayPageEntryId(),
