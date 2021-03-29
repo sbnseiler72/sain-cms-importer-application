@@ -168,11 +168,13 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
             journalMap.setStatus(JournalMapConstants.STATUS_CONVERTED);
             journalMap.setDesJournalId(journalArticle.getResourcePrimKey());
 
-            _log.warn("The Journal Article has been converted. Journal Article Id: " + journalArticle.getArticleId());
+            _log.warn("The Journal Article has been converted. Journal Article Id: " +
+                    journalArticle.getArticleId() + " With group id: "+desGroupId);
 
         } else {
 
-            _log.error("Failed to convert Journal Article with src journal ID: " + srcJournalId);
+            _log.error("Failed to convert Journal Article with src journal ID: " +
+                    srcJournalId+" in des group id: "+ desGroupId);
 
             journalMap.setStatus(JournalMapConstants.STATUS_FAILED_TO_CONVERT);
 
@@ -189,7 +191,7 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
             JournalMap journalMap = journalMaps.get(0);
             long articleId = journalMap.getDesJournalId();
 
-            _log.warn("This journal article already converted. Journal Article Id = " + articleId);
+            _log.warn("This journal article already converted. Journal Article Id: " + articleId);
             return true;
         } else {
             return false;
