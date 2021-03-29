@@ -29,6 +29,10 @@
         </liferay-portlet:renderURL>
 
 <%--Todo just test--%>
+        <liferay-portlet:actionURL name="editLiferay6JournalMap" var="generateAllLiferay6JournalMap">
+          <portlet:param name="redirect" value="<%= currentURL %>"/>
+        </liferay-portlet:actionURL>
+
         <liferay-portlet:actionURL name="editLiferay6DocumentMap" var="generateAllLiferay6DocumentMap">
           <portlet:param name="redirect" value="<%= currentURL %>"/>
         </liferay-portlet:actionURL>
@@ -58,6 +62,8 @@
         <liferay-frontend:management-bar-button href="<%=generateAllLiferay6CategoryMap%>" label="add-liferay6-categories"/>
 
         <liferay-frontend:management-bar-button href="<%=generateAllLiferay6DocumentMap%>" label="add-liferay6-documnts"/>
+
+        <liferay-frontend:management-bar-button href="<%=generateAllLiferay6JournalMap%>" label="add-liferay6-journals"/>
 
 
     </liferay-frontend:management-bar-buttons>

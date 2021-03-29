@@ -14,40 +14,23 @@
 
 package ir.sain.cmsimporter.web.internal.portlet.action.liferay6;
 
-import com.liferay.asset.kernel.model.AssetCategory;
-import com.liferay.asset.kernel.model.AssetVocabulary;
-import com.liferay.asset.kernel.service.AssetCategoryLocalService;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
-import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.util.Constants;
-import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Portal;
-import com.liferay.portal.kernel.util.StringUtil;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
-import ir.sain.cmsimporter.exception.NoSuchCategoryMapException;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
-import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
-import ir.sain.cmsimporter.service.CategoryMapLocalService;
-import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
-import ir.sain.cmsimporter.source.SourceOrganizationUtils;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
 import javax.portlet.ActionRequest;
 import javax.portlet.ActionResponse;
-import java.sql.SQLException;
-import java.util.HashMap;
 import java.util.List;
 
 /**
@@ -68,8 +51,6 @@ public class EditLiferay6DocumentMapMVCActionCommand extends BaseMVCActionComman
     protected void doProcessAction(
             ActionRequest actionRequest, ActionResponse actionResponse)
             throws Exception {
-
-        System.out.println("EditLiferay6DocumentMapMVCActionCommand.doProcessAction");
 
         try {
             List<OrganizationMap> organizationMaps = _organizationMapLocalService.getOrganizationMaps(-1,-1);
@@ -92,28 +73,11 @@ public class EditLiferay6DocumentMapMVCActionCommand extends BaseMVCActionComman
 
     }
 
-    private Liferay6Finder _finder;
-
     @Reference
     private OrganizationMapLocalService _organizationMapLocalService;
 
     @Reference
-    private CategoryMapLocalService _categoryMapLocalService;
-
-    @Reference
-    private SourceOrganizationUtils _sourceOrganizationUtils;
-
-    @Reference
     private Portal _portal;
-
-    @Reference
-    private ConvertSettingLocalService _convertSettingLocalService;
-    
-    @Reference
-    private AssetVocabularyLocalService _assetVocabularyLocalService;
-
-    @Reference
-    private AssetCategoryLocalService _assetCategoryLocalService;
 
     @Reference
     Liferay6FinderUtils liferay6FinderUtils;

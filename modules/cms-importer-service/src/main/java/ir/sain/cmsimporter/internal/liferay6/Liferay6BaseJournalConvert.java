@@ -68,6 +68,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
         String[] keyArrays = convertProcessMap.keySet().toArray(new String[0]);
 
+        _log.warn("Start running all Journal Convert Processes for Organization map: = " + organizationMap.getTitle());
+
         for (int i = 0; i < keyArrays.length; i++) {
             String keyArray = keyArrays[i];
             _log.warn("Convert Process Key = " + keyArray);
@@ -83,6 +85,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
             convertProcess.convert(organizationMap, httpServletRequest);
         }
+
+        _log.warn("End running all Journal Convert Processes for Organization map: = " + organizationMap.getTitle());
 
     }
 

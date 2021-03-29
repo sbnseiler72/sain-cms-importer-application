@@ -200,11 +200,13 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 
     public JournalMap getFailedJournalMap(String srcJournalId) {
         List<JournalMap> journalMaps = getJournalMapBYSJ_S(srcJournalId, JournalMapConstants.STATUS_FAILED_TO_CONVERT);
+
         if (journalMaps != null && journalMaps.size() > 0) {
             return journalMaps.get(0);
         } else {
             return null;
         }
+
     }
 
     public List<JournalMap> getJournalMapBYSJ_S(String srcJournalId, int status) {
