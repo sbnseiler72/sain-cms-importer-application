@@ -13,7 +13,7 @@ import java.io.IOException;
 public class XMLLUtil {
 
 
-    public static Element readRootElement(String xmlContent){
+    public static Element readRootElement(String xmlContent) {
         Document document = null;
         try {
             document = SAXReaderUtil.read(xmlContent);
@@ -24,28 +24,28 @@ public class XMLLUtil {
         return document.getRootElement();
     }
 
-    public static String[] getFieldValues(Element rootElement,String elementName) throws DocumentException, IOException {
+    public static String[] getFieldValues(Element rootElement, String elementName) throws DocumentException, IOException {
         String[] fieldNames = new String[]{};
 
         for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
             String elName = element.attributeValue("name", StringPool.BLANK);
-            if(elName.equals(elementName)){
+            if (elName.equals(elementName)) {
                 com.liferay.portal.kernel.xml.Element contentElement = element.element("dynamic-content");
-                fieldNames = ArrayUtil.append(fieldNames,contentElement.getText());
+                fieldNames = ArrayUtil.append(fieldNames, contentElement.getText());
             }
         }
 
         return fieldNames;
     }
 
-    public static Element[] getElements(Element rootElement,String elementName) {
+    public static Element[] getElements(Element rootElement, String elementName) {
 
         Element[] elements = new Element[0];
 
         for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
             String elName = element.attributeValue("name", StringPool.BLANK);
 
-            if(elName.equals(elementName)){
+            if (elName.equals(elementName)) {
                 elements = ArrayUtil.append(elements, element);
             }
 
@@ -54,13 +54,13 @@ public class XMLLUtil {
         return elements;
     }
 
-    public static String getFieldValue(Element rootElement,String elementNameAttribute) throws DocumentException, IOException {
+    public static String getFieldValue(Element rootElement, String elementNameAttribute) throws DocumentException, IOException {
         String fieldValue = null;
 
         for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
 
             String elName = element.attributeValue("name", StringPool.BLANK);
-            if(elName.equals(elementNameAttribute)){
+            if (elName.equals(elementNameAttribute)) {
                 com.liferay.portal.kernel.xml.Element contentElement = element.element("dynamic-content");
                 fieldValue = contentElement.getText();
             }
@@ -69,7 +69,7 @@ public class XMLLUtil {
         return fieldValue;
     }
 
-    public static String getElementValue(String xmlDocument,String elementName) {
+    public static String getElementValue(String xmlDocument, String elementName) {
 
         if (Validator.isNull(xmlDocument)) {
             return StringPool.BLANK;
@@ -80,26 +80,33 @@ public class XMLLUtil {
 
         com.liferay.portal.kernel.xml.Element element = rootElement.element(elementName);
 
-        return element.getText();
+        if (element != null) {
+            fieldValue = element.getText();
+        }
+
+        return fieldValue;
     }
 
     public static String getContent(Element element) throws DocumentException, IOException {
         String fieldValue = null;
 
         com.liferay.portal.kernel.xml.Element contentElement = element.element("dynamic-content");
-        fieldValue = contentElement.getText();
+
+        if (contentElement != null) {
+            fieldValue = contentElement.getText();
+        }
 
         return fieldValue;
     }
 
-    public static Element getElement(Element rootElement,String elementNameAttribute) throws DocumentException, IOException {
+    public static Element getElement(Element rootElement, String elementNameAttribute) throws DocumentException, IOException {
         Element element = null;
 
         for (com.liferay.portal.kernel.xml.Element selElement : rootElement.elements()) {
 
             String elName = selElement.attributeValue("name", StringPool.BLANK);
 
-            if(elName.equals(elementNameAttribute)){
+            if (elName.equals(elementNameAttribute)) {
                 element = selElement;
             }
 

@@ -290,18 +290,6 @@
 		 		companyid = [$COMPANY_ID$]
 		 		AND groupid = [$GROUP_ID$]
 		 		AND articleid = '[$ARTICLE_ID$]'
-		]]>
-	</sql>
-
-	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findJournalArticleByC_G_A">
-		<![CDATA[
-			SELECT
-				  *
-			FROM journalarticle
-		 	WHERE
-		 		companyid = [$COMPANY_ID$]
-		 		AND groupid = [$GROUP_ID$]
-		 		AND articleid = '[$ARTICLE_ID$]'
 			ORDER BY
 			 	version DESC
 			LIMIT 1
@@ -317,6 +305,7 @@
 		 		companyid = [$COMPANY_ID$]
 		 		AND groupid = [$GROUP_ID$]
 		 		AND structureid = '[$STRUCTURE_ID$]'
+		 		AND status = 0
 			GROUP BY
 			 	articleid,groupid
 			ORDER By
