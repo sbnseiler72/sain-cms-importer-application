@@ -3,12 +3,13 @@ package ir.sain.cmsimporter.util.impl;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 
 import java.util.Date;
+import java.util.Map;
 
 public class SourceJournalArticleImpl implements SourceJournalArticle {
 
-    public SourceJournalArticleImpl(String title, String articleId, String externalReferenceCode,
+    public SourceJournalArticleImpl(Map<String,String> title, String articleId, String externalReferenceCode,
                                     String content, String languageId, String smallImageURL, long smallImageId,
-                                    Date modifiedDate, String description, long[] categoryIds, String[] tagNames) {
+                                    Date modifiedDate, Map<String,String> description, long[] categoryIds, String[] tagNames) {
         this.title = title;
         this.articleId = articleId;
         this.externalReferenceCode = externalReferenceCode;
@@ -24,7 +25,7 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
     }
 
     @Override
-    public String getTitle() {
+    public Map<String,String> getTitleMap() {
         return title;
     }
 
@@ -64,7 +65,7 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
     }
 
     @Override
-    public String getDescription() {
+    public Map<String,String> getDescriptionMap() {
         return description;
     }
 
@@ -78,7 +79,7 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
         return tagNames;
     }
 
-    private String title;
+    private Map<String,String> title;
     private String articleId;
     private String externalReferenceCode;
     private String content;
@@ -86,7 +87,7 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
     private String smallImageURL;
     private long smallImageId;
     private Date modifiedDate;
-    private String description;
+    private Map<String,String> description;
     private long[] categoryIds;
     private String[] tagNames;
 

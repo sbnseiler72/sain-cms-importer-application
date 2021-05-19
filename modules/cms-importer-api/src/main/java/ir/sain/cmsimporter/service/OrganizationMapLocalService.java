@@ -241,6 +241,11 @@ public interface OrganizationMapLocalService
 	public OrganizationMap getOrganizationMap(long organizationMapId)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public OrganizationMap getOrganizationMap(
+			long companyId, String srcOrganizationId)
+		throws NoSuchOrganizationMapException;
+
 	/**
 	 * Returns the organization map with the matching UUID and company.
 	 *

@@ -23,7 +23,8 @@ public class EditDocumentSettingMVCRenderCommand implements MVCRenderCommand {
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "document");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest,null,
+                "document");
         renderRequest.setAttribute("currentPage", "/setting/document.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
         return "/view.jsp";

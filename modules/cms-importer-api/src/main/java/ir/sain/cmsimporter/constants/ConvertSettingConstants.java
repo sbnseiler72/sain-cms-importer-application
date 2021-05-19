@@ -12,6 +12,8 @@ public class ConvertSettingConstants {
 
     public static final String CURRENT_DATABASE_SETTING = "currentDatabaseSetting";
     public static final String CURRENT_DATABASE = "currentDatabase";
+    public static final String CMS_SETTING = "cms-setting";
+    public static final String CMS_TYPE = "cms-type";
 
     public static final String IMAGE_GALLERY_SETTING = "imageGallerySetting";
     public static final String IMAGE_GALLERY_STRUCTURE_ID = "imageGalleryStructureId";

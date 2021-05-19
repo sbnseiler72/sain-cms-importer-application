@@ -1,7 +1,9 @@
 package ir.sain.cmsimporter.util;
 
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.DocumentException;
@@ -9,6 +11,9 @@ import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class XMLLUtil {
 
@@ -85,6 +90,62 @@ public class XMLLUtil {
         }
 
         return fieldValue;
+    }
+
+    public static String getElementValue(String xmlDocument, String elementName,String languageId) {
+
+        if (Validator.isNull(xmlDocument)) {
+            return StringPool.BLANK;
+        }
+
+        Element rootElement = readRootElement(xmlDocument);
+        String fieldValue = null;
+
+        List<Element> elements = rootElement.elements();
+
+        for (int i = 0; i < elements.size(); i++) {
+            Element element =  elements.get(i);
+            String elementLanguageId = element.attributeValue("language-id");
+            if (element.getName().equals(elementName) && elementLanguageId.equals(languageId)) {
+                fieldValue = element.getText();
+                break;
+            }
+        }
+
+        return fieldValue;
+    }
+
+    public static Map<String,String> getElementValues(String xmlDocument, String elementName, String[] languageIds) {
+
+        if (Validator.isNull(xmlDocument)) {
+            return new HashMap<>(0);
+        }
+
+        Map<String,String> fieldValues = new HashMap<>(0);
+
+
+        for (int i = 0; i < languageIds.length; i++) {
+            String languageId = languageIds[i];
+            String fieldValue = getElementValue(xmlDocument, elementName, languageId);
+
+            if (Validator.isNotNull(fieldValue)) {
+                fieldValues.put(languageId, fieldValue);
+            }
+        }
+
+        return fieldValues;
+    }
+
+    public static String[] getAvailableLocals(String xmlDocument) {
+
+        if (Validator.isNull(xmlDocument)) {
+            return new String[0];
+        }
+
+        Element rootElement = readRootElement(xmlDocument);
+        String availableLocals = rootElement.attributeValue("available-locales");
+
+        return availableLocals == null ? new String[0] : StringUtil.split(availableLocals);
     }
 
     public static String getContent(Element element) throws DocumentException, IOException {

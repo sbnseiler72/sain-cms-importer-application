@@ -23,7 +23,8 @@ public class EditWebPartSettingMVCRenderCommand implements MVCRenderCommand {
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "web-part");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest,null,
+                "web-part");
         renderRequest.setAttribute("currentPage", "/setting/webPart.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
         return "/view.jsp";

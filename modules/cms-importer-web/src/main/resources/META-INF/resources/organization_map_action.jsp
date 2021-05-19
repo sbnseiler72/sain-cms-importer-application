@@ -31,7 +31,7 @@
 
         <%
             for (String key : cmsImporterDisplayContext.getAllConvertProcessesKey()) {
-                ConvertProcess convertProcess = cmsImporterDisplayContext.getConvertProcessesKey("sbu",key);
+                ConvertProcess convertProcess = cmsImporterDisplayContext.getConvertProcessesKey(key);
                 String configurationMVCRenderCommand = convertProcess.getConfigurationMVCRenderCommand();
         %>
 

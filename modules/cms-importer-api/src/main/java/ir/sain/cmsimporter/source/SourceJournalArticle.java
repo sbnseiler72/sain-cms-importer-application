@@ -1,10 +1,11 @@
 package ir.sain.cmsimporter.source;
 
 import java.util.Date;
+import java.util.Map;
 
 public interface SourceJournalArticle {
 
-    public String getTitle();
+    public Map<String,String> getTitleMap();
 
     public String getArticleId();
 
@@ -14,7 +15,7 @@ public interface SourceJournalArticle {
 
     public String getContent();
 
-    public String getDescription();
+    public Map<String,String> getDescriptionMap();
 
     public long[] getCategoryIds();
 

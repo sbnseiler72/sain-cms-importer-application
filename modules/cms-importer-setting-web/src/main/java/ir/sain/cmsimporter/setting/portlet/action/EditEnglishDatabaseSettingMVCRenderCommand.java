@@ -23,7 +23,8 @@ public class EditEnglishDatabaseSettingMVCRenderCommand implements MVCRenderComm
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "english-database");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest,null,
+                "english-database");
         renderRequest.setAttribute("currentPage", "/setting/englishDatabase.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
         return "/view.jsp";

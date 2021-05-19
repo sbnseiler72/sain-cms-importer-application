@@ -23,7 +23,8 @@ public class EditPersianDatabaseSettingMVCRenderCommand implements MVCRenderComm
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "persian-database");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest,null,
+                "persian-database");
         renderRequest.setAttribute("currentPage", "/setting/persianDatabase.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
         return "/view.jsp";

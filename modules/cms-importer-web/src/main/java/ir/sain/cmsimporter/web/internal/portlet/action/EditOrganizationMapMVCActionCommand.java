@@ -14,8 +14,8 @@
 
 package ir.sain.cmsimporter.web.internal.portlet.action;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ListTypeConstants;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.model.OrganizationConstants;
@@ -25,10 +25,11 @@ import com.liferay.portal.kernel.service.OrganizationService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.*;
+import com.liferay.portal.kernel.util.Constants;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.WebKeys;
 import ir.sain.cmsimporter.constants.ConvertSettingConstants;
-import ir.sain.cmsimporter.exception.NullCurrentDatabaseSettingException;
-import ir.sain.cmsimporter.model.ConvertSetting;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
@@ -41,7 +42,6 @@ import org.osgi.service.component.annotations.Reference;
 
 import javax.portlet.ActionRequest;
 import javax.portlet.ActionResponse;
-import javax.portlet.PortletPreferences;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -63,33 +63,15 @@ public class EditOrganizationMapMVCActionCommand extends BaseMVCActionCommand {
     protected void doProcessAction(
             ActionRequest actionRequest, ActionResponse actionResponse)
             throws Exception {
-
         String cmd = ParamUtil.getString(actionRequest, Constants.CMD);
-
-
         try {
             if (cmd.equals(Constants.ADD) || cmd.equals(Constants.UPDATE)) {
                 updateOrganizationMaps(actionRequest);
             }
         } catch (Exception e) {
-//            if (e instanceof NoSuchWishListException ||
-//                    e instanceof PrincipalException) {
-//
-//                SessionErrors.add(actionRequest, e.getClass());
-//            } else if (e instanceof CommerceWishListNameException) {
-//                hideDefaultErrorMessage(actionRequest);
-//                hideDefaultSuccessMessage(actionRequest);
-//
-//                SessionErrors.add(actionRequest, e.getClass());
-//
-//                actionResponse.setRenderParameter(
-//                        "mvcRenderCommandName", "editCommerceWishList");
-//            } else {
-                throw e;
-//            }
+            e.printStackTrace();
         }
     }
-
 
 
     protected void updateOrganizationMaps(ActionRequest actionRequest)
@@ -97,73 +79,48 @@ public class EditOrganizationMapMVCActionCommand extends BaseMVCActionCommand {
         ServiceContext organizationServiceContext = ServiceContextFactory.getInstance(Organization.class.getName(), actionRequest);
         organizationServiceContext.setAddGroupPermissions(true);
         ServiceContext organizationMapServiceContext = ServiceContextFactory.getInstance(OrganizationMap.class.getName(), actionRequest);
-
+        String cmsType = _convertSettingLocalService.getSetting(ConvertSettingConstants.CMS_SETTING,
+                ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
         ThemeDisplay themeDisplay = (ThemeDisplay) actionRequest.getAttribute(WebKeys.THEME_DISPLAY);
-        Company company = themeDisplay.getCompany();
-        PortletPreferences preferences = actionRequest.getPreferences();
 
-        long commerceWishListId = ParamUtil.getLong(
-                actionRequest, "commerceWishListId");
 
-        String name = ParamUtil.getString(actionRequest, "name");
+        SourceOrganizationService sourceOrganizationService = _sourceOrganizationUtils.getSourceOrganizationService(cmsType);
 
-		System.out.println(" **** EditOrganizationMapMVCActionCommand.updateCommerceWishList");
+        List<SourceOrganization> sourceOrganizationList = sourceOrganizationService.getAllSrcOrganizations();
 
-		SourceOrganizationService sourceOrganizationService = _sourceOrganizationUtils.getSourceOrganizationService("sbu");
-
-        List<SourceOrganization> sourceOrganizationList =  sourceOrganizationService.getAllSrcOrganizations();
         for (int i = 0; i < sourceOrganizationList.size(); i++) {
-            SourceOrganization sourceOrganization =  sourceOrganizationList.get(i);
-            boolean createNewOrganization = ParamUtil.getBoolean(actionRequest, "createNewOrganization"+sourceOrganization.getOrganizationId());
-            long desOrganization = ParamUtil.getLong(actionRequest, "desOrganization"+sourceOrganization.getOrganizationId());
+            SourceOrganization sourceOrganization = sourceOrganizationList.get(i);
+            boolean createNewOrganization = ParamUtil.getBoolean(actionRequest, "createNewOrganization" +
+                    sourceOrganization.getOrganizationId());
+            long desOrganizationId = ParamUtil.getLong(actionRequest, "desOrganization" +
+                    sourceOrganization.getOrganizationId());
+            Organization organization;
 
-            if(createNewOrganization){
 
-                Organization organization;
-                if (desOrganization <= 0) {
-                    organization = _organizationService.addOrganization(OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID, sourceOrganization.getName(), OrganizationConstants.TYPE_ORGANIZATION,
-                            0, 0, ListTypeConstants.ORGANIZATION_STATUS_DEFAULT, "", true, organizationServiceContext);
-                }else {
-                    organization = _organizationService.fetchOrganization(desOrganization);
-                    /*organization = _organizationService.addOrganization(desOrganization, sourceOrganization.getName(), OrganizationConstants.TYPE_ORGANIZATION,
-                            0, 0, ListTypeConstants.ORGANIZATION_STATUS_DEFAULT, "", true, organizationServiceContext);*/
+            if (createNewOrganization) {
+
+                if (desOrganizationId <= 0) {
+                    organization = _organizationService.addOrganization(OrganizationConstants.DEFAULT_PARENT_ORGANIZATION_ID,
+                            sourceOrganization.getName(), OrganizationConstants.TYPE_ORGANIZATION,
+                            0, 0, ListTypeConstants.ORGANIZATION_STATUS_DEFAULT, "", true,
+                            organizationServiceContext);
+                } else {
+                    organization = _organizationService.fetchOrganization(desOrganizationId);
                 }
 
-                String srcURL = sourceOrganization.getURL();
-                if (Validator.isNull(srcURL) || srcURL.length() == 0){
-
-                    String currentDatabase = _convertSettingLocalService.getSetting(ConvertSettingConstants.CURRENT_DATABASE_SETTING, ConvertSettingConstants.CURRENT_DATABASE, "persian");
-
-                    if (currentDatabase.equals("persian")){
-                        srcURL = ROOT_PR;
-                    }else {
-                        srcURL = ROOT_EN;
-                    }
-                }
-
-                srcURL = srcURL.replace('/', '_');
-
-                _organizationMapLocalService.addOrganizationMap(themeDisplay.getCompanyId(), sourceOrganization.getOrganizationId(), sourceOrganization.getOrganizationId(),
-                        sourceOrganization.getDomain(), srcURL, sourceOrganization.getLanguageId(), organization.getOrganizationId(),
-                        organization.getGroupId(), "", "", sourceOrganization.getName(), organizationMapServiceContext);
-
+            } else {
+                organization = _organizationService.fetchOrganization(desOrganizationId);
             }
+
+            if (organization != null) {
+                _organizationMapLocalService.addOrganizationMap(themeDisplay.getCompanyId(), sourceOrganization.getOrganizationId(),
+                        sourceOrganization.getGroupId(), sourceOrganization.getDomain(), sourceOrganization.getURL(),
+                        sourceOrganization.getLanguageId(), organization.getOrganizationId(), organization.getGroupId(),
+                        "", "", sourceOrganization.getName(), organizationMapServiceContext);
+            }
+
         }
-
-//        ServiceContext serviceContext = ServiceContextFactory.getInstance(
-//                CommerceWishList.class.getName(), actionRequest);
-//
-//        if (commerceWishListId > 0) {
-//            _commerceWishListService.updateCommerceWishList(
-//                    commerceWishListId, name, defaultWishList);
-//        } else {
-//            _commerceWishListService.addCommerceWishList(
-//                    name, defaultWishList, serviceContext);
-//        }
     }
-
-    private String ROOT_PR = "root_PR";
-    private String ROOT_EN = "root_EN";
 
     @Reference
     private OrganizationMapLocalService _organizationMapLocalService;
@@ -173,9 +130,6 @@ public class EditOrganizationMapMVCActionCommand extends BaseMVCActionCommand {
 
     @Reference
     private SourceOrganizationUtils _sourceOrganizationUtils;
-
-    @Reference
-    private Portal _portal;
 
     @Reference
     private ConvertSettingLocalService _convertSettingLocalService;

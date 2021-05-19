@@ -40,7 +40,7 @@ public class ConvertProcessRegistryImpl
     public ConvertProcess getConvertProcess(String sourceOrganizationKey, String convertResourceKey) {
         List<ConvertProcess> convertProcesses = _serviceTrackerMap.getService(sourceOrganizationKey);
         Predicate<ConvertProcess> byKey = convertProcess -> convertProcess.getKey().equals(convertResourceKey);
-        return convertProcesses.stream().filter(byKey).findFirst().orElse(null);
+        return convertProcesses != null ? convertProcesses.stream().filter(byKey).findFirst().orElse(null) : null;
     }
 
     @Override
@@ -49,6 +49,8 @@ public class ConvertProcessRegistryImpl
                 new HashMap<>();
 
         List<ConvertProcess> convertProcesses = _serviceTrackerMap.getService(sourceOrganizationKey);
+
+        if (convertProcesses == null) return new HashMap<>(0);
 
         for (int i = 0; i < convertProcesses.size(); i++) {
             ConvertProcess convertProcess = convertProcesses.get(i);

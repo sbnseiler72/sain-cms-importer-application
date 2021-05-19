@@ -475,180 +475,60 @@ public class OrganizationMapUtil {
 	}
 
 	/**
-	 * Returns all the organization maps where companyId = &#63; and srcOrganizationId = &#63;.
+	 * Returns the organization map where companyId = &#63; and srcOrganizationId = &#63; or throws a <code>NoSuchOrganizationMapException</code> if it could not be found.
 	 *
 	 * @param companyId the company ID
 	 * @param srcOrganizationId the src organization ID
-	 * @return the matching organization maps
+	 * @return the matching organization map
+	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
 	 */
-	public static List<OrganizationMap> findByC_SO(
-		long companyId, String srcOrganizationId) {
+	public static OrganizationMap findByC_SO(
+			long companyId, String srcOrganizationId)
+		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
 
 		return getPersistence().findByC_SO(companyId, srcOrganizationId);
 	}
 
 	/**
-	 * Returns a range of all the organization maps where companyId = &#63; and srcOrganizationId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
+	 * Returns the organization map where companyId = &#63; and srcOrganizationId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
 	 * @param companyId the company ID
 	 * @param srcOrganizationId the src organization ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @return the range of matching organization maps
+	 * @return the matching organization map, or <code>null</code> if a matching organization map could not be found
 	 */
-	public static List<OrganizationMap> findByC_SO(
-		long companyId, String srcOrganizationId, int start, int end) {
+	public static OrganizationMap fetchByC_SO(
+		long companyId, String srcOrganizationId) {
 
-		return getPersistence().findByC_SO(
-			companyId, srcOrganizationId, start, end);
+		return getPersistence().fetchByC_SO(companyId, srcOrganizationId);
 	}
 
 	/**
-	 * Returns an ordered range of all the organization maps where companyId = &#63; and srcOrganizationId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
+	 * Returns the organization map where companyId = &#63; and srcOrganizationId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
 	 * @param companyId the company ID
 	 * @param srcOrganizationId the src organization ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching organization maps
-	 */
-	public static List<OrganizationMap> findByC_SO(
-		long companyId, String srcOrganizationId, int start, int end,
-		OrderByComparator<OrganizationMap> orderByComparator) {
-
-		return getPersistence().findByC_SO(
-			companyId, srcOrganizationId, start, end, orderByComparator);
-	}
-
-	/**
-	 * Returns an ordered range of all the organization maps where companyId = &#63; and srcOrganizationId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param companyId the company ID
-	 * @param srcOrganizationId the src organization ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching organization maps
+	 * @return the matching organization map, or <code>null</code> if a matching organization map could not be found
 	 */
-	public static List<OrganizationMap> findByC_SO(
-		long companyId, String srcOrganizationId, int start, int end,
-		OrderByComparator<OrganizationMap> orderByComparator,
-		boolean useFinderCache) {
+	public static OrganizationMap fetchByC_SO(
+		long companyId, String srcOrganizationId, boolean useFinderCache) {
 
-		return getPersistence().findByC_SO(
-			companyId, srcOrganizationId, start, end, orderByComparator,
-			useFinderCache);
+		return getPersistence().fetchByC_SO(
+			companyId, srcOrganizationId, useFinderCache);
 	}
 
 	/**
-	 * Returns the first organization map in the ordered set where companyId = &#63; and srcOrganizationId = &#63;.
+	 * Removes the organization map where companyId = &#63; and srcOrganizationId = &#63; from the database.
 	 *
 	 * @param companyId the company ID
 	 * @param srcOrganizationId the src organization ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching organization map
-	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
+	 * @return the organization map that was removed
 	 */
-	public static OrganizationMap findByC_SO_First(
-			long companyId, String srcOrganizationId,
-			OrderByComparator<OrganizationMap> orderByComparator)
+	public static OrganizationMap removeByC_SO(
+			long companyId, String srcOrganizationId)
 		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
 
-		return getPersistence().findByC_SO_First(
-			companyId, srcOrganizationId, orderByComparator);
-	}
-
-	/**
-	 * Returns the first organization map in the ordered set where companyId = &#63; and srcOrganizationId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param srcOrganizationId the src organization ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching organization map, or <code>null</code> if a matching organization map could not be found
-	 */
-	public static OrganizationMap fetchByC_SO_First(
-		long companyId, String srcOrganizationId,
-		OrderByComparator<OrganizationMap> orderByComparator) {
-
-		return getPersistence().fetchByC_SO_First(
-			companyId, srcOrganizationId, orderByComparator);
-	}
-
-	/**
-	 * Returns the last organization map in the ordered set where companyId = &#63; and srcOrganizationId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param srcOrganizationId the src organization ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching organization map
-	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
-	 */
-	public static OrganizationMap findByC_SO_Last(
-			long companyId, String srcOrganizationId,
-			OrderByComparator<OrganizationMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
-
-		return getPersistence().findByC_SO_Last(
-			companyId, srcOrganizationId, orderByComparator);
-	}
-
-	/**
-	 * Returns the last organization map in the ordered set where companyId = &#63; and srcOrganizationId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param srcOrganizationId the src organization ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching organization map, or <code>null</code> if a matching organization map could not be found
-	 */
-	public static OrganizationMap fetchByC_SO_Last(
-		long companyId, String srcOrganizationId,
-		OrderByComparator<OrganizationMap> orderByComparator) {
-
-		return getPersistence().fetchByC_SO_Last(
-			companyId, srcOrganizationId, orderByComparator);
-	}
-
-	/**
-	 * Returns the organization maps before and after the current organization map in the ordered set where companyId = &#63; and srcOrganizationId = &#63;.
-	 *
-	 * @param organizationMapId the primary key of the current organization map
-	 * @param companyId the company ID
-	 * @param srcOrganizationId the src organization ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next organization map
-	 * @throws NoSuchOrganizationMapException if a organization map with the primary key could not be found
-	 */
-	public static OrganizationMap[] findByC_SO_PrevAndNext(
-			long organizationMapId, long companyId, String srcOrganizationId,
-			OrderByComparator<OrganizationMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
-
-		return getPersistence().findByC_SO_PrevAndNext(
-			organizationMapId, companyId, srcOrganizationId, orderByComparator);
-	}
-
-	/**
-	 * Removes all the organization maps where companyId = &#63; and srcOrganizationId = &#63; from the database.
-	 *
-	 * @param companyId the company ID
-	 * @param srcOrganizationId the src organization ID
-	 */
-	public static void removeByC_SO(long companyId, String srcOrganizationId) {
-		getPersistence().removeByC_SO(companyId, srcOrganizationId);
+		return getPersistence().removeByC_SO(companyId, srcOrganizationId);
 	}
 
 	/**

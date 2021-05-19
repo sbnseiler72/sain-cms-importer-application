@@ -4,22 +4,28 @@ import com.liferay.frontend.taglib.clay.servlet.taglib.util.NavigationItem;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.WebKeys;
+import ir.sain.cmsimporter.source.SourceOrganizationService;
+import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
 
 import javax.portlet.PortletURL;
 import javax.portlet.RenderRequest;
 import javax.portlet.RenderResponse;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 public class SettingDisplayContext {
 
-    public SettingDisplayContext(RenderResponse renderResponse, RenderRequest renderRequest, String currentNav){
+    public SettingDisplayContext(RenderResponse renderResponse, RenderRequest renderRequest,
+             SourceOrganizationServiceRegistry sourceOrganizationServiceRegistry, String currentNav){
         _renderResponse = renderResponse;
         _renderRequest = renderRequest;
         _currentNav = currentNav;
+        _sourceOrganizationServiceRegistry = sourceOrganizationServiceRegistry;
     }
 
     public List<NavigationItem> getNavigationItems() throws PortalException {
@@ -32,12 +38,16 @@ public class SettingDisplayContext {
         boolean englishDatabaseActive = false;
         boolean webPartActive = false;
         boolean newsActive = false;
+        boolean mainActive = false;
         boolean imageGalleryActive = false;
         boolean documentActive = false;
         boolean currentDatabaseActive = false;
         boolean organizations = false;
 
         switch (_currentNav){
+            case "main":
+                mainActive = true;
+                break;
             case "news":
                 newsActive = true;
                 break;
@@ -103,8 +113,28 @@ public class SettingDisplayContext {
         NavigationItem navigationItemOrganizations = _buildNavigationItem(organizations, portletURL7.toString(), "organizations");
         _navigationItems.add(navigationItemOrganizations);
 
+        PortletURL portletURL8 = _renderResponse.createRenderURL();
+        portletURL8.setParameter("mvcRenderCommandName", "editMainSetting");
+        NavigationItem navigationItemMain = _buildNavigationItem(mainActive, portletURL8.toString(), "main");
+        _navigationItems.add(navigationItemMain);
+
 
         return _navigationItems;
+    }
+
+    public String[] getAllCMSTypes() {
+
+
+        Map<String, SourceOrganizationService> sourceOrganizationMap =
+                _sourceOrganizationServiceRegistry.getSourceOrganizationServices();
+        if(sourceOrganizationMap!=null || !sourceOrganizationMap.isEmpty()){
+            return ArrayUtil.toStringArray(sourceOrganizationMap.keySet());
+        }else {
+            return null;
+        }
+
+
+
     }
 
     private NavigationItem _buildNavigationItem(boolean active, String href, String label){
@@ -130,5 +160,6 @@ public class SettingDisplayContext {
     private final RenderRequest _renderRequest;
     private final String _currentNav;
     private List<NavigationItem> _navigationItems;
+    private final SourceOrganizationServiceRegistry _sourceOrganizationServiceRegistry;
 
 }

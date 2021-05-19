@@ -30,5 +30,5 @@ create index IX_EB2834B0 on CI_JournalMap (uuid_[$COLUMN_LENGTH:75$]);
 create index IX_556E0A6E on CI_OrganizationMap (companyId, desGroupId);
 create index IX_AE5F295E on CI_OrganizationMap (companyId, desOrganizationId);
 create index IX_13DCBCDC on CI_OrganizationMap (companyId, srcGroupId[$COLUMN_LENGTH:75$]);
-create index IX_AC257F30 on CI_OrganizationMap (companyId, srcOrganizationId[$COLUMN_LENGTH:75$]);
+create unique index IX_AC257F30 on CI_OrganizationMap (companyId, srcOrganizationId[$COLUMN_LENGTH:75$]);
 create index IX_CC91C16A on CI_OrganizationMap (uuid_[$COLUMN_LENGTH:75$], companyId);

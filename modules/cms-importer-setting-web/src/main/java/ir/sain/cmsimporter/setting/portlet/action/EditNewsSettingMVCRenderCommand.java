@@ -23,7 +23,8 @@ public class EditNewsSettingMVCRenderCommand implements MVCRenderCommand {
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "news");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse,
+                renderRequest, null, "news");
         renderRequest.setAttribute("currentPage", "/setting/news.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
         return "/view.jsp";

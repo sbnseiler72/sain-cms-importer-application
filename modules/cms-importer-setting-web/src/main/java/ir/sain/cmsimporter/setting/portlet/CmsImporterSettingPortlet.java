@@ -45,22 +45,8 @@ public class CmsImporterSettingPortlet extends MVCPortlet {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 			throws IOException, PortletException {
 
-		ThemeDisplay themeDisplay = (ThemeDisplay)renderRequest.getAttribute(
-				WebKeys.THEME_DISPLAY);
-
-		System.out.println("themeDisplay.getScopeGroupId() = " + themeDisplay.getScopeGroupId());
-
-		try {
-			ServiceContext serviceContext = ServiceContextFactory.getInstance(
-					JournalMap.class.getName(), renderRequest);
-
-			System.out.println("serviceContext.getScopeGroupId() = " + serviceContext.getScopeGroupId());
-		} catch (PortalException e) {
-			e.printStackTrace();
-		}
-
-
-		SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "current-database");
+		SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest,null,
+				"current-database");
 		renderRequest.setAttribute("currentPage", "/setting/currentDatabase.jsp");
 		renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
 
@@ -71,8 +57,6 @@ public class CmsImporterSettingPortlet extends MVCPortlet {
 	public void doView(
 			RenderRequest renderRequest, RenderResponse renderResponse)
 			throws IOException, PortletException {
-
-		System.out.println("HERE View");
 		super.doView(renderRequest, renderResponse);
 	}
 }

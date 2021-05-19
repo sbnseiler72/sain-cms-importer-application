@@ -19,6 +19,7 @@ import ir.sain.cmsimporter.model.DocumentMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.DocumentMapLocalService;
+import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
 import ir.sain.cmsimporter.util.impl.BaseConvertProcess;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;

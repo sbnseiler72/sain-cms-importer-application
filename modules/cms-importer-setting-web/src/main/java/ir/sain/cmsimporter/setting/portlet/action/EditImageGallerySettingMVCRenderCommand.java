@@ -23,7 +23,8 @@ public class EditImageGallerySettingMVCRenderCommand implements MVCRenderCommand
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "image-gallery");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest,null,
+                "image-gallery");
         renderRequest.setAttribute("currentPage", "/setting/imageGallery.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
         return "/view.jsp";

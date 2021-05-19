@@ -29,7 +29,7 @@ import java.io.File;
 @Component(
         immediate = true,
         property = {
-                "cms.importer.source.organization.key=" + OstanYazdSourceOrganizationService.JOURNAL_KEY,
+//                "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.JOURNAL_KEY,
                 "cms.importer.convert.resource.key=" + ImagesJournalArticleConvert.KEY
         },
         service = ConvertProcess.class
@@ -109,8 +109,8 @@ public class ImagesJournalArticleConvert extends Liferay6BaseJournalConvert {
 
             _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
                     getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-                    getFieldMap(getDefaultLocale(), sourceJournalArticle.getTitle()),
-                    getFieldMap(getDefaultLocale(), sourceJournalArticle.getDescription()), document.asXML(),
+                    getFieldMap(sourceJournalArticle.getTitleMap()),
+                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
                     _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
                     sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
                     (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),

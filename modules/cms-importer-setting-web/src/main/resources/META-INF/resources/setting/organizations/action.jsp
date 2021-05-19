@@ -30,9 +30,9 @@
 
     <portlet:actionURL name="deleteJournalsMap" var="deleteJournalsMap">
         <portlet:param name="organizationMapId" value="<%= String.valueOf(organizationMap.getOrganizationMapId()) %>" />
-        <portlet:param name="type" value="web-part" />
+        <portlet:param name="type" value="all" />
     </portlet:actionURL>
-    <liferay-ui:icon url="${deleteJournalsMap}" message="delete web parts"/>
+    <liferay-ui:icon url="${deleteJournalsMap}" message="delete all journal maps"/>
 
     <portlet:actionURL name="deleteJournalsMap" var="deleteJournalsMap">
         <portlet:param name="organizationMapId" value="<%= String.valueOf(organizationMap.getOrganizationMapId()) %>" />

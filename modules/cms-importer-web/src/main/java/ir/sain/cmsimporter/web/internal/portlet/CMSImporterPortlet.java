@@ -9,6 +9,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.DocumentMapLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
 import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
@@ -67,6 +68,7 @@ public class CMSImporterPortlet extends MVCPortlet {
                         organizationMapLocalService,
                         dlAppLocalService,
                         documentMapLocalService,
+                        _convertSettingLocalService,
                         sbuFinderUtils,
                         httpServletRequest
                 );
@@ -82,33 +84,6 @@ public class CMSImporterPortlet extends MVCPortlet {
     public void doView(
             RenderRequest renderRequest, RenderResponse renderResponse)
             throws IOException, PortletException {
-
-        System.out.println("HERE View ");
-
-
-        List<HashMap> hashMapList = null;
-//        try {
-////            hashMapList = liferay6FinderUtils.getFinder().findSiteGroups(154);
-////            hashMapList = liferay6FinderUtils.getFinder().findOrganizations(154,0);
-//
-//
-//
-//        } catch (SQLException throwables) {
-//            throwables.printStackTrace();
-//        } catch (ClassNotFoundException e) {
-//            e.printStackTrace();
-//        }
-
-/* 
-        for (int i = 0; i < hashMapList.size(); i++) {
-            HashMap hashMap = hashMapList.get(i);
-            String friendlyurl = (String) hashMap.get("friendlyurl");
-
-            System.out.println("friendlyurl = " + friendlyurl);
-        }
-*/
-
-
         super.doView(renderRequest, renderResponse);
     }
 
@@ -139,5 +114,8 @@ public class CMSImporterPortlet extends MVCPortlet {
 
     @Reference
     Liferay6FinderUtils liferay6FinderUtils;
+
+    @Reference
+    private ConvertSettingLocalService _convertSettingLocalService;
 
 }

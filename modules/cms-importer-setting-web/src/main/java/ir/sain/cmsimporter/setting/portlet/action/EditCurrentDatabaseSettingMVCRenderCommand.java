@@ -25,7 +25,8 @@ public class EditCurrentDatabaseSettingMVCRenderCommand implements MVCRenderComm
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "current-database");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest,null,
+                "current-database");
         renderRequest.setAttribute("currentPage", "/setting/currentDatabase.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
 

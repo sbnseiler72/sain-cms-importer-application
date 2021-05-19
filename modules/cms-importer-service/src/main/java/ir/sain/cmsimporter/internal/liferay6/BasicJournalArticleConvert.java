@@ -1,4 +1,4 @@
-package ir.sain.cmsimporter.internal.ostanyazd;
+package ir.sain.cmsimporter.internal.liferay6;
 
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -11,29 +11,33 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import ir.sain.cmsimporter.convert.ConvertProcess;
-import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
+import java.util.Map;
 
 @Component(
         immediate = true,
+        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+        },
         property = {
-                "cms.importer.source.organization.key=" + OstanYazdSourceOrganizationService.JOURNAL_KEY,
+                "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.JOURNAL_KEY,
                 "cms.importer.convert.resource.key=" + BasicJournalArticleConvert.KEY
         },
         service = ConvertProcess.class
@@ -65,54 +69,48 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
                 ddmStructure.getName(getDefaultLocale()),
                 organizationMap.getDesGroupId(), layoutPageTemplateEntryServiceContext);
 
-        String[] journalArticleIds = getJournalArticleIds(154, organizationMap.getSrcGroupId(), _SRC_STRUCTURE_ID);
+        String[] journalArticleIds = getJournalArticleIds(getSourceOrganizationCompanyId(),
+                organizationMap.getSrcGroupId(), _SRC_STRUCTURE_ID);
 
         _log.warn("STARTING Convert Journal Articles with size : " + journalArticleIds.length);
 
         for (int i = 0; i < journalArticleIds.length; i++) {
 
-//            TODO: remove this to final convert
-
             String journalArticleId = journalArticleIds[i];
 
             _log.warn("START converting Journal Article Id: " + journalArticleId);
 
-            SourceJournalArticle sourceJournalArticle = getJournalArticle(154,
+            SourceJournalArticle sourceJournalArticle = getJournalArticle(getSourceOrganizationCompanyId(),
                     organizationMap.getSrcGroupId(), journalArticleId);
 
             if (_journalMapLocalService.alreadyConverted(sourceJournalArticle.getExternalReferenceCode())) {
                 continue;
             }
 
-            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle,httpServletRequest);
+            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
 
             String smallImageURL = getSmallImageURL(sourceJournalArticle);
             File smallImageFile = getSmallImageFile(sourceJournalArticle);
 
             String content = sourceJournalArticle.getContent();
+            String[] availableLocales = XMLLUtil.getAvailableLocals(content);
+
             Document document = SAXReaderUtil.createDocument();
-            Element newRootElement = JournalUtil.getRootElement(document, new String[]{"fa_IR"});
+            Element newRootElement = JournalUtil.getRootElement(document, availableLocales);
 
-            String contentField = XMLLUtil.getElementValue(content, "static-content");
+            Map<String, String> contentFieldMap = XMLLUtil.getElementValues(content, "static-content", availableLocales);
 
-            if (Validator.isNotNull(contentField)) {
-                contentField = replaceOldLinks(contentField);
-            }
-
-            addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
-                    , getInstanceId(), contentField);
-
+            addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+                    JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), contentFieldMap);
 
             _log.debug("Final Content: " + document.asXML());
 
-//          TODO: uncomment below to final convert
-
             _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
                     getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-                    getFieldMap(getDefaultLocale(), sourceJournalArticle.getTitle()),
-                    getFieldMap(getDefaultLocale(), sourceJournalArticle.getDescription()), document.asXML(),
-                    _ddmStructureKey, ddmStructure.getStructureId(), _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
-                    sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
+                    getFieldMap(sourceJournalArticle.getTitleMap()),
+                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
+                    _ddmStructureKey, ddmStructure.getStructureId(), _ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
+                    sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
                     (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
                     smallImageURL, smallImageFile,
                     journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
@@ -125,15 +123,12 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
 
     }
 
-
-//    private long getStructureKey(){
-//        return Long.parseLong(_DDM_STRUCTURE_KEY);
-//    }
-
-
     @Activate
-    protected void activate(BundleContext bundleContext) {
-        _log.warn(this.getClass().getName()+" has been Activated successfully");
+    @Modified
+    protected void activate(Map<String, Object> properties) {
+        _log.warn(this.getClass().getName() + " has been Activated successfully");
+
+        super.activate(properties);
     }
 
     @Override

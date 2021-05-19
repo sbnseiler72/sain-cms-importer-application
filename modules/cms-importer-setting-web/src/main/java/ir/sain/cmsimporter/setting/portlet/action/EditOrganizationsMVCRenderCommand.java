@@ -27,7 +27,8 @@ public class EditOrganizationsMVCRenderCommand implements MVCRenderCommand {
 
     @Override
     public String render(RenderRequest renderRequest, RenderResponse renderResponse) throws PortletException {
-        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, "organizations");
+        SettingDisplayContext settingDisplayContext = new SettingDisplayContext(renderResponse, renderRequest, null,
+                "organizations");
         renderRequest.setAttribute("currentPage", "/setting/organizations/view.jsp");
         renderRequest.setAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT, settingDisplayContext);
 

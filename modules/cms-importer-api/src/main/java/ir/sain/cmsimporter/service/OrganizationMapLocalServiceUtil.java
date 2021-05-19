@@ -286,6 +286,13 @@ public class OrganizationMapLocalServiceUtil {
 		return getService().getOrganizationMap(organizationMapId);
 	}
 
+	public static ir.sain.cmsimporter.model.OrganizationMap getOrganizationMap(
+			long companyId, String srcOrganizationId)
+		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
+
+		return getService().getOrganizationMap(companyId, srcOrganizationId);
+	}
+
 	/**
 	 * Returns the organization map with the matching UUID and company.
 	 *

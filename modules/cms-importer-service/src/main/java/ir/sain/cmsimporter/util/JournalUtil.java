@@ -1,20 +1,20 @@
 package ir.sain.cmsimporter.util;
 
 import com.liferay.petra.string.StringPool;
-import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.xml.*;
-import com.liferay.portal.xml.QNameImpl;
+import com.liferay.portal.kernel.xml.Document;
+import com.liferay.portal.kernel.xml.Element;
+import com.liferay.portal.kernel.xml.SAXReader;
+import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import org.osgi.service.component.annotations.Reference;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class JournalUtil {
 
@@ -57,13 +57,13 @@ public class JournalUtil {
 
     public static Element addDynamicElementElement(
             Element rootElement, String fieldName,String type,String indexType, String instanceId,
-            HashMap<String,String> filedValues) {
+            Map<String,String> filedValues) {
 
         Element dynamicElementElement = createDynamicElementElement(
                 rootElement, fieldName,type,indexType,instanceId);
-        for (String key: filedValues.keySet()){
-            String value = filedValues.get(key);
-            addDynamicContentElement(dynamicElementElement, value, key);
+        for (String languageId : filedValues.keySet()){
+            String value = filedValues.get(languageId);
+            addDynamicContentElement(dynamicElementElement, value, languageId);
         }
         return dynamicElementElement;
     }

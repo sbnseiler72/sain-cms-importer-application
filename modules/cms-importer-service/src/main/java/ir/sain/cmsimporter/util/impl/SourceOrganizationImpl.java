@@ -58,10 +58,20 @@ public class SourceOrganizationImpl implements SourceOrganization {
     }
 
     @Override
+    public String getGroupId() {
+        return groupId;
+    }
+
+    public void setGroupId(String groupId) {
+        this.groupId = groupId;
+    }
+
+    @Override
     public void setLanguageId(String languageId) {
         this.languageId = languageId;
     }
 
+    private String groupId;
     private String organizationId;
     private String name;
     private String domain;

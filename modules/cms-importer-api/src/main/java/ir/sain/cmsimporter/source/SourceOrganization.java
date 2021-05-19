@@ -1,6 +1,8 @@
 package ir.sain.cmsimporter.source;
 
 public interface SourceOrganization {
+    public String getGroupId();
+
     public String getOrganizationId();
 
     public String getName();
@@ -12,6 +14,8 @@ public interface SourceOrganization {
     abstract String getLanguageId();
 
     void setOrganizationId(String organizationId);
+
+    void setGroupId(String groupId);
 
     void setName(String name);
 

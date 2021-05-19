@@ -1,5 +1,6 @@
 package ir.sain.cmsimporter.finders.oy;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQLUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import ir.sain.cmsimporter.database.DatabaseConnector;
@@ -39,7 +40,13 @@ public class Liferay6Finder extends FinderImpl implements Finder {
             throws SQLException, ClassNotFoundException {
         String sql = CustomSQLUtil.get(Liferay6Finder.class, FIND_ORGANIZATIONS_BY_C_P);
         sql = StringUtil.replace(sql, "[$COMPANY_ID$]", String.valueOf(companyId));
-        sql = StringUtil.replace(sql, "[$PARENT_ORGANIZATION_ID$]", String.valueOf(parentOrganizationId));
+
+        if (parentOrganizationId != -1) {
+            sql = StringUtil.replace(sql, "[$PARENT_ORGANIZATION_ID$]", String.valueOf(parentOrganizationId));
+        } else {
+            sql = StringUtil.replace(sql, "AND parentorganizationid = [$PARENT_ORGANIZATION_ID$]", StringPool.BLANK);
+        }
+
         return executeQuery(sql);
     }
 

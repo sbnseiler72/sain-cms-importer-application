@@ -15,6 +15,7 @@
 package ir.sain.cmsimporter.web.internal.portlet.action;
 
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONArray;
 import com.liferay.portal.kernel.json.JSONFactory;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -24,9 +25,11 @@ import com.liferay.portal.kernel.service.OrganizationService;
 import com.liferay.portal.kernel.servlet.ServletResponseUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.*;
+import ir.sain.cmsimporter.constants.ConvertSettingConstants;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.model.OrganizationMap;
+import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
 import org.osgi.service.component.annotations.Component;
@@ -59,6 +62,9 @@ public class ConvertProccessMVCResourceCommand
 
         System.out.println("ConverProccessMVCResourceCommand.doServeResource");
 
+        String cmsType = _convertSettingLocalService.getSetting(ConvertSettingConstants.CMS_SETTING,
+                ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
+
         ThemeDisplay themeDisplay = (ThemeDisplay) resourceRequest.getAttribute(
                 WebKeys.THEME_DISPLAY);
 
@@ -77,7 +83,7 @@ public class ConvertProccessMVCResourceCommand
         System.out.println("key = " + key);
 
         if (Validator.isNotNull(key)) {
-            ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess("sbu", key);
+            ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess(cmsType, key);
             convertProcess.convert(organizationMap, httpServletRequest);
         }
 
@@ -113,5 +119,8 @@ public class ConvertProccessMVCResourceCommand
 
     @Reference
     private Portal _portal;
+
+    @Reference
+    ConvertSettingLocalService _convertSettingLocalService;
 
 }
