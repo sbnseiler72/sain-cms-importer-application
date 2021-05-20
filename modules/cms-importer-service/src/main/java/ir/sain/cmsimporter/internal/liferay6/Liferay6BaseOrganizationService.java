@@ -33,7 +33,7 @@ import java.util.Map;
 public class Liferay6BaseOrganizationService implements SourceOrganizationService {
 
     public static final String KEY = "liferay-6";
-    public static final String JOURNAL_KEY = "-liferay-6-journal";
+    public static final String JOURNAL_KEY = "liferay-6-journal";
 
     @Override
     public String getKey() {

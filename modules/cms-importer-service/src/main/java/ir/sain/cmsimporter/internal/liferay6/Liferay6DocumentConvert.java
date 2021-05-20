@@ -2,6 +2,7 @@ package ir.sain.cmsimporter.internal.liferay6;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -14,14 +15,15 @@ import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
-import ir.sain.cmsimporter.internal.sbu.SBUSourceOrganizationService;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration;
 import ir.sain.cmsimporter.model.DocumentMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
-import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.DocumentMapLocalService;
-import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
 import ir.sain.cmsimporter.util.impl.BaseConvertProcess;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 import javax.servlet.http.HttpServletRequest;
@@ -30,11 +32,15 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component(
         immediate = true,
+        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
+        },
         property = {
-                "cms.importer.source.organization.key=" + SBUSourceOrganizationService.KEY,
+                "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.KEY,
                 "cms.importer.convert.resource.key=" + Liferay6DocumentConvert.KEY
         },
         service = ConvertProcess.class
@@ -51,26 +57,31 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 
         _log.warn("organizationMap.getSrcURL() = " + organizationMap.getSrcURL());
         _log.warn("organizationMap.getTitle() = " + organizationMap.getTitle());
-//        Thread.sleep(2000);
 
         ServiceContext serviceContext = ServiceContextFactory.getInstance(
                 DocumentMap.class.getName(), httpServletRequest);
 
-        ServiceContext folderServiceContext = getServiceContext(
+        ServiceContext dlFileEntryServiceContext = getServiceContext(
                 DLFileEntry.class.getName(), httpServletRequest);
 
         ServiceContext dlFolderEntryServiceContext = getServiceContext(
                 Folder.class.getName(), httpServletRequest);
 
-        convertAllFolders("0", 0, serviceContext, dlFolderEntryServiceContext);
+        long sourceCompanyId = _liferay6Configuration.sourceCompanyId();
 
-        convertAllFiles(serviceContext, folderServiceContext);
+//      Convert all folders from source organization
+        convertAllFolders("0", 0, sourceCompanyId, serviceContext, dlFolderEntryServiceContext);
+
+//      Convert all files from source organization
+        convertAllFiles(sourceCompanyId, serviceContext, dlFileEntryServiceContext);
 
     }
 
-    private void convertAllFiles(ServiceContext serviceContext, ServiceContext folderServiceContext) throws SQLException, ClassNotFoundException, PortalException, IOException {
+    private void convertAllFiles(long sourceCompanyId, ServiceContext serviceContext,
+                                 ServiceContext dlFileEntryServiceContext)
+            throws SQLException, ClassNotFoundException, PortalException, IOException {
 
-        List<HashMap> allFileEntries = _liferay6Finder.findDlFileEntries(154, _organizationMap.getSrcGroupId(), "0");
+        List<HashMap> allFileEntries = _liferay6Finder.findDlFileEntries(sourceCompanyId, _organizationMap.getSrcGroupId());
 
         for (int i = 0; i < allFileEntries.size(); i++) {
             File file = null;
@@ -89,13 +100,13 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
             DocumentMap documentMap = _documentMapLocalService.fetchFileDocumentMaps(_organizationMap.getSrcGroupId(),
                     String.valueOf(srcFileEntryId));
 
-            String srcURL = getFileSrcURL(String.valueOf(srcFolderId), srcName, srcTitle);
+            String srcURL = getFileSrcURL(String.valueOf(srcFolderId), srcTitle);
             String srcURLWithUUID = getFileSrcURL(uuid);
 
             if (srcFolderId == 0) {
-                file = getFile("154", String.valueOf(_organizationMap.getSrcGroupId()), srcName, srcVersion);
+                file = _getFile(String.valueOf(sourceCompanyId), String.valueOf(_organizationMap.getSrcGroupId()), srcName, srcVersion);
             } else {
-                file = getFile("154", String.valueOf(srcFolderId), srcName, srcVersion);
+                file = _getFile(String.valueOf(sourceCompanyId), String.valueOf(srcFolderId), srcName, srcVersion);
             }
 
             if (srcFolderId != 0) {
@@ -111,15 +122,15 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
                         _organizationMap.getSrcGroupId(),
                         String.valueOf(srcFolderId), String.valueOf(srcFileEntryId), srcName, srcTitle,
                         srcMimetype, srcExtension, srcDescription, srcURL, FileUtil.getBytes(file), 0,
-                        serviceContext, folderServiceContext);
+                        serviceContext, dlFileEntryServiceContext);
 
-//            Also ddd document map with UUID
+//            Also add document map with UUID
                 _documentMapLocalService.addFileDocumentMap(_organizationMap.getDesGroupId(),
                         folderDocumentMap == null ? 0 : folderDocumentMap.getDesFolderId(),
                         _organizationMap.getSrcGroupId(),
                         String.valueOf(srcFolderId), String.valueOf(srcFileEntryId) + UUID_POSIX, srcName, srcTitle,
                         srcMimetype, srcExtension, srcDescription, srcURLWithUUID, FileUtil.getBytes(file),
-                        documentMap.getDesFileEntryId(), serviceContext, folderServiceContext);
+                        documentMap.getDesFileEntryId(), serviceContext, dlFileEntryServiceContext);
             } else if (documentMap != null) {
                 _log.info("Document map already Exist for File name : " +
                         documentMap.getSrcName() + " With src Folder Id: " + documentMap.getSrcFolderId());
@@ -130,11 +141,12 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
     }
 
     private void convertAllFolders(String srcParentFolderId,
-                                   long desParentFolderId, ServiceContext serviceContext,
+                                   long desParentFolderId, long sourceCompanyId, ServiceContext serviceContext,
                                    ServiceContext dlFolderServiceContext) throws SQLException,
             ClassNotFoundException, PortalException {
 
-        List<HashMap> allRootFolders = _liferay6Finder.findDlFolders(154, _organizationMap.getSrcGroupId(), srcParentFolderId);
+        List<HashMap> allRootFolders = _liferay6Finder.findDlFolders(sourceCompanyId, _organizationMap.getSrcGroupId(),
+                srcParentFolderId);
 
         for (int i = 0; i < allRootFolders.size(); i++) {
 
@@ -160,13 +172,15 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
                         documentMap.getSrcName() + " With src Folder Id: " + documentMap.getSrcFolderId());
             }
 
-            convertAllFolders(String.valueOf(srcFolderId), documentMap.getDesFolderId(), serviceContext, dlFolderServiceContext);
+            convertAllFolders(String.valueOf(srcFolderId), documentMap.getDesFolderId(), sourceCompanyId, serviceContext,
+                    dlFolderServiceContext);
 
         }
 
     }
 
-    private ServiceContext getServiceContext(String className, HttpServletRequest httpServletRequest) throws PortalException {
+    private ServiceContext getServiceContext(String className, HttpServletRequest httpServletRequest)
+            throws PortalException {
 
         ServiceContext serviceContext = ServiceContextFactory.getInstance(
                 className, httpServletRequest);
@@ -178,24 +192,23 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
     }
 
 
-    private File getFile(String companyId, String folderId, String filename, String version) {
-        String filePath = ROOT_FOLDER + StringPool.SLASH + companyId + StringPool.SLASH +
-                folderId + StringPool.SLASH + filename + StringPool.SLASH + version;
+    private File _getFile(String companyId, String folderId, String filename, String version) {
+        String filePath = _liferay6DocumentConvertConfiguration.sourceDocumentRootPath() + StringPool.SLASH + companyId +
+                StringPool.SLASH + folderId + StringPool.SLASH + filename + StringPool.SLASH + version;
         _log.info(filePath);
         return new File(filePath);
-
     }
 
-    private String getFileSrcURL(String folderId, String filename, String title) {
+    private String getFileSrcURL(String folderId, String title) {
         String url = "/documents" + StringPool.SLASH + _organizationMap.getSrcGroupId() + StringPool.SLASH +
                 folderId + StringPool.SLASH + title;
-        _log.info("File url : https://ostanyazd.ir" + url);
+        _log.info("File url : https://" + _liferay6Configuration.sourcePortalDomain() + url);
         return url;
     }
 
     private String getFileSrcURL(String uuid) {
         String url = "/documents" + StringPool.SLASH + _organizationMap.getSrcGroupId() + StringPool.SLASH + uuid;
-        _log.info("File url : https://ostanyazd.ir" + url);
+        _log.info("File url : https://" + _liferay6Configuration.sourcePortalDomain() + url);
         return url;
     }
 
@@ -214,35 +227,60 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
         return null;
     }
 
+    @Activate
+    @Modified
+    protected void activate(Map<String, Object> properties) {
+        _liferay6Configuration =
+                ConfigurableUtil.createConfigurable(
+                        Liferay6Configuration.class,
+                        properties);
+        _liferay6DocumentConvertConfiguration =
+                ConfigurableUtil.createConfigurable(
+                        Liferay6DocumentConvertConfiguration.class,
+                        properties);
+    }
+
+
+    @Reference(unbind = "-")
+    protected void setLiferay6FinderUtils(Liferay6FinderUtils liferay6FinderUtils) {
+        _liferay6FinderUtils = liferay6FinderUtils;
+        _liferay6Finder = liferay6FinderUtils.getFinder();
+    }
+
+    @Reference(unbind = "-")
+    protected void setDocumentMapLocalService(DocumentMapLocalService documentMapLocalService) {
+        _documentMapLocalService = documentMapLocalService;
+    }
+
     public static final String UUID_POSIX = "-UUID";
     public static final String LIFERAY_DOCUMENTS_URL_PREFIX = "/documents";
 
-
 //  Todo: replace with configuration
 
-    public static final String ROOT_FOLDER = "/home/old-portal/data/document_library";
+    protected OrganizationMap _organizationMap;
 
-    private OrganizationMap _organizationMap;
-
-    private Liferay6Finder _liferay6Finder;
+    protected Liferay6Finder _liferay6Finder;
 
     private static final Log _log = LogFactoryUtil.getLog(
             Liferay6DocumentConvert.class);
 
     @Reference
-    SBUFinderUtils _sbuFinderUtils;
+    protected SBUFinderUtils _sbuFinderUtils;
 
     @Reference
-    Liferay6FinderUtils _liferay6FinderUtils;
+    protected Liferay6FinderUtils _liferay6FinderUtils;
 
     @Reference
-    DocumentMapLocalService _documentMapLocalService;
-
-    @Reference
-    ConvertSettingLocalService _convertSettingLocalService;
+    protected DocumentMapLocalService _documentMapLocalService;
 
     @Reference
     protected com.liferay.document.library.kernel.service.DLAppLocalService
             dlAppLocalService;
+
+    protected volatile Liferay6Configuration
+            _liferay6Configuration;
+
+    protected volatile Liferay6DocumentConvertConfiguration
+            _liferay6DocumentConvertConfiguration;
 
 }

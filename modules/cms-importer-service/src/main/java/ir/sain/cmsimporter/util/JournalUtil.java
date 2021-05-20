@@ -85,14 +85,14 @@ public class JournalUtil {
 
     public static Element addDynamicDocumentElement(
             Element rootElement, String fieldName, String documentType, String type, String indexType, String instanceId,
-            HashMap<String, FileEntry> fileEntries) {
+            Map<String, FileEntry> fileEntries) {
 
         Element dynamicElementElement = createDynamicElementElement(
                 rootElement, fieldName,type,indexType,instanceId);
 
-        for (String key: fileEntries.keySet()){
-            FileEntry fileEntry = fileEntries.get(key);
-            addDynamicDocumentContentElement(dynamicElementElement,fileEntry, documentType, key);
+        for (String languageId: fileEntries.keySet()){
+            FileEntry fileEntry = fileEntries.get(languageId);
+            addDynamicDocumentContentElement(dynamicElementElement,fileEntry, documentType, languageId);
         }
 
         return dynamicElementElement;

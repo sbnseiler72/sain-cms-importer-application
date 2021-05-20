@@ -73,7 +73,7 @@ public class Liferay6Finder extends FinderImpl implements Finder {
         return executeQuery(sql);
     }
 
-    public List<HashMap> findDlFileEntries(long companyId, String groupId, String folderId)
+    public List<HashMap> findDlFileEntries(long companyId, String groupId)
             throws SQLException, ClassNotFoundException {
 
         String sql = CustomSQLUtil.get(Liferay6Finder.class, FIND_DL_FILE_ENTRIES_BY_C_G_F);

@@ -16,7 +16,6 @@ package ir.sain.cmsimporter.service.impl;
 
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.model.DLFolderConstants;
-import com.liferay.document.library.kernel.service.DLFolderLocalServiceUtil;
 import com.liferay.document.library.kernel.util.DLUtil;
 import com.liferay.document.library.util.DLURLHelperUtil;
 import com.liferay.petra.string.StringPool;
@@ -217,7 +216,7 @@ public class DocumentMapLocalServiceImpl
 		Folder folder = null;
 
 		try {
-			folder = addFolder(desGroupId, parentFolderId, srcName, description, dlFolderEntryServiceContext);
+			folder = addOrGetFolder(desGroupId, parentFolderId, srcName, description, dlFolderEntryServiceContext);
 		} catch (Exception e) {
 			_log.error(e);
 		}
@@ -242,11 +241,6 @@ public class DocumentMapLocalServiceImpl
 	)
 			throws PortalException, SystemException {
 
-		if (Validator.isNotNull(fetchFolderDocumentMaps(srcGroupId, srcFolderId))) {
-			System.err.println("this folder before converted. srcFolderId = " + srcFolderId);
-			return null;
-		}
-
 		validateFolderDocumentMap(srcGroupId,srcFolderId);
 
 		User user = userLocalService.getUser(serviceContext.getUserId());
@@ -266,7 +260,7 @@ public class DocumentMapLocalServiceImpl
 		Folder folder = null;
 
 		try {
-			folder = addFolder(desGroupId, parentFolderId, srcName, description, folderServiceContext);
+			folder = addOrGetFolder(desGroupId, parentFolderId, srcName, description, folderServiceContext);
 		} catch (Exception e) {
 			_log.error(e);
 		}
@@ -350,14 +344,24 @@ public class DocumentMapLocalServiceImpl
 		}
 	}
 
-	private Folder addFolder(
+	private Folder addOrGetFolder(
 			long groupId, long parentFolderId,
 			String name, String description, ServiceContext serviceContext)
 			throws PortalException {
 
-		return dlAppLocalService.addFolder(
-				serviceContext.getUserId(), groupId, parentFolderId
-				, name, description, serviceContext);
+		Folder folder = null;
+
+		try {
+			folder = dlAppLocalService.getFolder(groupId, parentFolderId
+					, name);
+		}
+		catch (NoSuchFolderException noSuchFolderException) {
+			folder = dlAppLocalService.addFolder(
+					serviceContext.getUserId(), groupId, parentFolderId
+					, name, description, serviceContext);
+		}
+
+		return folder;
 	}
 
 	public Folder addOrFetchRootFolder(long groupId, String name, String description, ServiceContext serviceContext) throws PortalException {

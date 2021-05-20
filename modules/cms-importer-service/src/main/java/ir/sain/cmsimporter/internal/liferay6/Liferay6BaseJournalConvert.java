@@ -25,6 +25,7 @@ import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration;
 import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.model.DocumentMap;
@@ -54,7 +55,8 @@ import java.util.*;
 @Component(
         immediate = true,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
+                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
         },
         property = {
                 "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.KEY,
@@ -105,14 +107,16 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
     }
 
     private Map<String, ConvertProcess> _getConvertProcesses() {
-        System.out.println("this.getJournalKey() = " + this.getJournalKey());
+        Map<String, ConvertProcess> result = new HashMap<>();
+
         Map<String, ConvertProcess> generalConvertProcessMap = _convertProcessUtils.getConvertProcesses(
                 Liferay6BaseOrganizationService.JOURNAL_KEY);
         Map<String, ConvertProcess> convertProcessMap = _convertProcessUtils.getConvertProcesses(getJournalKey());
 
-        convertProcessMap.putAll(generalConvertProcessMap);
+        result.putAll(generalConvertProcessMap);
+        result.putAll(convertProcessMap);
 
-        return convertProcessMap;
+        return result;
     }
 
 
@@ -330,7 +334,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
             String type = (String) smallImage.get("type_");
             String fullName = String.valueOf(smallImageId) + StringPool.PERIOD + type;
             _log.warn("Small Image Full Name:" + fullName);
-            File file = Liferay6Util.getImageFile(Liferay6DocumentConvert.ROOT_FOLDER, fullName, type);
+            File file = Liferay6Util.getImageFile(_liferay6DocumentConvertConfiguration.sourceDocumentRootPath(),
+                    fullName, type);
 
             if (file != null && file.exists()) {
                 return file;
@@ -373,6 +378,19 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
             return _dlAppService.getFileEntry(documentMap.getDesFileEntryId());
         }
 
+    }
+
+    protected Map<String, FileEntry> getLiferayFileEntryMap(Map<String, String> urlMap)
+            throws SystemException, PortalException {
+        Map<String, FileEntry> fileEntryMap = new HashMap<>(urlMap.size());
+
+        for (String languageId : urlMap.keySet()) {
+            String value = urlMap.get(languageId);
+            FileEntry fileEntry = getLiferayFileEntry(value);
+            fileEntryMap.put(languageId, fileEntry);
+        }
+
+        return fileEntryMap;
     }
 
 
@@ -456,7 +474,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
         for (String languageId : valueMap.keySet()) {
             Locale locale = LocaleUtil.fromLanguageId(languageId);
-            resultValueMap.put(locale,valueMap.get(languageId));
+            resultValueMap.put(locale, valueMap.get(languageId));
         }
 
         return resultValueMap;
@@ -503,6 +521,20 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
     }
 
+    protected com.liferay.portal.kernel.xml.Element addDynamicDocumentElement(com.liferay.portal.kernel.xml.Element rootElement,
+                                                                              String fieldName, String documentType, String type,
+                                                                              String indexType, String instanceId,
+                                                                              Map<String, FileEntry> fileEntryMap) {
+        if (Validator.isNull(fileEntryMap) || rootElement == null) {
+            return null;
+        }
+
+        return JournalUtil.addDynamicDocumentElement(rootElement, fieldName,
+                documentType, type, indexType, instanceId,
+                fileEntryMap);
+
+    }
+
     protected void addMultipleDocumentElements(com.liferay.portal.kernel.xml.Element newRootElement, String newFieldName,
                                                com.liferay.portal.kernel.xml.Element[] elements)
             throws DocumentException, IOException, PortalException {
@@ -511,12 +543,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
             com.liferay.portal.kernel.xml.Element element = elements[j];
 
-            String elementContent = XMLLUtil.getContent(element);
+            Map<String, String> elementContent = XMLLUtil.getFieldDynamicContentMap(element);
 
             if (Validator.isNotNull(elementContent)) {
                 addDynamicDocumentElement(newRootElement, newFieldName, JournalUtil.DOCUMENT_TYPE_DOCUMENT,
                         JournalUtil.ELEMENT_TYPE_IMAGE, JournalUtil.ELEMENT_INDEX_TYPE_NONE
-                        , getInstanceId(), getLiferayFileEntry(elementContent));
+                        , getInstanceId(), getLiferayFileEntryMap(elementContent));
             }
 
         }
@@ -602,6 +634,11 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
                 ConfigurableUtil.createConfigurable(
                         Liferay6JournalArticleConfiguration.class,
                         properties);
+        _liferay6DocumentConvertConfiguration =
+                ConfigurableUtil.createConfigurable(
+                        Liferay6DocumentConvertConfiguration.class,
+                        properties);
+
     }
 
     public String getKey() {
@@ -680,6 +717,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
             _liferay6Configuration;
 
     protected volatile Liferay6JournalArticleConfiguration _liferay6JournalArticleConfiguration;
+
+    protected volatile Liferay6DocumentConvertConfiguration _liferay6DocumentConvertConfiguration;
 
     private static final Log _log = LogFactoryUtil.getLog(
             Liferay6BaseJournalConvert.class);

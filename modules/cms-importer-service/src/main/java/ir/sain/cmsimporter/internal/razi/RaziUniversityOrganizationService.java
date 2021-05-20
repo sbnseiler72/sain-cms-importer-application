@@ -10,6 +10,7 @@ import java.util.Map;
 
 @Component(
         immediate = true,
+        configurationPid = "ir.sain.cmsimporter.web.internal.cms.liferay6.configuration.Liferay6Configuration",
         property = "cms.importer.source.organization.key=" + RaziUniversityOrganizationService.KEY,
         service = SourceOrganizationService.class
 )
@@ -27,8 +28,7 @@ public class RaziUniversityOrganizationService extends Liferay6BaseOrganizationS
     @Activate
     @Modified
     protected void activate(Map<String, Object> properties) {
-        System.out.println("Naderrrrrrrrr Active");
+        super.activate(properties);
     }
-
 
 }

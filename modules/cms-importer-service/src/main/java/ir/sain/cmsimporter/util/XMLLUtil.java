@@ -1,8 +1,8 @@
 package ir.sain.cmsimporter.util;
 
-import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
@@ -13,6 +13,7 @@ import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class XMLLUtil {
@@ -29,7 +30,7 @@ public class XMLLUtil {
         return document.getRootElement();
     }
 
-    public static String[] getFieldValues(Element rootElement, String elementName) throws DocumentException, IOException {
+    public static String[] getFieldValues(Element rootElement, String elementName) {
         String[] fieldNames = new String[]{};
 
         for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
@@ -72,6 +73,49 @@ public class XMLLUtil {
         }
 
         return fieldValue;
+    }
+
+    public static Map<String,String> getFieldValuesMap(Element rootElement, String elementNameAttribute) {
+
+        Map<String,String> fieldValues = new HashMap<>(0);
+
+        for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
+
+            String elName = element.attributeValue("name", StringPool.BLANK);
+
+            if (elName.equals(elementNameAttribute)) {
+                getFieldDynamicContentMap(element);
+            }
+        }
+
+        return fieldValues;
+    }
+
+    public static Map<String,String> getFieldDynamicContentMap(Element element) {
+        Locale defaultLocale = LocaleUtil.getDefault();
+        Map<String,String> fieldValues = new HashMap<>(0);
+        List<Element> elements = element.elements("dynamic-content");
+
+        for (int i = 0; i < elements.size(); i++) {
+            Element dynamicContentElement =  elements.get(i);
+
+            String elementLanguageId = dynamicContentElement.attributeValue("language-id");
+
+            if (Validator.isNull(elementLanguageId)) {
+                elementLanguageId= LocaleUtil.toLanguageId(defaultLocale);
+            }
+
+            String fieldValue = dynamicContentElement.getText();
+
+            System.out.println("fieldValue = ("+elementLanguageId+") : " + fieldValue);
+
+            if (Validator.isNotNull(fieldValue)) {
+                fieldValues.put(elementLanguageId, fieldValue);
+            }
+
+        }
+
+        return fieldValues;
     }
 
     public static String getElementValue(String xmlDocument, String elementName) {

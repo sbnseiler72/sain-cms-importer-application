@@ -33,6 +33,7 @@ import java.util.Map;
 
 @Component(
         immediate = true,
+        enabled = false,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
         },

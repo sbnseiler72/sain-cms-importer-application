@@ -33,4 +33,7 @@ public interface Liferay6Configuration {
 	@Meta.AD(required = false , name = "source-company-id")
 	public long sourceCompanyId();
 
+	@Meta.AD(required = false , name = "source-portal-domain")
+	public String sourcePortalDomain();
+
 }

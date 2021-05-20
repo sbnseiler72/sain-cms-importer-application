@@ -14,16 +14,19 @@
 
 package ir.sain.cmsimporter.web.internal.portlet.action.liferay6;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.util.Portal;
+import ir.sain.cmsimporter.constants.ConvertSettingConstants;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
-import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.internal.liferay6.Liferay6DocumentConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
+import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
 import org.osgi.service.component.annotations.Component;
@@ -55,14 +58,17 @@ public class EditLiferay6DocumentMapMVCActionCommand extends BaseMVCActionComman
         try {
             List<OrganizationMap> organizationMaps = _organizationMapLocalService.getOrganizationMaps(-1,-1);
 
+            String cmsType = _convertSettingLocalService.getSetting(ConvertSettingConstants.CMS_SETTING,
+                    ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
+
             for (int i = 0; i < organizationMaps.size(); i++) {
 
-
                 OrganizationMap organizationMap =  organizationMaps.get(i);
-                _log.warn("organizationMap.getTitle() = " + organizationMap.getTitle());
+                _log.warn("OrganizationMap Title = " + organizationMap.getTitle());
 
-                ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess("sbu",
-                        "liferay6-document");
+                ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess(cmsType,
+                        Liferay6DocumentConvert.KEY);
+
                 convertProcess.convert(organizationMap, _portal.getHttpServletRequest(actionRequest));
 
             }
@@ -84,6 +90,9 @@ public class EditLiferay6DocumentMapMVCActionCommand extends BaseMVCActionComman
 
     @Reference
     private ConvertProcessUtils _convertProcessUtils;
+
+    @Reference
+    private ConvertSettingLocalService _convertSettingLocalService;
 
     private static final Log _log = LogFactoryUtil.getLog(
             EditLiferay6DocumentMapMVCActionCommand.class);
