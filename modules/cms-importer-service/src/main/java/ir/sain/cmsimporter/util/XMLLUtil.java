@@ -84,7 +84,7 @@ public class XMLLUtil {
             String elName = element.attributeValue("name", StringPool.BLANK);
 
             if (elName.equals(elementNameAttribute)) {
-                getFieldDynamicContentMap(element);
+                fieldValues = getFieldDynamicContentMap(element);
             }
         }
 

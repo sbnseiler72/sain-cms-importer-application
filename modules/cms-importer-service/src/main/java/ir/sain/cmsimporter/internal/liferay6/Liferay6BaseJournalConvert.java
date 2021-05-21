@@ -382,12 +382,14 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
     protected Map<String, FileEntry> getLiferayFileEntryMap(Map<String, String> urlMap)
             throws SystemException, PortalException {
-        Map<String, FileEntry> fileEntryMap = new HashMap<>(urlMap.size());
+        Map<String, FileEntry> fileEntryMap = new HashMap<>(0);
 
         for (String languageId : urlMap.keySet()) {
             String value = urlMap.get(languageId);
             FileEntry fileEntry = getLiferayFileEntry(value);
-            fileEntryMap.put(languageId, fileEntry);
+            if (Validator.isNotNull(fileEntry)) {
+                fileEntryMap.put(languageId, fileEntry);
+            }
         }
 
         return fileEntryMap;
@@ -537,7 +539,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
     protected void addMultipleDocumentElements(com.liferay.portal.kernel.xml.Element newRootElement, String newFieldName,
                                                com.liferay.portal.kernel.xml.Element[] elements)
-            throws DocumentException, IOException, PortalException {
+            throws PortalException {
 
         for (int j = 0; j < elements.length; j++) {
 
@@ -545,10 +547,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
             Map<String, String> elementContent = XMLLUtil.getFieldDynamicContentMap(element);
 
-            if (Validator.isNotNull(elementContent)) {
+            Map<String, FileEntry> fileEntryMap = getLiferayFileEntryMap(elementContent);
+
+            if (Validator.isNotNull(elementContent) && fileEntryMap != null && fileEntryMap.size() > 0) {
                 addDynamicDocumentElement(newRootElement, newFieldName, JournalUtil.DOCUMENT_TYPE_DOCUMENT,
                         JournalUtil.ELEMENT_TYPE_IMAGE, JournalUtil.ELEMENT_INDEX_TYPE_NONE
-                        , getInstanceId(), getLiferayFileEntryMap(elementContent));
+                        , getInstanceId(), fileEntryMap);
             }
 
         }

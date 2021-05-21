@@ -107,11 +107,11 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
             String content = sourceJournalArticle.getContent();
             String[] availableLocales = XMLLUtil.getAvailableLocals(content);
 
-            if (availableLocales.length > 1) {
-                System.out.println("content = " + content);
-            } else {
-                continue;
-            }
+//            if (availableLocales.length > 1) {
+//                System.out.println("content = " + content);
+//            } else {
+//                continue;
+//            }
 
             Element rootElement = XMLLUtil.readRootElement(content);
             Document document = SAXReaderUtil.createDocument();
@@ -122,11 +122,13 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 
             Element[] imagesElements = XMLLUtil.getElements(rootElement, "other_images");
 
-
+            System.out.println("imagesElements.length = " + imagesElements.length);
 
 //            if (Validator.isNotNull(contentField)) {
 //                contentField = replaceOldLinks(contentField);
 //            }
+
+
 
             addDynamicElement(newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
                     , getInstanceId(), lead);
@@ -136,19 +138,21 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 
             addMultipleDocumentElements(newRootElement, "images", imagesElements);
 
-            _log.debug("Final Content: " + document.asXML());
+            if (imagesElements.length>1) {
+                            _log.warn("Final Content: " + document.asXML());
+            }
 
 //          TODO: uncomment below to final convert
 
-            _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
-                    getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-                    getFieldMap(sourceJournalArticle.getTitleMap()),
-                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
-                    _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
-                    sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
-                    (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-                    smallImageURL, smallImageFile,
-                    journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
+//            _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
+//                    getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
+//                    getFieldMap(sourceJournalArticle.getTitleMap()),
+//                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
+//                    _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
+//                    sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
+//                    (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
+//                    smallImageURL, smallImageFile,
+//                    journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
 
             _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
 
