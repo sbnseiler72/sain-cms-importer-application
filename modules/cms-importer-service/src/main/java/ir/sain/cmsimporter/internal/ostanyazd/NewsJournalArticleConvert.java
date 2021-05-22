@@ -44,7 +44,7 @@ public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
 
         _log.warn("Call NewsJournalArticleConvert.doConvert");
 
-        if(isRemote()){
+        if (isRemote()) {
             _ddmStructureId = 38544;
             _ddmTemplateId = 38549;
         }
@@ -88,7 +88,7 @@ public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
                 continue;
             }
 
-            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle,httpServletRequest);
+            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
 
             String smallImageURL = getSmallImageURL(sourceJournalArticle);
             File smallImageFile = getSmallImageFile(sourceJournalArticle);
@@ -114,7 +114,7 @@ public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
             addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
                     , getInstanceId(), contentField);
 
-            addMultipleDocumentElements(newRootElement,"images", imagesElements);
+            addMultipleImageElements(newRootElement, "images", imagesElements, null);
 
             addDynamicElement(newRootElement, "slideshow", JournalUtil.ELEMENT_TYPE_BOOLEAN, JournalUtil.ELEMENT_INDEX_TYPE_NONE
                     , getInstanceId(), slideshow);
@@ -130,7 +130,7 @@ public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
                     _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
                     sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
                     (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-                     smallImageURL, smallImageFile,
+                    smallImageURL, smallImageFile,
                     journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
 
             _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
@@ -149,7 +149,7 @@ public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
 
     @Activate
     protected void activate(BundleContext bundleContext) {
-        _log.warn(this.getClass().getName()+" has been Activated successfully");
+        _log.warn(this.getClass().getName() + " has been Activated successfully");
     }
 
     @Override

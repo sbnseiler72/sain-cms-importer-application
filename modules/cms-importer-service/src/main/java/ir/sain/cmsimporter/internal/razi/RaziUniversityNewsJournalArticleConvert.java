@@ -9,6 +9,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
@@ -16,13 +17,11 @@ import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
-import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.internal.razi.configuration.RaziUniversityNewsJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
-import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
@@ -34,7 +33,8 @@ import java.util.Map;
 @Component(
         immediate = true,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.razi.configuration.RaziUniversityNewsJournalArticleConvertConfiguration"
+                "ir.sain.cmsimporter.internal.razi.configuration.RaziUniversityNewsJournalArticleConvertConfiguration",
+                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
         },
         property = {
                 "cms.importer.source.organization.key=" + RaziUniversityOrganizationService.JOURNAL_KEY,
@@ -59,7 +59,6 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
         System.out.println("_ddmStructureId = " + _ddmStructureId);
         System.out.println("_ddmTemplateId = " + _ddmTemplateId);
 
-
         DDMStructure ddmStructure = _ddmStructureLocalService.getDDMStructure(_ddmStructureId);
         DDMTemplate ddmTemplate = _ddmTemplateLocalService.getDDMTemplate(_ddmTemplateId);
 
@@ -76,9 +75,10 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
         ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(AssetDisplayPageEntry.class.getName(),
                 httpServletRequest);
 
-
         LayoutPageTemplateEntry layoutPageTemplateEntry = addOrFetchLayoutPageTemplateEntry(_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
                 organizationMap.getDesGroupId(), layoutPageTemplateEntryServiceContext);
+
+        FileEntry defaultFileEntry = getDefaultFileEntry(organizationMap);
 
         String[] journalArticleIds = getJournalArticleIds(getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(), _SRC_STRUCTURE_ID);
 
@@ -107,12 +107,6 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
             String content = sourceJournalArticle.getContent();
             String[] availableLocales = XMLLUtil.getAvailableLocals(content);
 
-//            if (availableLocales.length > 1) {
-//                System.out.println("content = " + content);
-//            } else {
-//                continue;
-//            }
-
             Element rootElement = XMLLUtil.readRootElement(content);
             Document document = SAXReaderUtil.createDocument();
             Element newRootElement = JournalUtil.getRootElement(document, availableLocales);
@@ -121,14 +115,15 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
             Map<String, String> contentField = XMLLUtil.getFieldValuesMap(rootElement, "content");
 
             Element[] imagesElements = XMLLUtil.getElements(rootElement, "other_images");
+            Element[] audioElements = XMLLUtil.getElements(rootElement, "audio");
+            Element[] videoElements = XMLLUtil.getElements(rootElement, "video");
+            Element[] imageSnapshotElements = XMLLUtil.getElements(rootElement, "image_snapshot");
 
             System.out.println("imagesElements.length = " + imagesElements.length);
 
-//            if (Validator.isNotNull(contentField)) {
-//                contentField = replaceOldLinks(contentField);
-//            }
-
-
+            if (contentField != null) {
+                contentField = replaceOldLinks(contentField);
+            }
 
             addDynamicElement(newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
                     , getInstanceId(), lead);
@@ -136,23 +131,25 @@ public class RaziUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
             addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
                     , getInstanceId(), contentField);
 
-            addMultipleDocumentElements(newRootElement, "images", imagesElements);
+            addMultipleImageElements(newRootElement, "images", imagesElements, defaultFileEntry);
 
-            if (imagesElements.length>1) {
-                            _log.warn("Final Content: " + document.asXML());
-            }
+            addMultipleImageElements(newRootElement, "audio", audioElements, defaultFileEntry);
 
-//          TODO: uncomment below to final convert
+            addMultipleImageElements(newRootElement, "video", videoElements, defaultFileEntry);
 
-//            _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
-//                    getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-//                    getFieldMap(sourceJournalArticle.getTitleMap()),
-//                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
-//                    _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
-//                    sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
-//                    (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-//                    smallImageURL, smallImageFile,
-//                    journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
+            addMultipleImageElements(newRootElement, "image_snapshot", imageSnapshotElements, defaultFileEntry);
+
+            _log.debug("Final Content: " + document.asXML());
+
+            _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
+                    getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
+                    getFieldMap(sourceJournalArticle.getTitleMap()),
+                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
+                    _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
+                    sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
+                    (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
+                    smallImageURL, smallImageFile,
+                    journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
 
             _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
 

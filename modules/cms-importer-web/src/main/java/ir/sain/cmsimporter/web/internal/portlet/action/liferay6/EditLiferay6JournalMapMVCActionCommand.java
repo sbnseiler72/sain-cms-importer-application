@@ -14,15 +14,18 @@
 
 package ir.sain.cmsimporter.web.internal.portlet.action.liferay6;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.util.Portal;
+import ir.sain.cmsimporter.constants.ConvertSettingConstants;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.model.OrganizationMap;
+import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
 import org.osgi.service.component.annotations.Component;
@@ -52,21 +55,19 @@ public class EditLiferay6JournalMapMVCActionCommand extends BaseMVCActionCommand
             throws Exception {
 
         try {
-            List<OrganizationMap> organizationMaps = _organizationMapLocalService.getOrganizationMaps(-1,-1);
+            List<OrganizationMap> organizationMaps = _organizationMapLocalService.getOrganizationMaps(-1, -1);
+            String cmsType = _convertSettingLocalService.getSetting(ConvertSettingConstants.CMS_SETTING,
+                    ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
 
             for (int i = 0; i < organizationMaps.size(); i++) {
-
-
-                OrganizationMap organizationMap =  organizationMaps.get(i);
+                OrganizationMap organizationMap = organizationMaps.get(i);
                 _log.warn("Organization Map Title: " + organizationMap.getTitle());
 
-                ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess("sbu",
-                            "liferay-6-journal");
-
+                ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess(cmsType,
+                        "liferay-6-journal");
                 convertProcess.convert(organizationMap, _portal.getHttpServletRequest(actionRequest));
-
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             _log.error(e);
             throw new Exception(e);
         }
@@ -84,6 +85,9 @@ public class EditLiferay6JournalMapMVCActionCommand extends BaseMVCActionCommand
 
     @Reference
     private ConvertProcessUtils _convertProcessUtils;
+
+    @Reference
+    private ConvertSettingLocalService _convertSettingLocalService;
 
     private static final Log _log = LogFactoryUtil.getLog(
             EditLiferay6JournalMapMVCActionCommand.class);
