@@ -3,7 +3,7 @@ create unique index IX_66027E42 on CI_CategoryMap (srcCategoryId);
 create index IX_D7F7F5D9 on CI_ConvertSetting (type_[$COLUMN_LENGTH:75$]);
 
 create index IX_758653E1 on CI_DocumentMap (desFileEntryId);
-create index IX_36C37BBF on CI_DocumentMap (desUrl[$COLUMN_LENGTH:75$]);
+create index IX_36C37BBF on CI_DocumentMap (desUrl[$COLUMN_LENGTH:4000$]);
 create index IX_D483655D on CI_DocumentMap (srcFileId[$COLUMN_LENGTH:75$]);
 create index IX_1E608490 on CI_DocumentMap (srcFolderId[$COLUMN_LENGTH:75$], srcName[$COLUMN_LENGTH:4000$]);
 create index IX_322E7CA6 on CI_DocumentMap (srcFolderId[$COLUMN_LENGTH:75$], type_);

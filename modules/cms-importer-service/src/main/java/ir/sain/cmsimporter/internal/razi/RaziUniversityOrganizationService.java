@@ -10,7 +10,7 @@ import java.util.Map;
 
 @Component(
         immediate = true,
-        configurationPid = "ir.sain.cmsimporter.web.internal.cms.liferay6.configuration.Liferay6Configuration",
+        configurationPid = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
         property = "cms.importer.source.organization.key=" + RaziUniversityOrganizationService.KEY,
         service = SourceOrganizationService.class
 )

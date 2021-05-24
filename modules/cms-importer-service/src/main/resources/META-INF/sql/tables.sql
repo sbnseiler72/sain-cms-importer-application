@@ -33,7 +33,7 @@ create table CI_DocumentMap (
 	srcParentFolderId VARCHAR(75) null,
 	srcFileId VARCHAR(75) null,
 	srcName STRING null,
-	desUrl VARCHAR(75) null,
+	desUrl STRING null,
 	desFileEntryId LONG,
 	desFolderId LONG,
 	desParentFolderId LONG,

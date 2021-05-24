@@ -92,11 +92,9 @@ public class CMSImporterDisplayContext {
 
     public List<SourceOrganization> getAllSourceOrganizations() {
         List<SourceOrganization> sourceOrganizationList = null;
+
         try {
             sourceOrganizationList = _sourceOrganizationService.getAllSrcOrganizations();
-            for (int i = 0; i < sourceOrganizationList.size(); i++) {
-                SourceOrganization sourceOrganization = sourceOrganizationList.get(i);
-            }
         } catch (SQLException e) {
             e.printStackTrace();
         } catch (ClassNotFoundException e) {

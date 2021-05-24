@@ -40,7 +40,9 @@
 		<field name="srcName" type="String">
 			<hint name="max-length">4000</hint>
 		</field>
-		<field name="desUrl" type="String" />
+		<field name="desUrl" type="String">
+			<hint name="max-length">4000</hint>
+		</field>
 		<field name="desFileEntryId" type="long" />
 		<field name="desFolderId" type="long" />
 		<field name="desParentFolderId" type="long" />

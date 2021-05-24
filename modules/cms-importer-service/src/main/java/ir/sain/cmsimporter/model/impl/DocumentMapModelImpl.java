@@ -117,7 +117,7 @@ public class DocumentMapModelImpl
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table CI_DocumentMap (uuid_ VARCHAR(75) null,documentMapId LONG not null primary key,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,srcGroupId VARCHAR(75) null,srcFolderId VARCHAR(75) null,srcParentFolderId VARCHAR(75) null,srcFileId VARCHAR(75) null,srcName STRING null,desUrl VARCHAR(75) null,desFileEntryId LONG,desFolderId LONG,desParentFolderId LONG,status INTEGER,type_ INTEGER,extension VARCHAR(75) null,contentType INTEGER,title STRING null,srcUrl STRING null)";
+		"create table CI_DocumentMap (uuid_ VARCHAR(75) null,documentMapId LONG not null primary key,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,srcGroupId VARCHAR(75) null,srcFolderId VARCHAR(75) null,srcParentFolderId VARCHAR(75) null,srcFileId VARCHAR(75) null,srcName STRING null,desUrl STRING null,desFileEntryId LONG,desFolderId LONG,desParentFolderId LONG,status INTEGER,type_ INTEGER,extension VARCHAR(75) null,contentType INTEGER,title STRING null,srcUrl STRING null)";
 
 	public static final String TABLE_SQL_DROP = "drop table CI_DocumentMap";
 
