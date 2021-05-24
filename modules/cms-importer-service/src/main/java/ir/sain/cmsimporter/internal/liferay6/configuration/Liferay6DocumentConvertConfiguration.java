@@ -33,4 +33,7 @@ public interface Liferay6DocumentConvertConfiguration {
 	@Meta.AD(required = false , name = "source-document-root-path")
 	public String sourceDocumentRootPath();
 
+	@Meta.AD(required = false , name = "fake-file-entry-uuid")
+	public String fakeFileEntryUUID();
+
 }

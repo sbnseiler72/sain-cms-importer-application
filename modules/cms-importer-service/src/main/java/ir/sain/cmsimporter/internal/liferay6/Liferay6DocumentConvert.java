@@ -83,6 +83,8 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 
         List<HashMap> allFileEntries = _liferay6Finder.findDlFileEntries(sourceCompanyId, _organizationMap.getSrcGroupId());
 
+        _log.warn("Start : Number of files: "+allFileEntries.size());
+
         for (int i = 0; i < allFileEntries.size(); i++) {
             File file = null;
             DocumentMap folderDocumentMap = null;
@@ -137,6 +139,8 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
             }
 
         }
+
+        _log.warn("Complete : Number of files: "+allFileEntries.size());
 
     }
 
@@ -195,8 +199,15 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
     private File _getFile(String companyId, String folderId, String filename, String version) {
         String filePath = _liferay6DocumentConvertConfiguration.sourceDocumentRootPath() + StringPool.SLASH + companyId +
                 StringPool.SLASH + folderId + StringPool.SLASH + filename + StringPool.SLASH + version;
-        _log.info(filePath);
-        return new File(filePath);
+        File file = new File(filePath);
+
+        if(file == null || !file.exists()){
+            _log.error("File not found: "+filePath);
+        }else {
+            _log.warn("File was found: "+filePath+" with size: "+file.length());
+        }
+
+        return file;
     }
 
     private String getFileSrcURL(String folderId, String title) {

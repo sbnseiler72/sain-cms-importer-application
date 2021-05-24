@@ -101,7 +101,7 @@ public class ImagesJournalArticleConvert extends Liferay6BaseJournalConvert {
 
             Element[] imagesElements = XMLLUtil.getElements(rootElement, "images");
 
-            addMultipleDocumentElements(newRootElement,"images", imagesElements);
+            addMultipleImageElements(newRootElement,"images", imagesElements,null);
 
             _log.debug("Final Content: " + document.asXML());
 

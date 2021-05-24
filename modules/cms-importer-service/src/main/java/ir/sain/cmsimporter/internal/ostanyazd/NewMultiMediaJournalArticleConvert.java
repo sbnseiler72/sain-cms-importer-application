@@ -44,7 +44,7 @@ public class NewMultiMediaJournalArticleConvert extends Liferay6BaseJournalConve
 
         _log.warn("Call NewMultiMediaJournalArticleConvert.doConvert");
 
-        if(isRemote()){
+        if (isRemote()) {
             _ddmStructureId = 38553;
             _ddmTemplateId = 38558;
         }
@@ -88,7 +88,7 @@ public class NewMultiMediaJournalArticleConvert extends Liferay6BaseJournalConve
                 continue;
             }
 
-            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle,httpServletRequest);
+            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
 
             String smallImageURL = getSmallImageURL(sourceJournalArticle);
             File smallImageFile = getSmallImageFile(sourceJournalArticle);
@@ -119,9 +119,9 @@ public class NewMultiMediaJournalArticleConvert extends Liferay6BaseJournalConve
             addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
                     , getInstanceId(), contentField);
 
-            addMultipleDocumentElements(newRootElement , "simple_images",simpleImagesElements);
+            addMultipleImageElements(newRootElement, "simple_images", simpleImagesElements, null);
 
-            addMultipleDocumentElements(newRootElement,"images", imagesElements);
+            addMultipleImageElements(newRootElement, "images", imagesElements, null);
 
             for (int j = 0; j < innerVideoElements.length; j++) {
                 Element innerVideoElement = innerVideoElements[j];
@@ -150,7 +150,7 @@ public class NewMultiMediaJournalArticleConvert extends Liferay6BaseJournalConve
                     _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
                     sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
                     (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-                     smallImageURL, smallImageFile,
+                    smallImageURL, smallImageFile,
                     journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
 
             _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
@@ -163,7 +163,7 @@ public class NewMultiMediaJournalArticleConvert extends Liferay6BaseJournalConve
 
     @Activate
     protected void activate(BundleContext bundleContext) {
-        _log.warn(this.getClass().getName()+" has been Activated successfully");
+        _log.warn(this.getClass().getName() + " has been Activated successfully");
     }
 
     @Override

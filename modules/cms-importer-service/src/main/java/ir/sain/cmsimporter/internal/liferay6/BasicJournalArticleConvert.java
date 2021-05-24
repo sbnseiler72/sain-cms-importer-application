@@ -33,7 +33,7 @@ import java.util.Map;
 
 @Component(
         immediate = true,
-        enabled = false,
+//        enabled = false,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
         },
@@ -141,11 +141,6 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
     public String getKey() {
         return KEY;
     }
-
-    @Reference
-    private GroupLocalService _groupLocalService;
-
-    //    Todo: move to configuration
 
     private static final String _SRC_STRUCTURE_ID = StringPool.BLANK;
 

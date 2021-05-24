@@ -12,8 +12,10 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.*;
@@ -156,6 +158,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
             HashMap journalArticle = journalArticles.get(0);
 
             String title = (String) journalArticle.get("title");
+
+//          set max length 400 for title that liferay supported
+            if (Validator.isNotNull(title) && title.length() > 400) {
+                title = title.substring(0, 399);
+            }
+
             String description = (String) journalArticle.get("description");
             String content = (String) journalArticle.get("content");
             String smallImageURL = (String) journalArticle.get("smallimageurl");
@@ -230,6 +238,17 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
             }
         }
         return categoryIds;
+    }
+
+    protected Map<String, String> replaceOldLinks(Map<String, String> xmlMap) throws SystemException {
+        Map<String, String> resultMap = new HashMap<>(0);
+
+        for (String languageId : xmlMap.keySet()) {
+            String xml = xmlMap.get(languageId);
+            resultMap.put(languageId, replaceOldLinks(xml));
+        }
+
+        return resultMap;
     }
 
     protected String replaceOldLinks(String xml) throws SystemException {
@@ -380,14 +399,18 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
     }
 
-    protected Map<String, FileEntry> getLiferayFileEntryMap(Map<String, String> urlMap)
+    protected Map<String, FileEntry> getLiferayFileEntryMap(Map<String, String> urlMap, FileEntry defaultFileEntry)
             throws SystemException, PortalException {
-        Map<String, FileEntry> fileEntryMap = new HashMap<>(urlMap.size());
+        Map<String, FileEntry> fileEntryMap = new HashMap<>(0);
 
         for (String languageId : urlMap.keySet()) {
             String value = urlMap.get(languageId);
             FileEntry fileEntry = getLiferayFileEntry(value);
-            fileEntryMap.put(languageId, fileEntry);
+            if (fileEntry != null) {
+                fileEntryMap.put(languageId, fileEntry);
+            } else if (defaultFileEntry != null) {
+                fileEntryMap.put(languageId, defaultFileEntry);
+            }
         }
 
         return fileEntryMap;
@@ -535,9 +558,9 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
     }
 
-    protected void addMultipleDocumentElements(com.liferay.portal.kernel.xml.Element newRootElement, String newFieldName,
-                                               com.liferay.portal.kernel.xml.Element[] elements)
-            throws DocumentException, IOException, PortalException {
+    protected void addMultipleImageElements(com.liferay.portal.kernel.xml.Element newRootElement, String newFieldName,
+                                            com.liferay.portal.kernel.xml.Element[] elements, FileEntry defaultFileEntry)
+            throws PortalException {
 
         for (int j = 0; j < elements.length; j++) {
 
@@ -545,10 +568,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
             Map<String, String> elementContent = XMLLUtil.getFieldDynamicContentMap(element);
 
-            if (Validator.isNotNull(elementContent)) {
+            Map<String, FileEntry> fileEntryMap = getLiferayFileEntryMap(elementContent, defaultFileEntry);
+
+            if (Validator.isNotNull(elementContent) && fileEntryMap != null && fileEntryMap.size() > 0) {
                 addDynamicDocumentElement(newRootElement, newFieldName, JournalUtil.DOCUMENT_TYPE_DOCUMENT,
                         JournalUtil.ELEMENT_TYPE_IMAGE, JournalUtil.ELEMENT_INDEX_TYPE_NONE
-                        , getInstanceId(), getLiferayFileEntryMap(elementContent));
+                        , getInstanceId(), fileEntryMap);
             }
 
         }
@@ -603,6 +628,19 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
         }
 
         return smallImageFile;
+    }
+
+
+    protected FileEntry getDefaultFileEntry(OrganizationMap organizationMap) throws PortalException {
+        Group globalGroup = _groupLocalService.getCompanyGroup(organizationMap.getCompanyId());
+        String fakeFileEntryUUID = _liferay6DocumentConvertConfiguration.fakeFileEntryUUID();
+        FileEntry defaultFileEntry = null;
+        try {
+            defaultFileEntry = _dlAppService.getFileEntryByUuidAndGroupId(fakeFileEntryUUID, globalGroup.getGroupId());
+        } catch (PortalException e) {
+        }
+
+        return defaultFileEntry;
     }
 
     protected ServiceContext getJournalArticleServiceContext(SourceJournalArticle sourceJournalArticle,
@@ -672,6 +710,11 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
         _ddmStructureLocalService = ddmStructureLocalService;
     }
 
+    @Reference(unbind = "-")
+    protected void setGroupLocalService(GroupLocalService groupLocalService) {
+        _groupLocalService = groupLocalService;
+    }
+
 
     protected String _LANGUAGE_ID_FA = "fa_IR";
     private String _ELEMENT_TITLE_NAME = "Title";
@@ -712,6 +755,9 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
     @Reference
     protected CategoryMapLocalService _categoryMapLocalService;
+
+    @Reference
+    protected GroupLocalService _groupLocalService;
 
     protected volatile Liferay6Configuration
             _liferay6Configuration;

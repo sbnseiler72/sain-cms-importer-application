@@ -16,50 +16,43 @@ package ir.sain.cmsimporter.web.internal.portlet.action.liferay6;
 
 import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
-import com.liferay.asset.kernel.service.AssetCategoryLocalService;
 import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
-import com.liferay.asset.kernel.service.AssetVocabularyLocalServiceUtil;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.model.ListTypeConstants;
-import com.liferay.portal.kernel.model.Organization;
-import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
-import com.liferay.portal.kernel.service.OrganizationService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.*;
-import ir.sain.cmsimporter.convert.ConvertProcess;
-import ir.sain.cmsimporter.convert.ConvertProcessUtils;
+import com.liferay.portal.kernel.util.StringUtil;
 import ir.sain.cmsimporter.exception.NoSuchCategoryMapException;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
-import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
-import ir.sain.cmsimporter.source.SourceOrganizationUtils;
-import ir.sain.cmsimporter.util.impl.BaseConvertProcess;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 import javax.portlet.ActionRequest;
 import javax.portlet.ActionResponse;
-import javax.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author Alessio Antonio Rendina
  */
 @Component(
         immediate = true,
+        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration"},
         property = {
                 "javax.portlet.name=" + CMSImporterPortletKeys.CMSIMPORTER,
                 "mvc.command.name=editLiferay6CategoryMap"
@@ -75,18 +68,12 @@ public class EditLiferay6CategoryMapMVCActionCommand extends BaseMVCActionComman
             throws Exception {
 
         _finder = liferay6FinderUtils.getFinder();
-        ServiceContext categoryMapServiceContext = getServiceContext(
-                CategoryMap.class.getName(), actionRequest);
 
         ServiceContext assetCategoryServiceContext = getServiceContext(
                 AssetCategory.class.getName(), actionRequest);
 
         ServiceContext assetVocabularyServiceContext = getServiceContext(
                 AssetVocabulary.class.getName(), actionRequest);
-
-//        Todo : remove this and correct
-
-        System.out.println("EditLiferay6CategoryMapMVCActionCommand.doProcessAction");
 
         try {
             List<OrganizationMap> organizationMaps = _organizationMapLocalService.getOrganizationMaps(-1, -1);
@@ -96,14 +83,12 @@ public class EditLiferay6CategoryMapMVCActionCommand extends BaseMVCActionComman
 
                 OrganizationMap organizationMap = organizationMaps.get(i);
 
-                System.out.println("\n organizationMap.getTitle() = " + organizationMap.getTitle());
+                _log.warn("Organization Title: " + organizationMap.getTitle());
 
-                List<HashMap> assetVocabulariesHashMap = _finder.findAssetVocabulary(154,
+                List<HashMap> assetVocabulariesHashMap = _finder.findAssetVocabulary(_liferay6Configuration.sourceCompanyId(),
                         organizationMap.getSrcGroupId());
 
                 for (int j = 0; j < assetVocabulariesHashMap.size(); j++) {
-
-//                if (i > 0) break;
 
                     HashMap assetVocabularyHashMap = assetVocabulariesHashMap.get(j);
 
@@ -111,17 +96,13 @@ public class EditLiferay6CategoryMapMVCActionCommand extends BaseMVCActionComman
                     String name = (String) assetVocabularyHashMap.get("name");
                     name = StringUtil.toLowerCase(name);
 
-                    System.out.println("name = " + name);
-
                     AssetVocabulary assetVocabulary = addOrFetchVocabulary(organizationMap.getDesGroupId(), name, assetVocabularyServiceContext);
 
-                    System.out.println("assetVocabulary.getName() = " + assetVocabulary.getName());
+                    _log.warn("Asset Vocabulary Name: " + assetVocabulary.getName());
 
                     addCategory(organizationMap.getSrcGroupId(), organizationMap.getDesGroupId(),
                             assetVocabulary.getVocabularyId(), 0, vocabularyId, 0
                             , assetCategoryServiceContext);
-
-
                 }
             }
         } catch (Exception e) {
@@ -142,8 +123,9 @@ public class EditLiferay6CategoryMapMVCActionCommand extends BaseMVCActionComman
             HashMap assetCategoryHashMap = assetCategoriesHashMap.get(k);
             long categoryId = (long) assetCategoryHashMap.get("categoryid");
             String name = (String) assetCategoryHashMap.get("name");
-
             CategoryMap categoryMap = null;
+
+            _log.warn("Asset Category Name: " + name);
 
             try {
                 categoryMap = _categoryMapLocalService.getCategoryMap(categoryId);
@@ -157,23 +139,9 @@ public class EditLiferay6CategoryMapMVCActionCommand extends BaseMVCActionComman
 
             addCategory(srcGroupId, desGroupId, desAssetVocabularyId, categoryMap.getDesCategoryId(),
                     srcVocabularyId, categoryId, assetCategoryServiceContext);
-
-            System.out.println("categoryMap.getCategoryMapId() = " + categoryMap.getCategoryMapId());
-            System.out.println("categoryId = " + categoryId);
         }
 
     }
-
-
-    protected void updateOrganizationMaps(ActionRequest actionRequest)
-            throws PortalException, SQLException, ClassNotFoundException {
-
-        _finder = liferay6FinderUtils.getFinder();
-
-        addOrganization(0, 0, actionRequest);
-
-    }
-
 
     public AssetVocabulary addOrFetchVocabulary(long groupId, String name, ServiceContext serviceContext) throws PortalException {
 
@@ -198,14 +166,16 @@ public class EditLiferay6CategoryMapMVCActionCommand extends BaseMVCActionComman
         return serviceContext;
     }
 
-    private void addOrganization(long srcParentOrganizationId, long desParentOrganizationId, ActionRequest actionRequest) throws SQLException, ClassNotFoundException, PortalException {
-
+    @Activate
+    @Modified
+    protected void activate(Map<String, Object> properties) {
+        _liferay6Configuration =
+                ConfigurableUtil.createConfigurable(
+                        Liferay6Configuration.class,
+                        properties);
     }
 
-    private String ROOT_PR = "root_PR";
-    private String ROOT_EN = "root_EN";
     private Liferay6Finder _finder;
-
 
     @Reference
     private OrganizationMapLocalService _organizationMapLocalService;
@@ -214,25 +184,13 @@ public class EditLiferay6CategoryMapMVCActionCommand extends BaseMVCActionComman
     private CategoryMapLocalService _categoryMapLocalService;
 
     @Reference
-    private SourceOrganizationUtils _sourceOrganizationUtils;
-
-    @Reference
-    private Portal _portal;
-
-    @Reference
-    private ConvertSettingLocalService _convertSettingLocalService;
-
-    @Reference
     private AssetVocabularyLocalService _assetVocabularyLocalService;
-
-    @Reference
-    private AssetCategoryLocalService _assetCategoryLocalService;
 
     @Reference
     Liferay6FinderUtils liferay6FinderUtils;
 
-    @Reference
-    private ConvertProcessUtils _convertProcessUtils;
+    protected volatile Liferay6Configuration
+            _liferay6Configuration;
 
     private static final Log _log = LogFactoryUtil.getLog(
             EditLiferay6CategoryMapMVCActionCommand.class);

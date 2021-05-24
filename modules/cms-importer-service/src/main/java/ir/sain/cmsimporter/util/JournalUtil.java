@@ -6,6 +6,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReader;
@@ -61,10 +62,12 @@ public class JournalUtil {
 
         Element dynamicElementElement = createDynamicElementElement(
                 rootElement, fieldName,type,indexType,instanceId);
+
         for (String languageId : filedValues.keySet()){
             String value = filedValues.get(languageId);
             addDynamicContentElement(dynamicElementElement, value, languageId);
         }
+
         return dynamicElementElement;
     }
 
@@ -92,7 +95,9 @@ public class JournalUtil {
 
         for (String languageId: fileEntries.keySet()){
             FileEntry fileEntry = fileEntries.get(languageId);
-            addDynamicDocumentContentElement(dynamicElementElement,fileEntry, documentType, languageId);
+            if(Validator.isNotNull(fileEntry)){
+                addDynamicDocumentContentElement(dynamicElementElement,fileEntry, documentType, languageId);
+            }
         }
 
         return dynamicElementElement;

@@ -84,7 +84,7 @@ public class XMLLUtil {
             String elName = element.attributeValue("name", StringPool.BLANK);
 
             if (elName.equals(elementNameAttribute)) {
-                getFieldDynamicContentMap(element);
+                fieldValues = getFieldDynamicContentMap(element);
             }
         }
 
@@ -106,8 +106,6 @@ public class XMLLUtil {
             }
 
             String fieldValue = dynamicContentElement.getText();
-
-            System.out.println("fieldValue = ("+elementLanguageId+") : " + fieldValue);
 
             if (Validator.isNotNull(fieldValue)) {
                 fieldValues.put(elementLanguageId, fieldValue);
