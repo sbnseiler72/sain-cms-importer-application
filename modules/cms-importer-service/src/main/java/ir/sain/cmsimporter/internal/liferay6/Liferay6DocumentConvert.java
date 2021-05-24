@@ -135,7 +135,7 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
                         documentMap.getDesFileEntryId(), serviceContext, dlFileEntryServiceContext);
             } else if (documentMap != null) {
                 _log.info("Document map already Exist for File name : " +
-                        documentMap.getSrcName() + " With src Folder Id: " + documentMap.getSrcFolderId());
+                        documentMap.getSrcName() + " With src Folder Id: " + documentMap.getSrcParentFolderId());
             }
 
         }
