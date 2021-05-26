@@ -33,7 +33,7 @@ import java.util.Map;
 
 @Component(
         immediate = true,
-//        enabled = false,
+        enabled = false,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
         },
@@ -77,46 +77,51 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
 
         for (int i = 0; i < journalArticleIds.length; i++) {
 
-            String journalArticleId = journalArticleIds[i];
+            try {
+                String journalArticleId = journalArticleIds[i];
 
-            _log.warn("START converting Journal Article Id: " + journalArticleId);
+                _log.warn("START converting Journal Article Id: " + journalArticleId);
 
-            SourceJournalArticle sourceJournalArticle = getJournalArticle(getSourceOrganizationCompanyId(),
-                    organizationMap.getSrcGroupId(), journalArticleId);
+                SourceJournalArticle sourceJournalArticle = getJournalArticle(getSourceOrganizationCompanyId(),
+                        organizationMap.getSrcGroupId(), journalArticleId);
 
-            if (_journalMapLocalService.alreadyConverted(sourceJournalArticle.getExternalReferenceCode())) {
-                continue;
+                if (_journalMapLocalService.alreadyConverted(sourceJournalArticle.getExternalReferenceCode())) {
+                    continue;
+                }
+
+                ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
+
+                String smallImageURL = getSmallImageURL(sourceJournalArticle);
+                File smallImageFile = getSmallImageFile(sourceJournalArticle);
+
+                String content = sourceJournalArticle.getContent();
+                String[] availableLocales = XMLLUtil.getAvailableLocals(content);
+
+                Document document = SAXReaderUtil.createDocument();
+                Element newRootElement = JournalUtil.getRootElement(document, availableLocales);
+
+                Map<String, String> contentFieldMap = XMLLUtil.getElementValues(content, "static-content", availableLocales);
+
+                addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+                        JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), contentFieldMap);
+
+                _log.debug("Final Content: " + document.asXML());
+
+                _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
+                        getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
+                        getFieldMap(sourceJournalArticle.getTitleMap()),
+                        getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
+                        _ddmStructureKey, ddmStructure.getStructureId(), _ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
+                        sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
+                        (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
+                        smallImageURL, smallImageFile,
+                        journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
+
+                _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
+
+            } catch (Exception e) {
+                _log.error(e);
             }
-
-            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
-
-            String smallImageURL = getSmallImageURL(sourceJournalArticle);
-            File smallImageFile = getSmallImageFile(sourceJournalArticle);
-
-            String content = sourceJournalArticle.getContent();
-            String[] availableLocales = XMLLUtil.getAvailableLocals(content);
-
-            Document document = SAXReaderUtil.createDocument();
-            Element newRootElement = JournalUtil.getRootElement(document, availableLocales);
-
-            Map<String, String> contentFieldMap = XMLLUtil.getElementValues(content, "static-content", availableLocales);
-
-            addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA,
-                    JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), contentFieldMap);
-
-            _log.debug("Final Content: " + document.asXML());
-
-            _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
-                    getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-                    getFieldMap(sourceJournalArticle.getTitleMap()),
-                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
-                    _ddmStructureKey, ddmStructure.getStructureId(), _ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
-                    sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
-                    (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-                    smallImageURL, smallImageFile,
-                    journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
-
-            _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
 
         }
 

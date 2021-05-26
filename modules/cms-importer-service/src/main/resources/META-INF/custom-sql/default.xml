@@ -229,10 +229,12 @@
 			SELECT
 				  *
 			FROM group_
+			INNER JOIN classname_ t1
+				ON group_.classnameid = t1.classnameid
 		 	WHERE
 		 		companyid = [$COMPANY_ID$]
 		 		AND active_ = true
-		 		AND classnameid = 22
+		 		AND t1.value = 'com.liferay.portal.model.Company'
 		]]>
 	</sql>
 

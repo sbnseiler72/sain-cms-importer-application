@@ -38,7 +38,7 @@
         </liferay-portlet:actionURL>
 
 
-        <liferay-portlet:actionURL name="editLiferay6OrganizationMap" var="generateAllLiferay6OrganizaionMap">
+        <liferay-portlet:actionURL name="editLiferay6GlobalOrganizationMap" var="addLiferay6GlobalOrganizaionMap">
           <portlet:param name="redirect" value="<%= currentURL %>"/>
         </liferay-portlet:actionURL>
 
@@ -57,7 +57,7 @@
         </liferay-frontend:add-menu>
 
         <%--Todo just test--%>
-        <liferay-frontend:management-bar-button href="<%=generateAllLiferay6OrganizaionMap%>" label="add-liferay6"/>
+        <liferay-frontend:management-bar-button href="<%=addLiferay6GlobalOrganizaionMap%>" label="add-liferay6-global-organization-map"/>
 
         <liferay-frontend:management-bar-button href="<%=generateAllLiferay6CategoryMap%>" label="add-liferay6-categories"/>
 

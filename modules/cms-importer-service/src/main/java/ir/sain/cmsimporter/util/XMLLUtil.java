@@ -24,7 +24,6 @@ public class XMLLUtil {
         try {
             document = SAXReaderUtil.read(xmlContent);
         } catch (DocumentException e) {
-
             e.printStackTrace();
         }
         return document.getRootElement();

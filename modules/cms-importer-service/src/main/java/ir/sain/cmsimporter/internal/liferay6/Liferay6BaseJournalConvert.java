@@ -580,6 +580,28 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
     }
 
+    protected void addMultipleDocumentElements(com.liferay.portal.kernel.xml.Element newRootElement, String newFieldName,
+                                            com.liferay.portal.kernel.xml.Element[] elements, FileEntry defaultFileEntry)
+            throws PortalException {
+
+        for (int j = 0; j < elements.length; j++) {
+
+            com.liferay.portal.kernel.xml.Element element = elements[j];
+
+            Map<String, String> elementContent = XMLLUtil.getFieldDynamicContentMap(element);
+
+            Map<String, FileEntry> fileEntryMap = getLiferayFileEntryMap(elementContent, defaultFileEntry);
+
+            if (Validator.isNotNull(elementContent) && fileEntryMap != null && fileEntryMap.size() > 0) {
+                addDynamicDocumentElement(newRootElement, newFieldName, JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+                        JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY, JournalUtil.ELEMENT_INDEX_TYPE_NONE
+                        , getInstanceId(), fileEntryMap);
+            }
+
+        }
+
+    }
+
 //    Todo: just for test purpose, remember to delete and replace with correct configurations ...
 
     protected boolean isRemote() {
