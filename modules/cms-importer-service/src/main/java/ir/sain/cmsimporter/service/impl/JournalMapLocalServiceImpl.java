@@ -169,7 +169,7 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
             journalMap.setDesJournalId(journalArticle.getResourcePrimKey());
 
             _log.warn("The Journal Article has been converted. Journal Article Id: " +
-                    journalArticle.getArticleId() + " With group id: "+desGroupId);
+                    journalArticle.getArticleId() + " With group id: "+desGroupId + " journal Map Id: "+journalMap.getJournalMapId());
 
         } else {
 
@@ -191,7 +191,8 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
             JournalMap journalMap = journalMaps.get(0);
             long articleId = journalMap.getDesJournalId();
 
-            _log.warn("This journal article already converted. Journal Article Id: " + articleId);
+            _log.warn("This journal article already converted. Journal Article Id: " + articleId+
+                    " journal Map Id: "+journalMap.getJournalMapId());
             return true;
         } else {
             return false;

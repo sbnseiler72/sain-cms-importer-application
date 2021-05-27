@@ -26,7 +26,7 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 @Meta.OCD(
 	id = "ir.sain.cmsimporter.internal.razi.configuration.RaziUniversityNewsJournalArticleConvertConfiguration",
 	localization = "content/Language",
-	name = "razi-university-journal-article-configuration-name"
+	name = "razi-university-news-journal-article-configuration-name"
 )
 public interface RaziUniversityNewsJournalArticleConvertConfiguration {
 

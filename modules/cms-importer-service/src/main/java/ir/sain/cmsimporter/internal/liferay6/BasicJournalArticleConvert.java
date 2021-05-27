@@ -9,9 +9,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
@@ -25,7 +23,6 @@ import ir.sain.cmsimporter.util.XMLLUtil;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-import org.osgi.service.component.annotations.Reference;
 
 import javax.servlet.http.HttpServletRequest;
 import java.io.File;
@@ -33,7 +30,7 @@ import java.util.Map;
 
 @Component(
         immediate = true,
-        enabled = false,
+//        enabled = false,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
         },
@@ -101,6 +98,10 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
                 Element newRootElement = JournalUtil.getRootElement(document, availableLocales);
 
                 Map<String, String> contentFieldMap = XMLLUtil.getElementValues(content, "static-content", availableLocales);
+
+                if (contentFieldMap != null) {
+                    contentFieldMap = replaceOldLinks(contentFieldMap);
+                }
 
                 addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA,
                         JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), contentFieldMap);
