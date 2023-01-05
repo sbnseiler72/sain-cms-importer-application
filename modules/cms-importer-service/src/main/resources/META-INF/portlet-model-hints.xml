@@ -46,7 +46,6 @@
 		<field name="desFileEntryId" type="long" />
 		<field name="desFolderId" type="long" />
 		<field name="desParentFolderId" type="long" />
-		<field name="status" type="int" />
 		<field name="type" type="int" />
 		<field name="extension" type="String" />
 		<field name="contentType" type="int" />
@@ -56,6 +55,7 @@
 		<field name="srcUrl" type="String">
 			<hint name="max-length">4000</hint>
 		</field>
+		<field name="status" type="int" />
 	</model>
 	<model name="ir.sain.cmsimporter.model.JournalMap">
 		<field name="uuid" type="String" />
@@ -63,8 +63,8 @@
 		<field name="srcGroupId" type="String" />
 		<field name="srcJournalId" type="String" />
 		<field name="desJournalId" type="long" />
-		<field name="status" type="int" />
 		<field name="type" type="String" />
+		<field name="status" type="int" />
 	</model>
 	<model name="ir.sain.cmsimporter.model.OrganizationMap">
 		<field name="uuid" type="String" />

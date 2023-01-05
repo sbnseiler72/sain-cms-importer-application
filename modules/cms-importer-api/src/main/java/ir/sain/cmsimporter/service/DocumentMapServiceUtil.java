@@ -14,10 +14,6 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
-
 /**
  * Provides the remote service utility for DocumentMap. This utility wraps
  * <code>ir.sain.cmsimporter.service.impl.DocumentMapServiceImpl</code> and is an
@@ -43,27 +39,14 @@ public class DocumentMapServiceUtil {
 	 *
 	 * @return the OSGi service identifier
 	 */
-	public static String getOSGiServiceIdentifier() {
+	public static java.lang.String getOSGiServiceIdentifier() {
 		return getService().getOSGiServiceIdentifier();
 	}
 
 	public static DocumentMapService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker<DocumentMapService, DocumentMapService>
-		_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(DocumentMapService.class);
-
-		ServiceTracker<DocumentMapService, DocumentMapService> serviceTracker =
-			new ServiceTracker<DocumentMapService, DocumentMapService>(
-				bundle.getBundleContext(), DocumentMapService.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile DocumentMapService _service;
 
 }

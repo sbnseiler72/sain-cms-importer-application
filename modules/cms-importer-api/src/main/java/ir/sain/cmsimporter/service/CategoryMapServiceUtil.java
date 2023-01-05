@@ -14,10 +14,6 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
-
 /**
  * Provides the remote service utility for CategoryMap. This utility wraps
  * <code>ir.sain.cmsimporter.service.impl.CategoryMapServiceImpl</code> and is an
@@ -43,27 +39,14 @@ public class CategoryMapServiceUtil {
 	 *
 	 * @return the OSGi service identifier
 	 */
-	public static String getOSGiServiceIdentifier() {
+	public static java.lang.String getOSGiServiceIdentifier() {
 		return getService().getOSGiServiceIdentifier();
 	}
 
 	public static CategoryMapService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker<CategoryMapService, CategoryMapService>
-		_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(CategoryMapService.class);
-
-		ServiceTracker<CategoryMapService, CategoryMapService> serviceTracker =
-			new ServiceTracker<CategoryMapService, CategoryMapService>(
-				bundle.getBundleContext(), CategoryMapService.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile CategoryMapService _service;
 
 }

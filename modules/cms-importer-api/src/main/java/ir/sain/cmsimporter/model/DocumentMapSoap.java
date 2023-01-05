@@ -49,12 +49,12 @@ public class DocumentMapSoap implements Serializable {
 		soapModel.setDesFileEntryId(model.getDesFileEntryId());
 		soapModel.setDesFolderId(model.getDesFolderId());
 		soapModel.setDesParentFolderId(model.getDesParentFolderId());
-		soapModel.setStatus(model.getStatus());
 		soapModel.setType(model.getType());
 		soapModel.setExtension(model.getExtension());
 		soapModel.setContentType(model.getContentType());
 		soapModel.setTitle(model.getTitle());
 		soapModel.setSrcUrl(model.getSrcUrl());
+		soapModel.setStatus(model.getStatus());
 
 		return soapModel;
 	}
@@ -236,14 +236,6 @@ public class DocumentMapSoap implements Serializable {
 		_desParentFolderId = desParentFolderId;
 	}
 
-	public int getStatus() {
-		return _status;
-	}
-
-	public void setStatus(int status) {
-		_status = status;
-	}
-
 	public int getType() {
 		return _type;
 	}
@@ -284,6 +276,14 @@ public class DocumentMapSoap implements Serializable {
 		_srcUrl = srcUrl;
 	}
 
+	public int getStatus() {
+		return _status;
+	}
+
+	public void setStatus(int status) {
+		_status = status;
+	}
+
 	private String _uuid;
 	private long _documentMapId;
 	private long _companyId;
@@ -300,11 +300,11 @@ public class DocumentMapSoap implements Serializable {
 	private long _desFileEntryId;
 	private long _desFolderId;
 	private long _desParentFolderId;
-	private int _status;
 	private int _type;
 	private String _extension;
 	private int _contentType;
 	private String _title;
 	private String _srcUrl;
+	private int _status;
 
 }

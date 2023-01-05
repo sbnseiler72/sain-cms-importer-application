@@ -14,10 +14,9 @@
 
 package ir.sain.cmsimporter.convert;
 
-import ir.sain.cmsimporter.source.SourceOrganizationService;
-import org.osgi.annotation.versioning.ProviderType;
-
 import java.util.Map;
+
+import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * @author Luca Pellizzon
@@ -25,8 +24,10 @@ import java.util.Map;
 @ProviderType
 public interface ConvertProcessServiceRegistry {
 
-	public ConvertProcess getConvertProcess(String sourceOrganizationKey, String convertResourceKey);
+	public ConvertProcess getConvertProcess(
+		String sourceOrganizationKey, String convertResourceKey);
 
-	public Map<String, ConvertProcess> getConvertProcesses(String sourceOrganizationKey);
+	public Map<String, ConvertProcess> getConvertProcesses(
+		String sourceOrganizationKey);
 
 }

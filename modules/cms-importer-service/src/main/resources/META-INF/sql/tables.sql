@@ -37,12 +37,12 @@ create table CI_DocumentMap (
 	desFileEntryId LONG,
 	desFolderId LONG,
 	desParentFolderId LONG,
-	status INTEGER,
 	type_ INTEGER,
 	extension VARCHAR(75) null,
 	contentType INTEGER,
 	title STRING null,
-	srcUrl STRING null
+	srcUrl STRING null,
+	status INTEGER
 );
 
 create table CI_JournalMap (
@@ -51,8 +51,8 @@ create table CI_JournalMap (
 	srcGroupId VARCHAR(75) null,
 	srcJournalId VARCHAR(75) null,
 	desJournalId LONG,
-	status INTEGER,
-	type_ VARCHAR(75) null
+	type_ VARCHAR(75) null,
+	status INTEGER
 );
 
 create table CI_OrganizationMap (

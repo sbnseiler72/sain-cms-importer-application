@@ -14,9 +14,9 @@
 
 package ir.sain.cmsimporter.source;
 
-import org.osgi.annotation.versioning.ProviderType;
-
 import java.util.Map;
+
+import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * @author Luca Pellizzon
@@ -26,6 +26,7 @@ public interface SourceOrganizationServiceRegistry {
 
 	public SourceOrganizationService getSourceOrganizationService(String key);
 
-	public Map<String, SourceOrganizationService> getSourceOrganizationServices();
+	public Map<String, SourceOrganizationService>
+		getSourceOrganizationServices();
 
 }

@@ -625,72 +625,230 @@ public class JournalMapUtil {
 	}
 
 	/**
-	 * Returns all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns all the journal maps where status = &#63;.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param status the status
-	 * @param type the type
 	 * @return the matching journal maps
 	 */
-	public static List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type) {
-
-		return getPersistence().findBySG_S_T(srcGroupId, status, type);
+	public static List<JournalMap> findBystatus(int status) {
+		return getPersistence().findBystatus(status);
 	}
 
 	/**
-	 * Returns a range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns a range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @return the range of matching journal maps
+	 */
+	public static List<JournalMap> findBystatus(
+		int status, int start, int end) {
+
+		return getPersistence().findBystatus(status, start, end);
+	}
+
+	/**
+	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching journal maps
+	 */
+	public static List<JournalMap> findBystatus(
+		int status, int start, int end,
+		OrderByComparator<JournalMap> orderByComparator) {
+
+		return getPersistence().findBystatus(
+			status, start, end, orderByComparator);
+	}
+
+	/**
+	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching journal maps
+	 */
+	public static List<JournalMap> findBystatus(
+		int status, int start, int end,
+		OrderByComparator<JournalMap> orderByComparator,
+		boolean useFinderCache) {
+
+		return getPersistence().findBystatus(
+			status, start, end, orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching journal map
+	 * @throws NoSuchJournalMapException if a matching journal map could not be found
+	 */
+	public static JournalMap findBystatus_First(
+			int status, OrderByComparator<JournalMap> orderByComparator)
+		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
+
+		return getPersistence().findBystatus_First(status, orderByComparator);
+	}
+
+	/**
+	 * Returns the first journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
+	 */
+	public static JournalMap fetchBystatus_First(
+		int status, OrderByComparator<JournalMap> orderByComparator) {
+
+		return getPersistence().fetchBystatus_First(status, orderByComparator);
+	}
+
+	/**
+	 * Returns the last journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching journal map
+	 * @throws NoSuchJournalMapException if a matching journal map could not be found
+	 */
+	public static JournalMap findBystatus_Last(
+			int status, OrderByComparator<JournalMap> orderByComparator)
+		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
+
+		return getPersistence().findBystatus_Last(status, orderByComparator);
+	}
+
+	/**
+	 * Returns the last journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
+	 */
+	public static JournalMap fetchBystatus_Last(
+		int status, OrderByComparator<JournalMap> orderByComparator) {
+
+		return getPersistence().fetchBystatus_Last(status, orderByComparator);
+	}
+
+	/**
+	 * Returns the journal maps before and after the current journal map in the ordered set where status = &#63;.
+	 *
+	 * @param journalMapId the primary key of the current journal map
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next journal map
+	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
+	 */
+	public static JournalMap[] findBystatus_PrevAndNext(
+			long journalMapId, int status,
+			OrderByComparator<JournalMap> orderByComparator)
+		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
+
+		return getPersistence().findBystatus_PrevAndNext(
+			journalMapId, status, orderByComparator);
+	}
+
+	/**
+	 * Removes all the journal maps where status = &#63; from the database.
+	 *
+	 * @param status the status
+	 */
+	public static void removeBystatus(int status) {
+		getPersistence().removeBystatus(status);
+	}
+
+	/**
+	 * Returns the number of journal maps where status = &#63;.
+	 *
+	 * @param status the status
+	 * @return the number of matching journal maps
+	 */
+	public static int countBystatus(int status) {
+		return getPersistence().countBystatus(status);
+	}
+
+	/**
+	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
+	 * @return the matching journal maps
+	 */
+	public static List<JournalMap> findBySG_T(String srcGroupId, String type) {
+		return getPersistence().findBySG_T(srcGroupId, type);
+	}
+
+	/**
+	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @return the range of matching journal maps
 	 */
-	public static List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end) {
+	public static List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end) {
 
-		return getPersistence().findBySG_S_T(
-			srcGroupId, status, type, start, end);
+		return getPersistence().findBySG_T(srcGroupId, type, start, end);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching journal maps
 	 */
-	public static List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end,
+	public static List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		return getPersistence().findBySG_S_T(
-			srcGroupId, status, type, start, end, orderByComparator);
+		return getPersistence().findBySG_T(
+			srcGroupId, type, start, end, orderByComparator);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
@@ -698,133 +856,121 @@ public class JournalMapUtil {
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the ordered range of matching journal maps
 	 */
-	public static List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end,
+	public static List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator,
 		boolean useFinderCache) {
 
-		return getPersistence().findBySG_S_T(
-			srcGroupId, status, type, start, end, orderByComparator,
-			useFinderCache);
+		return getPersistence().findBySG_T(
+			srcGroupId, type, start, end, orderByComparator, useFinderCache);
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public static JournalMap findBySG_S_T_First(
-			String srcGroupId, int status, String type,
+	public static JournalMap findBySG_T_First(
+			String srcGroupId, String type,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
 
-		return getPersistence().findBySG_S_T_First(
-			srcGroupId, status, type, orderByComparator);
+		return getPersistence().findBySG_T_First(
+			srcGroupId, type, orderByComparator);
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public static JournalMap fetchBySG_S_T_First(
-		String srcGroupId, int status, String type,
+	public static JournalMap fetchBySG_T_First(
+		String srcGroupId, String type,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		return getPersistence().fetchBySG_S_T_First(
-			srcGroupId, status, type, orderByComparator);
+		return getPersistence().fetchBySG_T_First(
+			srcGroupId, type, orderByComparator);
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public static JournalMap findBySG_S_T_Last(
-			String srcGroupId, int status, String type,
+	public static JournalMap findBySG_T_Last(
+			String srcGroupId, String type,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
 
-		return getPersistence().findBySG_S_T_Last(
-			srcGroupId, status, type, orderByComparator);
+		return getPersistence().findBySG_T_Last(
+			srcGroupId, type, orderByComparator);
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public static JournalMap fetchBySG_S_T_Last(
-		String srcGroupId, int status, String type,
+	public static JournalMap fetchBySG_T_Last(
+		String srcGroupId, String type,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		return getPersistence().fetchBySG_S_T_Last(
-			srcGroupId, status, type, orderByComparator);
+		return getPersistence().fetchBySG_T_Last(
+			srcGroupId, type, orderByComparator);
 	}
 
 	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param journalMapId the primary key of the current journal map
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the previous, current, and next journal map
 	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
 	 */
-	public static JournalMap[] findBySG_S_T_PrevAndNext(
-			long journalMapId, String srcGroupId, int status, String type,
+	public static JournalMap[] findBySG_T_PrevAndNext(
+			long journalMapId, String srcGroupId, String type,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
 
-		return getPersistence().findBySG_S_T_PrevAndNext(
-			journalMapId, srcGroupId, status, type, orderByComparator);
+		return getPersistence().findBySG_T_PrevAndNext(
+			journalMapId, srcGroupId, type, orderByComparator);
 	}
 
 	/**
-	 * Removes all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63; from the database.
+	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; from the database.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 */
-	public static void removeBySG_S_T(
-		String srcGroupId, int status, String type) {
-
-		getPersistence().removeBySG_S_T(srcGroupId, status, type);
+	public static void removeBySG_T(String srcGroupId, String type) {
+		getPersistence().removeBySG_T(srcGroupId, type);
 	}
 
 	/**
-	 * Returns the number of journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @return the number of matching journal maps
 	 */
-	public static int countBySG_S_T(
-		String srcGroupId, int status, String type) {
-
-		return getPersistence().countBySG_S_T(srcGroupId, status, type);
+	public static int countBySG_T(String srcGroupId, String type) {
+		return getPersistence().countBySG_T(srcGroupId, type);
 	}
 
 	/**
@@ -1403,245 +1549,72 @@ public class JournalMapUtil {
 	}
 
 	/**
-	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63;.
+	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
-	 * @return the matching journal maps
-	 */
-	public static List<JournalMap> findBySG_T(String srcGroupId, String type) {
-		return getPersistence().findBySG_T(srcGroupId, type);
-	}
-
-	/**
-	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @return the range of matching journal maps
-	 */
-	public static List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end) {
-
-		return getPersistence().findBySG_T(srcGroupId, type, start, end);
-	}
-
-	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching journal maps
-	 */
-	public static List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end,
-		OrderByComparator<JournalMap> orderByComparator) {
-
-		return getPersistence().findBySG_T(
-			srcGroupId, type, start, end, orderByComparator);
-	}
-
-	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching journal maps
-	 */
-	public static List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end,
-		OrderByComparator<JournalMap> orderByComparator,
-		boolean useFinderCache) {
-
-		return getPersistence().findBySG_T(
-			srcGroupId, type, start, end, orderByComparator, useFinderCache);
-	}
-
-	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching journal map
-	 * @throws NoSuchJournalMapException if a matching journal map could not be found
-	 */
-	public static JournalMap findBySG_T_First(
-			String srcGroupId, String type,
-			OrderByComparator<JournalMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
-
-		return getPersistence().findBySG_T_First(
-			srcGroupId, type, orderByComparator);
-	}
-
-	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
-	 */
-	public static JournalMap fetchBySG_T_First(
-		String srcGroupId, String type,
-		OrderByComparator<JournalMap> orderByComparator) {
-
-		return getPersistence().fetchBySG_T_First(
-			srcGroupId, type, orderByComparator);
-	}
-
-	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching journal map
-	 * @throws NoSuchJournalMapException if a matching journal map could not be found
-	 */
-	public static JournalMap findBySG_T_Last(
-			String srcGroupId, String type,
-			OrderByComparator<JournalMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
-
-		return getPersistence().findBySG_T_Last(
-			srcGroupId, type, orderByComparator);
-	}
-
-	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
-	 */
-	public static JournalMap fetchBySG_T_Last(
-		String srcGroupId, String type,
-		OrderByComparator<JournalMap> orderByComparator) {
-
-		return getPersistence().fetchBySG_T_Last(
-			srcGroupId, type, orderByComparator);
-	}
-
-	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param journalMapId the primary key of the current journal map
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next journal map
-	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
-	 */
-	public static JournalMap[] findBySG_T_PrevAndNext(
-			long journalMapId, String srcGroupId, String type,
-			OrderByComparator<JournalMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
-
-		return getPersistence().findBySG_T_PrevAndNext(
-			journalMapId, srcGroupId, type, orderByComparator);
-	}
-
-	/**
-	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 */
-	public static void removeBySG_T(String srcGroupId, String type) {
-		getPersistence().removeBySG_T(srcGroupId, type);
-	}
-
-	/**
-	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @return the number of matching journal maps
-	 */
-	public static int countBySG_T(String srcGroupId, String type) {
-		return getPersistence().countBySG_T(srcGroupId, type);
-	}
-
-	/**
-	 * Returns all the journal maps where status = &#63;.
-	 *
 	 * @param status the status
 	 * @return the matching journal maps
 	 */
-	public static List<JournalMap> findBystatus(int status) {
-		return getPersistence().findBystatus(status);
+	public static List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status) {
+
+		return getPersistence().findBySG_T_S(srcGroupId, type, status);
 	}
 
 	/**
-	 * Returns a range of all the journal maps where status = &#63;.
+	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @return the range of matching journal maps
 	 */
-	public static List<JournalMap> findBystatus(
-		int status, int start, int end) {
+	public static List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end) {
 
-		return getPersistence().findBystatus(status, start, end);
+		return getPersistence().findBySG_T_S(
+			srcGroupId, type, status, start, end);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching journal maps
 	 */
-	public static List<JournalMap> findBystatus(
-		int status, int start, int end,
+	public static List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		return getPersistence().findBystatus(
-			status, start, end, orderByComparator);
+		return getPersistence().findBySG_T_S(
+			srcGroupId, type, status, start, end, orderByComparator);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
@@ -1649,106 +1622,133 @@ public class JournalMapUtil {
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the ordered range of matching journal maps
 	 */
-	public static List<JournalMap> findBystatus(
-		int status, int start, int end,
+	public static List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator,
 		boolean useFinderCache) {
 
-		return getPersistence().findBystatus(
-			status, start, end, orderByComparator, useFinderCache);
+		return getPersistence().findBySG_T_S(
+			srcGroupId, type, status, start, end, orderByComparator,
+			useFinderCache);
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where status = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public static JournalMap findBystatus_First(
-			int status, OrderByComparator<JournalMap> orderByComparator)
+	public static JournalMap findBySG_T_S_First(
+			String srcGroupId, String type, int status,
+			OrderByComparator<JournalMap> orderByComparator)
 		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
 
-		return getPersistence().findBystatus_First(status, orderByComparator);
+		return getPersistence().findBySG_T_S_First(
+			srcGroupId, type, status, orderByComparator);
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where status = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public static JournalMap fetchBystatus_First(
-		int status, OrderByComparator<JournalMap> orderByComparator) {
+	public static JournalMap fetchBySG_T_S_First(
+		String srcGroupId, String type, int status,
+		OrderByComparator<JournalMap> orderByComparator) {
 
-		return getPersistence().fetchBystatus_First(status, orderByComparator);
+		return getPersistence().fetchBySG_T_S_First(
+			srcGroupId, type, status, orderByComparator);
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where status = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public static JournalMap findBystatus_Last(
-			int status, OrderByComparator<JournalMap> orderByComparator)
+	public static JournalMap findBySG_T_S_Last(
+			String srcGroupId, String type, int status,
+			OrderByComparator<JournalMap> orderByComparator)
 		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
 
-		return getPersistence().findBystatus_Last(status, orderByComparator);
+		return getPersistence().findBySG_T_S_Last(
+			srcGroupId, type, status, orderByComparator);
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where status = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public static JournalMap fetchBystatus_Last(
-		int status, OrderByComparator<JournalMap> orderByComparator) {
+	public static JournalMap fetchBySG_T_S_Last(
+		String srcGroupId, String type, int status,
+		OrderByComparator<JournalMap> orderByComparator) {
 
-		return getPersistence().fetchBystatus_Last(status, orderByComparator);
+		return getPersistence().fetchBySG_T_S_Last(
+			srcGroupId, type, status, orderByComparator);
 	}
 
 	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where status = &#63;.
+	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param journalMapId the primary key of the current journal map
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the previous, current, and next journal map
 	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
 	 */
-	public static JournalMap[] findBystatus_PrevAndNext(
-			long journalMapId, int status,
+	public static JournalMap[] findBySG_T_S_PrevAndNext(
+			long journalMapId, String srcGroupId, String type, int status,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws ir.sain.cmsimporter.exception.NoSuchJournalMapException {
 
-		return getPersistence().findBystatus_PrevAndNext(
-			journalMapId, status, orderByComparator);
+		return getPersistence().findBySG_T_S_PrevAndNext(
+			journalMapId, srcGroupId, type, status, orderByComparator);
 	}
 
 	/**
-	 * Removes all the journal maps where status = &#63; from the database.
+	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63; from the database.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 */
-	public static void removeBystatus(int status) {
-		getPersistence().removeBystatus(status);
+	public static void removeBySG_T_S(
+		String srcGroupId, String type, int status) {
+
+		getPersistence().removeBySG_T_S(srcGroupId, type, status);
 	}
 
 	/**
-	 * Returns the number of journal maps where status = &#63;.
+	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @return the number of matching journal maps
 	 */
-	public static int countBystatus(int status) {
-		return getPersistence().countBystatus(status);
+	public static int countBySG_T_S(
+		String srcGroupId, String type, int status) {
+
+		return getPersistence().countBySG_T_S(srcGroupId, type, status);
 	}
 
 	/**

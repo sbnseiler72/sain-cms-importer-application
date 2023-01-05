@@ -14,8 +14,8 @@
 
 package ir.sain.cmsimporter.service;
 
+import com.liferay.asset.kernel.model.AssetCategory;
 import com.liferay.asset.kernel.model.AssetVocabulary;
-import com.liferay.asset.kernel.service.*;
 import com.liferay.portal.kernel.dao.orm.ActionableDynamicQuery;
 import com.liferay.portal.kernel.dao.orm.DynamicQuery;
 import com.liferay.portal.kernel.dao.orm.IndexableActionableDynamicQuery;
@@ -78,10 +78,22 @@ public interface CategoryMapLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public CategoryMap addCategoryMap(CategoryMap categoryMap);
 
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.CategoryMapLocalService</code>
+	 * via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use
+	 *  <code>ir.sain.cmsimporter.service.CategoryMapLocalServiceUtil</code>.
+	 */
 	public CategoryMap addCategoryMap(
 			String srcGroupId, long desGroupId, long desParentCategoryId,
 			long srcCategoryId, String name, long desVocabularyId,
 			ServiceContext categoryServiceContext)
+		throws PortalException;
+
+	public AssetCategory addOrFetchAssetCategory(
+			long groupId, long vocabularyId, long parentCategoryId,
+			String title, ServiceContext serviceContext)
 		throws PortalException;
 
 	public AssetVocabulary addOrFetchVocabulary(

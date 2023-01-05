@@ -14,9 +14,16 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.util.OrderByComparator;
+
+import ir.sain.cmsimporter.model.DocumentMap;
+
+import java.io.Serializable;
+
+import java.util.List;
 
 /**
  * Provides the local service utility for DocumentMap. This utility wraps
@@ -48,26 +55,28 @@ public class DocumentMapLocalServiceUtil {
 	 * @param documentMap the document map
 	 * @return the document map that was added
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap addDocumentMap(
-		ir.sain.cmsimporter.model.DocumentMap documentMap) {
-
+	public static DocumentMap addDocumentMap(DocumentMap documentMap) {
 		return getService().addDocumentMap(documentMap);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap addFileDocumentMap(
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.DocumentMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.DocumentMapLocalServiceUtil</code>.
+	 */
+	public static DocumentMap addFileDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFileId, String srcName,
 			String description, String srcUrl, byte[] byteArray,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws PortalException {
 
 		return getService().addFileDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
 			srcFileId, srcName, description, srcUrl, byteArray, serviceContext);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap addFileDocumentMap(
+	public static DocumentMap addFileDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFileId, String srcName,
 			String title, String mimeType, String extension, String description,
@@ -75,8 +84,7 @@ public class DocumentMapLocalServiceUtil {
 			com.liferay.portal.kernel.service.ServiceContext serviceContext,
 			com.liferay.portal.kernel.service.ServiceContext
 				dlFileEntryServiceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws PortalException {
 
 		return getService().addFileDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
@@ -84,15 +92,14 @@ public class DocumentMapLocalServiceUtil {
 			byteArray, fileEntryId, serviceContext, dlFileEntryServiceContext);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap addFolderDocumentMap(
+	public static DocumentMap addFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFolderId, String srcName,
 			String description, String title,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext,
 			com.liferay.portal.kernel.service.ServiceContext
 				folderServiceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws PortalException {
 
 		return getService().addFolderDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
@@ -100,16 +107,14 @@ public class DocumentMapLocalServiceUtil {
 			folderServiceContext);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap
-			addOrFetchFolderDocumentMap(
-				long desGroupId, long parentFolderId, String srcGroupId,
-				String srcParentFolderId, String srcFolderId, String srcName,
-				String description, String title,
-				com.liferay.portal.kernel.service.ServiceContext serviceContext,
-				com.liferay.portal.kernel.service.ServiceContext
-					dlFolderEntryServiceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+	public static DocumentMap addOrFetchFolderDocumentMap(
+			long desGroupId, long parentFolderId, String srcGroupId,
+			String srcParentFolderId, String srcFolderId, String srcName,
+			String description, String title,
+			com.liferay.portal.kernel.service.ServiceContext serviceContext,
+			com.liferay.portal.kernel.service.ServiceContext
+				dlFolderEntryServiceContext)
+		throws PortalException {
 
 		return getService().addOrFetchFolderDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
@@ -121,14 +126,14 @@ public class DocumentMapLocalServiceUtil {
 			addOrFetchRootFolder(
 				long groupId, String name, String description,
 				com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().addOrFetchRootFolder(
 			groupId, name, description, serviceContext);
 	}
 
-	public static java.util.List<ir.sain.cmsimporter.model.DocumentMap>
-		contentTypeDocumentMaps(String srcGroupId, int contentType) {
+	public static List<DocumentMap> contentTypeDocumentMaps(
+		String srcGroupId, int contentType) {
 
 		return getService().contentTypeDocumentMaps(srcGroupId, contentType);
 	}
@@ -139,18 +144,16 @@ public class DocumentMapLocalServiceUtil {
 	 * @param documentMapId the primary key for the new document map
 	 * @return the new document map
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap createDocumentMap(
-		long documentMapId) {
-
+	public static DocumentMap createDocumentMap(long documentMapId) {
 		return getService().createDocumentMap(documentMapId);
 	}
 
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			createPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel createPersistedModel(
+			Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().createPersistedModel(primaryKeyObj);
 	}
@@ -165,9 +168,7 @@ public class DocumentMapLocalServiceUtil {
 	 * @param documentMap the document map
 	 * @return the document map that was removed
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap deleteDocumentMap(
-		ir.sain.cmsimporter.model.DocumentMap documentMap) {
-
+	public static DocumentMap deleteDocumentMap(DocumentMap documentMap) {
 		return getService().deleteDocumentMap(documentMap);
 	}
 
@@ -182,9 +183,8 @@ public class DocumentMapLocalServiceUtil {
 	 * @return the document map that was removed
 	 * @throws PortalException if a document map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap deleteDocumentMap(
-			long documentMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static DocumentMap deleteDocumentMap(long documentMapId)
+		throws PortalException {
 
 		return getService().deleteDocumentMap(documentMapId);
 	}
@@ -196,17 +196,14 @@ public class DocumentMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			deletePersistedModel(
-				com.liferay.portal.kernel.model.PersistedModel persistedModel)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel deletePersistedModel(
+			PersistedModel persistedModel)
+		throws PortalException {
 
 		return getService().deletePersistedModel(persistedModel);
 	}
 
-	public static com.liferay.portal.kernel.dao.orm.DynamicQuery
-		dynamicQuery() {
-
+	public static DynamicQuery dynamicQuery() {
 		return getService().dynamicQuery();
 	}
 
@@ -216,9 +213,7 @@ public class DocumentMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static <T> List<T> dynamicQuery(DynamicQuery dynamicQuery) {
 		return getService().dynamicQuery(dynamicQuery);
 	}
 
@@ -234,9 +229,8 @@ public class DocumentMapLocalServiceUtil {
 	 * @param end the upper bound of the range of model instances (not inclusive)
 	 * @return the range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end) {
 
 		return getService().dynamicQuery(dynamicQuery, start, end);
 	}
@@ -254,10 +248,9 @@ public class DocumentMapLocalServiceUtil {
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end,
-		com.liferay.portal.kernel.util.OrderByComparator<T> orderByComparator) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end,
+		OrderByComparator<T> orderByComparator) {
 
 		return getService().dynamicQuery(
 			dynamicQuery, start, end, orderByComparator);
@@ -269,9 +262,7 @@ public class DocumentMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the number of rows matching the dynamic query
 	 */
-	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static long dynamicQueryCount(DynamicQuery dynamicQuery) {
 		return getService().dynamicQueryCount(dynamicQuery);
 	}
 
@@ -283,15 +274,13 @@ public class DocumentMapLocalServiceUtil {
 	 * @return the number of rows matching the dynamic query
 	 */
 	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery,
+		DynamicQuery dynamicQuery,
 		com.liferay.portal.kernel.dao.orm.Projection projection) {
 
 		return getService().dynamicQueryCount(dynamicQuery, projection);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap fetchDocumentMap(
-		long documentMapId) {
-
+	public static DocumentMap fetchDocumentMap(long documentMapId) {
 		return getService().fetchDocumentMap(documentMapId);
 	}
 
@@ -302,19 +291,19 @@ public class DocumentMapLocalServiceUtil {
 	 * @param companyId the primary key of the company
 	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap
-		fetchDocumentMapByUuidAndCompanyId(String uuid, long companyId) {
+	public static DocumentMap fetchDocumentMapByUuidAndCompanyId(
+		String uuid, long companyId) {
 
 		return getService().fetchDocumentMapByUuidAndCompanyId(uuid, companyId);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap fetchFileDocumentMaps(
+	public static DocumentMap fetchFileDocumentMaps(
 		String srcGroupId, String srcFileId) {
 
 		return getService().fetchFileDocumentMaps(srcGroupId, srcFileId);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap fetchFolderDocumentMaps(
+	public static DocumentMap fetchFolderDocumentMaps(
 		String srcGroupId, String srcFolderId) {
 
 		return getService().fetchFolderDocumentMaps(srcGroupId, srcFolderId);
@@ -333,23 +322,20 @@ public class DocumentMapLocalServiceUtil {
 	 * @return the document map
 	 * @throws PortalException if a document map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap getDocumentMap(
-			long documentMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static DocumentMap getDocumentMap(long documentMapId)
+		throws PortalException {
 
 		return getService().getDocumentMap(documentMapId);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap
-		getDocumentMapBySrcGroupIdSrcUrl(String srcGroupId, String srcUrl) {
+	public static DocumentMap getDocumentMapBySrcGroupIdSrcUrl(
+		String srcGroupId, String srcUrl) {
 
 		return getService().getDocumentMapBySrcGroupIdSrcUrl(
 			srcGroupId, srcUrl);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap getDocumentMapBySrcUrl(
-		String srcUrl) {
-
+	public static DocumentMap getDocumentMapBySrcUrl(String srcUrl) {
 		return getService().getDocumentMapBySrcUrl(srcUrl);
 	}
 
@@ -361,9 +347,9 @@ public class DocumentMapLocalServiceUtil {
 	 * @return the matching document map
 	 * @throws PortalException if a matching document map could not be found
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap
-			getDocumentMapByUuidAndCompanyId(String uuid, long companyId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static DocumentMap getDocumentMapByUuidAndCompanyId(
+			String uuid, long companyId)
+		throws PortalException {
 
 		return getService().getDocumentMapByUuidAndCompanyId(uuid, companyId);
 	}
@@ -379,17 +365,14 @@ public class DocumentMapLocalServiceUtil {
 	 * @param end the upper bound of the range of document maps (not inclusive)
 	 * @return the range of document maps
 	 */
-	public static java.util.List<ir.sain.cmsimporter.model.DocumentMap>
-		getDocumentMaps(int start, int end) {
-
+	public static List<DocumentMap> getDocumentMaps(int start, int end) {
 		return getService().getDocumentMaps(start, end);
 	}
 
-	public static java.util.List<ir.sain.cmsimporter.model.DocumentMap>
-			getDocumentMaps(
-				String srcGroupId, long desParentFolderId, int type, int start,
-				int end)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static List<DocumentMap> getDocumentMaps(
+			String srcGroupId, long desParentFolderId, int type, int start,
+			int end)
+		throws PortalException {
 
 		return getService().getDocumentMaps(
 			srcGroupId, desParentFolderId, type, start, end);
@@ -406,7 +389,7 @@ public class DocumentMapLocalServiceUtil {
 
 	public static int getDocumentMapsCount(
 			String srcGroupId, long desParentFolderId, int type)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().getDocumentMapsCount(
 			srcGroupId, desParentFolderId, type);
@@ -422,7 +405,7 @@ public class DocumentMapLocalServiceUtil {
 
 	public static com.liferay.portal.kernel.repository.model.FileEntry
 			getFileEntry(long fileEntryId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().getFileEntry(fileEntryId);
 	}
@@ -446,21 +429,20 @@ public class DocumentMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			getPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel getPersistedModel(Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().getPersistedModel(primaryKeyObj);
 	}
 
 	public static long getWebRootFolderIdByName(long groupId, String name)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().getWebRootFolderIdByName(groupId, name);
 	}
 
-	public static ir.sain.cmsimporter.model.DocumentMap
-		setContentTypeDocumentMap(long documentMapId, int contentType) {
+	public static DocumentMap setContentTypeDocumentMap(
+		long documentMapId, int contentType) {
 
 		return getService().setContentTypeDocumentMap(
 			documentMapId, contentType);
@@ -476,32 +458,14 @@ public class DocumentMapLocalServiceUtil {
 	 * @param documentMap the document map
 	 * @return the document map that was updated
 	 */
-	public static ir.sain.cmsimporter.model.DocumentMap updateDocumentMap(
-		ir.sain.cmsimporter.model.DocumentMap documentMap) {
-
+	public static DocumentMap updateDocumentMap(DocumentMap documentMap) {
 		return getService().updateDocumentMap(documentMap);
 	}
 
 	public static DocumentMapLocalService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker
-		<DocumentMapLocalService, DocumentMapLocalService> _serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(DocumentMapLocalService.class);
-
-		ServiceTracker<DocumentMapLocalService, DocumentMapLocalService>
-			serviceTracker =
-				new ServiceTracker
-					<DocumentMapLocalService, DocumentMapLocalService>(
-						bundle.getBundleContext(),
-						DocumentMapLocalService.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile DocumentMapLocalService _service;
 
 }

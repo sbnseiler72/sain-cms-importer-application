@@ -14,10 +14,6 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
-
 /**
  * Provides the remote service utility for JournalMap. This utility wraps
  * <code>ir.sain.cmsimporter.service.impl.JournalMapServiceImpl</code> and is an
@@ -43,27 +39,14 @@ public class JournalMapServiceUtil {
 	 *
 	 * @return the OSGi service identifier
 	 */
-	public static String getOSGiServiceIdentifier() {
+	public static java.lang.String getOSGiServiceIdentifier() {
 		return getService().getOSGiServiceIdentifier();
 	}
 
 	public static JournalMapService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker<JournalMapService, JournalMapService>
-		_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(JournalMapService.class);
-
-		ServiceTracker<JournalMapService, JournalMapService> serviceTracker =
-			new ServiceTracker<JournalMapService, JournalMapService>(
-				bundle.getBundleContext(), JournalMapService.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile JournalMapService _service;
 
 }

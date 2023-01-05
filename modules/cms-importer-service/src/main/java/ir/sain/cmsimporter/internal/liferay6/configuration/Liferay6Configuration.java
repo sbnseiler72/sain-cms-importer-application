@@ -15,25 +15,26 @@
 package ir.sain.cmsimporter.internal.liferay6.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 /**
  * @author Alessio Antonio Rendina
  */
 @ExtendedObjectClassDefinition(
-	category = "cms-importer", scope = ExtendedObjectClassDefinition.Scope.COMPANY
+	category = "cms-importer",
+	scope = ExtendedObjectClassDefinition.Scope.COMPANY
 )
 @Meta.OCD(
 	id = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-	localization = "content/Language",
-	name = "liferay-6-configuration-name"
+	localization = "content/Language", name = "liferay-6-configuration-name"
 )
 public interface Liferay6Configuration {
 
-	@Meta.AD(required = false , name = "source-company-id")
+	@Meta.AD(name = "source-company-id", required = false)
 	public long sourceCompanyId();
 
-	@Meta.AD(required = false , name = "source-portal-domain")
+	@Meta.AD(name = "source-portal-domain", required = false)
 	public String sourcePortalDomain();
 
 }

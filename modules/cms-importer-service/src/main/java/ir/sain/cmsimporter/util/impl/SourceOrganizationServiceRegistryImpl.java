@@ -16,16 +16,18 @@ package ir.sain.cmsimporter.util.impl;
 
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMap;
 import com.liferay.osgi.service.tracker.collections.map.ServiceTrackerMapFactory;
+
 import ir.sain.cmsimporter.source.SourceOrganizationService;
 import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
-import org.osgi.framework.BundleContext;
-import org.osgi.service.component.annotations.Activate;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Deactivate;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+
+import org.osgi.framework.BundleContext;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
 
 /**
  * @author Luca Pellizzon
@@ -33,19 +35,21 @@ import java.util.Map;
 @Component(immediate = true, service = SourceOrganizationServiceRegistry.class)
 public class SourceOrganizationServiceRegistryImpl
 	implements SourceOrganizationServiceRegistry {
+
 	@Override
 	public SourceOrganizationService getSourceOrganizationService(String key) {
 		return _serviceTrackerMap.getService(key);
 	}
 
 	@Override
-	public Map<String, SourceOrganizationService> getSourceOrganizationServices() {
+	public Map<String, SourceOrganizationService>
+		getSourceOrganizationServices() {
+
 		Map<String, SourceOrganizationService> sourceOrganizationMap =
-				new HashMap<>();
+			new HashMap<>();
 
 		for (String key : _serviceTrackerMap.keySet()) {
-			sourceOrganizationMap.put(
-					key, _serviceTrackerMap.getService(key));
+			sourceOrganizationMap.put(key, _serviceTrackerMap.getService(key));
 			System.out.println("key = " + key);
 		}
 
@@ -64,6 +68,7 @@ public class SourceOrganizationServiceRegistryImpl
 		_serviceTrackerMap.close();
 	}
 
-	private ServiceTrackerMap<String, SourceOrganizationService> _serviceTrackerMap;
+	private ServiceTrackerMap<String, SourceOrganizationService>
+		_serviceTrackerMap;
 
 }

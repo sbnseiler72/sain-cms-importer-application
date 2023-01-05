@@ -26,14 +26,18 @@ import com.liferay.portal.kernel.util.PortalUtil;
 
 import ir.sain.cmsimporter.model.DocumentMap;
 import ir.sain.cmsimporter.service.DocumentMapService;
+import ir.sain.cmsimporter.service.DocumentMapServiceUtil;
 import ir.sain.cmsimporter.service.persistence.CategoryMapPersistence;
 import ir.sain.cmsimporter.service.persistence.ConvertSettingPersistence;
 import ir.sain.cmsimporter.service.persistence.DocumentMapPersistence;
 import ir.sain.cmsimporter.service.persistence.JournalMapPersistence;
 import ir.sain.cmsimporter.service.persistence.OrganizationMapPersistence;
 
+import java.lang.reflect.Field;
+
 import javax.sql.DataSource;
 
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -54,8 +58,13 @@ public abstract class DocumentMapServiceBaseImpl
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this class directly. Use <code>DocumentMapService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.DocumentMapServiceUtil</code>.
+	 * Never modify or reference this class directly. Use <code>DocumentMapService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>DocumentMapServiceUtil</code>.
 	 */
+	@Deactivate
+	protected void deactivate() {
+		_setServiceUtilService(null);
+	}
+
 	@Override
 	public Class<?>[] getAopInterfaces() {
 		return new Class<?>[] {
@@ -66,6 +75,8 @@ public abstract class DocumentMapServiceBaseImpl
 	@Override
 	public void setAopProxy(Object aopProxy) {
 		documentMapService = (DocumentMapService)aopProxy;
+
+		_setServiceUtilService(documentMapService);
 	}
 
 	/**
@@ -107,6 +118,20 @@ public abstract class DocumentMapServiceBaseImpl
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
+		}
+	}
+
+	private void _setServiceUtilService(DocumentMapService documentMapService) {
+		try {
+			Field field = DocumentMapServiceUtil.class.getDeclaredField(
+				"_service");
+
+			field.setAccessible(true);
+
+			field.set(null, documentMapService);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new RuntimeException(reflectiveOperationException);
 		}
 	}
 

@@ -849,24 +849,25 @@ public class ConvertSettingPersistenceImpl
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
-		Date now = new Date();
+		Date date = new Date();
 
 		if (isNew && (convertSetting.getCreateDate() == null)) {
 			if (serviceContext == null) {
-				convertSetting.setCreateDate(now);
+				convertSetting.setCreateDate(date);
 			}
 			else {
-				convertSetting.setCreateDate(serviceContext.getCreateDate(now));
+				convertSetting.setCreateDate(
+					serviceContext.getCreateDate(date));
 			}
 		}
 
 		if (!convertSettingModelImpl.hasSetModifiedDate()) {
 			if (serviceContext == null) {
-				convertSetting.setModifiedDate(now);
+				convertSetting.setModifiedDate(date);
 			}
 			else {
 				convertSetting.setModifiedDate(
-					serviceContext.getModifiedDate(now));
+					serviceContext.getModifiedDate(date));
 			}
 		}
 
@@ -1272,15 +1273,6 @@ public class ConvertSettingPersistenceImpl
 	private static final Set<String> _badColumnNames = SetUtil.fromArray(
 		new String[] {"type"});
 
-	static {
-		try {
-			Class.forName(CIPersistenceConstants.class.getName());
-		}
-		catch (ClassNotFoundException classNotFoundException) {
-			throw new ExceptionInInitializerError(classNotFoundException);
-		}
-	}
-
 	private FinderPath _createFinderPath(
 		String cacheName, String methodName, String[] params,
 		String[] columnNames, boolean baseModelResult) {
@@ -1342,6 +1334,13 @@ public class ConvertSettingPersistenceImpl
 						convertSettingModelImpl.getColumnBitmask(columnName);
 				}
 
+				if (finderPath.isBaseModelResult() &&
+					(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION ==
+						finderPath.getCacheName())) {
+
+					finderPathColumnBitmask |= _ORDER_BY_COLUMNS_BITMASK;
+				}
+
 				_finderPathColumnBitmasksCache.put(
 					finderPath, finderPathColumnBitmask);
 			}
@@ -1354,7 +1353,7 @@ public class ConvertSettingPersistenceImpl
 			return null;
 		}
 
-		private Object[] _getValue(
+		private static Object[] _getValue(
 			ConvertSettingModelImpl convertSettingModelImpl,
 			String[] columnNames, boolean original) {
 
@@ -1377,8 +1376,19 @@ public class ConvertSettingPersistenceImpl
 			return arguments;
 		}
 
-		private static Map<FinderPath, Long> _finderPathColumnBitmasksCache =
-			new ConcurrentHashMap<>();
+		private static final Map<FinderPath, Long>
+			_finderPathColumnBitmasksCache = new ConcurrentHashMap<>();
+
+		private static final long _ORDER_BY_COLUMNS_BITMASK;
+
+		static {
+			long orderByColumnsBitmask = 0;
+
+			orderByColumnsBitmask |= ConvertSettingModelImpl.getColumnBitmask(
+				"createDate");
+
+			_ORDER_BY_COLUMNS_BITMASK = orderByColumnsBitmask;
+		}
 
 	}
 

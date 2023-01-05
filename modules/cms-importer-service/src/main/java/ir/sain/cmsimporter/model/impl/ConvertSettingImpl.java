@@ -31,7 +31,7 @@ import java.io.IOException;
  */
 public class ConvertSettingImpl extends ConvertSettingBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. All methods that expect a convert setting model instance should use the {@link ir.sain.cmsimporter.model.ConvertSetting} interface instead.
@@ -47,8 +47,8 @@ public class ConvertSettingImpl extends ConvertSettingBaseImpl {
 			try {
 				_settingsProperties.load(super.getTypeSettings());
 			}
-			catch (IOException ioe) {
-				_log.error(ioe, ioe);
+			catch (IOException ioException) {
+				_log.error(ioException, ioException);
 			}
 		}
 
@@ -77,7 +77,7 @@ public class ConvertSettingImpl extends ConvertSettingBaseImpl {
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
-			ConvertSettingImpl.class);
+		ConvertSettingImpl.class);
 
 	private UnicodeProperties _settingsProperties;
 

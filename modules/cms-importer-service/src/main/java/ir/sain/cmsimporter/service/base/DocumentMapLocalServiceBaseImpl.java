@@ -46,6 +46,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 
 import ir.sain.cmsimporter.model.DocumentMap;
 import ir.sain.cmsimporter.service.DocumentMapLocalService;
+import ir.sain.cmsimporter.service.DocumentMapLocalServiceUtil;
 import ir.sain.cmsimporter.service.persistence.CategoryMapPersistence;
 import ir.sain.cmsimporter.service.persistence.ConvertSettingPersistence;
 import ir.sain.cmsimporter.service.persistence.DocumentMapPersistence;
@@ -54,10 +55,13 @@ import ir.sain.cmsimporter.service.persistence.OrganizationMapPersistence;
 
 import java.io.Serializable;
 
+import java.lang.reflect.Field;
+
 import java.util.List;
 
 import javax.sql.DataSource;
 
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -78,7 +82,7 @@ public abstract class DocumentMapLocalServiceBaseImpl
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this class directly. Use <code>DocumentMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.DocumentMapLocalServiceUtil</code>.
+	 * Never modify or reference this class directly. Use <code>DocumentMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>DocumentMapLocalServiceUtil</code>.
 	 */
 
 	/**
@@ -467,6 +471,11 @@ public abstract class DocumentMapLocalServiceBaseImpl
 		return documentMapPersistence.update(documentMap);
 	}
 
+	@Deactivate
+	protected void deactivate() {
+		_setLocalServiceUtilService(null);
+	}
+
 	@Override
 	public Class<?>[] getAopInterfaces() {
 		return new Class<?>[] {
@@ -478,6 +487,8 @@ public abstract class DocumentMapLocalServiceBaseImpl
 	@Override
 	public void setAopProxy(Object aopProxy) {
 		documentMapLocalService = (DocumentMapLocalService)aopProxy;
+
+		_setLocalServiceUtilService(documentMapLocalService);
 	}
 
 	/**
@@ -519,6 +530,22 @@ public abstract class DocumentMapLocalServiceBaseImpl
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
+		}
+	}
+
+	private void _setLocalServiceUtilService(
+		DocumentMapLocalService documentMapLocalService) {
+
+		try {
+			Field field = DocumentMapLocalServiceUtil.class.getDeclaredField(
+				"_service");
+
+			field.setAccessible(true);
+
+			field.set(null, documentMapLocalService);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new RuntimeException(reflectiveOperationException);
 		}
 	}
 

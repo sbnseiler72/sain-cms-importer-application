@@ -25,7 +25,7 @@ package ir.sain.cmsimporter.model.impl;
  */
 public class OrganizationMapImpl extends OrganizationMapBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. All methods that expect a organization map model instance should use the {@link ir.sain.cmsimporter.model.OrganizationMap} interface instead.

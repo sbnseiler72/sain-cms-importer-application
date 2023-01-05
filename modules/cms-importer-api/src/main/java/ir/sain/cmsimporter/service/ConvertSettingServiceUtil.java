@@ -14,10 +14,6 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
-
 /**
  * Provides the remote service utility for ConvertSetting. This utility wraps
  * <code>ir.sain.cmsimporter.service.impl.ConvertSettingServiceImpl</code> and is an
@@ -43,30 +39,14 @@ public class ConvertSettingServiceUtil {
 	 *
 	 * @return the OSGi service identifier
 	 */
-	public static String getOSGiServiceIdentifier() {
+	public static java.lang.String getOSGiServiceIdentifier() {
 		return getService().getOSGiServiceIdentifier();
 	}
 
 	public static ConvertSettingService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker<ConvertSettingService, ConvertSettingService>
-		_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(ConvertSettingService.class);
-
-		ServiceTracker<ConvertSettingService, ConvertSettingService>
-			serviceTracker =
-				new ServiceTracker
-					<ConvertSettingService, ConvertSettingService>(
-						bundle.getBundleContext(), ConvertSettingService.class,
-						null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile ConvertSettingService _service;
 
 }

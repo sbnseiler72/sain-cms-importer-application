@@ -42,9 +42,10 @@ import org.osgi.service.component.annotations.Component;
 )
 public class JournalMapServiceImpl extends JournalMapServiceBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. Always use <code>ir.sain.cmsimporter.service.JournalMapServiceUtil</code> to access the journal map remote service.
 	 */
+
 }

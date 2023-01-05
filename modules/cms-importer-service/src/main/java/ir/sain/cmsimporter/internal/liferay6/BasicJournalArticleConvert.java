@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.internal.liferay6;
 
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
@@ -15,144 +29,183 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
 
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
-
+/**
+ * @author Nader Jafari
+ */
 @Component(
-        immediate = true,
-//        enabled = false,
-        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
-        },
-        property = {
-                "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.JOURNAL_KEY,
-                "cms.importer.convert.resource.key=" + BasicJournalArticleConvert.KEY
-        },
-        service = ConvertProcess.class
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+	},
+	immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.JOURNAL_KEY,
+		"cms.importer.convert.resource.key=" + BasicJournalArticleConvert.KEY
+	},
+	service = ConvertProcess.class
 )
-
 public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-    public static final String KEY = "basic-journal";
+	public static final String KEY = "basic-journal";
 
-    @Override
-    protected void doConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+	@Override
+	public String getKey() {
+		return KEY;
+	}
 
-        Group globalGroup = _groupLocalService.getCompanyGroup(organizationMap.getCompanyId());
+	@Override
+	public boolean isEnabled() {
+		return true;
+	}
 
-        DDMStructure ddmStructure = _ddmStructureLocalService.fetchStructure(
-                globalGroup.getGroupId(), PortalUtil.getClassNameId(JournalArticle.class),
-                "BASIC-WEB-CONTENT");
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		_log.warn(getClass().getName() + " has been Activated successfully");
 
-        ServiceContext layoutPageTemplateEntryServiceContext = getServiceContext(LayoutPageTemplateEntry.class.getName(),
-                httpServletRequest);
+		super.activate(properties);
+	}
 
-        ServiceContext journalFolderServiceContext = getServiceContext(JournalFolder.class.getName(),
-                httpServletRequest);
+	@Override
+	protected void doConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
-        ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(AssetDisplayPageEntry.class.getName(),
-                httpServletRequest);
+		Group globalGroup = groupLocalService.getCompanyGroup(
+			organizationMap.getCompanyId());
 
-        LayoutPageTemplateEntry layoutPageTemplateEntry = addOrFetchLayoutPageTemplateEntry(ddmStructure.getStructureId(),
-                ddmStructure.getName(getDefaultLocale()),
-                organizationMap.getDesGroupId(), layoutPageTemplateEntryServiceContext);
+		DDMStructure ddmStructure = ddmStructureLocalService.fetchStructure(
+			globalGroup.getGroupId(),
+			PortalUtil.getClassNameId(JournalArticle.class),
+			"BASIC-WEB-CONTENT");
 
-        String[] journalArticleIds = getJournalArticleIds(getSourceOrganizationCompanyId(),
-                organizationMap.getSrcGroupId(), _SRC_STRUCTURE_ID);
+		ServiceContext layoutPageTemplateEntryServiceContext =
+			getServiceContext(
+				LayoutPageTemplateEntry.class.getName(), httpServletRequest);
 
-        _log.warn("STARTING Convert Journal Articles with size : " + journalArticleIds.length);
+		ServiceContext journalFolderServiceContext = getServiceContext(
+			JournalFolder.class.getName(), httpServletRequest);
 
-        for (int i = 0; i < journalArticleIds.length; i++) {
+		ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
+			AssetDisplayPageEntry.class.getName(), httpServletRequest);
 
-            try {
-                String journalArticleId = journalArticleIds[i];
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			addOrFetchLayoutPageTemplateEntry(
+				ddmStructure.getStructureId(),
+				ddmStructure.getName(getDefaultLocale()),
+				organizationMap.getDesGroupId(),
+				layoutPageTemplateEntryServiceContext);
 
-                _log.warn("START converting Journal Article Id: " + journalArticleId);
+		String[] journalArticleIds = getJournalArticleIds(
+			getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
+			_SRC_STRUCTURE_ID);
 
-                SourceJournalArticle sourceJournalArticle = getJournalArticle(getSourceOrganizationCompanyId(),
-                        organizationMap.getSrcGroupId(), journalArticleId);
+		_log.warn(
+			"STARTING Convert Journal Articles with size : " +
+				journalArticleIds.length);
 
-                if (_journalMapLocalService.alreadyConverted(sourceJournalArticle.getExternalReferenceCode())) {
-                    continue;
-                }
+		for (String journalArticleId : journalArticleIds) {
+			try {
+				_log.warn(
+					"START converting Journal Article Id: " + journalArticleId);
 
-                ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
+				SourceJournalArticle sourceJournalArticle = getJournalArticle(
+					getSourceOrganizationCompanyId(),
+					organizationMap.getSrcGroupId(), journalArticleId);
 
-                String smallImageURL = getSmallImageURL(sourceJournalArticle);
-                File smallImageFile = getSmallImageFile(sourceJournalArticle);
+				if (journalMapLocalService.alreadyConverted(
+						sourceJournalArticle.getExternalReferenceCode())) {
 
-                String content = sourceJournalArticle.getContent();
-                String[] availableLocales = XMLLUtil.getAvailableLocals(content);
+					continue;
+				}
 
-                Document document = SAXReaderUtil.createDocument();
-                Element newRootElement = JournalUtil.getRootElement(document, availableLocales);
+				ServiceContext journalServiceContext =
+					getJournalArticleServiceContext(
+						sourceJournalArticle, httpServletRequest);
 
-                Map<String, String> contentFieldMap = XMLLUtil.getElementValues(content, "static-content", availableLocales);
+				String smallImageURL = getSmallImageURL(sourceJournalArticle);
+				File smallImageFile = getSmallImageFile(sourceJournalArticle);
 
-                if (contentFieldMap != null) {
-                    contentFieldMap = replaceOldLinks(contentFieldMap);
-                }
+				String content = sourceJournalArticle.getContent();
 
-                addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA,
-                        JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), contentFieldMap);
+				String[] availableLocals = XMLLUtil.getAvailableLocals(content);
 
-                _log.debug("Final Content: " + document.asXML());
+				Document document = SAXReaderUtil.createDocument();
 
-                _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
-                        getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-                        getFieldMap(sourceJournalArticle.getTitleMap()),
-                        getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
-                        _ddmStructureKey, ddmStructure.getStructureId(), _ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
-                        sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
-                        (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-                        smallImageURL, smallImageFile,
-                        journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
+				Element newRootElement = JournalUtil.getRootElement(
+					document, availableLocals);
 
-                _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
+				Map<String, String> contentFieldMap = XMLLUtil.getElementValues(
+					content, "static-content", availableLocals);
 
-            } catch (Exception e) {
-                _log.error(e);
-            }
+				if (contentFieldMap != null) {
+					contentFieldMap = replaceOldLinks(contentFieldMap);
+				}
 
-        }
+				addDynamicElement(
+					newRootElement, "content",
+					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					contentFieldMap);
 
-        _log.warn("Completed - Finished Converting Journal Articles with size: " + journalArticleIds.length);
+				_log.debug("Final Content: " + document.asXML());
 
-    }
+				journalMapLocalService.addJournalMap(
+					organizationMap.getSrcGroupId(),
+					sourceJournalArticle.getExternalReferenceCode(), getKey(),
+					organizationMap.getDesGroupId(), StringPool.BLANK,
+					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(sourceJournalArticle.getTitleMap()),
+					getFieldMap(sourceJournalArticle.getDescriptionMap()),
+					document.asXML(), _ddmStructureKey,
+					ddmStructure.getStructureId(), _ddmTemplateKey,
+					sourceJournalArticle.getModifiedDate(),
+					sourceJournalArticle.getModifiedDate(),
+					sourceJournalArticle.getModifiedDate(),
+					layoutPageTemplateEntry, true,
+					((smallImageFile != null) && smallImageFile.exists()) ||
+					Validator.isNotNull(smallImageURL),
+					smallImageURL, smallImageFile, journalFolderServiceContext,
+					journalServiceContext, assetDisplayPageEntryServiceContext);
 
-    @Activate
-    @Modified
-    protected void activate(Map<String, Object> properties) {
-        _log.warn(this.getClass().getName() + " has been Activated successfully");
+				_log.warn(
+					"Finished converting of Journal Article with Id: " +
+						journalArticleId);
+			}
+			catch (Exception exception) {
+				_log.error(exception);
+			}
+		}
 
-        super.activate(properties);
-    }
+		_log.warn(
+			"Completed - Finished Converting Journal Articles with size: " +
+				journalArticleIds.length);
+	}
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
+	private static final String _SRC_STRUCTURE_ID = StringPool.BLANK;
 
-    @Override
-    public String getKey() {
-        return KEY;
-    }
+	private static final Log _log = LogFactoryUtil.getLog(
+		BasicJournalArticleConvert.class);
 
-    private static final String _SRC_STRUCTURE_ID = StringPool.BLANK;
+	private String _ddmStructureKey = "BASIC-WEB-CONTENT";
+	private String _ddmTemplateKey = "BASIC-WEB-CONTENT";
 
-    private String _ddmStructureKey = "BASIC-WEB-CONTENT";
-    private String _ddmTemplateKey = "BASIC-WEB-CONTENT";
-
-    private static final Log _log = LogFactoryUtil.getLog(
-            BasicJournalArticleConvert.class);
 }

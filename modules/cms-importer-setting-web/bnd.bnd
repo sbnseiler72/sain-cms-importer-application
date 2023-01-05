@@ -2,8 +2,8 @@ Bundle-Name: cms-importer-setting-web
 Bundle-SymbolicName: ir.sain.cmsimporter.setting
 Bundle-Version: 1.0.0
 Import-Package:\
-    !afu.org.checkerframework.*,\
-    !org.apache.commons.logging.*,\
+	!afu.org.checkerframework.*,\
+	!org.apache.commons.logging.*,\
 	!com.google.gson.*,\
 	!com.fasterxml.jackson.datatype.joda.*,\
 	!com.google.common.*,\
@@ -31,10 +31,9 @@ Import-Package:\
 	!org.apache.commons.csv.*,\
 	!org.zeromq.*,\
 	!com.fasterxml.jackson.dataformat.xml.*,\
-	!javax.annotation.meta.*,\
 	!org.apache.commons.codec.binary,\
-    *
+	*
 -includeresource:\
 	@jericho-html-*.jar,\
-    @log4j-api-*.jar,\
+	@log4j-api-*.jar,\
 	@log4j-core-*.jar

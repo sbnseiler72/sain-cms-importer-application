@@ -14,9 +14,16 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.util.OrderByComparator;
+
+import ir.sain.cmsimporter.model.OrganizationMap;
+
+import java.io.Serializable;
+
+import java.util.List;
 
 /**
  * Provides the local service utility for OrganizationMap. This utility wraps
@@ -37,14 +44,19 @@ public class OrganizationMapLocalServiceUtil {
 	 *
 	 * Never modify this class directly. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.OrganizationMapLocalServiceImpl</code> and rerun ServiceBuilder to regenerate this class.
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap addOrganizationMap(
+
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.OrganizationMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil</code>.
+	 */
+	public static OrganizationMap addOrganizationMap(
 			long companyId, String srcOrganizationId, String srcGroupId,
 			String srcDomain, String srcURL, String srcLanguageId,
 			long desOrganizationId, long desGroupId, String desLanguageId,
 			String desDomain, String title,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws PortalException {
 
 		return getService().addOrganizationMap(
 			companyId, srcOrganizationId, srcGroupId, srcDomain, srcURL,
@@ -62,8 +74,8 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param organizationMap the organization map
 	 * @return the organization map that was added
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap addOrganizationMap(
-		ir.sain.cmsimporter.model.OrganizationMap organizationMap) {
+	public static OrganizationMap addOrganizationMap(
+		OrganizationMap organizationMap) {
 
 		return getService().addOrganizationMap(organizationMap);
 	}
@@ -74,8 +86,8 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param organizationMapId the primary key for the new organization map
 	 * @return the new organization map
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap
-		createOrganizationMap(long organizationMapId) {
+	public static OrganizationMap createOrganizationMap(
+		long organizationMapId) {
 
 		return getService().createOrganizationMap(organizationMapId);
 	}
@@ -83,9 +95,9 @@ public class OrganizationMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			createPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel createPersistedModel(
+			Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().createPersistedModel(primaryKeyObj);
 	}
@@ -101,17 +113,15 @@ public class OrganizationMapLocalServiceUtil {
 	 * @return the organization map that was removed
 	 * @throws PortalException if a organization map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap
-			deleteOrganizationMap(long organizationMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static OrganizationMap deleteOrganizationMap(long organizationMapId)
+		throws PortalException {
 
 		return getService().deleteOrganizationMap(organizationMapId);
 	}
 
-	public static ir.sain.cmsimporter.model.OrganizationMap
-			deleteOrganizationMap(
-				long organizationMapId,
-				com.liferay.portal.kernel.service.ServiceContext serviceContext)
+	public static OrganizationMap deleteOrganizationMap(
+			long organizationMapId,
+			com.liferay.portal.kernel.service.ServiceContext serviceContext)
 		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
 
 		return getService().deleteOrganizationMap(
@@ -128,9 +138,8 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param organizationMap the organization map
 	 * @return the organization map that was removed
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap
-		deleteOrganizationMap(
-			ir.sain.cmsimporter.model.OrganizationMap organizationMap) {
+	public static OrganizationMap deleteOrganizationMap(
+		OrganizationMap organizationMap) {
 
 		return getService().deleteOrganizationMap(organizationMap);
 	}
@@ -138,17 +147,14 @@ public class OrganizationMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			deletePersistedModel(
-				com.liferay.portal.kernel.model.PersistedModel persistedModel)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel deletePersistedModel(
+			PersistedModel persistedModel)
+		throws PortalException {
 
 		return getService().deletePersistedModel(persistedModel);
 	}
 
-	public static com.liferay.portal.kernel.dao.orm.DynamicQuery
-		dynamicQuery() {
-
+	public static DynamicQuery dynamicQuery() {
 		return getService().dynamicQuery();
 	}
 
@@ -158,9 +164,7 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static <T> List<T> dynamicQuery(DynamicQuery dynamicQuery) {
 		return getService().dynamicQuery(dynamicQuery);
 	}
 
@@ -176,9 +180,8 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param end the upper bound of the range of model instances (not inclusive)
 	 * @return the range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end) {
 
 		return getService().dynamicQuery(dynamicQuery, start, end);
 	}
@@ -196,10 +199,9 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end,
-		com.liferay.portal.kernel.util.OrderByComparator<T> orderByComparator) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end,
+		OrderByComparator<T> orderByComparator) {
 
 		return getService().dynamicQuery(
 			dynamicQuery, start, end, orderByComparator);
@@ -211,9 +213,7 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the number of rows matching the dynamic query
 	 */
-	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static long dynamicQueryCount(DynamicQuery dynamicQuery) {
 		return getService().dynamicQueryCount(dynamicQuery);
 	}
 
@@ -225,15 +225,13 @@ public class OrganizationMapLocalServiceUtil {
 	 * @return the number of rows matching the dynamic query
 	 */
 	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery,
+		DynamicQuery dynamicQuery,
 		com.liferay.portal.kernel.dao.orm.Projection projection) {
 
 		return getService().dynamicQueryCount(dynamicQuery, projection);
 	}
 
-	public static ir.sain.cmsimporter.model.OrganizationMap
-		fetchOrganizationMap(long organizationMapId) {
-
+	public static OrganizationMap fetchOrganizationMap(long organizationMapId) {
 		return getService().fetchOrganizationMap(organizationMapId);
 	}
 
@@ -244,8 +242,8 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param companyId the primary key of the company
 	 * @return the matching organization map, or <code>null</code> if a matching organization map could not be found
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap
-		fetchOrganizationMapByUuidAndCompanyId(String uuid, long companyId) {
+	public static OrganizationMap fetchOrganizationMapByUuidAndCompanyId(
+		String uuid, long companyId) {
 
 		return getService().fetchOrganizationMapByUuidAndCompanyId(
 			uuid, companyId);
@@ -279,14 +277,13 @@ public class OrganizationMapLocalServiceUtil {
 	 * @return the organization map
 	 * @throws PortalException if a organization map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap getOrganizationMap(
-			long organizationMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static OrganizationMap getOrganizationMap(long organizationMapId)
+		throws PortalException {
 
 		return getService().getOrganizationMap(organizationMapId);
 	}
 
-	public static ir.sain.cmsimporter.model.OrganizationMap getOrganizationMap(
+	public static OrganizationMap getOrganizationMap(
 			long companyId, String srcOrganizationId)
 		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
 
@@ -301,9 +298,9 @@ public class OrganizationMapLocalServiceUtil {
 	 * @return the matching organization map
 	 * @throws PortalException if a matching organization map could not be found
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap
-			getOrganizationMapByUuidAndCompanyId(String uuid, long companyId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static OrganizationMap getOrganizationMapByUuidAndCompanyId(
+			String uuid, long companyId)
+		throws PortalException {
 
 		return getService().getOrganizationMapByUuidAndCompanyId(
 			uuid, companyId);
@@ -320,8 +317,8 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param end the upper bound of the range of organization maps (not inclusive)
 	 * @return the range of organization maps
 	 */
-	public static java.util.List<ir.sain.cmsimporter.model.OrganizationMap>
-		getOrganizationMaps(int start, int end) {
+	public static List<OrganizationMap> getOrganizationMaps(
+		int start, int end) {
 
 		return getService().getOrganizationMaps(start, end);
 	}
@@ -347,9 +344,8 @@ public class OrganizationMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			getPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel getPersistedModel(Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().getPersistedModel(primaryKeyObj);
 	}
@@ -364,35 +360,16 @@ public class OrganizationMapLocalServiceUtil {
 	 * @param organizationMap the organization map
 	 * @return the organization map that was updated
 	 */
-	public static ir.sain.cmsimporter.model.OrganizationMap
-		updateOrganizationMap(
-			ir.sain.cmsimporter.model.OrganizationMap organizationMap) {
+	public static OrganizationMap updateOrganizationMap(
+		OrganizationMap organizationMap) {
 
 		return getService().updateOrganizationMap(organizationMap);
 	}
 
 	public static OrganizationMapLocalService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker
-		<OrganizationMapLocalService, OrganizationMapLocalService>
-			_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(
-			OrganizationMapLocalService.class);
-
-		ServiceTracker<OrganizationMapLocalService, OrganizationMapLocalService>
-			serviceTracker =
-				new ServiceTracker
-					<OrganizationMapLocalService, OrganizationMapLocalService>(
-						bundle.getBundleContext(),
-						OrganizationMapLocalService.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile OrganizationMapLocalService _service;
 
 }

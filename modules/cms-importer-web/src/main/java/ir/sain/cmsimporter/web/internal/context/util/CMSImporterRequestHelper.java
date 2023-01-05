@@ -27,18 +27,17 @@ import javax.servlet.http.HttpServletResponse;
  */
 public class CMSImporterRequestHelper extends BaseRequestHelper {
 
-	public CMSImporterRequestHelper(
-		HttpServletRequest httpServletRequest) {
-
+	public CMSImporterRequestHelper(HttpServletRequest httpServletRequest) {
 		super(httpServletRequest);
 	}
 
-//	public CommerceContext getCommerceContext() {
-//		HttpServletRequest httpServletRequest = getRequest();
-//
-//		return (CommerceContext)httpServletRequest.getAttribute(
-//			CommerceWebKeys.COMMERCE_CONTEXT);
-//	}
+	//	public CommerceContext getCommerceContext() {
+	//		HttpServletRequest httpServletRequest = getRequest();
+
+	//
+	//		return (CommerceContext)httpServletRequest.getAttribute(
+	//			CommerceWebKeys.COMMERCE_CONTEXT);
+	//	}
 
 	public HttpServletResponse getResponse() {
 		return PortalUtil.getHttpServletResponse(getLiferayPortletResponse());

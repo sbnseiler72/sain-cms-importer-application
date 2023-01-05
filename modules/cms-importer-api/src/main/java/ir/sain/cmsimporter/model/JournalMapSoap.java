@@ -37,8 +37,8 @@ public class JournalMapSoap implements Serializable {
 		soapModel.setSrcGroupId(model.getSrcGroupId());
 		soapModel.setSrcJournalId(model.getSrcJournalId());
 		soapModel.setDesJournalId(model.getDesJournalId());
-		soapModel.setStatus(model.getStatus());
 		soapModel.setType(model.getType());
+		soapModel.setStatus(model.getStatus());
 
 		return soapModel;
 	}
@@ -132,14 +132,6 @@ public class JournalMapSoap implements Serializable {
 		_desJournalId = desJournalId;
 	}
 
-	public int getStatus() {
-		return _status;
-	}
-
-	public void setStatus(int status) {
-		_status = status;
-	}
-
 	public String getType() {
 		return _type;
 	}
@@ -148,12 +140,20 @@ public class JournalMapSoap implements Serializable {
 		_type = type;
 	}
 
+	public int getStatus() {
+		return _status;
+	}
+
+	public void setStatus(int status) {
+		_status = status;
+	}
+
 	private String _uuid;
 	private long _journalMapId;
 	private String _srcGroupId;
 	private String _srcJournalId;
 	private long _desJournalId;
-	private int _status;
 	private String _type;
+	private int _status;
 
 }

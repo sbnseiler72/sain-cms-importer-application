@@ -15,13 +15,15 @@
 package ir.sain.cmsimporter.internal.razi.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 /**
  * @author Alessio Antonio Rendina
  */
 @ExtendedObjectClassDefinition(
-	category = "cms-importer", scope = ExtendedObjectClassDefinition.Scope.COMPANY
+	category = "cms-importer",
+	scope = ExtendedObjectClassDefinition.Scope.COMPANY
 )
 @Meta.OCD(
 	id = "ir.sain.cmsimporter.internal.razi.configuration.RaziUniversityEventJournalArticleConvertConfiguration",
@@ -30,10 +32,10 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface RaziUniversityEventJournalArticleConvertConfiguration {
 
-	@Meta.AD(required = false , name = "structure-id")
+	@Meta.AD(name = "structure-id", required = false)
 	public long structureId();
 
-	@Meta.AD(required = false , name = "template-id")
+	@Meta.AD(name = "template-id", required = false)
 	public long templateId();
 
 }

@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.setting.portlet.action;
 
 import com.liferay.document.library.kernel.exception.FileNameException;
@@ -22,526 +36,571 @@ import com.liferay.portal.kernel.sanitizer.SanitizerUtil;
 import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.servlet.HttpHeaders;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
-import com.liferay.portal.kernel.util.*;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.ContentTypes;
+import com.liferay.portal.kernel.util.HttpUtil;
+import com.liferay.portal.kernel.util.ParamUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.WebKeys;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.DocumentException;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
-import ir.sain.cmsimporter.constants.CmsImporterSettingPortletKeys;
-import net.htmlparser.jericho.*;
-import org.apache.commons.io.FilenameUtils;
-import org.apache.tika.Tika;
-import org.apache.tika.config.TikaConfig;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
 
-import javax.portlet.ActionRequest;
-import javax.portlet.ActionResponse;
-import javax.xml.parsers.DocumentBuilderFactory;
+import ir.sain.cmsimporter.constants.CmsImporterSettingPortletKeys;
+
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.StringReader;
+
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
+
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import javax.portlet.ActionRequest;
+import javax.portlet.ActionResponse;
+
+import net.htmlparser.jericho.Attribute;
+import net.htmlparser.jericho.Attributes;
+import net.htmlparser.jericho.Element;
+import net.htmlparser.jericho.HTMLElementName;
+import net.htmlparser.jericho.OutputDocument;
+import net.htmlparser.jericho.Source;
+import net.htmlparser.jericho.StartTag;
+
+import org.apache.commons.io.FilenameUtils;
+import org.apache.tika.Tika;
+import org.apache.tika.config.TikaConfig;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Nader Jafari
+ */
 @Component(
-        immediate = true,
-        property = {
-                "javax.portlet.name=" + CmsImporterSettingPortletKeys.CMS_IMPORTER_RECOVERY,
-                "mvc.command.name=downloadFiles"
-        },
-        service = MVCActionCommand.class
+	immediate = true,
+	property = {
+		"javax.portlet.name=" + CmsImporterSettingPortletKeys.CMS_IMPORTER_RECOVERY,
+		"mvc.command.name=downloadFiles"
+	},
+	service = MVCActionCommand.class
 )
 public class DownloadJournalFilesMVCActionCommand extends BaseMVCActionCommand {
-    @Override
-    protected void doProcessAction(ActionRequest actionRequest, ActionResponse actionResponse) throws Exception {
 
-        ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
-                WebKeys.THEME_DISPLAY);
+	@Override
+	protected void doProcessAction(
+			ActionRequest actionRequest, ActionResponse actionResponse)
+		throws Exception {
+
+		ThemeDisplay themeDisplay = (ThemeDisplay)actionRequest.getAttribute(
+			WebKeys.THEME_DISPLAY);
+
+		User user = themeDisplay.getUser();
+
+		long journalArticleId = ParamUtil.getLong(
+			actionRequest, "journalArticleId");
+
+		if (journalArticleId == 123456789) {
+			int totalJournals;
+
+			long groupId = ParamUtil.getLong(actionRequest, "groupId");
+
+			if (groupId == 987654321) {
+				totalJournals =
+					_journalArticleLocalService.getJournalArticlesCount();
+			}
+			else {
+				totalJournals = _journalArticleLocalService.getArticlesCount(
+					groupId);
+			}
+
+			int step = 100;
+
+			for (int s = 0; s <= totalJournals; s += step) {
+				List<JournalArticle> journalArticles;
+
+				if (groupId == 987654321) {
+					journalArticles =
+						_journalArticleLocalService.getJournalArticles(
+							s, s + step);
+				}
+				else {
+					journalArticles = _journalArticleLocalService.getArticles(
+						groupId, s, s + step);
+				}
+
+				for (JournalArticle journalArticle : journalArticles) {
+					JournalArticle journalArticleVersion =
+						_journalArticleLocalService.getLatestArticle(
+							journalArticle.getResourcePrimKey());
+
+					if (journalArticleVersion.getId() !=
+							journalArticle.getId()) {
+
+						continue;
+					}
+
+					System.out.println();
+					System.out.println();
+					System.out.println();
+					System.out.println();
+					System.out.println();
+					_log.info(
+						"journalArticle.getId() = " + journalArticle.getId());
+					_log.info(
+						"journalArticle.getTitle() = " +
+							journalArticle.getTitle());
+
+					String content = format(
+						user, journalArticle.getGroupId(), journalArticle,
+						journalArticle.getContent());
+
+					journalArticle.setContent(content);
+
+					_journalArticleLocalService.updateJournalArticle(
+						journalArticle);
+				}
+			}
+		}
+		else {
+			JournalArticle journalArticle =
+				_journalArticleLocalService.fetchJournalArticle(
+					journalArticleId);
+
+			if (journalArticle != null) {
+				System.out.println(
+					"user.getScreenName() = " + user.getScreenName());
+				System.out.println(
+					"journalArticle.getGroupId() = " +
+						journalArticle.getGroupId());
+				System.out.println(
+					"journalArticle.getContent() = " +
+						journalArticle.getContent());
+
+				String content = format(
+					user, journalArticle.getGroupId(), journalArticle,
+					journalArticle.getContent());
+
+				System.out.println("content = " + content);
+
+				journalArticle.setContent(content);
+
+				_journalArticleLocalService.updateJournalArticle(
+					journalArticle);
+			}
+			else {
+				_log.error(
+					"NOT FOUND JOURNAL ARTICLE BY ID: " + journalArticleId);
+			}
+		}
+	}
 
-        User user = themeDisplay.getUser();
+	protected void format(
+			User user, long groupId, JournalArticle article,
+			com.liferay.portal.kernel.xml.Element root)
+		throws PortalException {
 
-        long journalArticleId = ParamUtil.getLong(
-                actionRequest, "journalArticleId");
-        
-        long groupId = ParamUtil.getLong(actionRequest, "groupId");
+		for (com.liferay.portal.kernel.xml.Element element : root.elements()) {
+			String elType = element.attributeValue("type", StringPool.BLANK);
 
-        if (journalArticleId == 123456789) {
+			if (elType.equals("text_area") || elType.equals("text") ||
+				elType.equals("text_box") || elType.equals("html")) {
 
-            int totalJournals;
-            if (groupId == 987654321){
-                totalJournals = _journalArticleLocalService.getJournalArticlesCount();
-            }else {
-                totalJournals = _journalArticleLocalService.getArticlesCount(groupId);
-            }
+				List<com.liferay.portal.kernel.xml.Element>
+					dynamicContentElements = element.elements(
+						"dynamic-content");
 
+				for (com.liferay.portal.kernel.xml.Element
+						dynamicContentElement : dynamicContentElements) {
 
-            int step = 100;
-            for (int s = 0; s <= totalJournals; s += step) {
-                List<JournalArticle> journalArticles;
+					String dynamicContent = dynamicContentElement.getText();
 
-                if (groupId == 987654321){
-                    journalArticles = _journalArticleLocalService.getJournalArticles(s, s + step);
-                }else {
-                    journalArticles = _journalArticleLocalService.getArticles(groupId, s, s + step);
-                }
-                
-                for (JournalArticle journalArticle : journalArticles) {
+					if (Validator.isNotNull(dynamicContent)) {
+						String contentType = ContentTypes.TEXT_PLAIN;
 
-                    JournalArticle journalArticleVersion = _journalArticleLocalService.getLatestArticle(journalArticle.getResourcePrimKey());
-                    if (journalArticleVersion.getId() != journalArticle.getId()) {
-                        continue;
-                    }
+						if (elType.equals("text_area")) {
+							contentType = ContentTypes.TEXT_HTML;
+						}
 
-                    System.out.println();
-                    System.out.println();
-                    System.out.println();
-                    System.out.println();
-                    System.out.println();
-                    _log.info("journalArticle.getId() = " + journalArticle.getId());
-                    _log.info("journalArticle.getTitle() = " + journalArticle.getTitle());
+						dynamicContent = SanitizerUtil.sanitize(
+							user.getCompanyId(), groupId, user.getUserId(),
+							JournalArticle.class.getName(), 0, contentType,
+							dynamicContent);
 
-                    String content = format(user, journalArticle.getGroupId(), journalArticle, journalArticle.getContent());
+						dynamicContent = _replaceAllExternalResources(
+							dynamicContent, article);
 
-                    journalArticle.setContent(content);
-                    _journalArticleLocalService.updateJournalArticle(journalArticle);
-                }
-            }
+						dynamicContentElement.clearContent();
 
-        }else {
-            
-                JournalArticle journalArticle = _journalArticleLocalService.fetchJournalArticle(journalArticleId);
-                if (journalArticle != null) {
+						dynamicContentElement.addCDATA(dynamicContent);
+					}
+				}
+			}
 
-                    System.out.println("user.getScreenName() = " + user.getScreenName());
-                    System.out.println("journalArticle.getGroupId() = " + journalArticle.getGroupId());
-                    System.out.println("journalArticle.getContent() = " + journalArticle.getContent());
+			format(user, groupId, article, element);
+		}
+	}
 
-                    String content = format(user, journalArticle.getGroupId(), journalArticle, journalArticle.getContent());
+	protected String format(
+			User user, long groupId, JournalArticle article, String content)
+		throws PortalException {
 
-                    System.out.println("content = " + content);
+		Document document = null;
 
-                    journalArticle.setContent(content);
-                    _journalArticleLocalService.updateJournalArticle(journalArticle);
-                } else {
-                    System.out.println("!!!!!!!!!!!!!!!!!!!!!!!!!!!! NOT FOUND JOURNAL ARTICLE BY ID: " + journalArticleId);
-                }
+		try {
+			document = SAXReaderUtil.read(content);
 
-            
-        }
+			format(user, groupId, article, document.getRootElement());
 
-        System.out.println("****************************************************** FINISH DOWNLOADING FILES *********************************************************");
-    }
+			content = XMLUtil.formatXML(document);
+		}
+		catch (DocumentException documentException) {
+			_log.error(documentException, documentException);
+		}
 
-    protected void format(
-            User user, long groupId, JournalArticle article,
-            com.liferay.portal.kernel.xml.Element root)
-            throws PortalException {
+		return content;
+	}
 
-        for (com.liferay.portal.kernel.xml.Element element : root.elements()) {
-            String elType = element.attributeValue("type", StringPool.BLANK);
+	private String _downloadFile(String address, JournalArticle article) {
+		String newLink = address;
+		String fileName = null;
+		InputStream in = null;
+		String contentDisposition = null;
+		String[] knownExtension = {
+			"pdf", "doc", "docx", "zip", "rar", "xls", "xlsx", "ppsx", "pptx",
+			"png", "jpeg", "gif", "svg", "tiff", "pbk", "m4v"
+		};
+		int size = 256 << 20; // 256 MB
 
-            if (elType.equals("text_area") || elType.equals("text") ||
-                    elType.equals("text_box") || elType.equals("html")) {
+		try {
+			URI uri = new URI(_BASE_SITE_URL + address);
 
-                List<com.liferay.portal.kernel.xml.Element>
-                        dynamicContentElements = element.elements(
-                        "dynamic-content");
+			URL fileURL = new URL(uri.toASCIIString());
 
-                for (com.liferay.portal.kernel.xml.Element
-                        dynamicContentElement : dynamicContentElements) {
+			String baseName = FilenameUtils.getBaseName(address);
 
-                    String dynamicContent = dynamicContentElement.getText();
+			String extension = FilenameUtils.getExtension(address);
 
-                    if (Validator.isNotNull(dynamicContent)) {
-                        String contentType = ContentTypes.TEXT_PLAIN;
+			HttpURLConnection con = (HttpURLConnection)fileURL.openConnection();
 
-                        if (elType.equals("text_area")) {
-                            contentType = ContentTypes.TEXT_HTML;
-                        }
+			con.setConnectTimeout(60000);
+			con.setReadTimeout(900000);
 
-                        dynamicContent = SanitizerUtil.sanitize(
-                                user.getCompanyId(), groupId, user.getUserId(),
-                                JournalArticle.class.getName(), 0, contentType,
-                                dynamicContent);
+			in = new BufferedInputStream(con.getInputStream(), size);
 
-                        dynamicContent = _replaceAllExternalResources(
-                                dynamicContent, article);
+			contentDisposition = con.getHeaderField(
+				HttpHeaders.CONTENT_DISPOSITION);
 
-                        dynamicContentElement.clearContent();
+			_log.info("contentDisposition = " + contentDisposition);
 
-                        dynamicContentElement.addCDATA(dynamicContent);
-                    }
-                }
-            }
+			fileName = _getOriginalFileName(
+				contentDisposition, baseName, extension);
 
-            format(user, groupId, article, element);
-        }
-    }
+			ByteArrayOutputStream out = new ByteArrayOutputStream(size);
 
-    protected String format(
-            User user, long groupId, JournalArticle article, String content)
-            throws PortalException {
+			byte[] buf = new byte[8192];
 
-        Document document = null;
+			try {
+				int n = 0;
 
-        try {
-            document = SAXReaderUtil.read(content);
+				while ((n = in.read(buf)) != -1) {
+					out.write(buf, 0, n);
+				}
+			}
+			finally {
+				out.close();
+				in.close();
+			}
 
-            format(user, groupId, article, document.getRootElement());
+			byte[] response = out.toByteArray();
 
-            content = XMLUtil.formatXML(document);
-        }
-        catch (DocumentException documentException) {
-            _log.error(documentException, documentException);
-        }
+			Tika tika = new Tika(TikaConfigHolder._tikaConfig);
 
-        return content;
-    }
+			String contentType = tika.detect(response);
 
-    private String _downloadFile(String address, JournalArticle article) {
+			_log.info("contentType = " + contentType);
+			System.out.println("contentType = " + contentType);
 
-        String newLink = address;
-        String fileName = null;
-        InputStream in = null;
-        String contentDisposition = null;
-        String[] knownExtension = {"pdf","doc","docx","zip","rar","xls","xlsx","ppsx","pptx", "png", "jpeg", "gif", "svg", "tiff", "pbk", "m4v"};
-        int size = 256 << 20; // 256 MB
+			_log.info("extension = " + extension);
 
-        try {
-            URI uri = new URI(BASE_SITE_URL + address);
+			_log.info("baseName = " + baseName);
 
-            URL fileURL = new URL(uri.toASCIIString());
+			_log.info("fileName = " + fileName);
 
-            String baseName = FilenameUtils.getBaseName(address);
+			if (((contentType.indexOf("html") > 0) ||
+				 (contentType.indexOf("xml") > 0)) &&
+				!ArrayUtil.contains(knownExtension, extension)) {
 
-            String extension = FilenameUtils.getExtension(address);
+				_log.info("HTML file detected ...");
+			}
+			else {
+				Folder folder = article.addImagesFolder();
 
-            HttpURLConnection con = (HttpURLConnection)fileURL.openConnection();
+				String fileEntryName = DLUtil.getUniqueFileName(
+					folder.getGroupId(), folder.getFolderId(), fileName);
 
-            con.setConnectTimeout(60000);
-            con.setReadTimeout(900000);
+				FileEntry fileEntry = null;
 
-            in = new BufferedInputStream(con.getInputStream(), size);
+				try {
+					fileEntry = _portletFileRepository.addPortletFileEntry(
+						folder.getGroupId(), folder.getUserId(),
+						JournalArticle.class.getName(),
+						article.getResourcePrimKey(),
+						JournalConstants.SERVICE_NAME, folder.getFolderId(),
+						response, fileEntryName, contentType, false);
+				}
+				catch (FileNameException fileNameException) {
+					fileEntryName = DLUtil.getUniqueFileName(
+						folder.getGroupId(), folder.getFolderId(), "file");
 
-            contentDisposition = con.getHeaderField(HttpHeaders.CONTENT_DISPOSITION);
+					fileEntry = _portletFileRepository.addPortletFileEntry(
+						folder.getGroupId(), folder.getUserId(),
+						JournalArticle.class.getName(),
+						article.getResourcePrimKey(),
+						JournalConstants.SERVICE_NAME, folder.getFolderId(),
+						response, fileEntryName, contentType, false);
+				}
 
-            _log.info("contentDisposition = " + contentDisposition);
+				String previewURL = _dlURLHelper.getPreviewURL(
+					fileEntry, fileEntry.getFileVersion(), null,
+					StringPool.BLANK, false, true);
 
-            fileName = getOriginalFileName(contentDisposition, baseName, extension);
+				System.out.println("previewURL = " + previewURL);
 
-            ByteArrayOutputStream out = new ByteArrayOutputStream(size);
+				newLink = previewURL;
+			}
+		}
+		catch (Exception exception) {
+			_log.info(exception.getMessage());
+		}
 
-            byte[] buf = new byte[8192];
+		return newLink;
+	}
 
-            try {
-                int n = 0;
+	private String _getOriginalFileName(
+		String contentDisposition, String baseName, String extension) {
 
-                while ((n = in.read(buf)) != -1) {
-                    out.write(buf, 0, n);
-                }
-            }
-            finally {
-                out.close();
-                in.close();
-            }
+		String fileName = null;
 
-            byte[] response = out.toByteArray();
+		if (Validator.isNotNull(contentDisposition)) {
+			Matcher regexMatcher = _regex.matcher(contentDisposition);
 
-            Tika tika = new Tika(TikaConfigHolder._tikaConfig);
+			if (regexMatcher.find()) {
+				fileName = regexMatcher.group();
+			}
 
-            String contentType = tika.detect(response);
+			if (Validator.isNull(fileName)) {
+				for (String fileNamePropertyName : _fileNamePropertyNames) {
+					int index = contentDisposition.indexOf(
+						fileNamePropertyName);
 
-            _log.info("contentType = " + contentType);
-            System.out.println("contentType = " + contentType);
+					if (index > 0) {
+						fileName = contentDisposition.substring(
+							index + fileNamePropertyName.length(),
+							contentDisposition.length());
+					}
+				}
+			}
+		}
 
-            _log.info("extension = " + extension);
+		if (Validator.isNull(fileName)) {
+			fileName = baseName + "." + extension;
+		}
 
-            _log.info("baseName = " + baseName);
+		return HttpUtil.decodeURL(fileName);
+	}
 
-            _log.info("fileName = " + fileName);
+	private String _replaceAllExternalResources(
+		String xml, JournalArticle article) {
 
-            if (((contentType.indexOf("html") > 0) ||
-                    (contentType.indexOf("xml") > 0)) &&
-                    !ArrayUtil.contains(knownExtension, extension)) {
+		CharSequence charSequence = xml;
 
-                _log.info("HTML file detected ...");
-            }
-            else {
+		Source source = new Source(charSequence);
 
-                Folder folder = article.addImagesFolder();
+		OutputDocument outputDocument = new OutputDocument(source);
+		List<Element> elements = source.getAllElements();
 
-                String fileEntryName = DLUtil.getUniqueFileName(
-                        folder.getGroupId(), folder.getFolderId(), fileName);
+		for (Element element : elements) {
+			try {
+				String elementName = element.getName();
 
-                FileEntry fileEntry = null;
+				if (elementName.equals(HTMLElementName.IMG)) {
+					StartTag startTag = element.getStartTag();
 
-                try {
-                    fileEntry =
-                            _portletFileRepository.addPortletFileEntry(
-                                    folder.getGroupId(), folder.getUserId(),
-                                    JournalArticle.class.getName(),
-                                    article.getResourcePrimKey(),
-                                    JournalConstants.SERVICE_NAME, folder.getFolderId(),
-                                    response, fileEntryName, contentType, false);
+					Attributes attributes = startTag.getAttributes();
 
-                } catch (FileNameException fne) {
+					Attribute srcAttribute = attributes.get("src");
 
-                    fileEntryName = DLUtil.getUniqueFileName(
-                            folder.getGroupId(), folder.getFolderId(), "file");
+					String src = srcAttribute.getValue();
 
-                    fileEntry =
-                            _portletFileRepository.addPortletFileEntry(
-                                    folder.getGroupId(), folder.getUserId(),
-                                    JournalArticle.class.getName(),
-                                    article.getResourcePrimKey(),
-                                    JournalConstants.SERVICE_NAME, folder.getFolderId(),
-                                    response, fileEntryName, contentType, false);
+					String desUrl = src;
+					src = src.trim();
 
-                }
+					if (!src.startsWith("/documents/") &&
+						!src.startsWith("http") && !src.startsWith("null")) {
 
+						_log.info("old src image = " + src);
 
-                String previewURL = _dlURLHelper.getPreviewURL(
-                        fileEntry, fileEntry.getFileVersion(), null,
-                        StringPool.BLANK, false, true);
+						desUrl = _downloadFile(src, article);
 
-                System.out.println("previewURL = " + previewURL);
+						_log.info("after src image = " + desUrl);
 
-                newLink = previewURL;
-            }
-        }
-        catch (Exception ex) {
-            ex.printStackTrace();
-            _log.info(ex.getMessage());
-        }
+						StringBuilder builder = new StringBuilder();
 
-        return newLink;
-    }
+						builder.append(
+							"<img"
+						).append(
+							StringPool.FOUR_SPACES
+						).append(
+							"src=\""
+						).append(
+							desUrl
+						).append(
+							StringPool.QUOTE
+						);
 
-    private String getOriginalFileName(String contentDisposition, String baseName , String extension) {
+						for (Attribute attribute : attributes) {
+							String name = attribute.getName();
 
-        String fileName = null;
+							if (name.equals("src")) {
+								continue;
+							}
 
-        if (Validator.isNotNull(contentDisposition)) {
-            Matcher regexMatcher = _regex.matcher(contentDisposition);
+							builder.append(StringPool.FOUR_SPACES);
+							builder.append(attribute);
+						}
 
-            if (regexMatcher.find()) {
-                fileName = regexMatcher.group();
-            }
+						builder.append("/>");
 
-            if (Validator.isNull(fileName) ) {
+						outputDocument.replace(startTag, builder);
+					}
 
-                for (int i = 0; i < _fileNamePropertyNames.length; i++) {
-                    String fileNamePropertyName = _fileNamePropertyNames[i];
+					if (src.startsWith("null")) {
+						outputDocument.replace(startTag, new StringBuilder());
+					}
+				}
+				else if (elementName.equals(HTMLElementName.A)) {
+					StartTag startTag = element.getStartTag();
 
-                    int index = contentDisposition.indexOf(fileNamePropertyName);
+					Attributes attributes = startTag.getAttributes();
 
-                    if (index > 0) {
-                        fileName = contentDisposition.substring(
-                                index + fileNamePropertyName.length(),
-                                contentDisposition.length());
-                    }
-                }
-            }
+					Attribute srcAttribute = attributes.get("href");
 
-        }
+					if ((srcAttribute != null) &&
+						(srcAttribute.getValue() != null)) {
 
-        if (Validator.isNull(fileName)) {
-            fileName = baseName + "." + extension;
-        }
+						String src = srcAttribute.getValue();
 
-        fileName = HttpUtil.decodeURL(fileName);
+						if (!src.startsWith("/documents/") &&
+							!src.startsWith("http") &&
+							!src.startsWith("null")) {
 
-        return fileName;
-    }
+							System.out.println("old href link = " + src);
 
-    private String _replaceAllExternalResources(
-            String xml, JournalArticle article) {
+							_log.info("old href link = " + src);
 
+							String desUrl = _downloadFile(src, article);
 
-        CharSequence charSequence = xml;
+							System.out.println("after href link = " + desUrl);
+							_log.info("after href link = " + desUrl);
 
-        Source source = new Source(charSequence);
+							StringBuilder builder = new StringBuilder();
 
-        OutputDocument outputDocument = new OutputDocument(source);
-        List<Element> elements = source.getAllElements();
+							builder.append(
+								"<a"
+							).append(
+								StringPool.FOUR_SPACES
+							).append(
+								"href=\""
+							).append(
+								desUrl
+							).append(
+								"\""
+							);
 
-        for (Element element : elements) {
-            try {
-                String elementName = element.getName();
+							for (Attribute attribute : attributes) {
+								String name = attribute.getName();
 
-                if (elementName.equals(HTMLElementName.IMG)) {
-                    StartTag startTag = element.getStartTag();
+								if (name.equals("href")) {
+									continue;
+								}
 
-                    Attributes attributes = startTag.getAttributes();
+								builder.append(" ");
+								builder.append(attribute);
+							}
 
-                    Attribute srcAttribute = attributes.get("src");
+							builder.append("/>");
 
-                    String src = srcAttribute.getValue();
+							outputDocument.replace(startTag, builder);
+						}
 
-                    String desUrl = src;
-                    src = src.trim();
-                    if (!src.startsWith("/documents/") && !src.startsWith("http") && !src.startsWith("null")){
+						if (src.startsWith("null")) {
+							outputDocument.replace(
+								startTag, new StringBuilder());
+						}
+					}
+					else {
+						_log.info("Invalide A tag!!!!!");
+						System.out.println("Invalide A tag!!!!!");
+					}
+				}
+			}
+			catch (Exception exception) {
+				outputDocument = new OutputDocument(source);
+				_log.info(exception);
+			}
+		}
 
-                        System.out.println("old src image = " + src);
-                        _log.info("old src image = " + src);
-                        desUrl = _downloadFile(src, article);
-                        System.out.println("after src image = " + desUrl);
-                        _log.info("after src image = " + desUrl);
-                        StringBuilder builder = new StringBuilder();
+		return outputDocument.toString();
+	}
 
-                        builder.append(
-                                "<img"
-                        ).append(
-                                StringPool.FOUR_SPACES
-                        ).append(
-                                "src=" + StringPool.QUOTE
-                        ).append(
-                                desUrl
-                        ).append(
-                                StringPool.QUOTE
-                        );
+	private static final String _BASE_SITE_URL = "https://old.sbu.ac.ir/";
 
-                        for (Attribute attribute : attributes) {
-                            String name = attribute.getName();
+	private static final Log _log = LogFactoryUtil.getLog(
+		DownloadJournalFilesMVCActionCommand.class);
 
-                            if (name.equals("src")) {
-                                continue;
-                            }
+	private static String[] _fileNamePropertyNames = {
+		"filename*=UTF-8''", "filename*=ISO-8859-1''"
+	};
+	private static final Pattern _regex = Pattern.compile(
+		"(?<=filename=\").*?(?=\")");
 
-                            builder.append(StringPool.FOUR_SPACES);
-                            builder.append(attribute);
-                        }
+	@Reference
+	private DLAppLocalService _dlAppLocalService;
 
-                        builder.append("/>");
+	@Reference
+	private DLURLHelper _dlURLHelper;
 
-                        outputDocument.replace(startTag, builder);
-                    }
-                    if (src.startsWith("null")){
-                        StringBuilder builder = new StringBuilder();
-                        outputDocument.replace(startTag, builder);
-                    }
+	@Reference
+	private JournalArticleLocalService _journalArticleLocalService;
 
-                }
-                else if (elementName.equals(HTMLElementName.A)) {
-                    StartTag startTag = element.getStartTag();
+	@Reference
+	private Portal _portal;
 
-                    Attributes attributes = startTag.getAttributes();
+	@Reference
+	private PortletFileRepository _portletFileRepository;
 
-                    Attribute srcAttribute = attributes.get("href");
+	@Reference
+	private UserLocalService _userLocalService;
 
-                    if ((srcAttribute != null) &&
-                            (srcAttribute.getValue() != null)) {
+	private static class TikaConfigHolder {
 
-                        String src = srcAttribute.getValue();
+		private static final TikaConfig _tikaConfig;
 
-                        if (!src.startsWith("/documents/") && !src.startsWith("http") && !src.startsWith("null")) {
+		static {
+			try {
+				_tikaConfig = new TikaConfig();
+			}
+			catch (Exception exception) {
+				throw new ExceptionInInitializerError(exception);
+			}
+		}
 
-                            System.out.println("old href link = " + src);
-                            _log.info("old href link = " + src);
-                            String desUrl = _downloadFile(src, article);
-                            System.out.println("after href link = " + desUrl);
-                            _log.info("after href link = " + desUrl);
+	}
 
-                            StringBuilder builder = new StringBuilder();
-
-                            builder.append(
-                                    "<a"
-                            ).append(
-                                    StringPool.FOUR_SPACES
-                            ).append(
-                                    "href=\""
-                            ).append(
-                                    desUrl
-                            ).append(
-                                    "\""
-                            );
-
-                            for (Attribute attribute : attributes) {
-                                String name = attribute.getName();
-
-                                if (name.equals("href")) {
-                                    continue;
-                                }
-
-                                builder.append(" ");
-                                builder.append(attribute);
-                            }
-
-                            builder.append("/>");
-
-                            outputDocument.replace(startTag, builder);
-                        }
-
-                        if (src.startsWith("null")){
-                            StringBuilder builder = new StringBuilder();
-                            outputDocument.replace(startTag, builder);
-                        }
-
-                    }
-                    else {
-                        _log.info("Invalide A tag!!!!!");
-                        System.out.println("Invalide A tag!!!!!");
-                    }
-                }
-            }
-            catch (Exception e) {
-                outputDocument = new OutputDocument(source);
-                _log.info(e);
-            }
-        }
-
-        return outputDocument.toString();
-    }
-
-    private static final Pattern _regex = Pattern.compile(
-            "(?<=filename=\").*?(?=\")");
-
-    private static String[] _fileNamePropertyNames = new String[]{
-            "filename*=UTF-8''","filename*=ISO-8859-1''"
-    };
-
-    @Reference
-    private DLAppLocalService _dlAppLocalService;
-
-    @Reference
-    private DLURLHelper _dlURLHelper;
-
-    @Reference
-    private JournalArticleLocalService _journalArticleLocalService;
-
-    @Reference
-    private Portal _portal;
-
-    @Reference
-    private PortletFileRepository _portletFileRepository;
-
-    @Reference
-    private UserLocalService _userLocalService;
-
-    private static class TikaConfigHolder {
-
-        private static final TikaConfig _tikaConfig;
-
-        static {
-            try {
-                _tikaConfig = new TikaConfig();
-            }
-            catch (Exception exception) {
-                throw new ExceptionInInitializerError(exception);
-            }
-        }
-
-    }
-
-    private final String BASE_SITE_URL = "https://old.sbu.ac.ir/";
-
-    private static final Log _log = LogFactoryUtil.getLog(
-            DownloadJournalFilesMVCActionCommand.class);
 }

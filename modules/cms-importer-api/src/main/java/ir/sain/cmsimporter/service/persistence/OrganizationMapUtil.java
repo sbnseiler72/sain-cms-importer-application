@@ -475,6 +475,177 @@ public class OrganizationMapUtil {
 	}
 
 	/**
+	 * Returns all the organization maps where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @return the matching organization maps
+	 */
+	public static List<OrganizationMap> findByCompanyId(long companyId) {
+		return getPersistence().findByCompanyId(companyId);
+	}
+
+	/**
+	 * Returns a range of all the organization maps where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of organization maps
+	 * @param end the upper bound of the range of organization maps (not inclusive)
+	 * @return the range of matching organization maps
+	 */
+	public static List<OrganizationMap> findByCompanyId(
+		long companyId, int start, int end) {
+
+		return getPersistence().findByCompanyId(companyId, start, end);
+	}
+
+	/**
+	 * Returns an ordered range of all the organization maps where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of organization maps
+	 * @param end the upper bound of the range of organization maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching organization maps
+	 */
+	public static List<OrganizationMap> findByCompanyId(
+		long companyId, int start, int end,
+		OrderByComparator<OrganizationMap> orderByComparator) {
+
+		return getPersistence().findByCompanyId(
+			companyId, start, end, orderByComparator);
+	}
+
+	/**
+	 * Returns an ordered range of all the organization maps where companyId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param companyId the company ID
+	 * @param start the lower bound of the range of organization maps
+	 * @param end the upper bound of the range of organization maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching organization maps
+	 */
+	public static List<OrganizationMap> findByCompanyId(
+		long companyId, int start, int end,
+		OrderByComparator<OrganizationMap> orderByComparator,
+		boolean useFinderCache) {
+
+		return getPersistence().findByCompanyId(
+			companyId, start, end, orderByComparator, useFinderCache);
+	}
+
+	/**
+	 * Returns the first organization map in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching organization map
+	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
+	 */
+	public static OrganizationMap findByCompanyId_First(
+			long companyId,
+			OrderByComparator<OrganizationMap> orderByComparator)
+		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
+
+		return getPersistence().findByCompanyId_First(
+			companyId, orderByComparator);
+	}
+
+	/**
+	 * Returns the first organization map in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching organization map, or <code>null</code> if a matching organization map could not be found
+	 */
+	public static OrganizationMap fetchByCompanyId_First(
+		long companyId, OrderByComparator<OrganizationMap> orderByComparator) {
+
+		return getPersistence().fetchByCompanyId_First(
+			companyId, orderByComparator);
+	}
+
+	/**
+	 * Returns the last organization map in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching organization map
+	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
+	 */
+	public static OrganizationMap findByCompanyId_Last(
+			long companyId,
+			OrderByComparator<OrganizationMap> orderByComparator)
+		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
+
+		return getPersistence().findByCompanyId_Last(
+			companyId, orderByComparator);
+	}
+
+	/**
+	 * Returns the last organization map in the ordered set where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching organization map, or <code>null</code> if a matching organization map could not be found
+	 */
+	public static OrganizationMap fetchByCompanyId_Last(
+		long companyId, OrderByComparator<OrganizationMap> orderByComparator) {
+
+		return getPersistence().fetchByCompanyId_Last(
+			companyId, orderByComparator);
+	}
+
+	/**
+	 * Returns the organization maps before and after the current organization map in the ordered set where companyId = &#63;.
+	 *
+	 * @param organizationMapId the primary key of the current organization map
+	 * @param companyId the company ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next organization map
+	 * @throws NoSuchOrganizationMapException if a organization map with the primary key could not be found
+	 */
+	public static OrganizationMap[] findByCompanyId_PrevAndNext(
+			long organizationMapId, long companyId,
+			OrderByComparator<OrganizationMap> orderByComparator)
+		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
+
+		return getPersistence().findByCompanyId_PrevAndNext(
+			organizationMapId, companyId, orderByComparator);
+	}
+
+	/**
+	 * Removes all the organization maps where companyId = &#63; from the database.
+	 *
+	 * @param companyId the company ID
+	 */
+	public static void removeByCompanyId(long companyId) {
+		getPersistence().removeByCompanyId(companyId);
+	}
+
+	/**
+	 * Returns the number of organization maps where companyId = &#63;.
+	 *
+	 * @param companyId the company ID
+	 * @return the number of matching organization maps
+	 */
+	public static int countByCompanyId(long companyId) {
+		return getPersistence().countByCompanyId(companyId);
+	}
+
+	/**
 	 * Returns the organization map where companyId = &#63; and srcOrganizationId = &#63; or throws a <code>NoSuchOrganizationMapException</code> if it could not be found.
 	 *
 	 * @param companyId the company ID
@@ -1102,177 +1273,6 @@ public class OrganizationMapUtil {
 	 */
 	public static int countByC_DG(long companyId, long desGroupId) {
 		return getPersistence().countByC_DG(companyId, desGroupId);
-	}
-
-	/**
-	 * Returns all the organization maps where companyId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @return the matching organization maps
-	 */
-	public static List<OrganizationMap> findByCompanyId(long companyId) {
-		return getPersistence().findByCompanyId(companyId);
-	}
-
-	/**
-	 * Returns a range of all the organization maps where companyId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param companyId the company ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @return the range of matching organization maps
-	 */
-	public static List<OrganizationMap> findByCompanyId(
-		long companyId, int start, int end) {
-
-		return getPersistence().findByCompanyId(companyId, start, end);
-	}
-
-	/**
-	 * Returns an ordered range of all the organization maps where companyId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param companyId the company ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching organization maps
-	 */
-	public static List<OrganizationMap> findByCompanyId(
-		long companyId, int start, int end,
-		OrderByComparator<OrganizationMap> orderByComparator) {
-
-		return getPersistence().findByCompanyId(
-			companyId, start, end, orderByComparator);
-	}
-
-	/**
-	 * Returns an ordered range of all the organization maps where companyId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param companyId the company ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching organization maps
-	 */
-	public static List<OrganizationMap> findByCompanyId(
-		long companyId, int start, int end,
-		OrderByComparator<OrganizationMap> orderByComparator,
-		boolean useFinderCache) {
-
-		return getPersistence().findByCompanyId(
-			companyId, start, end, orderByComparator, useFinderCache);
-	}
-
-	/**
-	 * Returns the first organization map in the ordered set where companyId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching organization map
-	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
-	 */
-	public static OrganizationMap findByCompanyId_First(
-			long companyId,
-			OrderByComparator<OrganizationMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
-
-		return getPersistence().findByCompanyId_First(
-			companyId, orderByComparator);
-	}
-
-	/**
-	 * Returns the first organization map in the ordered set where companyId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching organization map, or <code>null</code> if a matching organization map could not be found
-	 */
-	public static OrganizationMap fetchByCompanyId_First(
-		long companyId, OrderByComparator<OrganizationMap> orderByComparator) {
-
-		return getPersistence().fetchByCompanyId_First(
-			companyId, orderByComparator);
-	}
-
-	/**
-	 * Returns the last organization map in the ordered set where companyId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching organization map
-	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
-	 */
-	public static OrganizationMap findByCompanyId_Last(
-			long companyId,
-			OrderByComparator<OrganizationMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
-
-		return getPersistence().findByCompanyId_Last(
-			companyId, orderByComparator);
-	}
-
-	/**
-	 * Returns the last organization map in the ordered set where companyId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching organization map, or <code>null</code> if a matching organization map could not be found
-	 */
-	public static OrganizationMap fetchByCompanyId_Last(
-		long companyId, OrderByComparator<OrganizationMap> orderByComparator) {
-
-		return getPersistence().fetchByCompanyId_Last(
-			companyId, orderByComparator);
-	}
-
-	/**
-	 * Returns the organization maps before and after the current organization map in the ordered set where companyId = &#63;.
-	 *
-	 * @param organizationMapId the primary key of the current organization map
-	 * @param companyId the company ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next organization map
-	 * @throws NoSuchOrganizationMapException if a organization map with the primary key could not be found
-	 */
-	public static OrganizationMap[] findByCompanyId_PrevAndNext(
-			long organizationMapId, long companyId,
-			OrderByComparator<OrganizationMap> orderByComparator)
-		throws ir.sain.cmsimporter.exception.NoSuchOrganizationMapException {
-
-		return getPersistence().findByCompanyId_PrevAndNext(
-			organizationMapId, companyId, orderByComparator);
-	}
-
-	/**
-	 * Removes all the organization maps where companyId = &#63; from the database.
-	 *
-	 * @param companyId the company ID
-	 */
-	public static void removeByCompanyId(long companyId) {
-		getPersistence().removeByCompanyId(companyId);
-	}
-
-	/**
-	 * Returns the number of organization maps where companyId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @return the number of matching organization maps
-	 */
-	public static int countByCompanyId(long companyId) {
-		return getPersistence().countByCompanyId(companyId);
 	}
 
 	/**

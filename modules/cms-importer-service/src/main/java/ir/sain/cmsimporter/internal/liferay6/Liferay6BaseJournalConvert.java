@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.internal.liferay6;
 
 import com.liferay.document.library.kernel.service.DLAppService;
@@ -9,7 +23,6 @@ import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
@@ -18,9 +31,13 @@ import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.util.*;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PwdGenerator;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.DocumentException;
 import com.liferay.portlet.asset.util.AssetUtil;
+
 import ir.sain.cmsimporter.constants.ConvertSettingConstants;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
@@ -41,754 +58,896 @@ import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
 import ir.sain.cmsimporter.util.impl.BaseConvertProcess;
 import ir.sain.cmsimporter.util.impl.SourceJournalArticleImpl;
-import net.htmlparser.jericho.*;
+
+import java.io.File;
+import java.io.IOException;
+
+import java.net.URLDecoder;
+
+import java.sql.SQLException;
+
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+import javax.servlet.http.HttpServletRequest;
+
+import net.htmlparser.jericho.Attribute;
+import net.htmlparser.jericho.Attributes;
+import net.htmlparser.jericho.Element;
+import net.htmlparser.jericho.HTMLElementName;
+import net.htmlparser.jericho.OutputDocument;
+import net.htmlparser.jericho.Source;
+import net.htmlparser.jericho.StartTag;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.io.IOException;
-import java.net.URLDecoder;
-import java.sql.SQLException;
-import java.util.*;
-
+/**
+ * @author Nader Jafari
+ */
 @Component(
-        immediate = true,
-        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
-        },
-        property = {
-                "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.KEY,
-                "cms.importer.convert.resource.key=" + Liferay6BaseJournalConvert.KEY
-        },
-        service = ConvertProcess.class
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
+	},
+	immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.KEY,
+		"cms.importer.convert.resource.key=" + Liferay6BaseJournalConvert.KEY
+	},
+	service = ConvertProcess.class
 )
-
 public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
-    static final String KEY = "liferay-6-journal";
+	public static final String KEY = "liferay-6-journal";
+
+	@Override
+	public String getConfigurationMVCRenderCommand() {
+		return null;
+	}
+
+	public String getKey() {
+		return KEY;
+	}
+
+	@Override
+	public boolean isEnabled() {
+		return true;
+	}
+
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		liferay6Configuration = ConfigurableUtil.createConfigurable(
+			Liferay6Configuration.class, properties);
+		liferay6JournalArticleConfiguration =
+			ConfigurableUtil.createConfigurable(
+				Liferay6JournalArticleConfiguration.class, properties);
+		liferay6DocumentConvertConfiguration =
+			ConfigurableUtil.createConfigurable(
+				Liferay6DocumentConvertConfiguration.class, properties);
+	}
+
+	protected com.liferay.portal.kernel.xml.Element addDynamicDocumentElement(
+		com.liferay.portal.kernel.xml.Element rootElement, String fieldName,
+		String documentType, String type, String indexType, String instanceId,
+		FileEntry fileEntry) {
+
+		if ((fileEntry == null) || (rootElement == null)) {
+			return null;
+		}
+
+		return JournalUtil.addDynamicDocumentElement(
+			rootElement, fieldName, documentType, type, indexType, instanceId,
+			getDocumentFieldValues(_LANGUAGE_ID_FA, fileEntry));
+	}
+
+	protected com.liferay.portal.kernel.xml.Element addDynamicDocumentElement(
+		com.liferay.portal.kernel.xml.Element rootElement, String fieldName,
+		String documentType, String type, String indexType, String instanceId,
+		Map<String, FileEntry> fileEntryMap) {
+
+		if ((fileEntryMap == null) || (rootElement == null)) {
+			return null;
+		}
+
+		return JournalUtil.addDynamicDocumentElement(
+			rootElement, fieldName, documentType, type, indexType, instanceId,
+			fileEntryMap);
+	}
+
+	protected com.liferay.portal.kernel.xml.Element addDynamicElement(
+		com.liferay.portal.kernel.xml.Element rootElement, String fieldName,
+		String type, String indexType, String instanceId,
+		Map<String, String> fieldValueMap) {
+
+		if ((fieldValueMap == null) || (rootElement == null)) {
+			return null;
+		}
+
+		return JournalUtil.addDynamicElementElement(
+			rootElement, fieldName, type, indexType, instanceId, fieldValueMap);
+	}
+
+	protected com.liferay.portal.kernel.xml.Element addDynamicElement(
+		com.liferay.portal.kernel.xml.Element rootElement, String fieldName,
+		String type, String indexType, String instanceId, String value) {
+
+		if (Validator.isNull(value) || (rootElement == null)) {
+			return null;
+		}
+
+		return JournalUtil.addDynamicElementElement(
+			rootElement, fieldName, type, indexType, instanceId,
+			getFieldValues(_LANGUAGE_ID_FA, value));
+	}
+
+	protected void addMultipleDocumentElements(
+			com.liferay.portal.kernel.xml.Element newRootElement,
+			String newFieldName,
+			com.liferay.portal.kernel.xml.Element[] elements,
+			FileEntry defaultFileEntry)
+		throws PortalException {
+
+		for (com.liferay.portal.kernel.xml.Element element : elements) {
+			Map<String, String> elementContent =
+				XMLLUtil.getFieldDynamicContentMap(element);
+
+			Map<String, FileEntry> fileEntryMap = getLiferayFileEntryMap(
+				elementContent, defaultFileEntry);
+
+			if ((elementContent != null) && (fileEntryMap != null) &&
+				!fileEntryMap.isEmpty()) {
+
+				addDynamicDocumentElement(
+					newRootElement, newFieldName,
+					JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					fileEntryMap);
+			}
+		}
+	}
+
+	protected void addMultipleImageElements(
+			com.liferay.portal.kernel.xml.Element newRootElement,
+			String newFieldName,
+			com.liferay.portal.kernel.xml.Element[] elements,
+			FileEntry defaultFileEntry)
+		throws PortalException {
+
+		for (com.liferay.portal.kernel.xml.Element element : elements) {
+			Map<String, String> elementContent =
+				XMLLUtil.getFieldDynamicContentMap(element);
+
+			Map<String, FileEntry> fileEntryMap = getLiferayFileEntryMap(
+				elementContent, defaultFileEntry);
+
+			if ((elementContent != null) && (fileEntryMap != null) &&
+				!fileEntryMap.isEmpty()) {
+
+				addDynamicDocumentElement(
+					newRootElement, newFieldName,
+					JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_IMAGE,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					fileEntryMap);
+			}
+		}
+	}
+
+	protected LayoutPageTemplateEntry addOrFetchLayoutPageTemplateEntry(
+			long structureId, String name, long desGroupId,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		long classNameId = classNameLocalService.getClassNameId(
+			JournalArticle.class.getName());
+
+		LayoutPageTemplateEntry layout =
+			layoutPageTemplateEntryService.fetchDefaultLayoutPageTemplateEntry(
+				desGroupId, classNameId, structureId);
+
+		if (layout == null) {
+			layout = layoutPageTemplateEntryService.addLayoutPageTemplateEntry(
+				desGroupId, 0, classNameId, structureId, name, 0, 0,
+				serviceContext);
+			layout =
+				layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(
+					layout.getLayoutPageTemplateEntryId(), true);
+		}
+
+		return layout;
+	}
+
+	@Override
+	protected void doConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		Map<String, ConvertProcess> convertProcessMap = _getConvertProcesses();
+
+		String[] keyArrays;
+
+		if (convertProcessMap == null) {
+			keyArrays = new String[0];
+		}
+		else {
+			Set<String> keySet = convertProcessMap.keySet();
 
-    @Override
-    protected void doConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+			keyArrays = keySet.toArray(new String[0]);
+		}
 
-        Map<String, ConvertProcess> convertProcessMap = _getConvertProcesses();
-        String[] keyArrays = convertProcessMap == null ? new String[0] : convertProcessMap.keySet().toArray(new String[0]);
+		_log.warn(
+			"Start running all Journal Convert Processes for Organization " +
+				"map: " + organizationMap.getTitle());
 
-        _log.warn("Start running all Journal Convert Processes for Organization map: " +
-                organizationMap.getTitle());
+		for (String keyArray : keyArrays) {
+			_log.warn("Convert Process Key = " + keyArray);
 
-        for (int i = 0; i < keyArrays.length; i++) {
-            String keyArray = keyArrays[i];
-            _log.warn("Convert Process Key = " + keyArray);
+			ConvertProcess convertProcess = convertProcessMap.get(keyArray);
 
-            ConvertProcess convertProcess = convertProcessMap.get(keyArray);
+			_log.warn("is Enable? " + convertProcess.isEnabled());
 
-            _log.warn("is Enable? " + convertProcess.isEnabled());
+			if (!convertProcess.isEnabled()) {
+				_log.error(keyArray + " is disable.");
 
-            if (!convertProcess.isEnabled()) {
-                _log.error(keyArray + " is disable.");
-                continue;
-            }
+				continue;
+			}
 
-            convertProcess.convert(organizationMap, httpServletRequest);
-        }
+			convertProcess.convert(organizationMap, httpServletRequest);
+		}
 
-        _log.warn("End running all Journal Convert Processes for Organization map: " + organizationMap.getTitle());
+		_log.warn(
+			"End running all Journal Convert Processes for Organization map: " +
+				organizationMap.getTitle());
+	}
 
-    }
+	protected FileEntry getDefaultFileEntry(OrganizationMap organizationMap)
+		throws PortalException {
 
-    protected String getJournalKey() {
-        throw new UnsupportedOperationException();
-    }
+		Group globalGroup = groupLocalService.getCompanyGroup(
+			organizationMap.getCompanyId());
+		String fakeFileEntryUUID =
+			liferay6DocumentConvertConfiguration.fakeFileEntryUUID();
+		FileEntry defaultFileEntry = null;
 
-    protected long getSourceOrganizationCompanyId() {
-        return _liferay6Configuration.sourceCompanyId();
-    }
+		try {
+			defaultFileEntry = dlAppService.getFileEntryByUuidAndGroupId(
+				fakeFileEntryUUID, globalGroup.getGroupId());
+		}
+		catch (PortalException portalException) {
+			_log.error(portalException);
+		}
 
-    private Map<String, ConvertProcess> _getConvertProcesses() {
-        Map<String, ConvertProcess> result = new HashMap<>();
+		return defaultFileEntry;
+	}
 
-        Map<String, ConvertProcess> generalConvertProcessMap = _convertProcessUtils.getConvertProcesses(
-                Liferay6BaseOrganizationService.JOURNAL_KEY);
-        Map<String, ConvertProcess> convertProcessMap = _convertProcessUtils.getConvertProcesses(getJournalKey());
+	protected Locale getDefaultLocale() {
+		return LocaleUtil.getDefault();
+	}
 
-        result.putAll(generalConvertProcessMap);
-        result.putAll(convertProcessMap);
+	protected long[] getDesCategoryIds(long[] srcCategoryIds)
+		throws PortalException {
 
-        return result;
-    }
+		long[] categoryIds = new long[0];
 
+		for (long srcCategoryId : srcCategoryIds) {
+			CategoryMap categoryMap = categoryMapLocalService.getCategoryMap(
+				srcCategoryId);
 
-    protected String getInstanceId() {
-        return PwdGenerator.getPassword(PwdGenerator.KEY3, 8, false);
-    }
+			if (categoryMap != null) {
+				categoryIds = ArrayUtil.append(
+					categoryIds, categoryMap.getDesCategoryId());
+			}
+		}
 
-    protected String[] getJournalArticleIds(long companyId, String groupId, String structureId) throws SQLException, ClassNotFoundException {
-        String[] journalArticleIds = new String[0];
+		return categoryIds;
+	}
 
-        List<HashMap> journalArticleHashMap = _liferay6Finder.findJournalArticles(companyId, groupId, structureId);
+	protected HashMap<String, FileEntry> getDocumentFieldValues(
+		String languageId, FileEntry fileEntry) {
 
-        if (journalArticleHashMap != null && journalArticleHashMap.size() > 0) {
-            for (int i = 0; i < journalArticleHashMap.size(); i++) {
-                HashMap journalArticleIdMap = journalArticleHashMap.get(i);
-                String articleId = (String) journalArticleIdMap.get("articleid");
-                journalArticleIds = ArrayUtil.append(journalArticleIds, articleId);
-            }
+		HashMap<String, FileEntry> fieldValues = new HashMap<>();
 
-        }
+		fieldValues.put(languageId, fileEntry);
 
-        return journalArticleIds;
-    }
+		return fieldValues;
+	}
 
-    protected Locale getDefaultLocale() {
-        return LocaleUtil.getDefault();
-    }
+	protected Map<Locale, String> getFieldMap(Map<String, String> valueMap) {
+		Map<Locale, String> resultValueMap = new HashMap<>();
 
-    protected SourceJournalArticle getJournalArticle(long companyId, String groupId, String articleId) throws SQLException, ClassNotFoundException, IOException, DocumentException {
+		for (Map.Entry<String, String> entry : valueMap.entrySet()) {
+			Locale locale = LocaleUtil.fromLanguageId(entry.getKey());
 
-        SourceJournalArticle sourceJournalArticle = null;
+			resultValueMap.put(locale, valueMap.get(entry.getKey()));
+		}
 
-        List<HashMap> journalArticles = _liferay6Finder.findJournalArticle(companyId, groupId, articleId);
+		return resultValueMap;
+	}
 
-        if (journalArticles != null && journalArticles.size() > 0) {
+	protected HashMap<String, String> getFieldValues(
+		String languageId, String value) {
 
-            HashMap journalArticle = journalArticles.get(0);
+		HashMap<String, String> fieldValues = new HashMap<>();
 
-            String title = (String) journalArticle.get("title");
+		fieldValues.put(languageId, value);
 
-//          set max length 400 for title that liferay supported
-            if (Validator.isNotNull(title) && title.length() > 400) {
-                title = title.substring(0, 399);
-            }
+		return fieldValues;
+	}
 
-            String description = (String) journalArticle.get("description");
-            String content = (String) journalArticle.get("content");
-            String smallImageURL = (String) journalArticle.get("smallimageurl");
-            String[] availableLocales = XMLLUtil.getAvailableLocals(content);
+	protected String getInstanceId() {
+		return PwdGenerator.getPassword(PwdGenerator.KEY3, 8, false);
+	}
 
-            long smallImageId = (long) journalArticle.get("smallimageid");
-            long resourcePrimKey = (long) journalArticle.get("resourceprimkey");
-            Date displayDate = (Date) journalArticle.get("displaydate");
-            Map<String, String> titleMap = XMLLUtil.getElementValues(title, _ELEMENT_TITLE_NAME, availableLocales);
-            Map<String, String> descriptionMap = XMLLUtil.getElementValues(description, _ELEMENT_DESCRIPTION_NAME, availableLocales);
-            long[] categoryIds = getAssetCategoryIds(resourcePrimKey);
-            String[] tagNames = getAssetTagNames(resourcePrimKey);
+	protected SourceJournalArticle getJournalArticle(
+			long companyId, String groupId, String articleId)
+		throws ClassNotFoundException, DocumentException, IOException,
+			   SQLException {
 
-            sourceJournalArticle = new SourceJournalArticleImpl(titleMap, articleId, String.valueOf(resourcePrimKey),
-                    content, _LANGUAGE_ID_FA, smallImageURL, smallImageId, displayDate, descriptionMap, categoryIds,
-                    tagNames);
+		SourceJournalArticle sourceJournalArticle = null;
 
-        }
+		List<HashMap<String, Object>> journalArticles =
+			_liferay6Finder.findJournalArticle(companyId, groupId, articleId);
 
-        return sourceJournalArticle;
-    }
+		if ((journalArticles != null) && !journalArticles.isEmpty()) {
+			HashMap<String, Object> journalArticle = journalArticles.get(0);
 
+			String title = (String)journalArticle.get("title");
 
-    private long[] getAssetCategoryIds(long resourcePrimaryKey) throws SQLException, ClassNotFoundException {
-        List<HashMap> assetCategories = _liferay6Finder.findAssetEntriesAssetCategories(resourcePrimaryKey);
-        long[] categoryIds = new long[0];
+			//set max length 400 for title that liferay supported
 
-        for (int i = 0; i < assetCategories.size(); i++) {
-            HashMap assetCategory = assetCategories.get(i);
-            long categoryId = (long) assetCategory.get("categoryid");
-            categoryIds = ArrayUtil.append(categoryIds, categoryId);
-        }
+			if (Validator.isNotNull(title) && (title.length() > 400)) {
+				title = title.substring(0, 399);
+			}
 
-        if (categoryIds.length > 0) {
-            _log.warn("Asset category Size: " + categoryIds.length);
-        }
+			String description = (String)journalArticle.get("description");
+			String content = (String)journalArticle.get("content");
+			String smallImageURL = (String)journalArticle.get("smallimageurl");
+			String[] availableLocals = XMLLUtil.getAvailableLocals(content);
 
-        return categoryIds;
-    }
+			long smallImageId = (long)journalArticle.get("smallimageid");
+			long resourcePrimKey = (long)journalArticle.get("resourceprimkey");
+			Date displayDate = (Date)journalArticle.get("displaydate");
+			Map<String, String> titleMap = XMLLUtil.getElementValues(
+				title, _ELEMENT_TITLE_NAME, availableLocals);
+			Map<String, String> descriptionMap = XMLLUtil.getElementValues(
+				description, _ELEMENT_DESCRIPTION_NAME, availableLocals);
+			long[] categoryIds = _getAssetCategoryIds(resourcePrimKey);
+			String[] tagNames = _getAssetTagNames(resourcePrimKey);
 
-    private String[] getAssetTagNames(long resourcePrimaryKey) throws SQLException, ClassNotFoundException {
+			sourceJournalArticle = new SourceJournalArticleImpl(
+				titleMap, articleId, String.valueOf(resourcePrimKey), content,
+				_LANGUAGE_ID_FA, smallImageURL, smallImageId, displayDate,
+				descriptionMap, categoryIds, tagNames);
+		}
 
-        List<HashMap> assetTags = _liferay6Finder.findAssetEntriesAssetTagsByC(resourcePrimaryKey);
+		return sourceJournalArticle;
+	}
 
-        String[] tagNames = new String[0];
+	protected String[] getJournalArticleIds(
+			long companyId, String groupId, String structureId)
+		throws ClassNotFoundException, SQLException {
 
-        for (int i = 0; i < assetTags.size(); i++) {
-            HashMap assetTag = assetTags.get(i);
-            String name = (String) assetTag.get("name");
+		String[] journalArticleIds = new String[0];
 
-            if (Validator.isNotNull(name) && AssetUtil.isValidWord(name)) {
-                tagNames = ArrayUtil.append(tagNames, name);
-                _log.warn("Asset Tag Name: " + name);
-            }
-        }
+		List<HashMap<String, Object>> journalArticleHashMap =
+			_liferay6Finder.findJournalArticles(
+				companyId, groupId, structureId);
 
-        if (tagNames.length > 0) {
-            _log.warn("Asset Tag Name Size: " + tagNames.length);
-        }
+		if ((journalArticleHashMap != null) &&
+			!journalArticleHashMap.isEmpty()) {
 
-        return tagNames;
-    }
+			for (HashMap<String, Object> journalArticleIdMap :
+					journalArticleHashMap) {
 
+				String articleId = (String)journalArticleIdMap.get("articleid");
 
-    protected long[] getDesCategoryIds(long[] srcCategoryIds) throws PortalException {
-        long[] categoryIds = new long[0];
-        for (int i = 0; i < srcCategoryIds.length; i++) {
-            long srcCategoryId = srcCategoryIds[i];
-            CategoryMap categoryMap = _categoryMapLocalService.getCategoryMap(srcCategoryId);
-            if (categoryMap != null) {
-                categoryIds = ArrayUtil.append(categoryIds, categoryMap.getDesCategoryId());
-            }
-        }
-        return categoryIds;
-    }
+				journalArticleIds = ArrayUtil.append(
+					journalArticleIds, articleId);
+			}
+		}
 
-    protected Map<String, String> replaceOldLinks(Map<String, String> xmlMap) throws SystemException {
-        Map<String, String> resultMap = new HashMap<>(0);
+		return journalArticleIds;
+	}
 
-        for (String languageId : xmlMap.keySet()) {
-            String xml = xmlMap.get(languageId);
-            resultMap.put(languageId, replaceOldLinks(xml));
-        }
+	protected ServiceContext getJournalArticleServiceContext(
+			SourceJournalArticle sourceJournalArticle,
+			HttpServletRequest httpServletRequest)
+		throws PortalException {
 
-        return resultMap;
-    }
+		ServiceContext journalServiceContext = getServiceContext(
+			JournalArticle.class.getName(), httpServletRequest);
+		long[] categoryIds = getDesCategoryIds(
+			sourceJournalArticle.getCategoryIds());
 
-    protected String replaceOldLinks(String xml) throws SystemException {
+		journalServiceContext.setAssetCategoryIds(categoryIds);
 
-        if (xml == null) {
-            return null;
-        }
+		journalServiceContext.setAssetTagNames(
+			sourceJournalArticle.getTagNames());
 
-        Source source = new Source(xml);
-        OutputDocument outputDocument = new OutputDocument(source);
-        List<net.htmlparser.jericho.Element> elements = source.getAllElements();
+		return journalServiceContext;
+	}
 
-        try {
-            for (int j = 0; j < elements.size(); j++) {
-                Element element = elements.get(j);
-                if (element.getName().equals(HTMLElementName.IMG)) {
+	protected String getJournalKey() {
+		throw new UnsupportedOperationException();
+	}
 
-                    StartTag startTag = element.getStartTag();
-                    Attributes attributes = startTag.getAttributes();
+	protected FileEntry getLiferayFileEntry(String url) throws PortalException {
+		DocumentMap documentMap = _getDocumentMap(url);
 
-                    Attribute srcAttribute = attributes.get("src");
+		if ((documentMap == null) || (documentMap.getDesFileEntryId() == 0)) {
+			if (_isLiferayResource(url)) {
+				_log.error("We could not found File : " + url);
+			}
 
-                    String src = srcAttribute.getValue();
+			return null;
+		}
 
-                    _log.warn("HTML img Tage found: " + src);
+		return dlAppService.getFileEntry(documentMap.getDesFileEntryId());
+	}
 
-                    String desUrl = getLiferayFileLink(src, true);
+	protected Map<String, FileEntry> getLiferayFileEntryMap(
+			Map<String, String> urlMap, FileEntry defaultFileEntry)
+		throws PortalException {
 
-                    if (src.equals(desUrl)) {
-                        continue;
-                    }
+		Map<String, FileEntry> fileEntryMap = new HashMap<>(0);
 
-                    StringBuilder builder = new StringBuilder();
+		for (Map.Entry<String, String> entry : urlMap.entrySet()) {
+			FileEntry fileEntry = getLiferayFileEntry(entry.getValue());
 
-                    builder.append("<img").append(" ").append("src=\"").append(desUrl).append("\"");
+			if (fileEntry != null) {
+				fileEntryMap.put(entry.getKey(), fileEntry);
+			}
+			else if (defaultFileEntry != null) {
+				fileEntryMap.put(entry.getKey(), defaultFileEntry);
+			}
+		}
 
-                    for (Attribute attribute : attributes) {
-                        if (attribute.getName().equals("src")) {
-                            continue;
-                        }
-                        builder.append(" ");
-                        builder.append(attribute);
-                    }
+		return fileEntryMap;
+	}
 
-                    builder.append("/>");
-                    outputDocument.replace(startTag, builder);
+	protected String getLiferayFileLink(String url, boolean returnOriginal) {
+		DocumentMap documentMap = _getDocumentMap(url);
 
-                } else if (element.getName().equals(HTMLElementName.A)) {
-                    StartTag startTag = element.getStartTag();
-                    Attributes attributes = startTag.getAttributes();
-                    Attribute srcAttribute = attributes.get("href");
+		if ((documentMap == null) || (documentMap.getDesFileEntryId() == 0)) {
+			if (_isLiferayResource(url)) {
+				_log.error("We could not found file link: " + url);
+			}
 
-                    if (srcAttribute != null && srcAttribute.getValue() != null) {
+			if (returnOriginal) {
+				return url;
+			}
 
-                        String src = srcAttribute.getValue();
+			return StringPool.BLANK;
+		}
 
-                        _log.warn("HTML a Tage found: " + src);
+		return documentMap.getDesUrl();
+	}
 
-                        String desUrl = getLiferayFileLink(src, true);
+	protected ServiceContext getServiceContext(
+			String className, HttpServletRequest httpServletRequest)
+		throws PortalException {
 
-                        if (src.equals(desUrl)) {
-                            continue;
-                        }
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			className, httpServletRequest);
 
-                        StringBuilder builder = new StringBuilder();
+		serviceContext.setAddGroupPermissions(true);
+		serviceContext.setAddGuestPermissions(true);
 
-                        builder.append("<a").append(" ").append("href=\"").append(desUrl).append("\"");
+		return serviceContext;
+	}
 
-                        for (Attribute attribute : attributes) {
-                            if (attribute.getName().equals("href")) {
-                                continue;
-                            }
-                            builder.append(" ");
-                            builder.append(attribute);
+	protected File getSmallImageFile(long smallImageId)
+		throws ClassNotFoundException, SQLException {
 
-                        }
+		HashMap<String, Object> smallImage = _liferay6Finder.findImageBy(
+			smallImageId);
 
-                        builder.append("/>");
-                        outputDocument.replace(startTag, builder);
+		if (smallImage != null) {
+			String type = (String)smallImage.get("type_");
 
-                    } else {
-                        _log.error("Invalid A tag ");
-                    }
+			String fullName =
+				String.valueOf(smallImageId) + StringPool.PERIOD + type;
 
-                }
+			_log.warn("Small Image Full Name:" + fullName);
 
-            }
+			File file = Liferay6Util.getImageFile(
+				liferay6DocumentConvertConfiguration.sourceDocumentRootPath(),
+				fullName, type);
 
-        } catch (Exception e) {
-            _log.error(e);
-        }
+			if ((file != null) && file.exists()) {
+				return file;
+			}
+		}
 
-        return outputDocument.toString();
+		return null;
+	}
 
-    }
+	protected File getSmallImageFile(SourceJournalArticle sourceJournalArticle)
+		throws ClassNotFoundException, SQLException {
 
-    protected File getSmallImageFile(long smallImageId) throws SQLException, ClassNotFoundException {
+		File smallImageFile = null;
 
-        HashMap smallImage = _liferay6Finder.findImageBy(smallImageId);
+		if (Validator.isNotNull(sourceJournalArticle.getSmallImageId())) {
+			smallImageFile = getSmallImageFile(
+				sourceJournalArticle.getSmallImageId());
+		}
 
-        if (smallImage != null) {
-            String type = (String) smallImage.get("type_");
-            String fullName = String.valueOf(smallImageId) + StringPool.PERIOD + type;
-            _log.warn("Small Image Full Name:" + fullName);
-            File file = Liferay6Util.getImageFile(_liferay6DocumentConvertConfiguration.sourceDocumentRootPath(),
-                    fullName, type);
+		return smallImageFile;
+	}
 
-            if (file != null && file.exists()) {
-                return file;
-            }
+	protected String getSmallImageURL(
+		SourceJournalArticle sourceJournalArticle) {
 
-        }
+		String smallImageURL = StringPool.BLANK;
 
-        return null;
-    }
+		if (Validator.isNotNull(sourceJournalArticle.getSmallImageURL())) {
+			smallImageURL = getLiferayFileLink(
+				sourceJournalArticle.getSmallImageURL(), false);
+		}
 
-    protected String getLiferayFileLink(String url, boolean returnOriginal) throws SystemException {
+		return smallImageURL;
+	}
 
-        DocumentMap documentMap = getDocumentMap(url);
+	//    Todo: just for test purpose, remember to delete
+	//     and replace with correct configurations ...
 
-        if (Validator.isNull(documentMap) || documentMap.getDesFileEntryId() == 0) {
+	protected long getSourceOrganizationCompanyId() {
+		return liferay6Configuration.sourceCompanyId();
+	}
 
-            if (isLiferayResource(url)) {
-                _log.error("We could not found file link: " + url);
-            }
+	protected boolean isRemote() {
+		String userName = convertSettingLocalService.getSetting(
+			ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
+			ConvertSettingConstants.PERSIAN_DATABASE_USER_NAME, null);
 
-            return returnOriginal ? url : StringPool.BLANK;
+		return userName.equals("liferay");
+	}
 
-        } else {
-            return documentMap.getDesUrl();
-        }
+	protected Map<String, String> replaceOldLinks(Map<String, String> xmlMap) {
+		Map<String, String> resultMap = new HashMap<>(0);
 
-    }
+		for (Map.Entry<String, String> entry : xmlMap.entrySet()) {
+			resultMap.put(entry.getKey(), replaceOldLinks(entry.getValue()));
+		}
 
-    protected FileEntry getLiferayFileEntry(String url) throws SystemException, PortalException {
+		return resultMap;
+	}
 
-        DocumentMap documentMap = getDocumentMap(url);
+	protected String replaceOldLinks(String xml) {
+		if (xml == null) {
+			return null;
+		}
 
-        if (Validator.isNull(documentMap) || documentMap.getDesFileEntryId() == 0) {
-            if (isLiferayResource(url)) {
-                _log.error("We could not found File : " + url);
-            }
+		Source source = new Source(xml);
 
-            return null;
-        } else {
-            return _dlAppService.getFileEntry(documentMap.getDesFileEntryId());
-        }
+		OutputDocument outputDocument = new OutputDocument(source);
+		List<Element> elements = source.getAllElements();
 
-    }
+		try {
+			for (Element element : elements) {
+				String name1 = element.getName();
 
-    protected Map<String, FileEntry> getLiferayFileEntryMap(Map<String, String> urlMap, FileEntry defaultFileEntry)
-            throws SystemException, PortalException {
-        Map<String, FileEntry> fileEntryMap = new HashMap<>(0);
+				if (name1.equals(HTMLElementName.IMG)) {
+					StartTag startTag = element.getStartTag();
 
-        for (String languageId : urlMap.keySet()) {
-            String value = urlMap.get(languageId);
-            FileEntry fileEntry = getLiferayFileEntry(value);
-            if (fileEntry != null) {
-                fileEntryMap.put(languageId, fileEntry);
-            } else if (defaultFileEntry != null) {
-                fileEntryMap.put(languageId, defaultFileEntry);
-            }
-        }
+					Attributes attributes = startTag.getAttributes();
 
-        return fileEntryMap;
-    }
+					Attribute srcAttribute = attributes.get("src");
 
+					String src = srcAttribute.getValue();
 
-    private DocumentMap getDocumentMap(String url) {
-        _log.warn("The Original URL :" + url);
+					_log.warn("HTML img Tage found: " + src);
 
-        boolean isLiferayResource = isLiferayResource(url);
+					String desUrl = getLiferayFileLink(src, true);
 
-        _log.warn("Is liferay resource : " + isLiferayResource);
+					if (src.equals(desUrl)) {
+						continue;
+					}
 
-        if (!isLiferayResource) {
-            return null;
-        }
+					StringBuilder builder = new StringBuilder();
 
-        url = getCleanResourceURL(url);
-        url = URLDecoder.decode(url);
+					builder.append(
+						"<img"
+					).append(
+						" "
+					).append(
+						"src=\""
+					).append(
+						desUrl
+					).append(
+						"\""
+					);
 
-        _log.warn("The clean and decoded URL : " + url);
+					for (Attribute attribute : attributes) {
+						String name = attribute.getName();
 
-        DocumentMap documentMap = _documentMapLocalService.getDocumentMapBySrcUrl(url);
+						if (name.equals("src")) {
+							continue;
+						}
 
-        return documentMap;
-    }
+						builder.append(" ");
+						builder.append(attribute);
+					}
 
-    protected LayoutPageTemplateEntry addOrFetchLayoutPageTemplateEntry(long structureId, String name, long desGroupId,
-                                                                        ServiceContext serviceContext) throws PortalException {
+					builder.append("/>");
 
-        long classNameId = _classNameLocalService.getClassNameId(JournalArticle.class.getName());
+					outputDocument.replace(startTag, builder);
+				}
+				else {
+					String elementName = element.getName();
 
-        LayoutPageTemplateEntry layout = _layoutPageTemplateEntryService.fetchDefaultLayoutPageTemplateEntry(desGroupId,
-                classNameId, structureId);
+					if (elementName.equals(HTMLElementName.A)) {
+						StartTag startTag = element.getStartTag();
 
-        if (layout == null) {
-            layout = _layoutPageTemplateEntryService.addLayoutPageTemplateEntry(desGroupId, 0, classNameId, structureId, name,
-                    0, 0, serviceContext);
-            layout = _layoutPageTemplateEntryService.updateLayoutPageTemplateEntry(layout.getLayoutPageTemplateEntryId(), true);
-        }
+						Attributes attributes = startTag.getAttributes();
 
-        return layout;
-    }
+						Attribute srcAttribute = attributes.get("href");
 
-    protected ServiceContext getServiceContext(String className, HttpServletRequest httpServletRequest) throws PortalException {
+						if ((srcAttribute != null) &&
+							(srcAttribute.getValue() != null)) {
 
-        ServiceContext serviceContext = ServiceContextFactory.getInstance(
-                className, httpServletRequest);
+							String src = srcAttribute.getValue();
 
-        serviceContext.setAddGuestPermissions(true);
-        serviceContext.setAddGroupPermissions(true);
+							_log.warn("HTML a Tage found: " + src);
 
-        return serviceContext;
-    }
+							String desUrl = getLiferayFileLink(src, true);
 
+							if (src.equals(desUrl)) {
+								continue;
+							}
 
-    private boolean isLiferayResource(String url) {
+							StringBuilder builder = new StringBuilder();
 
-        if (Validator.isNull(url)) {
-            return false;
-        }
+							builder.append(
+								"<a"
+							).append(
+								" "
+							).append(
+								"href=\""
+							).append(
+								desUrl
+							).append(
+								"\""
+							);
 
-        return url.indexOf(Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX) >= 0;
-    }
+							for (Attribute attribute : attributes) {
+								String name = attribute.getName();
 
+								if (name.equals("href")) {
+									continue;
+								}
 
-    protected HashMap<String, String> getFieldValues(String languageId, String value) {
-        HashMap<String, String> fieldValues = new HashMap<>();
-        fieldValues.put(languageId, value);
+								builder.append(" ");
+								builder.append(attribute);
+							}
 
-        return fieldValues;
-    }
+							builder.append("/>");
 
-    protected HashMap<String, FileEntry> getDocumentFieldValues(String languageId, FileEntry fileEntry) {
+							outputDocument.replace(startTag, builder);
+						}
+						else {
+							_log.error("Invalid A tag ");
+						}
+					}
+				}
+			}
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+		}
 
-        HashMap<String, FileEntry> fieldValues = new HashMap<>();
-        fieldValues.put(languageId, fileEntry);
+		return outputDocument.toString();
+	}
 
-        return fieldValues;
-    }
+	@Reference(unbind = "-")
+	protected void setDdmStructureLocalService(
+		DDMStructureLocalService ddmStructureLocalService) {
 
-    protected Map<Locale, String> getFieldMap(Map<String, String> valueMap) {
-        Map<Locale, String> resultValueMap = new HashMap<>();
+		this.ddmStructureLocalService = ddmStructureLocalService;
+	}
 
-        for (String languageId : valueMap.keySet()) {
-            Locale locale = LocaleUtil.fromLanguageId(languageId);
-            resultValueMap.put(locale, valueMap.get(languageId));
-        }
+	@Reference(unbind = "-")
+	protected void setDocumentMapLocalService(
+		DocumentMapLocalService documentMapLocalService) {
 
-        return resultValueMap;
-    }
+		this.documentMapLocalService = documentMapLocalService;
+	}
 
+	@Reference(unbind = "-")
+	protected void setGroupLocalService(GroupLocalService groupLocalService) {
+		this.groupLocalService = groupLocalService;
+	}
 
-    protected com.liferay.portal.kernel.xml.Element addDynamicElement(com.liferay.portal.kernel.xml.Element rootElement,
-                                                                      String fieldName, String type, String indexType,
-                                                                      String instanceId, String value) {
-        if (Validator.isNull(value) || rootElement == null) {
-            return null;
-        }
+	@Reference(unbind = "-")
+	protected void setJournalMapLocalService(
+		JournalMapLocalService journalMapLocalService) {
 
-        return JournalUtil.addDynamicElementElement(rootElement, fieldName,
-                type,
-                indexType, instanceId,
-                getFieldValues(_LANGUAGE_ID_FA, value));
-    }
+		this.journalMapLocalService = journalMapLocalService;
+	}
 
-    protected com.liferay.portal.kernel.xml.Element addDynamicElement(com.liferay.portal.kernel.xml.Element rootElement,
-                                                                      String fieldName, String type, String indexType,
-                                                                      String instanceId, Map<String, String> fieldValueMap) {
-        if (Validator.isNull(fieldValueMap) || rootElement == null) {
-            return null;
-        }
+	@Reference(unbind = "-")
+	protected void setLiferay6FinderUtils(
+		Liferay6FinderUtils liferay6FinderUtils) {
 
-        return JournalUtil.addDynamicElementElement(rootElement, fieldName,
-                type,
-                indexType, instanceId,
-                fieldValueMap);
+		this.liferay6FinderUtils = liferay6FinderUtils;
+		_liferay6Finder = liferay6FinderUtils.getFinder();
+	}
 
-    }
+	@Reference
+	protected CategoryMapLocalService categoryMapLocalService;
 
-    protected com.liferay.portal.kernel.xml.Element addDynamicDocumentElement(com.liferay.portal.kernel.xml.Element rootElement,
-                                                                              String fieldName, String documentType, String type,
-                                                                              String indexType, String instanceId, FileEntry fileEntry) {
-        if (Validator.isNull(fileEntry) || rootElement == null) {
-            return null;
-        }
+	@Reference
+	protected ClassNameLocalService classNameLocalService;
 
-        return JournalUtil.addDynamicDocumentElement(rootElement, fieldName,
-                documentType, type, indexType, instanceId,
-                getDocumentFieldValues(_LANGUAGE_ID_FA, fileEntry));
+	@Reference
+	protected ConvertProcessUtils convertProcessUtils;
 
-    }
+	@Reference
+	protected ConvertSettingLocalService convertSettingLocalService;
 
-    protected com.liferay.portal.kernel.xml.Element addDynamicDocumentElement(com.liferay.portal.kernel.xml.Element rootElement,
-                                                                              String fieldName, String documentType, String type,
-                                                                              String indexType, String instanceId,
-                                                                              Map<String, FileEntry> fileEntryMap) {
-        if (Validator.isNull(fileEntryMap) || rootElement == null) {
-            return null;
-        }
+	@Reference
+	protected DDMStructureLocalService ddmStructureLocalService;
 
-        return JournalUtil.addDynamicDocumentElement(rootElement, fieldName,
-                documentType, type, indexType, instanceId,
-                fileEntryMap);
+	@Reference
+	protected DDMTemplateLocalService ddmTemplateLocalService;
 
-    }
+	@Reference
+	protected DLAppService dlAppService;
 
-    protected void addMultipleImageElements(com.liferay.portal.kernel.xml.Element newRootElement, String newFieldName,
-                                            com.liferay.portal.kernel.xml.Element[] elements, FileEntry defaultFileEntry)
-            throws PortalException {
+	@Reference
+	protected DocumentMapLocalService documentMapLocalService;
 
-        for (int j = 0; j < elements.length; j++) {
+	@Reference
+	protected GroupLocalService groupLocalService;
 
-            com.liferay.portal.kernel.xml.Element element = elements[j];
+	@Reference
+	protected JournalMapLocalService journalMapLocalService;
 
-            Map<String, String> elementContent = XMLLUtil.getFieldDynamicContentMap(element);
+	@Reference
+	protected LayoutPageTemplateEntryService layoutPageTemplateEntryService;
 
-            Map<String, FileEntry> fileEntryMap = getLiferayFileEntryMap(elementContent, defaultFileEntry);
+	protected volatile Liferay6Configuration liferay6Configuration;
+	protected volatile Liferay6DocumentConvertConfiguration
+		liferay6DocumentConvertConfiguration;
 
-            if (Validator.isNotNull(elementContent) && fileEntryMap != null && fileEntryMap.size() > 0) {
-                addDynamicDocumentElement(newRootElement, newFieldName, JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-                        JournalUtil.ELEMENT_TYPE_IMAGE, JournalUtil.ELEMENT_INDEX_TYPE_NONE
-                        , getInstanceId(), fileEntryMap);
-            }
+	@Reference
+	protected Liferay6FinderUtils liferay6FinderUtils;
 
-        }
+	protected volatile Liferay6JournalArticleConfiguration
+		liferay6JournalArticleConfiguration;
 
-    }
+	private long[] _getAssetCategoryIds(long resourcePrimaryKey)
+		throws ClassNotFoundException, SQLException {
 
-    protected void addMultipleDocumentElements(com.liferay.portal.kernel.xml.Element newRootElement, String newFieldName,
-                                            com.liferay.portal.kernel.xml.Element[] elements, FileEntry defaultFileEntry)
-            throws PortalException {
+		List<HashMap<String, Object>> assetCategories =
+			_liferay6Finder.findAssetEntriesAssetCategories(resourcePrimaryKey);
+		long[] categoryIds = new long[0];
 
-        for (int j = 0; j < elements.length; j++) {
+		for (HashMap<String, Object> assetCategory : assetCategories) {
+			long categoryId = (long)assetCategory.get("categoryid");
 
-            com.liferay.portal.kernel.xml.Element element = elements[j];
+			categoryIds = ArrayUtil.append(categoryIds, categoryId);
+		}
 
-            Map<String, String> elementContent = XMLLUtil.getFieldDynamicContentMap(element);
+		if (categoryIds.length > 0) {
+			_log.warn("Asset category Size: " + categoryIds.length);
+		}
 
-            Map<String, FileEntry> fileEntryMap = getLiferayFileEntryMap(elementContent, defaultFileEntry);
+		return categoryIds;
+	}
 
-            if (Validator.isNotNull(elementContent) && fileEntryMap != null && fileEntryMap.size() > 0) {
-                addDynamicDocumentElement(newRootElement, newFieldName, JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-                        JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY, JournalUtil.ELEMENT_INDEX_TYPE_NONE
-                        , getInstanceId(), fileEntryMap);
-            }
+	private String[] _getAssetTagNames(long resourcePrimaryKey)
+		throws ClassNotFoundException, SQLException {
 
-        }
+		List<HashMap<String, Object>> assetTags =
+			_liferay6Finder.findAssetEntriesAssetTagsByC(resourcePrimaryKey);
 
-    }
+		String[] tagNames = new String[0];
 
-//    Todo: just for test purpose, remember to delete and replace with correct configurations ...
+		for (HashMap<String, Object> assetTag : assetTags) {
+			String name = (String)assetTag.get("name");
 
-    protected boolean isRemote() {
-        String username = _convertSettingLocalService.getSetting(ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
-                ConvertSettingConstants.PERSIAN_DATABASE_USERNAME, null);
+			if (Validator.isNotNull(name) && AssetUtil.isValidWord(name)) {
+				tagNames = ArrayUtil.append(tagNames, name);
+				_log.warn("Asset Tag Name: " + name);
+			}
+		}
 
-        return username.equals("liferay");
-    }
+		if (tagNames.length > 0) {
+			_log.warn("Asset Tag Name Size: " + tagNames.length);
+		}
 
-    private String getCleanResourceURL(String url) {
+		return tagNames;
+	}
 
-        if (Validator.isNull(url)) {
-            return StringPool.BLANK;
-        }
+	private String _getCleanResourceURL(String url) {
+		if (Validator.isNull(url)) {
+			return StringPool.BLANK;
+		}
 
-        int pos = url.indexOf(StringPool.QUESTION);
-        int pos1 = url.indexOf(Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
+		int pos1 = url.indexOf(StringPool.QUESTION);
+		int pos2 = url.indexOf(
+			Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
 
-        if (pos >= 0) {
-            url = url.substring(0, pos);
-        }
+		if (pos1 >= 0) {
+			url = url.substring(0, pos1);
+		}
 
-        if (pos1 > 0) {
-            url = url.substring(pos1);
-        }
+		if (pos2 > 0) {
+			url = url.substring(pos2);
+		}
 
-        return url;
-    }
+		return url;
+	}
 
-    protected String getSmallImageURL(SourceJournalArticle sourceJournalArticle) {
+	private Map<String, ConvertProcess> _getConvertProcesses() {
+		Map<String, ConvertProcess> result = new HashMap<>();
 
-        String smallImageURL = StringPool.BLANK;
+		Map<String, ConvertProcess> generalConvertProcessMap =
+			convertProcessUtils.getConvertProcesses(
+				Liferay6BaseOrganizationService.JOURNAL_KEY);
+		Map<String, ConvertProcess> convertProcessMap =
+			convertProcessUtils.getConvertProcesses(getJournalKey());
 
-        if (Validator.isNotNull(sourceJournalArticle.getSmallImageURL())) {
-            smallImageURL = getLiferayFileLink(sourceJournalArticle.getSmallImageURL(), false);
-        }
+		result.putAll(generalConvertProcessMap);
+		result.putAll(convertProcessMap);
 
-        return smallImageURL;
-    }
+		return result;
+	}
 
-    protected File getSmallImageFile(SourceJournalArticle sourceJournalArticle) throws SQLException, ClassNotFoundException {
-        File smallImageFile = null;
+	private DocumentMap _getDocumentMap(String url) {
+		_log.warn("The Original URL :" + url);
 
-        if (Validator.isNotNull(sourceJournalArticle.getSmallImageId())) {
-            smallImageFile = getSmallImageFile(sourceJournalArticle.getSmallImageId());
-        }
+		boolean liferayResource = _isLiferayResource(url);
 
-        return smallImageFile;
-    }
+		_log.warn("Is liferay resource : " + liferayResource);
 
+		if (!liferayResource) {
+			return null;
+		}
 
-    protected FileEntry getDefaultFileEntry(OrganizationMap organizationMap) throws PortalException {
-        Group globalGroup = _groupLocalService.getCompanyGroup(organizationMap.getCompanyId());
-        String fakeFileEntryUUID = _liferay6DocumentConvertConfiguration.fakeFileEntryUUID();
-        FileEntry defaultFileEntry = null;
-        try {
-            defaultFileEntry = _dlAppService.getFileEntryByUuidAndGroupId(fakeFileEntryUUID, globalGroup.getGroupId());
-        } catch (PortalException e) {
-        }
+		url = _getCleanResourceURL(url);
+		url = URLDecoder.decode(url);
 
-        return defaultFileEntry;
-    }
+		_log.warn("The clean and decoded URL : " + url);
 
-    protected ServiceContext getJournalArticleServiceContext(SourceJournalArticle sourceJournalArticle,
-                                                             HttpServletRequest httpServletRequest) throws PortalException {
+		return documentMapLocalService.getDocumentMapBySrcUrl(url);
+	}
 
-        ServiceContext journalServiceContext = getServiceContext(JournalArticle.class.getName(),
-                httpServletRequest);
-        long[] categoryIds = getDesCategoryIds(sourceJournalArticle.getCategoryIds());
+	private boolean _isLiferayResource(String url) {
+		if (Validator.isNull(url)) {
+			return false;
+		}
 
-        journalServiceContext.setAssetTagNames(sourceJournalArticle.getTagNames());
-        journalServiceContext.setAssetCategoryIds(categoryIds);
-        return journalServiceContext;
+		if (url.indexOf(Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX) >=
+				0) {
 
-    }
+			return true;
+		}
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
+		return false;
+	}
 
-    @Activate
-    @Modified
-    protected void activate(Map<String, Object> properties) {
-        _liferay6Configuration =
-                ConfigurableUtil.createConfigurable(
-                        Liferay6Configuration.class,
-                        properties);
-        _liferay6JournalArticleConfiguration =
-                ConfigurableUtil.createConfigurable(
-                        Liferay6JournalArticleConfiguration.class,
-                        properties);
-        _liferay6DocumentConvertConfiguration =
-                ConfigurableUtil.createConfigurable(
-                        Liferay6DocumentConvertConfiguration.class,
-                        properties);
+	private static final String _ELEMENT_DESCRIPTION_NAME = "Description";
 
-    }
+	private static final String _ELEMENT_TITLE_NAME = "Title";
 
-    public String getKey() {
-        return KEY;
-    }
+	private static final String _LANGUAGE_ID_FA = "fa_IR";
 
-    @Override
-    public String getConfigurationMVCRenderCommand() {
-        return null;
-    }
+	private static final Log _log = LogFactoryUtil.getLog(
+		Liferay6BaseJournalConvert.class);
 
-    @Reference(unbind = "-")
-    protected void setLiferay6FinderUtils(Liferay6FinderUtils liferay6FinderUtils) {
-        _liferay6FinderUtils = liferay6FinderUtils;
-        _liferay6Finder = liferay6FinderUtils.getFinder();
-    }
-
-    @Reference(unbind = "-")
-    protected void setDocumentMapLocalService(DocumentMapLocalService documentMapLocalService) {
-        _documentMapLocalService = documentMapLocalService;
-    }
-
-
-    @Reference(unbind = "-")
-    protected void setJournalMapLocalService(JournalMapLocalService journalMapLocalService) {
-        _journalMapLocalService = journalMapLocalService;
-    }
-
-    @Reference(unbind = "-")
-    protected void setDdmStructureLocalService(DDMStructureLocalService ddmStructureLocalService) {
-        _ddmStructureLocalService = ddmStructureLocalService;
-    }
-
-    @Reference(unbind = "-")
-    protected void setGroupLocalService(GroupLocalService groupLocalService) {
-        _groupLocalService = groupLocalService;
-    }
-
-
-    protected String _LANGUAGE_ID_FA = "fa_IR";
-    private String _ELEMENT_TITLE_NAME = "Title";
-    private String _ELEMENT_DESCRIPTION_NAME = "Description";
-
-    @Reference
-    protected DocumentMapLocalService _documentMapLocalService;
-
-    @Reference
-    protected JournalMapLocalService _journalMapLocalService;
-
-    @Reference
-    protected Liferay6FinderUtils _liferay6FinderUtils;
-
-    private Liferay6Finder _liferay6Finder;
-
-    @Reference
-    protected DLAppService _dlAppService;
-
-    @Reference
-    protected DDMTemplateLocalService _ddmTemplateLocalService;
-
-    @Reference
-    protected DDMStructureLocalService _ddmStructureLocalService;
-
-    @Reference
-    protected ConvertSettingLocalService _convertSettingLocalService;
-
-    @Reference
-    protected ConvertProcessUtils
-            _convertProcessUtils;
-
-    @Reference
-    protected ClassNameLocalService _classNameLocalService;
-
-    @Reference
-    protected LayoutPageTemplateEntryService _layoutPageTemplateEntryService;
-
-    @Reference
-    protected CategoryMapLocalService _categoryMapLocalService;
-
-    @Reference
-    protected GroupLocalService _groupLocalService;
-
-    protected volatile Liferay6Configuration
-            _liferay6Configuration;
-
-    protected volatile Liferay6JournalArticleConfiguration _liferay6JournalArticleConfiguration;
-
-    protected volatile Liferay6DocumentConvertConfiguration _liferay6DocumentConvertConfiguration;
-
-    private static final Log _log = LogFactoryUtil.getLog(
-            Liferay6BaseJournalConvert.class);
+	private Liferay6Finder _liferay6Finder;
 
 }

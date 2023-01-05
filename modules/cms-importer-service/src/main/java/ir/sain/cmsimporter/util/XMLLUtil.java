@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.util;
 
 import com.liferay.petra.string.StringPool;
@@ -11,210 +25,240 @@ import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 
 import java.io.IOException;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * @author Nader Jafari
+ */
 public class XMLLUtil {
 
+	public static String[] getAvailableLocals(String xmlDocument) {
+		if (Validator.isNull(xmlDocument)) {
+			return new String[0];
+		}
 
-    public static Element readRootElement(String xmlContent) {
-        Document document = null;
-        try {
-            document = SAXReaderUtil.read(xmlContent);
-        } catch (DocumentException e) {
-            e.printStackTrace();
-        }
-        return document.getRootElement();
-    }
+		Element rootElement = readRootElement(xmlDocument);
 
-    public static String[] getFieldValues(Element rootElement, String elementName) {
-        String[] fieldNames = new String[]{};
+		String availableLocales = rootElement.attributeValue(
+			"available-locales");
 
-        for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
-            String elName = element.attributeValue("name", StringPool.BLANK);
-            if (elName.equals(elementName)) {
-                com.liferay.portal.kernel.xml.Element contentElement = element.element("dynamic-content");
-                fieldNames = ArrayUtil.append(fieldNames, contentElement.getText());
-            }
-        }
+		if (availableLocales == null) {
+			return new String[0];
+		}
 
-        return fieldNames;
-    }
+		return StringUtil.split(availableLocales);
+	}
 
-    public static Element[] getElements(Element rootElement, String elementName) {
+	public static String getContent(Element element)
+		throws DocumentException, IOException {
 
-        Element[] elements = new Element[0];
+		String fieldValue = null;
 
-        for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
-            String elName = element.attributeValue("name", StringPool.BLANK);
+		Element contentElement = element.element("dynamic-content");
 
-            if (elName.equals(elementName)) {
-                elements = ArrayUtil.append(elements, element);
-            }
+		if (contentElement != null) {
+			fieldValue = contentElement.getText();
+		}
 
-        }
+		return fieldValue;
+	}
 
-        return elements;
-    }
+	public static Element getElement(
+			Element rootElement, String elementNameAttribute)
+		throws DocumentException, IOException {
 
-    public static String getFieldValue(Element rootElement, String elementNameAttribute) throws DocumentException, IOException {
-        String fieldValue = null;
+		Element element = null;
 
-        for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
+		for (Element selElement : rootElement.elements()) {
+			String elName = selElement.attributeValue("name", StringPool.BLANK);
 
-            String elName = element.attributeValue("name", StringPool.BLANK);
-            if (elName.equals(elementNameAttribute)) {
-                com.liferay.portal.kernel.xml.Element contentElement = element.element("dynamic-content");
-                fieldValue = contentElement.getText();
-            }
-        }
+			if (elName.equals(elementNameAttribute)) {
+				element = selElement;
+			}
+		}
 
-        return fieldValue;
-    }
+		return element;
+	}
 
-    public static Map<String,String> getFieldValuesMap(Element rootElement, String elementNameAttribute) {
+	public static Element[] getElements(
+		Element rootElement, String elementName) {
 
-        Map<String,String> fieldValues = new HashMap<>(0);
+		Element[] elements = new Element[0];
 
-        for (com.liferay.portal.kernel.xml.Element element : rootElement.elements()) {
+		for (Element element : rootElement.elements()) {
+			String elName = element.attributeValue("name", StringPool.BLANK);
 
-            String elName = element.attributeValue("name", StringPool.BLANK);
+			if (elName.equals(elementName)) {
+				elements = ArrayUtil.append(elements, element);
+			}
+		}
 
-            if (elName.equals(elementNameAttribute)) {
-                fieldValues = getFieldDynamicContentMap(element);
-            }
-        }
+		return elements;
+	}
 
-        return fieldValues;
-    }
+	public static String getElementValue(
+		String xmlDocument, String elementName) {
 
-    public static Map<String,String> getFieldDynamicContentMap(Element element) {
-        Locale defaultLocale = LocaleUtil.getDefault();
-        Map<String,String> fieldValues = new HashMap<>(0);
-        List<Element> elements = element.elements("dynamic-content");
+		if (Validator.isNull(xmlDocument)) {
+			return StringPool.BLANK;
+		}
 
-        for (int i = 0; i < elements.size(); i++) {
-            Element dynamicContentElement =  elements.get(i);
+		Element rootElement = readRootElement(xmlDocument);
+		String fieldValue = null;
 
-            String elementLanguageId = dynamicContentElement.attributeValue("language-id");
+		Element element = rootElement.element(elementName);
 
-            if (Validator.isNull(elementLanguageId)) {
-                elementLanguageId= LocaleUtil.toLanguageId(defaultLocale);
-            }
+		if (element != null) {
+			fieldValue = element.getText();
+		}
 
-            String fieldValue = dynamicContentElement.getText();
+		return fieldValue;
+	}
 
-            if (Validator.isNotNull(fieldValue)) {
-                fieldValues.put(elementLanguageId, fieldValue);
-            }
+	public static String getElementValue(
+		String xmlDocument, String elementName, String languageId) {
 
-        }
+		if (Validator.isNull(xmlDocument)) {
+			return StringPool.BLANK;
+		}
 
-        return fieldValues;
-    }
+		Element rootElement = readRootElement(xmlDocument);
+		String fieldValue = null;
 
-    public static String getElementValue(String xmlDocument, String elementName) {
+		List<Element> elements = rootElement.elements();
 
-        if (Validator.isNull(xmlDocument)) {
-            return StringPool.BLANK;
-        }
+		for (Element element : elements) {
+			String elementLanguageId = element.attributeValue("language-id");
 
-        Element rootElement = readRootElement(xmlDocument);
-        String fieldValue = null;
+			String name = element.getName();
 
-        com.liferay.portal.kernel.xml.Element element = rootElement.element(elementName);
+			if (name.equals(elementName) &&
+				elementLanguageId.equals(languageId)) {
 
-        if (element != null) {
-            fieldValue = element.getText();
-        }
+				fieldValue = element.getText();
 
-        return fieldValue;
-    }
+				break;
+			}
+		}
 
-    public static String getElementValue(String xmlDocument, String elementName,String languageId) {
+		return fieldValue;
+	}
 
-        if (Validator.isNull(xmlDocument)) {
-            return StringPool.BLANK;
-        }
+	public static Map<String, String> getElementValues(
+		String xmlDocument, String elementName, String[] languageIds) {
 
-        Element rootElement = readRootElement(xmlDocument);
-        String fieldValue = null;
+		if (Validator.isNull(xmlDocument)) {
+			return new HashMap<>(0);
+		}
 
-        List<Element> elements = rootElement.elements();
+		Map<String, String> fieldValues = new HashMap<>(0);
 
-        for (int i = 0; i < elements.size(); i++) {
-            Element element =  elements.get(i);
-            String elementLanguageId = element.attributeValue("language-id");
-            if (element.getName().equals(elementName) && elementLanguageId.equals(languageId)) {
-                fieldValue = element.getText();
-                break;
-            }
-        }
+		for (String languageId : languageIds) {
+			String fieldValue = getElementValue(
+				xmlDocument, elementName, languageId);
 
-        return fieldValue;
-    }
+			if (Validator.isNotNull(fieldValue)) {
+				fieldValues.put(languageId, fieldValue);
+			}
+		}
 
-    public static Map<String,String> getElementValues(String xmlDocument, String elementName, String[] languageIds) {
+		return fieldValues;
+	}
 
-        if (Validator.isNull(xmlDocument)) {
-            return new HashMap<>(0);
-        }
+	public static Map<String, String> getFieldDynamicContentMap(
+		Element element) {
 
-        Map<String,String> fieldValues = new HashMap<>(0);
+		Locale defaultLocale = LocaleUtil.getDefault();
+		Map<String, String> fieldValues = new HashMap<>(0);
+		List<Element> elements = element.elements("dynamic-content");
 
+		for (Element dynamicContentElement : elements) {
+			String elementLanguageId = dynamicContentElement.attributeValue(
+				"language-id");
 
-        for (int i = 0; i < languageIds.length; i++) {
-            String languageId = languageIds[i];
-            String fieldValue = getElementValue(xmlDocument, elementName, languageId);
+			if (Validator.isNull(elementLanguageId)) {
+				elementLanguageId = LocaleUtil.toLanguageId(defaultLocale);
+			}
 
-            if (Validator.isNotNull(fieldValue)) {
-                fieldValues.put(languageId, fieldValue);
-            }
-        }
+			String fieldValue = dynamicContentElement.getText();
 
-        return fieldValues;
-    }
+			if (Validator.isNotNull(fieldValue)) {
+				fieldValues.put(elementLanguageId, fieldValue);
+			}
+		}
 
-    public static String[] getAvailableLocals(String xmlDocument) {
+		return fieldValues;
+	}
 
-        if (Validator.isNull(xmlDocument)) {
-            return new String[0];
-        }
+	public static String getFieldValue(
+			Element rootElement, String elementNameAttribute)
+		throws DocumentException, IOException {
 
-        Element rootElement = readRootElement(xmlDocument);
-        String availableLocals = rootElement.attributeValue("available-locales");
+		String fieldValue = null;
 
-        return availableLocals == null ? new String[0] : StringUtil.split(availableLocals);
-    }
+		for (Element element : rootElement.elements()) {
+			String elName = element.attributeValue("name", StringPool.BLANK);
 
-    public static String getContent(Element element) throws DocumentException, IOException {
-        String fieldValue = null;
+			if (elName.equals(elementNameAttribute)) {
+				Element contentElement = element.element("dynamic-content");
 
-        com.liferay.portal.kernel.xml.Element contentElement = element.element("dynamic-content");
+				fieldValue = contentElement.getText();
+			}
+		}
 
-        if (contentElement != null) {
-            fieldValue = contentElement.getText();
-        }
+		return fieldValue;
+	}
 
-        return fieldValue;
-    }
+	public static String[] getFieldValues(
+		Element rootElement, String elementName) {
 
-    public static Element getElement(Element rootElement, String elementNameAttribute) throws DocumentException, IOException {
-        Element element = null;
+		String[] fieldNames = {};
 
-        for (com.liferay.portal.kernel.xml.Element selElement : rootElement.elements()) {
+		for (Element element : rootElement.elements()) {
+			String elName = element.attributeValue("name", StringPool.BLANK);
 
-            String elName = selElement.attributeValue("name", StringPool.BLANK);
+			if (elName.equals(elementName)) {
+				Element contentElement = element.element("dynamic-content");
 
-            if (elName.equals(elementNameAttribute)) {
-                element = selElement;
-            }
+				fieldNames = ArrayUtil.append(
+					fieldNames, contentElement.getText());
+			}
+		}
 
-        }
+		return fieldNames;
+	}
 
-        return element;
-    }
+	public static Map<String, String> getFieldValuesMap(
+		Element rootElement, String elementNameAttribute) {
+
+		Map<String, String> fieldValues = new HashMap<>(0);
+
+		for (Element element : rootElement.elements()) {
+			String elName = element.attributeValue("name", StringPool.BLANK);
+
+			if (elName.equals(elementNameAttribute)) {
+				fieldValues = getFieldDynamicContentMap(element);
+			}
+		}
+
+		return fieldValues;
+	}
+
+	public static Element readRootElement(String xmlContent) {
+		Document document = null;
+
+		try {
+			document = SAXReaderUtil.read(xmlContent);
+		}
+		catch (DocumentException documentException) {
+			documentException.printStackTrace();
+		}
+
+		return document.getRootElement();
+	}
 
 }

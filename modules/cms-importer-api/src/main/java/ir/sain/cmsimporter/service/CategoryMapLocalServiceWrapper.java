@@ -50,6 +50,13 @@ public class CategoryMapLocalServiceWrapper
 		return _categoryMapLocalService.addCategoryMap(categoryMap);
 	}
 
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.CategoryMapLocalService</code>
+	 * via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use
+	 *  <code>ir.sain.cmsimporter.service.CategoryMapLocalServiceUtil</code>.
+	 */
 	@Override
 	public ir.sain.cmsimporter.model.CategoryMap addCategoryMap(
 			String srcGroupId, long desGroupId, long desParentCategoryId,
@@ -61,6 +68,17 @@ public class CategoryMapLocalServiceWrapper
 		return _categoryMapLocalService.addCategoryMap(
 			srcGroupId, desGroupId, desParentCategoryId, srcCategoryId, name,
 			desVocabularyId, categoryServiceContext);
+	}
+
+	@Override
+	public com.liferay.asset.kernel.model.AssetCategory addOrFetchAssetCategory(
+			long groupId, long vocabularyId, long parentCategoryId,
+			String title,
+			com.liferay.portal.kernel.service.ServiceContext serviceContext)
+		throws com.liferay.portal.kernel.exception.PortalException {
+
+		return _categoryMapLocalService.addOrFetchAssetCategory(
+			groupId, vocabularyId, parentCategoryId, title, serviceContext);
 	}
 
 	@Override

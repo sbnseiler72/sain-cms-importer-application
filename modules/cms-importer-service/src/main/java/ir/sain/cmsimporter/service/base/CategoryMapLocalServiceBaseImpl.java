@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.util.PortalUtil;
 
 import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
+import ir.sain.cmsimporter.service.CategoryMapLocalServiceUtil;
 import ir.sain.cmsimporter.service.persistence.CategoryMapPersistence;
 import ir.sain.cmsimporter.service.persistence.ConvertSettingPersistence;
 import ir.sain.cmsimporter.service.persistence.DocumentMapPersistence;
@@ -48,10 +49,13 @@ import ir.sain.cmsimporter.service.persistence.OrganizationMapPersistence;
 
 import java.io.Serializable;
 
+import java.lang.reflect.Field;
+
 import java.util.List;
 
 import javax.sql.DataSource;
 
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -72,7 +76,7 @@ public abstract class CategoryMapLocalServiceBaseImpl
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this class directly. Use <code>CategoryMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.CategoryMapLocalServiceUtil</code>.
+	 * Never modify or reference this class directly. Use <code>CategoryMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>CategoryMapLocalServiceUtil</code>.
 	 */
 
 	/**
@@ -364,6 +368,11 @@ public abstract class CategoryMapLocalServiceBaseImpl
 		return categoryMapPersistence.update(categoryMap);
 	}
 
+	@Deactivate
+	protected void deactivate() {
+		_setLocalServiceUtilService(null);
+	}
+
 	@Override
 	public Class<?>[] getAopInterfaces() {
 		return new Class<?>[] {
@@ -375,6 +384,8 @@ public abstract class CategoryMapLocalServiceBaseImpl
 	@Override
 	public void setAopProxy(Object aopProxy) {
 		categoryMapLocalService = (CategoryMapLocalService)aopProxy;
+
+		_setLocalServiceUtilService(categoryMapLocalService);
 	}
 
 	/**
@@ -416,6 +427,22 @@ public abstract class CategoryMapLocalServiceBaseImpl
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
+		}
+	}
+
+	private void _setLocalServiceUtilService(
+		CategoryMapLocalService categoryMapLocalService) {
+
+		try {
+			Field field = CategoryMapLocalServiceUtil.class.getDeclaredField(
+				"_service");
+
+			field.setAccessible(true);
+
+			field.set(null, categoryMapLocalService);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new RuntimeException(reflectiveOperationException);
 		}
 	}
 

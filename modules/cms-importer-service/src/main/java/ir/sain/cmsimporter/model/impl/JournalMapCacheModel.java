@@ -73,10 +73,10 @@ public class JournalMapCacheModel
 		sb.append(srcJournalId);
 		sb.append(", desJournalId=");
 		sb.append(desJournalId);
-		sb.append(", status=");
-		sb.append(status);
 		sb.append(", type=");
 		sb.append(type);
+		sb.append(", status=");
+		sb.append(status);
 		sb.append("}");
 
 		return sb.toString();
@@ -110,7 +110,6 @@ public class JournalMapCacheModel
 		}
 
 		journalMapImpl.setDesJournalId(desJournalId);
-		journalMapImpl.setStatus(status);
 
 		if (type == null) {
 			journalMapImpl.setType("");
@@ -118,6 +117,8 @@ public class JournalMapCacheModel
 		else {
 			journalMapImpl.setType(type);
 		}
+
+		journalMapImpl.setStatus(status);
 
 		journalMapImpl.resetOriginalValues();
 
@@ -133,9 +134,9 @@ public class JournalMapCacheModel
 		srcJournalId = objectInput.readUTF();
 
 		desJournalId = objectInput.readLong();
+		type = objectInput.readUTF();
 
 		status = objectInput.readInt();
-		type = objectInput.readUTF();
 	}
 
 	@Override
@@ -165,14 +166,14 @@ public class JournalMapCacheModel
 
 		objectOutput.writeLong(desJournalId);
 
-		objectOutput.writeInt(status);
-
 		if (type == null) {
 			objectOutput.writeUTF("");
 		}
 		else {
 			objectOutput.writeUTF(type);
 		}
+
+		objectOutput.writeInt(status);
 	}
 
 	public String uuid;
@@ -180,7 +181,7 @@ public class JournalMapCacheModel
 	public String srcGroupId;
 	public String srcJournalId;
 	public long desJournalId;
-	public int status;
 	public String type;
+	public int status;
 
 }

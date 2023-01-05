@@ -14,9 +14,17 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.util.OrderByComparator;
+
+import ir.sain.cmsimporter.model.JournalMap;
+
+import java.io.Serializable;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * Provides the local service utility for JournalMap. This utility wraps
@@ -48,20 +56,18 @@ public class JournalMapLocalServiceUtil {
 	 * @param journalMap the journal map
 	 * @return the journal map that was added
 	 */
-	public static ir.sain.cmsimporter.model.JournalMap addJournalMap(
-		ir.sain.cmsimporter.model.JournalMap journalMap) {
-
+	public static JournalMap addJournalMap(JournalMap journalMap) {
 		return getService().addJournalMap(journalMap);
 	}
 
-	public static ir.sain.cmsimporter.model.JournalMap addJournalMap(
+	public static JournalMap addJournalMap(
 		String srcGroupId, String srcJournalId, String type, long desGroupId,
 		String rootFolderName, String folderName,
-		java.util.Map<java.util.Locale, String> titleMap,
-		java.util.Map<java.util.Locale, String> descriptionMap,
-		String journalContent, String structureKey, long structureId,
-		String templateKey, java.util.Date createDate,
-		java.util.Date modifiedDate, java.util.Date displayDate,
+		Map<java.util.Locale, String> titleMap,
+		Map<java.util.Locale, String> descriptionMap, String journalContent,
+		String structureKey, long structureId, String templateKey,
+		java.util.Date createDate, java.util.Date modifiedDate,
+		java.util.Date displayDate,
 		com.liferay.layout.page.template.model.LayoutPageTemplateEntry
 			layoutPageTemplateEntry,
 		boolean indexable, boolean smallImage, String smallImageURL,
@@ -82,16 +88,19 @@ public class JournalMapLocalServiceUtil {
 			journalArticleServiceContext, assetDisplayServiceContext);
 	}
 
-	@Deprecated
-	public static ir.sain.cmsimporter.model.JournalMap addJournalMap(
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.JournalMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.JournalMapLocalServiceUtil</code>.
+	 */
+	public static JournalMap addJournalMap(
 		String srcGroupId, String srcJournalId, String type, long desGroupId,
 		String srcNameDocumentMap, String titleDocumentMap,
-		java.util.Map<java.util.Locale, String> titleMap,
-		java.util.Map<java.util.Locale, String> descriptionMap,
-		String journalContent, String structureKey, String templateKey,
-		long structureId, java.util.Date createDate,
-		java.util.Date modifiedDate, java.util.Date displayDate,
-		String rootFolderName,
+		Map<java.util.Locale, String> titleMap,
+		Map<java.util.Locale, String> descriptionMap, String journalContent,
+		String structureKey, String templateKey, long structureId,
+		java.util.Date createDate, java.util.Date modifiedDate,
+		java.util.Date displayDate, String rootFolderName,
 		com.liferay.portal.kernel.service.ServiceContext serviceContext,
 		com.liferay.portal.kernel.service.ServiceContext
 			pageTemplateServiceContext,
@@ -116,18 +125,16 @@ public class JournalMapLocalServiceUtil {
 	 * @param journalMapId the primary key for the new journal map
 	 * @return the new journal map
 	 */
-	public static ir.sain.cmsimporter.model.JournalMap createJournalMap(
-		long journalMapId) {
-
+	public static JournalMap createJournalMap(long journalMapId) {
 		return getService().createJournalMap(journalMapId);
 	}
 
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			createPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel createPersistedModel(
+			Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().createPersistedModel(primaryKeyObj);
 	}
@@ -142,9 +149,7 @@ public class JournalMapLocalServiceUtil {
 	 * @param journalMap the journal map
 	 * @return the journal map that was removed
 	 */
-	public static ir.sain.cmsimporter.model.JournalMap deleteJournalMap(
-		ir.sain.cmsimporter.model.JournalMap journalMap) {
-
+	public static JournalMap deleteJournalMap(JournalMap journalMap) {
 		return getService().deleteJournalMap(journalMap);
 	}
 
@@ -159,16 +164,15 @@ public class JournalMapLocalServiceUtil {
 	 * @return the journal map that was removed
 	 * @throws PortalException if a journal map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.JournalMap deleteJournalMap(
-			long journalMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static JournalMap deleteJournalMap(long journalMapId)
+		throws PortalException {
 
 		return getService().deleteJournalMap(journalMapId);
 	}
 
-	public static ir.sain.cmsimporter.model.JournalMap deleteJournalMapBYSJ_S(
+	public static JournalMap deleteJournalMapBYSJ_S(
 			String srcJournalId, int status)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().deleteJournalMapBYSJ_S(srcJournalId, status);
 	}
@@ -180,17 +184,14 @@ public class JournalMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			deletePersistedModel(
-				com.liferay.portal.kernel.model.PersistedModel persistedModel)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel deletePersistedModel(
+			PersistedModel persistedModel)
+		throws PortalException {
 
 		return getService().deletePersistedModel(persistedModel);
 	}
 
-	public static com.liferay.portal.kernel.dao.orm.DynamicQuery
-		dynamicQuery() {
-
+	public static DynamicQuery dynamicQuery() {
 		return getService().dynamicQuery();
 	}
 
@@ -200,9 +201,7 @@ public class JournalMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static <T> List<T> dynamicQuery(DynamicQuery dynamicQuery) {
 		return getService().dynamicQuery(dynamicQuery);
 	}
 
@@ -218,9 +217,8 @@ public class JournalMapLocalServiceUtil {
 	 * @param end the upper bound of the range of model instances (not inclusive)
 	 * @return the range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end) {
 
 		return getService().dynamicQuery(dynamicQuery, start, end);
 	}
@@ -238,10 +236,9 @@ public class JournalMapLocalServiceUtil {
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end,
-		com.liferay.portal.kernel.util.OrderByComparator<T> orderByComparator) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end,
+		OrderByComparator<T> orderByComparator) {
 
 		return getService().dynamicQuery(
 			dynamicQuery, start, end, orderByComparator);
@@ -253,9 +250,7 @@ public class JournalMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the number of rows matching the dynamic query
 	 */
-	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static long dynamicQueryCount(DynamicQuery dynamicQuery) {
 		return getService().dynamicQueryCount(dynamicQuery);
 	}
 
@@ -267,15 +262,13 @@ public class JournalMapLocalServiceUtil {
 	 * @return the number of rows matching the dynamic query
 	 */
 	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery,
+		DynamicQuery dynamicQuery,
 		com.liferay.portal.kernel.dao.orm.Projection projection) {
 
 		return getService().dynamicQueryCount(dynamicQuery, projection);
 	}
 
-	public static ir.sain.cmsimporter.model.JournalMap fetchJournalMap(
-		long journalMapId) {
-
+	public static JournalMap fetchJournalMap(long journalMapId) {
 		return getService().fetchJournalMap(journalMapId);
 	}
 
@@ -285,9 +278,7 @@ public class JournalMapLocalServiceUtil {
 		return getService().getActionableDynamicQuery();
 	}
 
-	public static ir.sain.cmsimporter.model.JournalMap getFailedJournalMap(
-		String srcJournalId) {
-
+	public static JournalMap getFailedJournalMap(String srcJournalId) {
 		return getService().getFailedJournalMap(srcJournalId);
 	}
 
@@ -305,15 +296,14 @@ public class JournalMapLocalServiceUtil {
 	 * @return the journal map
 	 * @throws PortalException if a journal map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.JournalMap getJournalMap(
-			long journalMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static JournalMap getJournalMap(long journalMapId)
+		throws PortalException {
 
 		return getService().getJournalMap(journalMapId);
 	}
 
-	public static java.util.List<ir.sain.cmsimporter.model.JournalMap>
-		getJournalMapBYSJ_S(String srcJournalId, int status) {
+	public static List<JournalMap> getJournalMapBYSJ_S(
+		String srcJournalId, int status) {
 
 		return getService().getJournalMapBYSJ_S(srcJournalId, status);
 	}
@@ -329,9 +319,7 @@ public class JournalMapLocalServiceUtil {
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @return the range of journal maps
 	 */
-	public static java.util.List<ir.sain.cmsimporter.model.JournalMap>
-		getJournalMaps(int start, int end) {
-
+	public static List<JournalMap> getJournalMaps(int start, int end) {
 		return getService().getJournalMaps(start, end);
 	}
 
@@ -356,9 +344,8 @@ public class JournalMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			getPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel getPersistedModel(Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().getPersistedModel(primaryKeyObj);
 	}
@@ -373,32 +360,14 @@ public class JournalMapLocalServiceUtil {
 	 * @param journalMap the journal map
 	 * @return the journal map that was updated
 	 */
-	public static ir.sain.cmsimporter.model.JournalMap updateJournalMap(
-		ir.sain.cmsimporter.model.JournalMap journalMap) {
-
+	public static JournalMap updateJournalMap(JournalMap journalMap) {
 		return getService().updateJournalMap(journalMap);
 	}
 
 	public static JournalMapLocalService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker
-		<JournalMapLocalService, JournalMapLocalService> _serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(JournalMapLocalService.class);
-
-		ServiceTracker<JournalMapLocalService, JournalMapLocalService>
-			serviceTracker =
-				new ServiceTracker
-					<JournalMapLocalService, JournalMapLocalService>(
-						bundle.getBundleContext(), JournalMapLocalService.class,
-						null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile JournalMapLocalService _service;
 
 }
