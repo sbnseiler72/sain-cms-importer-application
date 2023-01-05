@@ -15,13 +15,15 @@
 package ir.sain.cmsimporter.internal.liferay6.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 /**
  * @author Alessio Antonio Rendina
  */
 @ExtendedObjectClassDefinition(
-	category = "cms-importer", scope = ExtendedObjectClassDefinition.Scope.COMPANY
+	category = "cms-importer",
+	scope = ExtendedObjectClassDefinition.Scope.COMPANY
 )
 @Meta.OCD(
 	id = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
@@ -30,7 +32,7 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface Liferay6JournalArticleConfiguration {
 
-	@Meta.AD(required = false , name = "max-items", deflt = "-1")
+	@Meta.AD(deflt = "-1", name = "max-items", required = false)
 	public int maxItems();
 
 }

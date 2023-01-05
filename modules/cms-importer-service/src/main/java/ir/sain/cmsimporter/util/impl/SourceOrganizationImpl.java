@@ -1,81 +1,101 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.util.impl;
 
 import ir.sain.cmsimporter.source.SourceOrganization;
 
+/**
+ * @author Nader Jafari
+ */
 public class SourceOrganizationImpl implements SourceOrganization {
 
-    public SourceOrganizationImpl(String organizationId, String name, String domain, String URL, String languageId) {
-        this.organizationId = organizationId;
-        this.name = name;
-        this.domain = domain;
-        this.URL = URL;
-        this.languageId = languageId;
-    }
+	public SourceOrganizationImpl(
+		String organizationId, String name, String domain, String url,
+		String languageId) {
 
-    @Override
-    public String getOrganizationId() {
-        return this.organizationId;
-    }
+		_organizationId = organizationId;
+		_name = name;
+		_domain = domain;
+		_url = url;
+		_languageId = languageId;
+	}
 
-    @Override
-    public String getName() {
-        return this.name;
-    }
+	@Override
+	public String getDomain() {
+		return _domain;
+	}
 
-    @Override
-    public String getDomain() {
-        return this.domain;
-    }
+	@Override
+	public String getGroupId() {
+		return _groupId;
+	}
 
-    @Override
-    public String getURL() {
-        return this.URL;
-    }
+	@Override
+	public String getLanguageId() {
+		return _languageId;
+	}
 
-    @Override
-    public String getLanguageId() {
-        return this.languageId;
-    }
+	@Override
+	public String getName() {
+		return _name;
+	}
 
-    @Override
-    public void setOrganizationId(String organizationId) {
-        this.organizationId = organizationId;
-    }
+	@Override
+	public String getOrganizationId() {
+		return _organizationId;
+	}
 
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
+	@Override
+	public String getURL() {
+		return _url;
+	}
 
-    @Override
-    public void setDomain(String domain) {
-        this.domain = domain;
-    }
+	@Override
+	public void setDomain(String domain) {
+		_domain = domain;
+	}
 
-    @Override
-    public void setURL(String URL) {
-        this.URL = URL;
-    }
+	public void setGroupId(String groupId) {
+		_groupId = groupId;
+	}
 
-    @Override
-    public String getGroupId() {
-        return groupId;
-    }
+	@Override
+	public void setLanguageId(String languageId) {
+		_languageId = languageId;
+	}
 
-    public void setGroupId(String groupId) {
-        this.groupId = groupId;
-    }
+	@Override
+	public void setName(String name) {
+		_name = name;
+	}
 
-    @Override
-    public void setLanguageId(String languageId) {
-        this.languageId = languageId;
-    }
+	@Override
+	public void setOrganizationId(String organizationId) {
+		_organizationId = organizationId;
+	}
 
-    private String groupId;
-    private String organizationId;
-    private String name;
-    private String domain;
-    private String URL;
-    private String languageId;
-    private String title;
+	@Override
+	public void setURL(String url) {
+		_url = url;
+	}
+
+	private String _domain;
+	private String _groupId;
+	private String _languageId;
+	private String _name;
+	private String _organizationId;
+	private String _url;
+
 }

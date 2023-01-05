@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.util.impl;
 
 import ir.sain.cmsimporter.source.SourceJournalArticle;
@@ -5,90 +19,96 @@ import ir.sain.cmsimporter.source.SourceJournalArticle;
 import java.util.Date;
 import java.util.Map;
 
+/**
+ * @author Nader Jafari
+ */
 public class SourceJournalArticleImpl implements SourceJournalArticle {
 
-    public SourceJournalArticleImpl(Map<String,String> title, String articleId, String externalReferenceCode,
-                                    String content, String languageId, String smallImageURL, long smallImageId,
-                                    Date modifiedDate, Map<String,String> description, long[] categoryIds, String[] tagNames) {
-        this.title = title;
-        this.articleId = articleId;
-        this.externalReferenceCode = externalReferenceCode;
-        this.content = content;
-        this.languageId = languageId;
-        this.smallImageURL = smallImageURL;
-        this.smallImageId = smallImageId;
-        this.modifiedDate = modifiedDate;
-        this.description = description;
-        this.categoryIds = categoryIds;
-        this.tagNames = tagNames;
+	public SourceJournalArticleImpl(
+		Map<String, String> title, String articleId,
+		String externalReferenceCode, String content, String languageId,
+		String smallImageURL, long smallImageId, Date modifiedDate,
+		Map<String, String> description, long[] categoryIds,
+		String[] tagNames) {
 
-    }
+		_title = title;
+		_articleId = articleId;
+		_externalReferenceCode = externalReferenceCode;
+		_content = content;
+		_languageId = languageId;
+		_smallImageURL = smallImageURL;
+		_smallImageId = smallImageId;
+		_modifiedDate = modifiedDate;
+		_description = description;
+		_categoryIds = categoryIds;
+		_tagNames = tagNames;
+	}
 
-    @Override
-    public Map<String,String> getTitleMap() {
-        return title;
-    }
+	@Override
+	public String getArticleId() {
+		return _articleId;
+	}
 
-    @Override
-    public String getArticleId() {
-        return articleId;
-    }
+	@Override
+	public long[] getCategoryIds() {
+		return _categoryIds;
+	}
 
-    @Override
-    public String getExternalReferenceCode() {
-        return externalReferenceCode;
-    }
+	@Override
+	public String getContent() {
+		return _content;
+	}
 
-    @Override
-    public String getContent() {
-        return content;
-    }
+	@Override
+	public Map<String, String> getDescriptionMap() {
+		return _description;
+	}
 
-    @Override
-    public String getLanguageId() {
-        return languageId;
-    }
+	@Override
+	public String getExternalReferenceCode() {
+		return _externalReferenceCode;
+	}
 
-    @Override
-    public String getSmallImageURL() {
-        return smallImageURL;
-    }
+	@Override
+	public String getLanguageId() {
+		return _languageId;
+	}
 
-    @Override
-    public long getSmallImageId() {
-        return smallImageId;
-    }
+	@Override
+	public Date getModifiedDate() {
+		return _modifiedDate;
+	}
 
-    @Override
-    public Date getModifiedDate() {
-        return modifiedDate;
-    }
+	@Override
+	public long getSmallImageId() {
+		return _smallImageId;
+	}
 
-    @Override
-    public Map<String,String> getDescriptionMap() {
-        return description;
-    }
+	@Override
+	public String getSmallImageURL() {
+		return _smallImageURL;
+	}
 
-    @Override
-    public long[] getCategoryIds() {
-        return categoryIds;
-    }
+	@Override
+	public String[] getTagNames() {
+		return _tagNames;
+	}
 
-    @Override
-    public String[] getTagNames() {
-        return tagNames;
-    }
+	@Override
+	public Map<String, String> getTitleMap() {
+		return _title;
+	}
 
-    private Map<String,String> title;
-    private String articleId;
-    private String externalReferenceCode;
-    private String content;
-    private String languageId;
-    private String smallImageURL;
-    private long smallImageId;
-    private Date modifiedDate;
-    private Map<String,String> description;
-    private long[] categoryIds;
-    private String[] tagNames;
+	private String _articleId;
+	private long[] _categoryIds;
+	private String _content;
+	private Map<String, String> _description;
+	private String _externalReferenceCode;
+	private String _languageId;
+	private Date _modifiedDate;
+	private long _smallImageId;
+	private String _smallImageURL;
+	private String[] _tagNames;
+	private Map<String, String> _title;
 
 }

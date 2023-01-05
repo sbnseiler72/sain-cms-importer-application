@@ -37,8 +37,10 @@ import ir.sain.cmsimporter.model.JournalMap;
 import java.io.File;
 import java.io.Serializable;
 
-import java.util.*;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.osgi.annotation.versioning.ProviderType;
 
@@ -81,27 +83,27 @@ public interface JournalMapLocalService
 
 	public JournalMap addJournalMap(
 		String srcGroupId, String srcJournalId, String type, long desGroupId,
-		String rootFolderName, String folderName,
-		java.util.Map<java.util.Locale, String> titleMap,
-		java.util.Map<java.util.Locale, String> descriptionMap,
-		String journalContent, String structureKey, long structureId,
-		String templateKey, java.util.Date createDate,
-		java.util.Date modifiedDate, java.util.Date displayDate,
+		String rootFolderName, String folderName, Map<Locale, String> titleMap,
+		Map<Locale, String> descriptionMap, String journalContent,
+		String structureKey, long structureId, String templateKey,
+		Date createDate, Date modifiedDate, Date displayDate,
 		LayoutPageTemplateEntry layoutPageTemplateEntry, boolean indexable,
 		boolean smallImage, String smallImageURL, File smallImageFile,
 		ServiceContext journalFolderServiceContext,
 		ServiceContext journalArticleServiceContext,
 		ServiceContext assetDisplayServiceContext);
 
-	@Deprecated
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.JournalMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.JournalMapLocalServiceUtil</code>.
+	 */
 	public JournalMap addJournalMap(
 		String srcGroupId, String srcJournalId, String type, long desGroupId,
 		String srcNameDocumentMap, String titleDocumentMap,
-		java.util.Map<java.util.Locale, String> titleMap,
-		java.util.Map<java.util.Locale, String> descriptionMap,
+		Map<Locale, String> titleMap, Map<Locale, String> descriptionMap,
 		String journalContent, String structureKey, String templateKey,
-		long structureId, java.util.Date createDate,
-		java.util.Date modifiedDate, java.util.Date displayDate,
+		long structureId, Date createDate, Date modifiedDate, Date displayDate,
 		String rootFolderName, ServiceContext serviceContext,
 		ServiceContext pageTemplateServiceContext,
 		ServiceContext assetDisplayServiceContext);

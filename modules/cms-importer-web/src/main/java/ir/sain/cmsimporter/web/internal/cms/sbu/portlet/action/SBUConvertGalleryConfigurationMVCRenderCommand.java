@@ -15,16 +15,16 @@
 package ir.sain.cmsimporter.web.internal.cms.sbu.portlet.action;
 
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
-import com.liferay.portal.kernel.util.WebKeys;
-import ir.sain.cmsimporter.convert.ConvertProcessUtils;
+
 import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 import javax.portlet.PortletException;
 import javax.portlet.RenderRequest;
 import javax.portlet.RenderResponse;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -38,7 +38,8 @@ import javax.portlet.RenderResponse;
 	},
 	service = MVCRenderCommand.class
 )
-public class SBUConvertGalleryConfigurationMVCRenderCommand implements MVCRenderCommand {
+public class SBUConvertGalleryConfigurationMVCRenderCommand
+	implements MVCRenderCommand {
 
 	@Override
 	public String render(
@@ -48,9 +49,8 @@ public class SBUConvertGalleryConfigurationMVCRenderCommand implements MVCRender
 		return "/sbu/convert_gallery_configuration.jsp";
 	}
 
-
 	@Reference
 	private SourceOrganizationServiceRegistry
-			_sourceOrganizationServiceRegistry;
+		_sourceOrganizationServiceRegistry;
 
 }

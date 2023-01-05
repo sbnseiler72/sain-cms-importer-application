@@ -1,135 +1,144 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.util.database;
 
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.util.Validator;
+
 import ir.sain.cmsimporter.database.DatabaseConnector;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.Statement;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
+/**
+ * @author Nader Jafari
+ */
 public class DatabaseConnectorImpl implements DatabaseConnector {
 
-    /**
-     * @param userId
-     * @param password
-     * @param serverAddress
-     * @param databaseName
-     * @param classForName
-     */
-    public DatabaseConnectorImpl(
-            String userId, String password, String serverAddress,
-            String databaseName, String classForName) {
+	/**
+	 * @param userId
+	 * @param password
+	 * @param serverAddress
+	 * @param databaseName
+	 * @param classForName
+	 */
+	public DatabaseConnectorImpl(
+		String userId, String password, String serverAddress,
+		String databaseName, String classForName) {
 
-        this._userId = userId;
-        this._password = password;
-        this._serverAddress = serverAddress;
-        this._databaseName = databaseName;
-        this._classForName = classForName;
-    }
+		_userId = userId;
+		_password = password;
+		_serverAddress = serverAddress;
+		_databaseName = databaseName;
+		_classForName = classForName;
+	}
 
-    @Override
-    public List<HashMap> executeQuery(String sql)
-            throws Exception {
-        Statement statement = null;
-        ResultSet resultSet = null;
+	@Override
+	public List<HashMap<String, Object>> executeQuery(String sql)
+		throws Exception {
 
-        long startTime = System.currentTimeMillis();
-        Connection connection = getConnection();
-        try {
-            statement = connection.createStatement();
-            resultSet = statement.executeQuery(sql);
-            ResultSetMetaData md = resultSet.getMetaData();
+		long startTime = System.currentTimeMillis();
 
-            int columns = md.getColumnCount();
-            ArrayList list = new ArrayList(50);
+		try (Connection connection = getConnection();
+			Statement statement = connection.createStatement();
+			ResultSet resultSet = statement.executeQuery(sql)) {
 
-            while (resultSet.next()) {
+			ResultSetMetaData md = resultSet.getMetaData();
 
-                HashMap row = new HashMap(columns);
-                for (int i = 1; i <= columns; ++i) {
-                    row.put(md.getColumnName(i), resultSet.getObject(i));
-                }
-                list.add(row);
+			int columns = md.getColumnCount();
 
-            }
+			ArrayList<HashMap<String, Object>> list = new ArrayList(50);
 
-            return list;
+			while (resultSet.next()) {
+				HashMap<String, Object> row = new HashMap(columns);
 
-        } finally {
-            if (Validator.isNotNull(connection)) {
-                connection.close();
-            }
+				for (int i = 1; i <= columns; ++i) {
+					row.put(md.getColumnName(i), resultSet.getObject(i));
+				}
 
-            if (Validator.isNotNull(statement)) {
-                statement.close();
-            }
+				list.add(row);
+			}
 
-            if (Validator.isNotNull(resultSet)) {
-                resultSet.close();
-            }
+			long endTime = System.currentTimeMillis();
 
-            long endTime = System.currentTimeMillis();
+			if (_log.isDebugEnabled()) {
+				_log.debug("The query is: " + sql);
+				_log.debug(
+					"Query executed in " + (endTime - startTime) +
+						" ms and connection closed successfully.");
+			}
 
-            if (_log.isDebugEnabled()) {
-                _log.debug("The query is: " + sql);
-                _log.debug("Query executed in " + (endTime - startTime) + " ms and connection closed successfully.");
-            }
-        }
+			return list;
+		}
+	}
 
-    }
+	public String getClassForName() {
+		return _classForName;
+	}
 
-    public String getClassForName() {
-        return _classForName;
-    }
+	@Override
+	public Connection getConnection() throws Exception {
+		Class.forName(_classForName);
 
-    @Override
-    public Connection getConnection()
-            throws Exception {
+		Connection connection = DriverManager.getConnection(getJdbcURL());
 
-        Class.forName(this._classForName);
-        Connection connection = DriverManager.getConnection(getJdbcURL());
+		if (_log.isDebugEnabled()) {
+			DatabaseMetaData metaObj = connection.getMetaData();
 
-        DatabaseMetaData metaObj = connection.getMetaData();
+			_log.debug(
+				"Driver Name?= " + metaObj.getDriverName() +
+					", Driver Version?= " + metaObj.getDriverVersion() +
+						", Product Name?= " + metaObj.getDatabaseProductName() +
+							", Product Version?= " +
+								metaObj.getDatabaseProductVersion());
+		}
 
-        if (_log.isDebugEnabled()) {
-            _log.debug(
-                    "Driver Name?= " + metaObj.getDriverName() +
-                            ", Driver Version?= " + metaObj.getDriverVersion() +
-                            ", Product Name?= " +
-                            metaObj.getDatabaseProductName() +
-                            ", Product Version?= " +
-                            metaObj.getDatabaseProductVersion());
-        }
+		return connection;
+	}
 
-        return connection;
-    }
+	public String getDatabaseName() {
+		return _databaseName;
+	}
 
-    public String getDatabaseName() {
-        return _databaseName;
-    }
+	public String getPassword() {
+		return _password;
+	}
 
-    public String getPassword() {
-        return _password;
-    }
+	public String getServerAddress() {
+		return _serverAddress;
+	}
 
-    public String getServerAddress() {
-        return _serverAddress;
-    }
+	public String getUserId() {
+		return _userId;
+	}
 
-    public String getUserId() {
-        return _userId;
-    }
+	private static final Log _log = LogFactoryUtil.getLog(
+		DatabaseConnectorImpl.class);
 
-    private static final Log _log = LogFactoryUtil.getLog(
-            DatabaseConnectorImpl.class);
-
-    private String _classForName;
-    private String _databaseName;
-    private String _password;
-    private String _serverAddress;
-    private String _userId;
+	private String _classForName;
+	private String _databaseName;
+	private String _password;
+	private String _serverAddress;
+	private String _userId;
 
 }

@@ -2,6 +2,7 @@
 **/.ivy
 **/.classpath
 **/.project
+**/.npm-logs
 **/.sass-cache
 **/.settings
 **/bin
@@ -23,3 +24,5 @@
 /plugins-sdk/dist
 /plugins-sdk/lib
 test-results
+/node_modules
+/node_modules_cache/*

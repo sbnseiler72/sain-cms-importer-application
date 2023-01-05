@@ -1660,57 +1660,539 @@ public class JournalMapPersistenceImpl
 	private static final String _FINDER_COLUMN_DESJOURNALID_DESJOURNALID_2 =
 		"journalMap.desJournalId = ?";
 
-	private FinderPath _finderPathWithPaginationFindBySG_S_T;
-	private FinderPath _finderPathWithoutPaginationFindBySG_S_T;
-	private FinderPath _finderPathCountBySG_S_T;
+	private FinderPath _finderPathWithPaginationFindBystatus;
+	private FinderPath _finderPathWithoutPaginationFindBystatus;
+	private FinderPath _finderPathCountBystatus;
 
 	/**
-	 * Returns all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns all the journal maps where status = &#63;.
+	 *
+	 * @param status the status
+	 * @return the matching journal maps
+	 */
+	@Override
+	public List<JournalMap> findBystatus(int status) {
+		return findBystatus(status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	}
+
+	/**
+	 * Returns a range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @return the range of matching journal maps
+	 */
+	@Override
+	public List<JournalMap> findBystatus(int status, int start, int end) {
+		return findBystatus(status, start, end, null);
+	}
+
+	/**
+	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching journal maps
+	 */
+	@Override
+	public List<JournalMap> findBystatus(
+		int status, int start, int end,
+		OrderByComparator<JournalMap> orderByComparator) {
+
+		return findBystatus(status, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching journal maps
+	 */
+	@Override
+	public List<JournalMap> findBystatus(
+		int status, int start, int end,
+		OrderByComparator<JournalMap> orderByComparator,
+		boolean useFinderCache) {
+
+		FinderPath finderPath = null;
+		Object[] finderArgs = null;
+
+		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
+			(orderByComparator == null)) {
+
+			if (useFinderCache) {
+				finderPath = _finderPathWithoutPaginationFindBystatus;
+				finderArgs = new Object[] {status};
+			}
+		}
+		else if (useFinderCache) {
+			finderPath = _finderPathWithPaginationFindBystatus;
+			finderArgs = new Object[] {status, start, end, orderByComparator};
+		}
+
+		List<JournalMap> list = null;
+
+		if (useFinderCache) {
+			list = (List<JournalMap>)finderCache.getResult(
+				finderPath, finderArgs, this);
+
+			if ((list != null) && !list.isEmpty()) {
+				for (JournalMap journalMap : list) {
+					if (status != journalMap.getStatus()) {
+						list = null;
+
+						break;
+					}
+				}
+			}
+		}
+
+		if (list == null) {
+			StringBundler sb = null;
+
+			if (orderByComparator != null) {
+				sb = new StringBundler(
+					3 + (orderByComparator.getOrderByFields().length * 2));
+			}
+			else {
+				sb = new StringBundler(3);
+			}
+
+			sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
+
+			if (orderByComparator != null) {
+				appendOrderByComparator(
+					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
+			}
+			else {
+				sb.append(JournalMapModelImpl.ORDER_BY_JPQL);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(status);
+
+				list = (List<JournalMap>)QueryUtil.list(
+					query, getDialect(), start, end);
+
+				cacheResult(list);
+
+				if (useFinderCache) {
+					finderCache.putResult(finderPath, finderArgs, list);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return list;
+	}
+
+	/**
+	 * Returns the first journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching journal map
+	 * @throws NoSuchJournalMapException if a matching journal map could not be found
+	 */
+	@Override
+	public JournalMap findBystatus_First(
+			int status, OrderByComparator<JournalMap> orderByComparator)
+		throws NoSuchJournalMapException {
+
+		JournalMap journalMap = fetchBystatus_First(status, orderByComparator);
+
+		if (journalMap != null) {
+			return journalMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("status=");
+		sb.append(status);
+
+		sb.append("}");
+
+		throw new NoSuchJournalMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the first journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
+	 */
+	@Override
+	public JournalMap fetchBystatus_First(
+		int status, OrderByComparator<JournalMap> orderByComparator) {
+
+		List<JournalMap> list = findBystatus(status, 0, 1, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the last journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching journal map
+	 * @throws NoSuchJournalMapException if a matching journal map could not be found
+	 */
+	@Override
+	public JournalMap findBystatus_Last(
+			int status, OrderByComparator<JournalMap> orderByComparator)
+		throws NoSuchJournalMapException {
+
+		JournalMap journalMap = fetchBystatus_Last(status, orderByComparator);
+
+		if (journalMap != null) {
+			return journalMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("status=");
+		sb.append(status);
+
+		sb.append("}");
+
+		throw new NoSuchJournalMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the last journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
+	 */
+	@Override
+	public JournalMap fetchBystatus_Last(
+		int status, OrderByComparator<JournalMap> orderByComparator) {
+
+		int count = countBystatus(status);
+
+		if (count == 0) {
+			return null;
+		}
+
+		List<JournalMap> list = findBystatus(
+			status, count - 1, count, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the journal maps before and after the current journal map in the ordered set where status = &#63;.
+	 *
+	 * @param journalMapId the primary key of the current journal map
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next journal map
+	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
+	 */
+	@Override
+	public JournalMap[] findBystatus_PrevAndNext(
+			long journalMapId, int status,
+			OrderByComparator<JournalMap> orderByComparator)
+		throws NoSuchJournalMapException {
+
+		JournalMap journalMap = findByPrimaryKey(journalMapId);
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			JournalMap[] array = new JournalMapImpl[3];
+
+			array[0] = getBystatus_PrevAndNext(
+				session, journalMap, status, orderByComparator, true);
+
+			array[1] = journalMap;
+
+			array[2] = getBystatus_PrevAndNext(
+				session, journalMap, status, orderByComparator, false);
+
+			return array;
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	protected JournalMap getBystatus_PrevAndNext(
+		Session session, JournalMap journalMap, int status,
+		OrderByComparator<JournalMap> orderByComparator, boolean previous) {
+
+		StringBundler sb = null;
+
+		if (orderByComparator != null) {
+			sb = new StringBundler(
+				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
+					(orderByComparator.getOrderByFields().length * 3));
+		}
+		else {
+			sb = new StringBundler(3);
+		}
+
+		sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
+
+		sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
+
+		if (orderByComparator != null) {
+			String[] orderByConditionFields =
+				orderByComparator.getOrderByConditionFields();
+
+			if (orderByConditionFields.length > 0) {
+				sb.append(WHERE_AND);
+			}
+
+			for (int i = 0; i < orderByConditionFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByConditionFields[i]);
+
+				if ((i + 1) < orderByConditionFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN);
+					}
+				}
+			}
+
+			sb.append(ORDER_BY_CLAUSE);
+
+			String[] orderByFields = orderByComparator.getOrderByFields();
+
+			for (int i = 0; i < orderByFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByFields[i]);
+
+				if ((i + 1) < orderByFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC_HAS_NEXT);
+					}
+					else {
+						sb.append(ORDER_BY_DESC_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC);
+					}
+					else {
+						sb.append(ORDER_BY_DESC);
+					}
+				}
+			}
+		}
+		else {
+			sb.append(JournalMapModelImpl.ORDER_BY_JPQL);
+		}
+
+		String sql = sb.toString();
+
+		Query query = session.createQuery(sql);
+
+		query.setFirstResult(0);
+		query.setMaxResults(2);
+
+		QueryPos queryPos = QueryPos.getInstance(query);
+
+		queryPos.add(status);
+
+		if (orderByComparator != null) {
+			for (Object orderByConditionValue :
+					orderByComparator.getOrderByConditionValues(journalMap)) {
+
+				queryPos.add(orderByConditionValue);
+			}
+		}
+
+		List<JournalMap> list = query.list();
+
+		if (list.size() == 2) {
+			return list.get(1);
+		}
+		else {
+			return null;
+		}
+	}
+
+	/**
+	 * Removes all the journal maps where status = &#63; from the database.
+	 *
+	 * @param status the status
+	 */
+	@Override
+	public void removeBystatus(int status) {
+		for (JournalMap journalMap :
+				findBystatus(
+					status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			remove(journalMap);
+		}
+	}
+
+	/**
+	 * Returns the number of journal maps where status = &#63;.
+	 *
+	 * @param status the status
+	 * @return the number of matching journal maps
+	 */
+	@Override
+	public int countBystatus(int status) {
+		FinderPath finderPath = _finderPathCountBystatus;
+
+		Object[] finderArgs = new Object[] {status};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(2);
+
+			sb.append(_SQL_COUNT_JOURNALMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(status);
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_STATUS_STATUS_2 =
+		"journalMap.status = ?";
+
+	private FinderPath _finderPathWithPaginationFindBySG_T;
+	private FinderPath _finderPathWithoutPaginationFindBySG_T;
+	private FinderPath _finderPathCountBySG_T;
+
+	/**
+	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @return the matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type) {
-
-		return findBySG_S_T(
-			srcGroupId, status, type, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-			null);
+	public List<JournalMap> findBySG_T(String srcGroupId, String type) {
+		return findBySG_T(
+			srcGroupId, type, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
 	}
 
 	/**
-	 * Returns a range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @return the range of matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end) {
+	public List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end) {
 
-		return findBySG_S_T(srcGroupId, status, type, start, end, null);
+		return findBySG_T(srcGroupId, type, start, end, null);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
@@ -1718,23 +2200,22 @@ public class JournalMapPersistenceImpl
 	 * @return the ordered range of matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end,
+	public List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		return findBySG_S_T(
-			srcGroupId, status, type, start, end, orderByComparator, true);
+		return findBySG_T(
+			srcGroupId, type, start, end, orderByComparator, true);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
@@ -1743,8 +2224,8 @@ public class JournalMapPersistenceImpl
 	 * @return the ordered range of matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end,
+	public List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator,
 		boolean useFinderCache) {
 
@@ -1758,14 +2239,14 @@ public class JournalMapPersistenceImpl
 			(orderByComparator == null)) {
 
 			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBySG_S_T;
-				finderArgs = new Object[] {srcGroupId, status, type};
+				finderPath = _finderPathWithoutPaginationFindBySG_T;
+				finderArgs = new Object[] {srcGroupId, type};
 			}
 		}
 		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBySG_S_T;
+			finderPath = _finderPathWithPaginationFindBySG_T;
 			finderArgs = new Object[] {
-				srcGroupId, status, type, start, end, orderByComparator
+				srcGroupId, type, start, end, orderByComparator
 			};
 		}
 
@@ -1778,7 +2259,6 @@ public class JournalMapPersistenceImpl
 			if ((list != null) && !list.isEmpty()) {
 				for (JournalMap journalMap : list) {
 					if (!srcGroupId.equals(journalMap.getSrcGroupId()) ||
-						(status != journalMap.getStatus()) ||
 						!type.equals(journalMap.getType())) {
 
 						list = null;
@@ -1794,10 +2274,10 @@ public class JournalMapPersistenceImpl
 
 			if (orderByComparator != null) {
 				sb = new StringBundler(
-					5 + (orderByComparator.getOrderByFields().length * 2));
+					4 + (orderByComparator.getOrderByFields().length * 2));
 			}
 			else {
-				sb = new StringBundler(5);
+				sb = new StringBundler(4);
 			}
 
 			sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
@@ -1805,25 +2285,23 @@ public class JournalMapPersistenceImpl
 			boolean bindSrcGroupId = false;
 
 			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_S_T_SRCGROUPID_3);
+				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_3);
 			}
 			else {
 				bindSrcGroupId = true;
 
-				sb.append(_FINDER_COLUMN_SG_S_T_SRCGROUPID_2);
+				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_2);
 			}
-
-			sb.append(_FINDER_COLUMN_SG_S_T_STATUS_2);
 
 			boolean bindType = false;
 
 			if (type.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_S_T_TYPE_3);
+				sb.append(_FINDER_COLUMN_SG_T_TYPE_3);
 			}
 			else {
 				bindType = true;
 
-				sb.append(_FINDER_COLUMN_SG_S_T_TYPE_2);
+				sb.append(_FINDER_COLUMN_SG_T_TYPE_2);
 			}
 
 			if (orderByComparator != null) {
@@ -1848,8 +2326,6 @@ public class JournalMapPersistenceImpl
 				if (bindSrcGroupId) {
 					queryPos.add(srcGroupId);
 				}
-
-				queryPos.add(status);
 
 				if (bindType) {
 					queryPos.add(type);
@@ -1876,37 +2352,33 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap findBySG_S_T_First(
-			String srcGroupId, int status, String type,
+	public JournalMap findBySG_T_First(
+			String srcGroupId, String type,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws NoSuchJournalMapException {
 
-		JournalMap journalMap = fetchBySG_S_T_First(
-			srcGroupId, status, type, orderByComparator);
+		JournalMap journalMap = fetchBySG_T_First(
+			srcGroupId, type, orderByComparator);
 
 		if (journalMap != null) {
 			return journalMap;
 		}
 
-		StringBundler sb = new StringBundler(8);
+		StringBundler sb = new StringBundler(6);
 
 		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
 		sb.append("srcGroupId=");
 		sb.append(srcGroupId);
-
-		sb.append(", status=");
-		sb.append(status);
 
 		sb.append(", type=");
 		sb.append(type);
@@ -1917,21 +2389,20 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap fetchBySG_S_T_First(
-		String srcGroupId, int status, String type,
+	public JournalMap fetchBySG_T_First(
+		String srcGroupId, String type,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		List<JournalMap> list = findBySG_S_T(
-			srcGroupId, status, type, 0, 1, orderByComparator);
+		List<JournalMap> list = findBySG_T(
+			srcGroupId, type, 0, 1, orderByComparator);
 
 		if (!list.isEmpty()) {
 			return list.get(0);
@@ -1941,37 +2412,33 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap findBySG_S_T_Last(
-			String srcGroupId, int status, String type,
+	public JournalMap findBySG_T_Last(
+			String srcGroupId, String type,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws NoSuchJournalMapException {
 
-		JournalMap journalMap = fetchBySG_S_T_Last(
-			srcGroupId, status, type, orderByComparator);
+		JournalMap journalMap = fetchBySG_T_Last(
+			srcGroupId, type, orderByComparator);
 
 		if (journalMap != null) {
 			return journalMap;
 		}
 
-		StringBundler sb = new StringBundler(8);
+		StringBundler sb = new StringBundler(6);
 
 		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
 		sb.append("srcGroupId=");
 		sb.append(srcGroupId);
-
-		sb.append(", status=");
-		sb.append(status);
 
 		sb.append(", type=");
 		sb.append(type);
@@ -1982,27 +2449,26 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap fetchBySG_S_T_Last(
-		String srcGroupId, int status, String type,
+	public JournalMap fetchBySG_T_Last(
+		String srcGroupId, String type,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		int count = countBySG_S_T(srcGroupId, status, type);
+		int count = countBySG_T(srcGroupId, type);
 
 		if (count == 0) {
 			return null;
 		}
 
-		List<JournalMap> list = findBySG_S_T(
-			srcGroupId, status, type, count - 1, count, orderByComparator);
+		List<JournalMap> list = findBySG_T(
+			srcGroupId, type, count - 1, count, orderByComparator);
 
 		if (!list.isEmpty()) {
 			return list.get(0);
@@ -2012,19 +2478,18 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param journalMapId the primary key of the current journal map
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the previous, current, and next journal map
 	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
 	 */
 	@Override
-	public JournalMap[] findBySG_S_T_PrevAndNext(
-			long journalMapId, String srcGroupId, int status, String type,
+	public JournalMap[] findBySG_T_PrevAndNext(
+			long journalMapId, String srcGroupId, String type,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws NoSuchJournalMapException {
 
@@ -2040,15 +2505,14 @@ public class JournalMapPersistenceImpl
 
 			JournalMap[] array = new JournalMapImpl[3];
 
-			array[0] = getBySG_S_T_PrevAndNext(
-				session, journalMap, srcGroupId, status, type,
-				orderByComparator, true);
+			array[0] = getBySG_T_PrevAndNext(
+				session, journalMap, srcGroupId, type, orderByComparator, true);
 
 			array[1] = journalMap;
 
-			array[2] = getBySG_S_T_PrevAndNext(
-				session, journalMap, srcGroupId, status, type,
-				orderByComparator, false);
+			array[2] = getBySG_T_PrevAndNext(
+				session, journalMap, srcGroupId, type, orderByComparator,
+				false);
 
 			return array;
 		}
@@ -2060,20 +2524,19 @@ public class JournalMapPersistenceImpl
 		}
 	}
 
-	protected JournalMap getBySG_S_T_PrevAndNext(
-		Session session, JournalMap journalMap, String srcGroupId, int status,
-		String type, OrderByComparator<JournalMap> orderByComparator,
-		boolean previous) {
+	protected JournalMap getBySG_T_PrevAndNext(
+		Session session, JournalMap journalMap, String srcGroupId, String type,
+		OrderByComparator<JournalMap> orderByComparator, boolean previous) {
 
 		StringBundler sb = null;
 
 		if (orderByComparator != null) {
 			sb = new StringBundler(
-				6 + (orderByComparator.getOrderByConditionFields().length * 3) +
+				5 + (orderByComparator.getOrderByConditionFields().length * 3) +
 					(orderByComparator.getOrderByFields().length * 3));
 		}
 		else {
-			sb = new StringBundler(5);
+			sb = new StringBundler(4);
 		}
 
 		sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
@@ -2081,25 +2544,23 @@ public class JournalMapPersistenceImpl
 		boolean bindSrcGroupId = false;
 
 		if (srcGroupId.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SG_S_T_SRCGROUPID_3);
+			sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_3);
 		}
 		else {
 			bindSrcGroupId = true;
 
-			sb.append(_FINDER_COLUMN_SG_S_T_SRCGROUPID_2);
+			sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_2);
 		}
-
-		sb.append(_FINDER_COLUMN_SG_S_T_STATUS_2);
 
 		boolean bindType = false;
 
 		if (type.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SG_S_T_TYPE_3);
+			sb.append(_FINDER_COLUMN_SG_T_TYPE_3);
 		}
 		else {
 			bindType = true;
 
-			sb.append(_FINDER_COLUMN_SG_S_T_TYPE_2);
+			sb.append(_FINDER_COLUMN_SG_T_TYPE_2);
 		}
 
 		if (orderByComparator != null) {
@@ -2175,8 +2636,6 @@ public class JournalMapPersistenceImpl
 			queryPos.add(srcGroupId);
 		}
 
-		queryPos.add(status);
-
 		if (bindType) {
 			queryPos.add(type);
 		}
@@ -2200,69 +2659,65 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Removes all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63; from the database.
+	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; from the database.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 */
 	@Override
-	public void removeBySG_S_T(String srcGroupId, int status, String type) {
+	public void removeBySG_T(String srcGroupId, String type) {
 		for (JournalMap journalMap :
-				findBySG_S_T(
-					srcGroupId, status, type, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, null)) {
+				findBySG_T(
+					srcGroupId, type, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+					null)) {
 
 			remove(journalMap);
 		}
 	}
 
 	/**
-	 * Returns the number of journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @return the number of matching journal maps
 	 */
 	@Override
-	public int countBySG_S_T(String srcGroupId, int status, String type) {
+	public int countBySG_T(String srcGroupId, String type) {
 		srcGroupId = Objects.toString(srcGroupId, "");
 		type = Objects.toString(type, "");
 
-		FinderPath finderPath = _finderPathCountBySG_S_T;
+		FinderPath finderPath = _finderPathCountBySG_T;
 
-		Object[] finderArgs = new Object[] {srcGroupId, status, type};
+		Object[] finderArgs = new Object[] {srcGroupId, type};
 
 		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
 
 		if (count == null) {
-			StringBundler sb = new StringBundler(4);
+			StringBundler sb = new StringBundler(3);
 
 			sb.append(_SQL_COUNT_JOURNALMAP_WHERE);
 
 			boolean bindSrcGroupId = false;
 
 			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_S_T_SRCGROUPID_3);
+				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_3);
 			}
 			else {
 				bindSrcGroupId = true;
 
-				sb.append(_FINDER_COLUMN_SG_S_T_SRCGROUPID_2);
+				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_2);
 			}
-
-			sb.append(_FINDER_COLUMN_SG_S_T_STATUS_2);
 
 			boolean bindType = false;
 
 			if (type.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_S_T_TYPE_3);
+				sb.append(_FINDER_COLUMN_SG_T_TYPE_3);
 			}
 			else {
 				bindType = true;
 
-				sb.append(_FINDER_COLUMN_SG_S_T_TYPE_2);
+				sb.append(_FINDER_COLUMN_SG_T_TYPE_2);
 			}
 
 			String sql = sb.toString();
@@ -2279,8 +2734,6 @@ public class JournalMapPersistenceImpl
 				if (bindSrcGroupId) {
 					queryPos.add(srcGroupId);
 				}
-
-				queryPos.add(status);
 
 				if (bindType) {
 					queryPos.add(type);
@@ -2301,19 +2754,16 @@ public class JournalMapPersistenceImpl
 		return count.intValue();
 	}
 
-	private static final String _FINDER_COLUMN_SG_S_T_SRCGROUPID_2 =
+	private static final String _FINDER_COLUMN_SG_T_SRCGROUPID_2 =
 		"journalMap.srcGroupId = ? AND ";
 
-	private static final String _FINDER_COLUMN_SG_S_T_SRCGROUPID_3 =
+	private static final String _FINDER_COLUMN_SG_T_SRCGROUPID_3 =
 		"(journalMap.srcGroupId IS NULL OR journalMap.srcGroupId = '') AND ";
 
-	private static final String _FINDER_COLUMN_SG_S_T_STATUS_2 =
-		"journalMap.status = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_S_T_TYPE_2 =
+	private static final String _FINDER_COLUMN_SG_T_TYPE_2 =
 		"journalMap.type = ?";
 
-	private static final String _FINDER_COLUMN_SG_S_T_TYPE_3 =
+	private static final String _FINDER_COLUMN_SG_T_TYPE_3 =
 		"(journalMap.type IS NULL OR journalMap.type = '')";
 
 	private FinderPath _finderPathWithPaginationFindBySJ_T;
@@ -4218,25 +4668,29 @@ public class JournalMapPersistenceImpl
 	private static final String _FINDER_COLUMN_SG_SJ_T_TYPE_3 =
 		"(journalMap.type IS NULL OR journalMap.type = '')";
 
-	private FinderPath _finderPathWithPaginationFindBySG_T;
-	private FinderPath _finderPathWithoutPaginationFindBySG_T;
-	private FinderPath _finderPathCountBySG_T;
+	private FinderPath _finderPathWithPaginationFindBySG_T_S;
+	private FinderPath _finderPathWithoutPaginationFindBySG_T_S;
+	private FinderPath _finderPathCountBySG_T_S;
 
 	/**
-	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63;.
+	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @return the matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_T(String srcGroupId, String type) {
-		return findBySG_T(
-			srcGroupId, type, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	public List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status) {
+
+		return findBySG_T_S(
+			srcGroupId, type, status, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			null);
 	}
 
 	/**
-	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63;.
+	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
@@ -4244,19 +4698,20 @@ public class JournalMapPersistenceImpl
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @return the range of matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end) {
+	public List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end) {
 
-		return findBySG_T(srcGroupId, type, start, end, null);
+		return findBySG_T_S(srcGroupId, type, status, start, end, null);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
@@ -4264,22 +4719,23 @@ public class JournalMapPersistenceImpl
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end,
+	public List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		return findBySG_T(
-			srcGroupId, type, start, end, orderByComparator, true);
+		return findBySG_T_S(
+			srcGroupId, type, status, start, end, orderByComparator, true);
 	}
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
@@ -4287,6 +4743,7 @@ public class JournalMapPersistenceImpl
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
@@ -4294,8 +4751,8 @@ public class JournalMapPersistenceImpl
 	 * @return the ordered range of matching journal maps
 	 */
 	@Override
-	public List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end,
+	public List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end,
 		OrderByComparator<JournalMap> orderByComparator,
 		boolean useFinderCache) {
 
@@ -4309,14 +4766,14 @@ public class JournalMapPersistenceImpl
 			(orderByComparator == null)) {
 
 			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBySG_T;
-				finderArgs = new Object[] {srcGroupId, type};
+				finderPath = _finderPathWithoutPaginationFindBySG_T_S;
+				finderArgs = new Object[] {srcGroupId, type, status};
 			}
 		}
 		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBySG_T;
+			finderPath = _finderPathWithPaginationFindBySG_T_S;
 			finderArgs = new Object[] {
-				srcGroupId, type, start, end, orderByComparator
+				srcGroupId, type, status, start, end, orderByComparator
 			};
 		}
 
@@ -4329,7 +4786,8 @@ public class JournalMapPersistenceImpl
 			if ((list != null) && !list.isEmpty()) {
 				for (JournalMap journalMap : list) {
 					if (!srcGroupId.equals(journalMap.getSrcGroupId()) ||
-						!type.equals(journalMap.getType())) {
+						!type.equals(journalMap.getType()) ||
+						(status != journalMap.getStatus())) {
 
 						list = null;
 
@@ -4344,10 +4802,10 @@ public class JournalMapPersistenceImpl
 
 			if (orderByComparator != null) {
 				sb = new StringBundler(
-					4 + (orderByComparator.getOrderByFields().length * 2));
+					5 + (orderByComparator.getOrderByFields().length * 2));
 			}
 			else {
-				sb = new StringBundler(4);
+				sb = new StringBundler(5);
 			}
 
 			sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
@@ -4355,24 +4813,26 @@ public class JournalMapPersistenceImpl
 			boolean bindSrcGroupId = false;
 
 			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_3);
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
 			}
 			else {
 				bindSrcGroupId = true;
 
-				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_2);
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
 			}
 
 			boolean bindType = false;
 
 			if (type.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_T_TYPE_3);
+				sb.append(_FINDER_COLUMN_SG_T_S_TYPE_3);
 			}
 			else {
 				bindType = true;
 
-				sb.append(_FINDER_COLUMN_SG_T_TYPE_2);
+				sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
 			}
+
+			sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
 
 			if (orderByComparator != null) {
 				appendOrderByComparator(
@@ -4401,6 +4861,8 @@ public class JournalMapPersistenceImpl
 					queryPos.add(type);
 				}
 
+				queryPos.add(status);
+
 				list = (List<JournalMap>)QueryUtil.list(
 					query, getDialect(), start, end);
 
@@ -4422,28 +4884,29 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap findBySG_T_First(
-			String srcGroupId, String type,
+	public JournalMap findBySG_T_S_First(
+			String srcGroupId, String type, int status,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws NoSuchJournalMapException {
 
-		JournalMap journalMap = fetchBySG_T_First(
-			srcGroupId, type, orderByComparator);
+		JournalMap journalMap = fetchBySG_T_S_First(
+			srcGroupId, type, status, orderByComparator);
 
 		if (journalMap != null) {
 			return journalMap;
 		}
 
-		StringBundler sb = new StringBundler(6);
+		StringBundler sb = new StringBundler(8);
 
 		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
@@ -4453,26 +4916,30 @@ public class JournalMapPersistenceImpl
 		sb.append(", type=");
 		sb.append(type);
 
+		sb.append(", status=");
+		sb.append(status);
+
 		sb.append("}");
 
 		throw new NoSuchJournalMapException(sb.toString());
 	}
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap fetchBySG_T_First(
-		String srcGroupId, String type,
+	public JournalMap fetchBySG_T_S_First(
+		String srcGroupId, String type, int status,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		List<JournalMap> list = findBySG_T(
-			srcGroupId, type, 0, 1, orderByComparator);
+		List<JournalMap> list = findBySG_T_S(
+			srcGroupId, type, status, 0, 1, orderByComparator);
 
 		if (!list.isEmpty()) {
 			return list.get(0);
@@ -4482,28 +4949,29 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap findBySG_T_Last(
-			String srcGroupId, String type,
+	public JournalMap findBySG_T_S_Last(
+			String srcGroupId, String type, int status,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws NoSuchJournalMapException {
 
-		JournalMap journalMap = fetchBySG_T_Last(
-			srcGroupId, type, orderByComparator);
+		JournalMap journalMap = fetchBySG_T_S_Last(
+			srcGroupId, type, status, orderByComparator);
 
 		if (journalMap != null) {
 			return journalMap;
 		}
 
-		StringBundler sb = new StringBundler(6);
+		StringBundler sb = new StringBundler(8);
 
 		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
@@ -4513,32 +4981,36 @@ public class JournalMapPersistenceImpl
 		sb.append(", type=");
 		sb.append(type);
 
+		sb.append(", status=");
+		sb.append(status);
+
 		sb.append("}");
 
 		throw new NoSuchJournalMapException(sb.toString());
 	}
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
 	@Override
-	public JournalMap fetchBySG_T_Last(
-		String srcGroupId, String type,
+	public JournalMap fetchBySG_T_S_Last(
+		String srcGroupId, String type, int status,
 		OrderByComparator<JournalMap> orderByComparator) {
 
-		int count = countBySG_T(srcGroupId, type);
+		int count = countBySG_T_S(srcGroupId, type, status);
 
 		if (count == 0) {
 			return null;
 		}
 
-		List<JournalMap> list = findBySG_T(
-			srcGroupId, type, count - 1, count, orderByComparator);
+		List<JournalMap> list = findBySG_T_S(
+			srcGroupId, type, status, count - 1, count, orderByComparator);
 
 		if (!list.isEmpty()) {
 			return list.get(0);
@@ -4548,18 +5020,19 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
+	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param journalMapId the primary key of the current journal map
 	 * @param srcGroupId the src group ID
 	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the previous, current, and next journal map
 	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
 	 */
 	@Override
-	public JournalMap[] findBySG_T_PrevAndNext(
-			long journalMapId, String srcGroupId, String type,
+	public JournalMap[] findBySG_T_S_PrevAndNext(
+			long journalMapId, String srcGroupId, String type, int status,
 			OrderByComparator<JournalMap> orderByComparator)
 		throws NoSuchJournalMapException {
 
@@ -4575,14 +5048,15 @@ public class JournalMapPersistenceImpl
 
 			JournalMap[] array = new JournalMapImpl[3];
 
-			array[0] = getBySG_T_PrevAndNext(
-				session, journalMap, srcGroupId, type, orderByComparator, true);
+			array[0] = getBySG_T_S_PrevAndNext(
+				session, journalMap, srcGroupId, type, status,
+				orderByComparator, true);
 
 			array[1] = journalMap;
 
-			array[2] = getBySG_T_PrevAndNext(
-				session, journalMap, srcGroupId, type, orderByComparator,
-				false);
+			array[2] = getBySG_T_S_PrevAndNext(
+				session, journalMap, srcGroupId, type, status,
+				orderByComparator, false);
 
 			return array;
 		}
@@ -4594,19 +5068,20 @@ public class JournalMapPersistenceImpl
 		}
 	}
 
-	protected JournalMap getBySG_T_PrevAndNext(
+	protected JournalMap getBySG_T_S_PrevAndNext(
 		Session session, JournalMap journalMap, String srcGroupId, String type,
-		OrderByComparator<JournalMap> orderByComparator, boolean previous) {
+		int status, OrderByComparator<JournalMap> orderByComparator,
+		boolean previous) {
 
 		StringBundler sb = null;
 
 		if (orderByComparator != null) {
 			sb = new StringBundler(
-				5 + (orderByComparator.getOrderByConditionFields().length * 3) +
+				6 + (orderByComparator.getOrderByConditionFields().length * 3) +
 					(orderByComparator.getOrderByFields().length * 3));
 		}
 		else {
-			sb = new StringBundler(4);
+			sb = new StringBundler(5);
 		}
 
 		sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
@@ -4614,24 +5089,26 @@ public class JournalMapPersistenceImpl
 		boolean bindSrcGroupId = false;
 
 		if (srcGroupId.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_3);
+			sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
 		}
 		else {
 			bindSrcGroupId = true;
 
-			sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_2);
+			sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
 		}
 
 		boolean bindType = false;
 
 		if (type.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SG_T_TYPE_3);
+			sb.append(_FINDER_COLUMN_SG_T_S_TYPE_3);
 		}
 		else {
 			bindType = true;
 
-			sb.append(_FINDER_COLUMN_SG_T_TYPE_2);
+			sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
 		}
+
+		sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
 
 		if (orderByComparator != null) {
 			String[] orderByConditionFields =
@@ -4710,533 +5187,6 @@ public class JournalMapPersistenceImpl
 			queryPos.add(type);
 		}
 
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(journalMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<JournalMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 */
-	@Override
-	public void removeBySG_T(String srcGroupId, String type) {
-		for (JournalMap journalMap :
-				findBySG_T(
-					srcGroupId, type, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					null)) {
-
-			remove(journalMap);
-		}
-	}
-
-	/**
-	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @return the number of matching journal maps
-	 */
-	@Override
-	public int countBySG_T(String srcGroupId, String type) {
-		srcGroupId = Objects.toString(srcGroupId, "");
-		type = Objects.toString(type, "");
-
-		FinderPath finderPath = _finderPathCountBySG_T;
-
-		Object[] finderArgs = new Object[] {srcGroupId, type};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(3);
-
-			sb.append(_SQL_COUNT_JOURNALMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_T_SRCGROUPID_2);
-			}
-
-			boolean bindType = false;
-
-			if (type.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_T_TYPE_3);
-			}
-			else {
-				bindType = true;
-
-				sb.append(_FINDER_COLUMN_SG_T_TYPE_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				if (bindType) {
-					queryPos.add(type);
-				}
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_SG_T_SRCGROUPID_2 =
-		"journalMap.srcGroupId = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_T_SRCGROUPID_3 =
-		"(journalMap.srcGroupId IS NULL OR journalMap.srcGroupId = '') AND ";
-
-	private static final String _FINDER_COLUMN_SG_T_TYPE_2 =
-		"journalMap.type = ?";
-
-	private static final String _FINDER_COLUMN_SG_T_TYPE_3 =
-		"(journalMap.type IS NULL OR journalMap.type = '')";
-
-	private FinderPath _finderPathWithPaginationFindBystatus;
-	private FinderPath _finderPathWithoutPaginationFindBystatus;
-	private FinderPath _finderPathCountBystatus;
-
-	/**
-	 * Returns all the journal maps where status = &#63;.
-	 *
-	 * @param status the status
-	 * @return the matching journal maps
-	 */
-	@Override
-	public List<JournalMap> findBystatus(int status) {
-		return findBystatus(status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-	}
-
-	/**
-	 * Returns a range of all the journal maps where status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param status the status
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @return the range of matching journal maps
-	 */
-	@Override
-	public List<JournalMap> findBystatus(int status, int start, int end) {
-		return findBystatus(status, start, end, null);
-	}
-
-	/**
-	 * Returns an ordered range of all the journal maps where status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param status the status
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching journal maps
-	 */
-	@Override
-	public List<JournalMap> findBystatus(
-		int status, int start, int end,
-		OrderByComparator<JournalMap> orderByComparator) {
-
-		return findBystatus(status, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the journal maps where status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param status the status
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching journal maps
-	 */
-	@Override
-	public List<JournalMap> findBystatus(
-		int status, int start, int end,
-		OrderByComparator<JournalMap> orderByComparator,
-		boolean useFinderCache) {
-
-		FinderPath finderPath = null;
-		Object[] finderArgs = null;
-
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBystatus;
-				finderArgs = new Object[] {status};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBystatus;
-			finderArgs = new Object[] {status, start, end, orderByComparator};
-		}
-
-		List<JournalMap> list = null;
-
-		if (useFinderCache) {
-			list = (List<JournalMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
-
-			if ((list != null) && !list.isEmpty()) {
-				for (JournalMap journalMap : list) {
-					if (status != journalMap.getStatus()) {
-						list = null;
-
-						break;
-					}
-				}
-			}
-		}
-
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					3 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(3);
-			}
-
-			sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
-
-			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(JournalMapModelImpl.ORDER_BY_JPQL);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				queryPos.add(status);
-
-				list = (List<JournalMap>)QueryUtil.list(
-					query, getDialect(), start, end);
-
-				cacheResult(list);
-
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return list;
-	}
-
-	/**
-	 * Returns the first journal map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching journal map
-	 * @throws NoSuchJournalMapException if a matching journal map could not be found
-	 */
-	@Override
-	public JournalMap findBystatus_First(
-			int status, OrderByComparator<JournalMap> orderByComparator)
-		throws NoSuchJournalMapException {
-
-		JournalMap journalMap = fetchBystatus_First(status, orderByComparator);
-
-		if (journalMap != null) {
-			return journalMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("status=");
-		sb.append(status);
-
-		sb.append("}");
-
-		throw new NoSuchJournalMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first journal map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
-	 */
-	@Override
-	public JournalMap fetchBystatus_First(
-		int status, OrderByComparator<JournalMap> orderByComparator) {
-
-		List<JournalMap> list = findBystatus(status, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last journal map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching journal map
-	 * @throws NoSuchJournalMapException if a matching journal map could not be found
-	 */
-	@Override
-	public JournalMap findBystatus_Last(
-			int status, OrderByComparator<JournalMap> orderByComparator)
-		throws NoSuchJournalMapException {
-
-		JournalMap journalMap = fetchBystatus_Last(status, orderByComparator);
-
-		if (journalMap != null) {
-			return journalMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("status=");
-		sb.append(status);
-
-		sb.append("}");
-
-		throw new NoSuchJournalMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last journal map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
-	 */
-	@Override
-	public JournalMap fetchBystatus_Last(
-		int status, OrderByComparator<JournalMap> orderByComparator) {
-
-		int count = countBystatus(status);
-
-		if (count == 0) {
-			return null;
-		}
-
-		List<JournalMap> list = findBystatus(
-			status, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where status = &#63;.
-	 *
-	 * @param journalMapId the primary key of the current journal map
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next journal map
-	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
-	 */
-	@Override
-	public JournalMap[] findBystatus_PrevAndNext(
-			long journalMapId, int status,
-			OrderByComparator<JournalMap> orderByComparator)
-		throws NoSuchJournalMapException {
-
-		JournalMap journalMap = findByPrimaryKey(journalMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			JournalMap[] array = new JournalMapImpl[3];
-
-			array[0] = getBystatus_PrevAndNext(
-				session, journalMap, status, orderByComparator, true);
-
-			array[1] = journalMap;
-
-			array[2] = getBystatus_PrevAndNext(
-				session, journalMap, status, orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected JournalMap getBystatus_PrevAndNext(
-		Session session, JournalMap journalMap, int status,
-		OrderByComparator<JournalMap> orderByComparator, boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(3);
-		}
-
-		sb.append(_SQL_SELECT_JOURNALMAP_WHERE);
-
-		sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(JournalMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
 		queryPos.add(status);
 
 		if (orderByComparator != null) {
@@ -5258,40 +5208,70 @@ public class JournalMapPersistenceImpl
 	}
 
 	/**
-	 * Removes all the journal maps where status = &#63; from the database.
+	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63; from the database.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 */
 	@Override
-	public void removeBystatus(int status) {
+	public void removeBySG_T_S(String srcGroupId, String type, int status) {
 		for (JournalMap journalMap :
-				findBystatus(
-					status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+				findBySG_T_S(
+					srcGroupId, type, status, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null)) {
 
 			remove(journalMap);
 		}
 	}
 
 	/**
-	 * Returns the number of journal maps where status = &#63;.
+	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @return the number of matching journal maps
 	 */
 	@Override
-	public int countBystatus(int status) {
-		FinderPath finderPath = _finderPathCountBystatus;
+	public int countBySG_T_S(String srcGroupId, String type, int status) {
+		srcGroupId = Objects.toString(srcGroupId, "");
+		type = Objects.toString(type, "");
 
-		Object[] finderArgs = new Object[] {status};
+		FinderPath finderPath = _finderPathCountBySG_T_S;
+
+		Object[] finderArgs = new Object[] {srcGroupId, type, status};
 
 		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
 
 		if (count == null) {
-			StringBundler sb = new StringBundler(2);
+			StringBundler sb = new StringBundler(4);
 
 			sb.append(_SQL_COUNT_JOURNALMAP_WHERE);
 
-			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
+			}
+
+			boolean bindType = false;
+
+			if (type.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_T_S_TYPE_3);
+			}
+			else {
+				bindType = true;
+
+				sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
+			}
+
+			sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
 
 			String sql = sb.toString();
 
@@ -5303,6 +5283,14 @@ public class JournalMapPersistenceImpl
 				Query query = session.createQuery(sql);
 
 				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				if (bindType) {
+					queryPos.add(type);
+				}
 
 				queryPos.add(status);
 
@@ -5321,7 +5309,19 @@ public class JournalMapPersistenceImpl
 		return count.intValue();
 	}
 
-	private static final String _FINDER_COLUMN_STATUS_STATUS_2 =
+	private static final String _FINDER_COLUMN_SG_T_S_SRCGROUPID_2 =
+		"journalMap.srcGroupId = ? AND ";
+
+	private static final String _FINDER_COLUMN_SG_T_S_SRCGROUPID_3 =
+		"(journalMap.srcGroupId IS NULL OR journalMap.srcGroupId = '') AND ";
+
+	private static final String _FINDER_COLUMN_SG_T_S_TYPE_2 =
+		"journalMap.type = ? AND ";
+
+	private static final String _FINDER_COLUMN_SG_T_S_TYPE_3 =
+		"(journalMap.type IS NULL OR journalMap.type = '') AND ";
+
+	private static final String _FINDER_COLUMN_SG_T_S_STATUS_2 =
 		"journalMap.status = ?";
 
 	public JournalMapPersistenceImpl() {
@@ -5908,30 +5908,42 @@ public class JournalMapPersistenceImpl
 			new String[] {Long.class.getName()}, new String[] {"desJournalId"},
 			false);
 
-		_finderPathWithPaginationFindBySG_S_T = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_S_T",
+		_finderPathWithPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBystatus",
 			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				String.class.getName(), Integer.class.getName(),
+				Integer.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
 			},
-			new String[] {"srcGroupId", "status", "type_"}, true);
+			new String[] {"status"}, true);
 
-		_finderPathWithoutPaginationFindBySG_S_T = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_S_T",
-			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				String.class.getName()
-			},
-			new String[] {"srcGroupId", "status", "type_"}, true);
+		_finderPathWithoutPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			true);
 
-		_finderPathCountBySG_S_T = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_S_T",
+		_finderPathCountBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			false);
+
+		_finderPathWithPaginationFindBySG_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_T",
 			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				String.class.getName()
+				String.class.getName(), String.class.getName(),
+				Integer.class.getName(), Integer.class.getName(),
+				OrderByComparator.class.getName()
 			},
-			new String[] {"srcGroupId", "status", "type_"}, false);
+			new String[] {"srcGroupId", "type_"}, true);
+
+		_finderPathWithoutPaginationFindBySG_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_T",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "type_"}, true);
+
+		_finderPathCountBySG_T = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_T",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "type_"}, false);
 
 		_finderPathWithPaginationFindBySJ_T = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySJ_T",
@@ -5996,42 +6008,30 @@ public class JournalMapPersistenceImpl
 			},
 			new String[] {"srcGroupId", "srcJournalId", "type_"}, false);
 
-		_finderPathWithPaginationFindBySG_T = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_T",
+		_finderPathWithPaginationFindBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_T_S",
 			new String[] {
 				String.class.getName(), String.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
-				OrderByComparator.class.getName()
-			},
-			new String[] {"srcGroupId", "type_"}, true);
-
-		_finderPathWithoutPaginationFindBySG_T = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_T",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "type_"}, true);
-
-		_finderPathCountBySG_T = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_T",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "type_"}, false);
-
-		_finderPathWithPaginationFindBystatus = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBystatus",
-			new String[] {
-				Integer.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), OrderByComparator.class.getName()
 			},
-			new String[] {"status"}, true);
+			new String[] {"srcGroupId", "type_", "status"}, true);
 
-		_finderPathWithoutPaginationFindBystatus = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBystatus",
-			new String[] {Integer.class.getName()}, new String[] {"status"},
-			true);
+		_finderPathWithoutPaginationFindBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_T_S",
+			new String[] {
+				String.class.getName(), String.class.getName(),
+				Integer.class.getName()
+			},
+			new String[] {"srcGroupId", "type_", "status"}, true);
 
-		_finderPathCountBystatus = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBystatus",
-			new String[] {Integer.class.getName()}, new String[] {"status"},
-			false);
+		_finderPathCountBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_T_S",
+			new String[] {
+				String.class.getName(), String.class.getName(),
+				Integer.class.getName()
+			},
+			new String[] {"srcGroupId", "type_", "status"}, false);
 	}
 
 	@Deactivate
@@ -6107,15 +6107,6 @@ public class JournalMapPersistenceImpl
 	private static final Set<String> _badColumnNames = SetUtil.fromArray(
 		new String[] {"uuid", "type"});
 
-	static {
-		try {
-			Class.forName(CIPersistenceConstants.class.getName());
-		}
-		catch (ClassNotFoundException classNotFoundException) {
-			throw new ExceptionInInitializerError(classNotFoundException);
-		}
-	}
-
 	private FinderPath _createFinderPath(
 		String cacheName, String methodName, String[] params,
 		String[] columnNames, boolean baseModelResult) {
@@ -6176,6 +6167,13 @@ public class JournalMapPersistenceImpl
 						journalMapModelImpl.getColumnBitmask(columnName);
 				}
 
+				if (finderPath.isBaseModelResult() &&
+					(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION ==
+						finderPath.getCacheName())) {
+
+					finderPathColumnBitmask |= _ORDER_BY_COLUMNS_BITMASK;
+				}
+
 				_finderPathColumnBitmasksCache.put(
 					finderPath, finderPathColumnBitmask);
 			}
@@ -6187,7 +6185,7 @@ public class JournalMapPersistenceImpl
 			return null;
 		}
 
-		private Object[] _getValue(
+		private static Object[] _getValue(
 			JournalMapModelImpl journalMapModelImpl, String[] columnNames,
 			boolean original) {
 
@@ -6209,8 +6207,16 @@ public class JournalMapPersistenceImpl
 			return arguments;
 		}
 
-		private static Map<FinderPath, Long> _finderPathColumnBitmasksCache =
-			new ConcurrentHashMap<>();
+		private static final Map<FinderPath, Long>
+			_finderPathColumnBitmasksCache = new ConcurrentHashMap<>();
+
+		private static final long _ORDER_BY_COLUMNS_BITMASK;
+
+		static {
+			long orderByColumnsBitmask = 0;
+
+			_ORDER_BY_COLUMNS_BITMASK = orderByColumnsBitmask;
+		}
 
 	}
 

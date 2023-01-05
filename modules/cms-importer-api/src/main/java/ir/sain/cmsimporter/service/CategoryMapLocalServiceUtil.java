@@ -14,9 +14,16 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.util.OrderByComparator;
+
+import ir.sain.cmsimporter.model.CategoryMap;
+
+import java.io.Serializable;
+
+import java.util.List;
 
 /**
  * Provides the local service utility for CategoryMap. This utility wraps
@@ -48,29 +55,45 @@ public class CategoryMapLocalServiceUtil {
 	 * @param categoryMap the category map
 	 * @return the category map that was added
 	 */
-	public static ir.sain.cmsimporter.model.CategoryMap addCategoryMap(
-		ir.sain.cmsimporter.model.CategoryMap categoryMap) {
-
+	public static CategoryMap addCategoryMap(CategoryMap categoryMap) {
 		return getService().addCategoryMap(categoryMap);
 	}
 
-	public static ir.sain.cmsimporter.model.CategoryMap addCategoryMap(
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.CategoryMapLocalService</code>
+	 * via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use
+	 *  <code>ir.sain.cmsimporter.service.CategoryMapLocalServiceUtil</code>.
+	 */
+	public static CategoryMap addCategoryMap(
 			String srcGroupId, long desGroupId, long desParentCategoryId,
 			long srcCategoryId, String name, long desVocabularyId,
 			com.liferay.portal.kernel.service.ServiceContext
 				categoryServiceContext)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().addCategoryMap(
 			srcGroupId, desGroupId, desParentCategoryId, srcCategoryId, name,
 			desVocabularyId, categoryServiceContext);
 	}
 
+	public static com.liferay.asset.kernel.model.AssetCategory
+			addOrFetchAssetCategory(
+				long groupId, long vocabularyId, long parentCategoryId,
+				String title,
+				com.liferay.portal.kernel.service.ServiceContext serviceContext)
+		throws PortalException {
+
+		return getService().addOrFetchAssetCategory(
+			groupId, vocabularyId, parentCategoryId, title, serviceContext);
+	}
+
 	public static com.liferay.asset.kernel.model.AssetVocabulary
 			addOrFetchVocabulary(
 				long groupId, String title,
 				com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().addOrFetchVocabulary(
 			groupId, title, serviceContext);
@@ -82,18 +105,16 @@ public class CategoryMapLocalServiceUtil {
 	 * @param categoryMapId the primary key for the new category map
 	 * @return the new category map
 	 */
-	public static ir.sain.cmsimporter.model.CategoryMap createCategoryMap(
-		long categoryMapId) {
-
+	public static CategoryMap createCategoryMap(long categoryMapId) {
 		return getService().createCategoryMap(categoryMapId);
 	}
 
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			createPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel createPersistedModel(
+			Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().createPersistedModel(primaryKeyObj);
 	}
@@ -108,9 +129,7 @@ public class CategoryMapLocalServiceUtil {
 	 * @param categoryMap the category map
 	 * @return the category map that was removed
 	 */
-	public static ir.sain.cmsimporter.model.CategoryMap deleteCategoryMap(
-		ir.sain.cmsimporter.model.CategoryMap categoryMap) {
-
+	public static CategoryMap deleteCategoryMap(CategoryMap categoryMap) {
 		return getService().deleteCategoryMap(categoryMap);
 	}
 
@@ -125,9 +144,8 @@ public class CategoryMapLocalServiceUtil {
 	 * @return the category map that was removed
 	 * @throws PortalException if a category map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.CategoryMap deleteCategoryMap(
-			long categoryMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static CategoryMap deleteCategoryMap(long categoryMapId)
+		throws PortalException {
 
 		return getService().deleteCategoryMap(categoryMapId);
 	}
@@ -135,17 +153,14 @@ public class CategoryMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			deletePersistedModel(
-				com.liferay.portal.kernel.model.PersistedModel persistedModel)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel deletePersistedModel(
+			PersistedModel persistedModel)
+		throws PortalException {
 
 		return getService().deletePersistedModel(persistedModel);
 	}
 
-	public static com.liferay.portal.kernel.dao.orm.DynamicQuery
-		dynamicQuery() {
-
+	public static DynamicQuery dynamicQuery() {
 		return getService().dynamicQuery();
 	}
 
@@ -155,9 +170,7 @@ public class CategoryMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static <T> List<T> dynamicQuery(DynamicQuery dynamicQuery) {
 		return getService().dynamicQuery(dynamicQuery);
 	}
 
@@ -173,9 +186,8 @@ public class CategoryMapLocalServiceUtil {
 	 * @param end the upper bound of the range of model instances (not inclusive)
 	 * @return the range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end) {
 
 		return getService().dynamicQuery(dynamicQuery, start, end);
 	}
@@ -193,10 +205,9 @@ public class CategoryMapLocalServiceUtil {
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end,
-		com.liferay.portal.kernel.util.OrderByComparator<T> orderByComparator) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end,
+		OrderByComparator<T> orderByComparator) {
 
 		return getService().dynamicQuery(
 			dynamicQuery, start, end, orderByComparator);
@@ -208,9 +219,7 @@ public class CategoryMapLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the number of rows matching the dynamic query
 	 */
-	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static long dynamicQueryCount(DynamicQuery dynamicQuery) {
 		return getService().dynamicQueryCount(dynamicQuery);
 	}
 
@@ -222,15 +231,13 @@ public class CategoryMapLocalServiceUtil {
 	 * @return the number of rows matching the dynamic query
 	 */
 	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery,
+		DynamicQuery dynamicQuery,
 		com.liferay.portal.kernel.dao.orm.Projection projection) {
 
 		return getService().dynamicQueryCount(dynamicQuery, projection);
 	}
 
-	public static ir.sain.cmsimporter.model.CategoryMap fetchCategoryMap(
-		long categoryMapId) {
-
+	public static CategoryMap fetchCategoryMap(long categoryMapId) {
 		return getService().fetchCategoryMap(categoryMapId);
 	}
 
@@ -247,22 +254,20 @@ public class CategoryMapLocalServiceUtil {
 	 * @return the category map
 	 * @throws PortalException if a category map with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.CategoryMap getCategoryMap(
-			long categoryMapId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static CategoryMap getCategoryMap(long categoryMapId)
+		throws PortalException {
 
 		return getService().getCategoryMap(categoryMapId);
 	}
 
-	public static ir.sain.cmsimporter.model.CategoryMap
-		getCategoryMapBySG_STP_V(
-			String srcGroupId, long srcTpID, String vocabulary) {
+	public static CategoryMap getCategoryMapBySG_STP_V(
+		String srcGroupId, long srcTpID, String vocabulary) {
 
 		return getService().getCategoryMapBySG_STP_V(
 			srcGroupId, srcTpID, vocabulary);
 	}
 
-	public static ir.sain.cmsimporter.model.CategoryMap getCategoryMapBySG_V_T(
+	public static CategoryMap getCategoryMapBySG_V_T(
 		String srcGroupId, String vocabulary, String title) {
 
 		return getService().getCategoryMapBySG_V_T(
@@ -280,9 +285,7 @@ public class CategoryMapLocalServiceUtil {
 	 * @param end the upper bound of the range of category maps (not inclusive)
 	 * @return the range of category maps
 	 */
-	public static java.util.List<ir.sain.cmsimporter.model.CategoryMap>
-		getCategoryMaps(int start, int end) {
-
+	public static List<CategoryMap> getCategoryMaps(int start, int end) {
 		return getService().getCategoryMaps(start, end);
 	}
 
@@ -314,9 +317,8 @@ public class CategoryMapLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			getPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel getPersistedModel(Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().getPersistedModel(primaryKeyObj);
 	}
@@ -331,32 +333,14 @@ public class CategoryMapLocalServiceUtil {
 	 * @param categoryMap the category map
 	 * @return the category map that was updated
 	 */
-	public static ir.sain.cmsimporter.model.CategoryMap updateCategoryMap(
-		ir.sain.cmsimporter.model.CategoryMap categoryMap) {
-
+	public static CategoryMap updateCategoryMap(CategoryMap categoryMap) {
 		return getService().updateCategoryMap(categoryMap);
 	}
 
 	public static CategoryMapLocalService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker
-		<CategoryMapLocalService, CategoryMapLocalService> _serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(CategoryMapLocalService.class);
-
-		ServiceTracker<CategoryMapLocalService, CategoryMapLocalService>
-			serviceTracker =
-				new ServiceTracker
-					<CategoryMapLocalService, CategoryMapLocalService>(
-						bundle.getBundleContext(),
-						CategoryMapLocalService.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile CategoryMapLocalService _service;
 
 }

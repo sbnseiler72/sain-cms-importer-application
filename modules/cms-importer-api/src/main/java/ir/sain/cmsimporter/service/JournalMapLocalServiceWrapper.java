@@ -78,7 +78,11 @@ public class JournalMapLocalServiceWrapper
 			journalArticleServiceContext, assetDisplayServiceContext);
 	}
 
-	@Deprecated
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.JournalMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.JournalMapLocalServiceUtil</code>.
+	 */
 	@Override
 	public ir.sain.cmsimporter.model.JournalMap addJournalMap(
 		String srcGroupId, String srcJournalId, String type, long desGroupId,

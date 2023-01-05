@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.internal.razi;
 
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
@@ -14,6 +28,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
 import ir.sain.cmsimporter.internal.razi.configuration.RaziUniversityEventJournalArticleConvertConfiguration;
@@ -21,14 +36,20 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
 
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
-
+/**
+ * @author Nader Jafari
+ */
 @Component(
         immediate = true,
 //        enabled = false,
@@ -42,145 +63,186 @@ import java.util.Map;
         },
         service = ConvertProcess.class
 )
-
 public class RaziUniversityEventJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-    static final String KEY = "razi-university-events";
+	static final String KEY = "razi-university-events";
 
-    @Override
-    protected void doConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+	@Override
+	public String getKey() {
+		return KEY;
+	}
 
-        _log.warn("Call RaziUniversityEventJournalArticleConvert.doConvert");
+	@Override
+	public boolean isEnabled() {
+		return true;
+	}
 
-        _ddmStructureId = _raziUniversityEventJournalArticleConvertConfiguration.structureId();
-        _ddmTemplateId = _raziUniversityEventJournalArticleConvertConfiguration.templateId();
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		_log.warn(
+			this.getClass(
+			).getName() + " has been Activated successfully");
+		_raziUniversityEventJournalArticleConvertConfiguration =
+			ConfigurableUtil.createConfigurable(
+				RaziUniversityEventJournalArticleConvertConfiguration.class,
+				properties);
 
-        DDMStructure ddmStructure = _ddmStructureLocalService.getDDMStructure(_ddmStructureId);
-        DDMTemplate ddmTemplate = _ddmTemplateLocalService.getDDMTemplate(_ddmTemplateId);
+		super.activate(properties);
+	}
 
-        _ddmStructureKey = ddmStructure.getStructureKey();
-        _ddmTemplateKey = ddmTemplate.getTemplateKey();
+	@Override
+	protected void doConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
-//        Service contexts
-        ServiceContext layoutPageTemplateEntryServiceContext = getServiceContext(LayoutPageTemplateEntry.class.getName(),
-                httpServletRequest);
+		_log.warn("Call RaziUniversityEventJournalArticleConvert.doConvert");
 
-        ServiceContext journalFolderServiceContext = getServiceContext(JournalFolder.class.getName(),
-                httpServletRequest);
+		_ddmStructureId =
+			_raziUniversityEventJournalArticleConvertConfiguration.
+				structureId();
+		_ddmTemplateId =
+			_raziUniversityEventJournalArticleConvertConfiguration.templateId();
 
-        ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(AssetDisplayPageEntry.class.getName(),
-                httpServletRequest);
+		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
+			_ddmStructureId);
+		DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
+			_ddmTemplateId);
 
-        LayoutPageTemplateEntry layoutPageTemplateEntry = addOrFetchLayoutPageTemplateEntry(_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
-                organizationMap.getDesGroupId(), layoutPageTemplateEntryServiceContext);
+		_ddmStructureKey = ddmStructure.getStructureKey();
+		_ddmTemplateKey = ddmTemplate.getTemplateKey();
 
-        String[] journalArticleIds = getJournalArticleIds(getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(), _SRC_STRUCTURE_ID);
+		//        Service contexts
 
-        _log.warn("STARTING Convert Journal Articles with size : " + journalArticleIds.length);
+		ServiceContext layoutPageTemplateEntryServiceContext =
+			getServiceContext(
+				LayoutPageTemplateEntry.class.getName(), httpServletRequest);
 
-        for (int i = 0; i < journalArticleIds.length; i++) {
+		ServiceContext journalFolderServiceContext = getServiceContext(
+			JournalFolder.class.getName(), httpServletRequest);
 
-            try {
+		ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
+			AssetDisplayPageEntry.class.getName(), httpServletRequest);
 
-                String journalArticleId = journalArticleIds[i];
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			addOrFetchLayoutPageTemplateEntry(
+				_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
+				organizationMap.getDesGroupId(),
+				layoutPageTemplateEntryServiceContext);
 
-                _log.warn("START converting Journal Article Id: " + journalArticleId);
+		String[] journalArticleIds = getJournalArticleIds(
+			getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
+			_SRC_STRUCTURE_ID);
 
-                SourceJournalArticle sourceJournalArticle = getJournalArticle(getSourceOrganizationCompanyId(),
-                        organizationMap.getSrcGroupId(), journalArticleId);
+		_log.warn(
+			"STARTING Convert Journal Articles with size : " +
+				journalArticleIds.length);
 
-                if (_journalMapLocalService.alreadyConverted(sourceJournalArticle.getExternalReferenceCode())) {
-                    continue;
-                }
+		for (String journalArticleId : journalArticleIds) {
+			try {
+				_log.warn(
+					"START converting Journal Article Id: " + journalArticleId);
 
+				SourceJournalArticle sourceJournalArticle = getJournalArticle(
+					getSourceOrganizationCompanyId(),
+					organizationMap.getSrcGroupId(), journalArticleId);
 
-                ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
+				if (journalMapLocalService.alreadyConverted(
+						sourceJournalArticle.getExternalReferenceCode())) {
 
-                String smallImageURL = getSmallImageURL(sourceJournalArticle);
-                File smallImageFile = getSmallImageFile(sourceJournalArticle);
+					continue;
+				}
 
-                String content = sourceJournalArticle.getContent();
-                String[] availableLocales = XMLLUtil.getAvailableLocals(content);
+				ServiceContext journalServiceContext =
+					getJournalArticleServiceContext(
+						sourceJournalArticle, httpServletRequest);
 
-                Element rootElement = XMLLUtil.readRootElement(content);
-                Document document = SAXReaderUtil.createDocument();
-                Element newRootElement = JournalUtil.getRootElement(document, availableLocales);
+				String smallImageURL = getSmallImageURL(sourceJournalArticle);
+				File smallImageFile = getSmallImageFile(sourceJournalArticle);
 
-                Map<String, String> eventDay = XMLLUtil.getFieldValuesMap(rootElement, "eventDay");
-                Map<String, String> eventMonth = XMLLUtil.getFieldValuesMap(rootElement, "eventMonth");
-                Map<String, String> contentField = XMLLUtil.getFieldValuesMap(rootElement, "content");
+				String content = sourceJournalArticle.getContent();
 
-                if (contentField != null) {
-                    contentField = replaceOldLinks(contentField);
-                }
+				String[] availableLocales = XMLLUtil.getAvailableLocals(
+					content);
 
-                addDynamicElement(newRootElement, "eventDay", JournalUtil.ELEMENT_TYPE_TEXT, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
-                        , getInstanceId(), eventDay);
+				Element rootElement = XMLLUtil.readRootElement(content);
+				Document document = SAXReaderUtil.createDocument();
 
-                addDynamicElement(newRootElement, "eventMonth", JournalUtil.ELEMENT_TYPE_TEXT, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
-                        , getInstanceId(), eventMonth);
+				Element newRootElement = JournalUtil.getRootElement(
+					document, availableLocales);
 
-                addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
-                        , getInstanceId(), contentField);
+				Map<String, String> eventDay = XMLLUtil.getFieldValuesMap(
+					rootElement, "eventDay");
+				Map<String, String> eventMonth = XMLLUtil.getFieldValuesMap(
+					rootElement, "eventMonth");
+				Map<String, String> contentField = XMLLUtil.getFieldValuesMap(
+					rootElement, "content");
 
-                _log.warn("Final Content: " + document.asXML());
+				if (contentField != null) {
+					contentField = replaceOldLinks(contentField);
+				}
 
-                _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
-                        getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-                        getFieldMap(sourceJournalArticle.getTitleMap()),
-                        getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
-                        _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
-                        sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
-                        (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-                        smallImageURL, smallImageFile,
-                        journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
+				addDynamicElement(
+					newRootElement, "eventDay", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					eventDay);
 
-                _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
+				addDynamicElement(
+					newRootElement, "eventMonth", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					eventMonth);
 
-            } catch (Exception e) {
-                _log.error(e);
-            }
+				addDynamicElement(
+					newRootElement, "content",
+					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					contentField);
 
-        }
+				_log.warn("Final Content: " + document.asXML());
 
-        _log.warn("Completed - Finished Converting Journal Articles with size: " + journalArticleIds.length);
+				journalMapLocalService.addJournalMap(
+					organizationMap.getSrcGroupId(),
+					sourceJournalArticle.getExternalReferenceCode(), getKey(),
+					organizationMap.getDesGroupId(), StringPool.BLANK,
+					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(sourceJournalArticle.getTitleMap()),
+					getFieldMap(sourceJournalArticle.getDescriptionMap()),
+					document.asXML(), _ddmStructureKey, _ddmStructureId,
+					_ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
+					sourceJournalArticle.getModifiedDate(),
+					sourceJournalArticle.getModifiedDate(),
+					layoutPageTemplateEntry, true,
+					((smallImageFile != null) && smallImageFile.exists()) ||
+					Validator.isNotNull(smallImageURL),
+					smallImageURL, smallImageFile, journalFolderServiceContext,
+					journalServiceContext, assetDisplayPageEntryServiceContext);
 
-    }
+				_log.warn(
+					"Finished converting of Journal Article with Id: " +
+						journalArticleId);
+			}
+			catch (Exception e) {
+				_log.error(e);
+			}
+		}
 
+		_log.warn(
+			"Completed - Finished Converting Journal Articles with size: " +
+				journalArticleIds.length);
+	}
 
-    @Activate
-    @Modified
-    protected void activate(Map<String, Object> properties) {
-        _log.warn(this.getClass().getName() + " has been Activated successfully");
-        _raziUniversityEventJournalArticleConvertConfiguration =
-                ConfigurableUtil.createConfigurable(
-                        RaziUniversityEventJournalArticleConvertConfiguration.class,
-                        properties);
+	protected volatile RaziUniversityEventJournalArticleConvertConfiguration
+		_raziUniversityEventJournalArticleConvertConfiguration;
 
-        super.activate(properties);
-    }
+	private static final String _SRC_STRUCTURE_ID = "3022160";
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
+	private static final Log _log = LogFactoryUtil.getLog(
+		RaziUniversityEventJournalArticleConvert.class);
 
-    @Override
-    public String getKey() {
-        return KEY;
-    }
+	private long _ddmStructureId;
+	private String _ddmStructureKey;
+	private long _ddmTemplateId;
+	private String _ddmTemplateKey;
 
-    private static final String _SRC_STRUCTURE_ID = "3022160";
-
-    private long _ddmStructureId;
-    private long _ddmTemplateId;
-
-    private String _ddmStructureKey;
-    private String _ddmTemplateKey;
-
-    protected volatile RaziUniversityEventJournalArticleConvertConfiguration
-            _raziUniversityEventJournalArticleConvertConfiguration;
-
-    private static final Log _log = LogFactoryUtil.getLog(
-            RaziUniversityEventJournalArticleConvert.class);
 }

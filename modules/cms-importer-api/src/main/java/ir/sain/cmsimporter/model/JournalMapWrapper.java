@@ -46,8 +46,8 @@ public class JournalMapWrapper
 		attributes.put("srcGroupId", getSrcGroupId());
 		attributes.put("srcJournalId", getSrcJournalId());
 		attributes.put("desJournalId", getDesJournalId());
-		attributes.put("status", getStatus());
 		attributes.put("type", getType());
+		attributes.put("status", getStatus());
 
 		return attributes;
 	}
@@ -84,16 +84,16 @@ public class JournalMapWrapper
 			setDesJournalId(desJournalId);
 		}
 
-		Integer status = (Integer)attributes.get("status");
-
-		if (status != null) {
-			setStatus(status);
-		}
-
 		String type = (String)attributes.get("type");
 
 		if (type != null) {
 			setType(type);
+		}
+
+		Integer status = (Integer)attributes.get("status");
+
+		if (status != null) {
+			setStatus(status);
 		}
 	}
 

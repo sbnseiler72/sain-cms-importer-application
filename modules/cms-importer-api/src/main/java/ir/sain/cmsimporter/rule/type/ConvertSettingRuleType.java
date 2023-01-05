@@ -14,10 +14,9 @@
 
 package ir.sain.cmsimporter.rule.type;
 
-import org.osgi.annotation.versioning.ProviderType;
-import com.liferay.portal.kernel.exception.PortalException;
-
 import java.util.Locale;
+
+import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * @author Marco Leo

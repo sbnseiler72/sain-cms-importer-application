@@ -1746,6 +1746,3721 @@ public class DocumentMapPersistenceImpl
 	private static final String _FINDER_COLUMN_SRCGROUPID_SRCGROUPID_3 =
 		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '')";
 
+	private FinderPath _finderPathWithPaginationFindBysrcName;
+	private FinderPath _finderPathWithoutPaginationFindBysrcName;
+	private FinderPath _finderPathCountBysrcName;
+
+	/**
+	 * Returns all the document maps where srcName = &#63;.
+	 *
+	 * @param srcName the src name
+	 * @return the matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBysrcName(String srcName) {
+		return findBysrcName(
+			srcName, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	}
+
+	/**
+	 * Returns a range of all the document maps where srcName = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcName the src name
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @return the range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBysrcName(String srcName, int start, int end) {
+		return findBysrcName(srcName, start, end, null);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where srcName = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcName the src name
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBysrcName(
+		String srcName, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		return findBysrcName(srcName, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where srcName = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcName the src name
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBysrcName(
+		String srcName, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator,
+		boolean useFinderCache) {
+
+		srcName = Objects.toString(srcName, "");
+
+		FinderPath finderPath = null;
+		Object[] finderArgs = null;
+
+		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
+			(orderByComparator == null)) {
+
+			if (useFinderCache) {
+				finderPath = _finderPathWithoutPaginationFindBysrcName;
+				finderArgs = new Object[] {srcName};
+			}
+		}
+		else if (useFinderCache) {
+			finderPath = _finderPathWithPaginationFindBysrcName;
+			finderArgs = new Object[] {srcName, start, end, orderByComparator};
+		}
+
+		List<DocumentMap> list = null;
+
+		if (useFinderCache) {
+			list = (List<DocumentMap>)finderCache.getResult(
+				finderPath, finderArgs, this);
+
+			if ((list != null) && !list.isEmpty()) {
+				for (DocumentMap documentMap : list) {
+					if (!srcName.equals(documentMap.getSrcName())) {
+						list = null;
+
+						break;
+					}
+				}
+			}
+		}
+
+		if (list == null) {
+			StringBundler sb = null;
+
+			if (orderByComparator != null) {
+				sb = new StringBundler(
+					3 + (orderByComparator.getOrderByFields().length * 2));
+			}
+			else {
+				sb = new StringBundler(3);
+			}
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcName = false;
+
+			if (srcName.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_3);
+			}
+			else {
+				bindSrcName = true;
+
+				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_2);
+			}
+
+			if (orderByComparator != null) {
+				appendOrderByComparator(
+					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
+			}
+			else {
+				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcName) {
+					queryPos.add(srcName);
+				}
+
+				list = (List<DocumentMap>)QueryUtil.list(
+					query, getDialect(), start, end);
+
+				cacheResult(list);
+
+				if (useFinderCache) {
+					finderCache.putResult(finderPath, finderArgs, list);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return list;
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where srcName = &#63;.
+	 *
+	 * @param srcName the src name
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBysrcName_First(
+			String srcName, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBysrcName_First(
+			srcName, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("srcName=");
+		sb.append(srcName);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where srcName = &#63;.
+	 *
+	 * @param srcName the src name
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBysrcName_First(
+		String srcName, OrderByComparator<DocumentMap> orderByComparator) {
+
+		List<DocumentMap> list = findBysrcName(
+			srcName, 0, 1, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where srcName = &#63;.
+	 *
+	 * @param srcName the src name
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBysrcName_Last(
+			String srcName, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBysrcName_Last(
+			srcName, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("srcName=");
+		sb.append(srcName);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where srcName = &#63;.
+	 *
+	 * @param srcName the src name
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBysrcName_Last(
+		String srcName, OrderByComparator<DocumentMap> orderByComparator) {
+
+		int count = countBysrcName(srcName);
+
+		if (count == 0) {
+			return null;
+		}
+
+		List<DocumentMap> list = findBysrcName(
+			srcName, count - 1, count, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the document maps before and after the current document map in the ordered set where srcName = &#63;.
+	 *
+	 * @param documentMapId the primary key of the current document map
+	 * @param srcName the src name
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next document map
+	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
+	 */
+	@Override
+	public DocumentMap[] findBysrcName_PrevAndNext(
+			long documentMapId, String srcName,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		srcName = Objects.toString(srcName, "");
+
+		DocumentMap documentMap = findByPrimaryKey(documentMapId);
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			DocumentMap[] array = new DocumentMapImpl[3];
+
+			array[0] = getBysrcName_PrevAndNext(
+				session, documentMap, srcName, orderByComparator, true);
+
+			array[1] = documentMap;
+
+			array[2] = getBysrcName_PrevAndNext(
+				session, documentMap, srcName, orderByComparator, false);
+
+			return array;
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	protected DocumentMap getBysrcName_PrevAndNext(
+		Session session, DocumentMap documentMap, String srcName,
+		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
+
+		StringBundler sb = null;
+
+		if (orderByComparator != null) {
+			sb = new StringBundler(
+				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
+					(orderByComparator.getOrderByFields().length * 3));
+		}
+		else {
+			sb = new StringBundler(3);
+		}
+
+		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+		boolean bindSrcName = false;
+
+		if (srcName.isEmpty()) {
+			sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_3);
+		}
+		else {
+			bindSrcName = true;
+
+			sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_2);
+		}
+
+		if (orderByComparator != null) {
+			String[] orderByConditionFields =
+				orderByComparator.getOrderByConditionFields();
+
+			if (orderByConditionFields.length > 0) {
+				sb.append(WHERE_AND);
+			}
+
+			for (int i = 0; i < orderByConditionFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByConditionFields[i]);
+
+				if ((i + 1) < orderByConditionFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN);
+					}
+				}
+			}
+
+			sb.append(ORDER_BY_CLAUSE);
+
+			String[] orderByFields = orderByComparator.getOrderByFields();
+
+			for (int i = 0; i < orderByFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByFields[i]);
+
+				if ((i + 1) < orderByFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC_HAS_NEXT);
+					}
+					else {
+						sb.append(ORDER_BY_DESC_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC);
+					}
+					else {
+						sb.append(ORDER_BY_DESC);
+					}
+				}
+			}
+		}
+		else {
+			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+		}
+
+		String sql = sb.toString();
+
+		Query query = session.createQuery(sql);
+
+		query.setFirstResult(0);
+		query.setMaxResults(2);
+
+		QueryPos queryPos = QueryPos.getInstance(query);
+
+		if (bindSrcName) {
+			queryPos.add(srcName);
+		}
+
+		if (orderByComparator != null) {
+			for (Object orderByConditionValue :
+					orderByComparator.getOrderByConditionValues(documentMap)) {
+
+				queryPos.add(orderByConditionValue);
+			}
+		}
+
+		List<DocumentMap> list = query.list();
+
+		if (list.size() == 2) {
+			return list.get(1);
+		}
+		else {
+			return null;
+		}
+	}
+
+	/**
+	 * Removes all the document maps where srcName = &#63; from the database.
+	 *
+	 * @param srcName the src name
+	 */
+	@Override
+	public void removeBysrcName(String srcName) {
+		for (DocumentMap documentMap :
+				findBysrcName(
+					srcName, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			remove(documentMap);
+		}
+	}
+
+	/**
+	 * Returns the number of document maps where srcName = &#63;.
+	 *
+	 * @param srcName the src name
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBysrcName(String srcName) {
+		srcName = Objects.toString(srcName, "");
+
+		FinderPath finderPath = _finderPathCountBysrcName;
+
+		Object[] finderArgs = new Object[] {srcName};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(2);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcName = false;
+
+			if (srcName.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_3);
+			}
+			else {
+				bindSrcName = true;
+
+				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_2);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcName) {
+					queryPos.add(srcName);
+				}
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_SRCNAME_SRCNAME_2 =
+		"documentMap.srcName = ?";
+
+	private static final String _FINDER_COLUMN_SRCNAME_SRCNAME_3 =
+		"(documentMap.srcName IS NULL OR documentMap.srcName = '')";
+
+	private FinderPath _finderPathWithPaginationFindBydesUrl;
+	private FinderPath _finderPathWithoutPaginationFindBydesUrl;
+	private FinderPath _finderPathCountBydesUrl;
+
+	/**
+	 * Returns all the document maps where desUrl = &#63;.
+	 *
+	 * @param desUrl the des url
+	 * @return the matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesUrl(String desUrl) {
+		return findBydesUrl(desUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	}
+
+	/**
+	 * Returns a range of all the document maps where desUrl = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param desUrl the des url
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @return the range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesUrl(String desUrl, int start, int end) {
+		return findBydesUrl(desUrl, start, end, null);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where desUrl = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param desUrl the des url
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesUrl(
+		String desUrl, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		return findBydesUrl(desUrl, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where desUrl = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param desUrl the des url
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesUrl(
+		String desUrl, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator,
+		boolean useFinderCache) {
+
+		desUrl = Objects.toString(desUrl, "");
+
+		FinderPath finderPath = null;
+		Object[] finderArgs = null;
+
+		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
+			(orderByComparator == null)) {
+
+			if (useFinderCache) {
+				finderPath = _finderPathWithoutPaginationFindBydesUrl;
+				finderArgs = new Object[] {desUrl};
+			}
+		}
+		else if (useFinderCache) {
+			finderPath = _finderPathWithPaginationFindBydesUrl;
+			finderArgs = new Object[] {desUrl, start, end, orderByComparator};
+		}
+
+		List<DocumentMap> list = null;
+
+		if (useFinderCache) {
+			list = (List<DocumentMap>)finderCache.getResult(
+				finderPath, finderArgs, this);
+
+			if ((list != null) && !list.isEmpty()) {
+				for (DocumentMap documentMap : list) {
+					if (!desUrl.equals(documentMap.getDesUrl())) {
+						list = null;
+
+						break;
+					}
+				}
+			}
+		}
+
+		if (list == null) {
+			StringBundler sb = null;
+
+			if (orderByComparator != null) {
+				sb = new StringBundler(
+					3 + (orderByComparator.getOrderByFields().length * 2));
+			}
+			else {
+				sb = new StringBundler(3);
+			}
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			boolean bindDesUrl = false;
+
+			if (desUrl.isEmpty()) {
+				sb.append(_FINDER_COLUMN_DESURL_DESURL_3);
+			}
+			else {
+				bindDesUrl = true;
+
+				sb.append(_FINDER_COLUMN_DESURL_DESURL_2);
+			}
+
+			if (orderByComparator != null) {
+				appendOrderByComparator(
+					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
+			}
+			else {
+				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindDesUrl) {
+					queryPos.add(desUrl);
+				}
+
+				list = (List<DocumentMap>)QueryUtil.list(
+					query, getDialect(), start, end);
+
+				cacheResult(list);
+
+				if (useFinderCache) {
+					finderCache.putResult(finderPath, finderArgs, list);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return list;
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where desUrl = &#63;.
+	 *
+	 * @param desUrl the des url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBydesUrl_First(
+			String desUrl, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBydesUrl_First(
+			desUrl, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("desUrl=");
+		sb.append(desUrl);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where desUrl = &#63;.
+	 *
+	 * @param desUrl the des url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBydesUrl_First(
+		String desUrl, OrderByComparator<DocumentMap> orderByComparator) {
+
+		List<DocumentMap> list = findBydesUrl(desUrl, 0, 1, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where desUrl = &#63;.
+	 *
+	 * @param desUrl the des url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBydesUrl_Last(
+			String desUrl, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBydesUrl_Last(desUrl, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("desUrl=");
+		sb.append(desUrl);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where desUrl = &#63;.
+	 *
+	 * @param desUrl the des url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBydesUrl_Last(
+		String desUrl, OrderByComparator<DocumentMap> orderByComparator) {
+
+		int count = countBydesUrl(desUrl);
+
+		if (count == 0) {
+			return null;
+		}
+
+		List<DocumentMap> list = findBydesUrl(
+			desUrl, count - 1, count, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the document maps before and after the current document map in the ordered set where desUrl = &#63;.
+	 *
+	 * @param documentMapId the primary key of the current document map
+	 * @param desUrl the des url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next document map
+	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
+	 */
+	@Override
+	public DocumentMap[] findBydesUrl_PrevAndNext(
+			long documentMapId, String desUrl,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		desUrl = Objects.toString(desUrl, "");
+
+		DocumentMap documentMap = findByPrimaryKey(documentMapId);
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			DocumentMap[] array = new DocumentMapImpl[3];
+
+			array[0] = getBydesUrl_PrevAndNext(
+				session, documentMap, desUrl, orderByComparator, true);
+
+			array[1] = documentMap;
+
+			array[2] = getBydesUrl_PrevAndNext(
+				session, documentMap, desUrl, orderByComparator, false);
+
+			return array;
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	protected DocumentMap getBydesUrl_PrevAndNext(
+		Session session, DocumentMap documentMap, String desUrl,
+		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
+
+		StringBundler sb = null;
+
+		if (orderByComparator != null) {
+			sb = new StringBundler(
+				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
+					(orderByComparator.getOrderByFields().length * 3));
+		}
+		else {
+			sb = new StringBundler(3);
+		}
+
+		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+		boolean bindDesUrl = false;
+
+		if (desUrl.isEmpty()) {
+			sb.append(_FINDER_COLUMN_DESURL_DESURL_3);
+		}
+		else {
+			bindDesUrl = true;
+
+			sb.append(_FINDER_COLUMN_DESURL_DESURL_2);
+		}
+
+		if (orderByComparator != null) {
+			String[] orderByConditionFields =
+				orderByComparator.getOrderByConditionFields();
+
+			if (orderByConditionFields.length > 0) {
+				sb.append(WHERE_AND);
+			}
+
+			for (int i = 0; i < orderByConditionFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByConditionFields[i]);
+
+				if ((i + 1) < orderByConditionFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN);
+					}
+				}
+			}
+
+			sb.append(ORDER_BY_CLAUSE);
+
+			String[] orderByFields = orderByComparator.getOrderByFields();
+
+			for (int i = 0; i < orderByFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByFields[i]);
+
+				if ((i + 1) < orderByFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC_HAS_NEXT);
+					}
+					else {
+						sb.append(ORDER_BY_DESC_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC);
+					}
+					else {
+						sb.append(ORDER_BY_DESC);
+					}
+				}
+			}
+		}
+		else {
+			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+		}
+
+		String sql = sb.toString();
+
+		Query query = session.createQuery(sql);
+
+		query.setFirstResult(0);
+		query.setMaxResults(2);
+
+		QueryPos queryPos = QueryPos.getInstance(query);
+
+		if (bindDesUrl) {
+			queryPos.add(desUrl);
+		}
+
+		if (orderByComparator != null) {
+			for (Object orderByConditionValue :
+					orderByComparator.getOrderByConditionValues(documentMap)) {
+
+				queryPos.add(orderByConditionValue);
+			}
+		}
+
+		List<DocumentMap> list = query.list();
+
+		if (list.size() == 2) {
+			return list.get(1);
+		}
+		else {
+			return null;
+		}
+	}
+
+	/**
+	 * Removes all the document maps where desUrl = &#63; from the database.
+	 *
+	 * @param desUrl the des url
+	 */
+	@Override
+	public void removeBydesUrl(String desUrl) {
+		for (DocumentMap documentMap :
+				findBydesUrl(
+					desUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			remove(documentMap);
+		}
+	}
+
+	/**
+	 * Returns the number of document maps where desUrl = &#63;.
+	 *
+	 * @param desUrl the des url
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBydesUrl(String desUrl) {
+		desUrl = Objects.toString(desUrl, "");
+
+		FinderPath finderPath = _finderPathCountBydesUrl;
+
+		Object[] finderArgs = new Object[] {desUrl};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(2);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			boolean bindDesUrl = false;
+
+			if (desUrl.isEmpty()) {
+				sb.append(_FINDER_COLUMN_DESURL_DESURL_3);
+			}
+			else {
+				bindDesUrl = true;
+
+				sb.append(_FINDER_COLUMN_DESURL_DESURL_2);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindDesUrl) {
+					queryPos.add(desUrl);
+				}
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_DESURL_DESURL_2 =
+		"documentMap.desUrl = ?";
+
+	private static final String _FINDER_COLUMN_DESURL_DESURL_3 =
+		"(documentMap.desUrl IS NULL OR documentMap.desUrl = '')";
+
+	private FinderPath _finderPathWithPaginationFindBydesFileEntryId;
+	private FinderPath _finderPathWithoutPaginationFindBydesFileEntryId;
+	private FinderPath _finderPathCountBydesFileEntryId;
+
+	/**
+	 * Returns all the document maps where desFileEntryId = &#63;.
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @return the matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesFileEntryId(long desFileEntryId) {
+		return findBydesFileEntryId(
+			desFileEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	}
+
+	/**
+	 * Returns a range of all the document maps where desFileEntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @return the range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesFileEntryId(
+		long desFileEntryId, int start, int end) {
+
+		return findBydesFileEntryId(desFileEntryId, start, end, null);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where desFileEntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesFileEntryId(
+		long desFileEntryId, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		return findBydesFileEntryId(
+			desFileEntryId, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where desFileEntryId = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBydesFileEntryId(
+		long desFileEntryId, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator,
+		boolean useFinderCache) {
+
+		FinderPath finderPath = null;
+		Object[] finderArgs = null;
+
+		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
+			(orderByComparator == null)) {
+
+			if (useFinderCache) {
+				finderPath = _finderPathWithoutPaginationFindBydesFileEntryId;
+				finderArgs = new Object[] {desFileEntryId};
+			}
+		}
+		else if (useFinderCache) {
+			finderPath = _finderPathWithPaginationFindBydesFileEntryId;
+			finderArgs = new Object[] {
+				desFileEntryId, start, end, orderByComparator
+			};
+		}
+
+		List<DocumentMap> list = null;
+
+		if (useFinderCache) {
+			list = (List<DocumentMap>)finderCache.getResult(
+				finderPath, finderArgs, this);
+
+			if ((list != null) && !list.isEmpty()) {
+				for (DocumentMap documentMap : list) {
+					if (desFileEntryId != documentMap.getDesFileEntryId()) {
+						list = null;
+
+						break;
+					}
+				}
+			}
+		}
+
+		if (list == null) {
+			StringBundler sb = null;
+
+			if (orderByComparator != null) {
+				sb = new StringBundler(
+					3 + (orderByComparator.getOrderByFields().length * 2));
+			}
+			else {
+				sb = new StringBundler(3);
+			}
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2);
+
+			if (orderByComparator != null) {
+				appendOrderByComparator(
+					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
+			}
+			else {
+				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(desFileEntryId);
+
+				list = (List<DocumentMap>)QueryUtil.list(
+					query, getDialect(), start, end);
+
+				cacheResult(list);
+
+				if (useFinderCache) {
+					finderCache.putResult(finderPath, finderArgs, list);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return list;
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where desFileEntryId = &#63;.
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBydesFileEntryId_First(
+			long desFileEntryId,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBydesFileEntryId_First(
+			desFileEntryId, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("desFileEntryId=");
+		sb.append(desFileEntryId);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where desFileEntryId = &#63;.
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBydesFileEntryId_First(
+		long desFileEntryId, OrderByComparator<DocumentMap> orderByComparator) {
+
+		List<DocumentMap> list = findBydesFileEntryId(
+			desFileEntryId, 0, 1, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where desFileEntryId = &#63;.
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBydesFileEntryId_Last(
+			long desFileEntryId,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBydesFileEntryId_Last(
+			desFileEntryId, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("desFileEntryId=");
+		sb.append(desFileEntryId);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where desFileEntryId = &#63;.
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBydesFileEntryId_Last(
+		long desFileEntryId, OrderByComparator<DocumentMap> orderByComparator) {
+
+		int count = countBydesFileEntryId(desFileEntryId);
+
+		if (count == 0) {
+			return null;
+		}
+
+		List<DocumentMap> list = findBydesFileEntryId(
+			desFileEntryId, count - 1, count, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the document maps before and after the current document map in the ordered set where desFileEntryId = &#63;.
+	 *
+	 * @param documentMapId the primary key of the current document map
+	 * @param desFileEntryId the des file entry ID
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next document map
+	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
+	 */
+	@Override
+	public DocumentMap[] findBydesFileEntryId_PrevAndNext(
+			long documentMapId, long desFileEntryId,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = findByPrimaryKey(documentMapId);
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			DocumentMap[] array = new DocumentMapImpl[3];
+
+			array[0] = getBydesFileEntryId_PrevAndNext(
+				session, documentMap, desFileEntryId, orderByComparator, true);
+
+			array[1] = documentMap;
+
+			array[2] = getBydesFileEntryId_PrevAndNext(
+				session, documentMap, desFileEntryId, orderByComparator, false);
+
+			return array;
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	protected DocumentMap getBydesFileEntryId_PrevAndNext(
+		Session session, DocumentMap documentMap, long desFileEntryId,
+		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
+
+		StringBundler sb = null;
+
+		if (orderByComparator != null) {
+			sb = new StringBundler(
+				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
+					(orderByComparator.getOrderByFields().length * 3));
+		}
+		else {
+			sb = new StringBundler(3);
+		}
+
+		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+		sb.append(_FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2);
+
+		if (orderByComparator != null) {
+			String[] orderByConditionFields =
+				orderByComparator.getOrderByConditionFields();
+
+			if (orderByConditionFields.length > 0) {
+				sb.append(WHERE_AND);
+			}
+
+			for (int i = 0; i < orderByConditionFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByConditionFields[i]);
+
+				if ((i + 1) < orderByConditionFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN);
+					}
+				}
+			}
+
+			sb.append(ORDER_BY_CLAUSE);
+
+			String[] orderByFields = orderByComparator.getOrderByFields();
+
+			for (int i = 0; i < orderByFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByFields[i]);
+
+				if ((i + 1) < orderByFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC_HAS_NEXT);
+					}
+					else {
+						sb.append(ORDER_BY_DESC_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC);
+					}
+					else {
+						sb.append(ORDER_BY_DESC);
+					}
+				}
+			}
+		}
+		else {
+			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+		}
+
+		String sql = sb.toString();
+
+		Query query = session.createQuery(sql);
+
+		query.setFirstResult(0);
+		query.setMaxResults(2);
+
+		QueryPos queryPos = QueryPos.getInstance(query);
+
+		queryPos.add(desFileEntryId);
+
+		if (orderByComparator != null) {
+			for (Object orderByConditionValue :
+					orderByComparator.getOrderByConditionValues(documentMap)) {
+
+				queryPos.add(orderByConditionValue);
+			}
+		}
+
+		List<DocumentMap> list = query.list();
+
+		if (list.size() == 2) {
+			return list.get(1);
+		}
+		else {
+			return null;
+		}
+	}
+
+	/**
+	 * Removes all the document maps where desFileEntryId = &#63; from the database.
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 */
+	@Override
+	public void removeBydesFileEntryId(long desFileEntryId) {
+		for (DocumentMap documentMap :
+				findBydesFileEntryId(
+					desFileEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+					null)) {
+
+			remove(documentMap);
+		}
+	}
+
+	/**
+	 * Returns the number of document maps where desFileEntryId = &#63;.
+	 *
+	 * @param desFileEntryId the des file entry ID
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBydesFileEntryId(long desFileEntryId) {
+		FinderPath finderPath = _finderPathCountBydesFileEntryId;
+
+		Object[] finderArgs = new Object[] {desFileEntryId};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(2);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(desFileEntryId);
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2 =
+		"documentMap.desFileEntryId = ?";
+
+	private FinderPath _finderPathWithPaginationFindBySU;
+	private FinderPath _finderPathWithoutPaginationFindBySU;
+	private FinderPath _finderPathCountBySU;
+
+	/**
+	 * Returns all the document maps where srcUrl = &#63;.
+	 *
+	 * @param srcUrl the src url
+	 * @return the matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySU(String srcUrl) {
+		return findBySU(srcUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	}
+
+	/**
+	 * Returns a range of all the document maps where srcUrl = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcUrl the src url
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @return the range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySU(String srcUrl, int start, int end) {
+		return findBySU(srcUrl, start, end, null);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where srcUrl = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcUrl the src url
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySU(
+		String srcUrl, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		return findBySU(srcUrl, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where srcUrl = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcUrl the src url
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySU(
+		String srcUrl, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator,
+		boolean useFinderCache) {
+
+		srcUrl = Objects.toString(srcUrl, "");
+
+		FinderPath finderPath = null;
+		Object[] finderArgs = null;
+
+		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
+			(orderByComparator == null)) {
+
+			if (useFinderCache) {
+				finderPath = _finderPathWithoutPaginationFindBySU;
+				finderArgs = new Object[] {srcUrl};
+			}
+		}
+		else if (useFinderCache) {
+			finderPath = _finderPathWithPaginationFindBySU;
+			finderArgs = new Object[] {srcUrl, start, end, orderByComparator};
+		}
+
+		List<DocumentMap> list = null;
+
+		if (useFinderCache) {
+			list = (List<DocumentMap>)finderCache.getResult(
+				finderPath, finderArgs, this);
+
+			if ((list != null) && !list.isEmpty()) {
+				for (DocumentMap documentMap : list) {
+					if (!srcUrl.equals(documentMap.getSrcUrl())) {
+						list = null;
+
+						break;
+					}
+				}
+			}
+		}
+
+		if (list == null) {
+			StringBundler sb = null;
+
+			if (orderByComparator != null) {
+				sb = new StringBundler(
+					3 + (orderByComparator.getOrderByFields().length * 2));
+			}
+			else {
+				sb = new StringBundler(3);
+			}
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcUrl = false;
+
+			if (srcUrl.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SU_SRCURL_3);
+			}
+			else {
+				bindSrcUrl = true;
+
+				sb.append(_FINDER_COLUMN_SU_SRCURL_2);
+			}
+
+			if (orderByComparator != null) {
+				appendOrderByComparator(
+					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
+			}
+			else {
+				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcUrl) {
+					queryPos.add(srcUrl);
+				}
+
+				list = (List<DocumentMap>)QueryUtil.list(
+					query, getDialect(), start, end);
+
+				cacheResult(list);
+
+				if (useFinderCache) {
+					finderCache.putResult(finderPath, finderArgs, list);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return list;
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where srcUrl = &#63;.
+	 *
+	 * @param srcUrl the src url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBySU_First(
+			String srcUrl, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBySU_First(srcUrl, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("srcUrl=");
+		sb.append(srcUrl);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where srcUrl = &#63;.
+	 *
+	 * @param srcUrl the src url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySU_First(
+		String srcUrl, OrderByComparator<DocumentMap> orderByComparator) {
+
+		List<DocumentMap> list = findBySU(srcUrl, 0, 1, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where srcUrl = &#63;.
+	 *
+	 * @param srcUrl the src url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBySU_Last(
+			String srcUrl, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBySU_Last(srcUrl, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("srcUrl=");
+		sb.append(srcUrl);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where srcUrl = &#63;.
+	 *
+	 * @param srcUrl the src url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySU_Last(
+		String srcUrl, OrderByComparator<DocumentMap> orderByComparator) {
+
+		int count = countBySU(srcUrl);
+
+		if (count == 0) {
+			return null;
+		}
+
+		List<DocumentMap> list = findBySU(
+			srcUrl, count - 1, count, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the document maps before and after the current document map in the ordered set where srcUrl = &#63;.
+	 *
+	 * @param documentMapId the primary key of the current document map
+	 * @param srcUrl the src url
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next document map
+	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
+	 */
+	@Override
+	public DocumentMap[] findBySU_PrevAndNext(
+			long documentMapId, String srcUrl,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		srcUrl = Objects.toString(srcUrl, "");
+
+		DocumentMap documentMap = findByPrimaryKey(documentMapId);
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			DocumentMap[] array = new DocumentMapImpl[3];
+
+			array[0] = getBySU_PrevAndNext(
+				session, documentMap, srcUrl, orderByComparator, true);
+
+			array[1] = documentMap;
+
+			array[2] = getBySU_PrevAndNext(
+				session, documentMap, srcUrl, orderByComparator, false);
+
+			return array;
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	protected DocumentMap getBySU_PrevAndNext(
+		Session session, DocumentMap documentMap, String srcUrl,
+		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
+
+		StringBundler sb = null;
+
+		if (orderByComparator != null) {
+			sb = new StringBundler(
+				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
+					(orderByComparator.getOrderByFields().length * 3));
+		}
+		else {
+			sb = new StringBundler(3);
+		}
+
+		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+		boolean bindSrcUrl = false;
+
+		if (srcUrl.isEmpty()) {
+			sb.append(_FINDER_COLUMN_SU_SRCURL_3);
+		}
+		else {
+			bindSrcUrl = true;
+
+			sb.append(_FINDER_COLUMN_SU_SRCURL_2);
+		}
+
+		if (orderByComparator != null) {
+			String[] orderByConditionFields =
+				orderByComparator.getOrderByConditionFields();
+
+			if (orderByConditionFields.length > 0) {
+				sb.append(WHERE_AND);
+			}
+
+			for (int i = 0; i < orderByConditionFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByConditionFields[i]);
+
+				if ((i + 1) < orderByConditionFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN);
+					}
+				}
+			}
+
+			sb.append(ORDER_BY_CLAUSE);
+
+			String[] orderByFields = orderByComparator.getOrderByFields();
+
+			for (int i = 0; i < orderByFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByFields[i]);
+
+				if ((i + 1) < orderByFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC_HAS_NEXT);
+					}
+					else {
+						sb.append(ORDER_BY_DESC_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC);
+					}
+					else {
+						sb.append(ORDER_BY_DESC);
+					}
+				}
+			}
+		}
+		else {
+			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+		}
+
+		String sql = sb.toString();
+
+		Query query = session.createQuery(sql);
+
+		query.setFirstResult(0);
+		query.setMaxResults(2);
+
+		QueryPos queryPos = QueryPos.getInstance(query);
+
+		if (bindSrcUrl) {
+			queryPos.add(srcUrl);
+		}
+
+		if (orderByComparator != null) {
+			for (Object orderByConditionValue :
+					orderByComparator.getOrderByConditionValues(documentMap)) {
+
+				queryPos.add(orderByConditionValue);
+			}
+		}
+
+		List<DocumentMap> list = query.list();
+
+		if (list.size() == 2) {
+			return list.get(1);
+		}
+		else {
+			return null;
+		}
+	}
+
+	/**
+	 * Removes all the document maps where srcUrl = &#63; from the database.
+	 *
+	 * @param srcUrl the src url
+	 */
+	@Override
+	public void removeBySU(String srcUrl) {
+		for (DocumentMap documentMap :
+				findBySU(srcUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			remove(documentMap);
+		}
+	}
+
+	/**
+	 * Returns the number of document maps where srcUrl = &#63;.
+	 *
+	 * @param srcUrl the src url
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBySU(String srcUrl) {
+		srcUrl = Objects.toString(srcUrl, "");
+
+		FinderPath finderPath = _finderPathCountBySU;
+
+		Object[] finderArgs = new Object[] {srcUrl};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(2);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcUrl = false;
+
+			if (srcUrl.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SU_SRCURL_3);
+			}
+			else {
+				bindSrcUrl = true;
+
+				sb.append(_FINDER_COLUMN_SU_SRCURL_2);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcUrl) {
+					queryPos.add(srcUrl);
+				}
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_SU_SRCURL_2 =
+		"documentMap.srcUrl = ?";
+
+	private static final String _FINDER_COLUMN_SU_SRCURL_3 =
+		"(documentMap.srcUrl IS NULL OR documentMap.srcUrl = '')";
+
+	private FinderPath _finderPathWithPaginationFindBystatus;
+	private FinderPath _finderPathWithoutPaginationFindBystatus;
+	private FinderPath _finderPathCountBystatus;
+
+	/**
+	 * Returns all the document maps where status = &#63;.
+	 *
+	 * @param status the status
+	 * @return the matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBystatus(int status) {
+		return findBystatus(status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	}
+
+	/**
+	 * Returns a range of all the document maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @return the range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBystatus(int status, int start, int end) {
+		return findBystatus(status, start, end, null);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBystatus(
+		int status, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		return findBystatus(status, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBystatus(
+		int status, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator,
+		boolean useFinderCache) {
+
+		FinderPath finderPath = null;
+		Object[] finderArgs = null;
+
+		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
+			(orderByComparator == null)) {
+
+			if (useFinderCache) {
+				finderPath = _finderPathWithoutPaginationFindBystatus;
+				finderArgs = new Object[] {status};
+			}
+		}
+		else if (useFinderCache) {
+			finderPath = _finderPathWithPaginationFindBystatus;
+			finderArgs = new Object[] {status, start, end, orderByComparator};
+		}
+
+		List<DocumentMap> list = null;
+
+		if (useFinderCache) {
+			list = (List<DocumentMap>)finderCache.getResult(
+				finderPath, finderArgs, this);
+
+			if ((list != null) && !list.isEmpty()) {
+				for (DocumentMap documentMap : list) {
+					if (status != documentMap.getStatus()) {
+						list = null;
+
+						break;
+					}
+				}
+			}
+		}
+
+		if (list == null) {
+			StringBundler sb = null;
+
+			if (orderByComparator != null) {
+				sb = new StringBundler(
+					3 + (orderByComparator.getOrderByFields().length * 2));
+			}
+			else {
+				sb = new StringBundler(3);
+			}
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
+
+			if (orderByComparator != null) {
+				appendOrderByComparator(
+					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
+			}
+			else {
+				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(status);
+
+				list = (List<DocumentMap>)QueryUtil.list(
+					query, getDialect(), start, end);
+
+				cacheResult(list);
+
+				if (useFinderCache) {
+					finderCache.putResult(finderPath, finderArgs, list);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return list;
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBystatus_First(
+			int status, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBystatus_First(
+			status, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("status=");
+		sb.append(status);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBystatus_First(
+		int status, OrderByComparator<DocumentMap> orderByComparator) {
+
+		List<DocumentMap> list = findBystatus(status, 0, 1, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBystatus_Last(
+			int status, OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBystatus_Last(status, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(4);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("status=");
+		sb.append(status);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBystatus_Last(
+		int status, OrderByComparator<DocumentMap> orderByComparator) {
+
+		int count = countBystatus(status);
+
+		if (count == 0) {
+			return null;
+		}
+
+		List<DocumentMap> list = findBystatus(
+			status, count - 1, count, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the document maps before and after the current document map in the ordered set where status = &#63;.
+	 *
+	 * @param documentMapId the primary key of the current document map
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next document map
+	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
+	 */
+	@Override
+	public DocumentMap[] findBystatus_PrevAndNext(
+			long documentMapId, int status,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = findByPrimaryKey(documentMapId);
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			DocumentMap[] array = new DocumentMapImpl[3];
+
+			array[0] = getBystatus_PrevAndNext(
+				session, documentMap, status, orderByComparator, true);
+
+			array[1] = documentMap;
+
+			array[2] = getBystatus_PrevAndNext(
+				session, documentMap, status, orderByComparator, false);
+
+			return array;
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	protected DocumentMap getBystatus_PrevAndNext(
+		Session session, DocumentMap documentMap, int status,
+		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
+
+		StringBundler sb = null;
+
+		if (orderByComparator != null) {
+			sb = new StringBundler(
+				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
+					(orderByComparator.getOrderByFields().length * 3));
+		}
+		else {
+			sb = new StringBundler(3);
+		}
+
+		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+		sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
+
+		if (orderByComparator != null) {
+			String[] orderByConditionFields =
+				orderByComparator.getOrderByConditionFields();
+
+			if (orderByConditionFields.length > 0) {
+				sb.append(WHERE_AND);
+			}
+
+			for (int i = 0; i < orderByConditionFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByConditionFields[i]);
+
+				if ((i + 1) < orderByConditionFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN);
+					}
+				}
+			}
+
+			sb.append(ORDER_BY_CLAUSE);
+
+			String[] orderByFields = orderByComparator.getOrderByFields();
+
+			for (int i = 0; i < orderByFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByFields[i]);
+
+				if ((i + 1) < orderByFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC_HAS_NEXT);
+					}
+					else {
+						sb.append(ORDER_BY_DESC_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC);
+					}
+					else {
+						sb.append(ORDER_BY_DESC);
+					}
+				}
+			}
+		}
+		else {
+			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+		}
+
+		String sql = sb.toString();
+
+		Query query = session.createQuery(sql);
+
+		query.setFirstResult(0);
+		query.setMaxResults(2);
+
+		QueryPos queryPos = QueryPos.getInstance(query);
+
+		queryPos.add(status);
+
+		if (orderByComparator != null) {
+			for (Object orderByConditionValue :
+					orderByComparator.getOrderByConditionValues(documentMap)) {
+
+				queryPos.add(orderByConditionValue);
+			}
+		}
+
+		List<DocumentMap> list = query.list();
+
+		if (list.size() == 2) {
+			return list.get(1);
+		}
+		else {
+			return null;
+		}
+	}
+
+	/**
+	 * Removes all the document maps where status = &#63; from the database.
+	 *
+	 * @param status the status
+	 */
+	@Override
+	public void removeBystatus(int status) {
+		for (DocumentMap documentMap :
+				findBystatus(
+					status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
+
+			remove(documentMap);
+		}
+	}
+
+	/**
+	 * Returns the number of document maps where status = &#63;.
+	 *
+	 * @param status the status
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBystatus(int status) {
+		FinderPath finderPath = _finderPathCountBystatus;
+
+		Object[] finderArgs = new Object[] {status};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(2);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(status);
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_STATUS_STATUS_2 =
+		"documentMap.status = ?";
+
+	private FinderPath _finderPathFetchBySG_SFD;
+	private FinderPath _finderPathCountBySG_SFD;
+
+	/**
+	 * Returns the document map where srcGroupId = &#63; and srcFolderId = &#63; or throws a <code>NoSuchDocumentMapException</code> if it could not be found.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFolderId the src folder ID
+	 * @return the matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBySG_SFD(String srcGroupId, String srcFolderId)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBySG_SFD(srcGroupId, srcFolderId);
+
+		if (documentMap == null) {
+			StringBundler sb = new StringBundler(6);
+
+			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+			sb.append("srcGroupId=");
+			sb.append(srcGroupId);
+
+			sb.append(", srcFolderId=");
+			sb.append(srcFolderId);
+
+			sb.append("}");
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(sb.toString());
+			}
+
+			throw new NoSuchDocumentMapException(sb.toString());
+		}
+
+		return documentMap;
+	}
+
+	/**
+	 * Returns the document map where srcGroupId = &#63; and srcFolderId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFolderId the src folder ID
+	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySG_SFD(String srcGroupId, String srcFolderId) {
+		return fetchBySG_SFD(srcGroupId, srcFolderId, true);
+	}
+
+	/**
+	 * Returns the document map where srcGroupId = &#63; and srcFolderId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFolderId the src folder ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySG_SFD(
+		String srcGroupId, String srcFolderId, boolean useFinderCache) {
+
+		srcGroupId = Objects.toString(srcGroupId, "");
+		srcFolderId = Objects.toString(srcFolderId, "");
+
+		Object[] finderArgs = null;
+
+		if (useFinderCache) {
+			finderArgs = new Object[] {srcGroupId, srcFolderId};
+		}
+
+		Object result = null;
+
+		if (useFinderCache) {
+			result = finderCache.getResult(
+				_finderPathFetchBySG_SFD, finderArgs, this);
+		}
+
+		if (result instanceof DocumentMap) {
+			DocumentMap documentMap = (DocumentMap)result;
+
+			if (!Objects.equals(srcGroupId, documentMap.getSrcGroupId()) ||
+				!Objects.equals(srcFolderId, documentMap.getSrcFolderId())) {
+
+				result = null;
+			}
+		}
+
+		if (result == null) {
+			StringBundler sb = new StringBundler(4);
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_2);
+			}
+
+			boolean bindSrcFolderId = false;
+
+			if (srcFolderId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_3);
+			}
+			else {
+				bindSrcFolderId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_2);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				if (bindSrcFolderId) {
+					queryPos.add(srcFolderId);
+				}
+
+				List<DocumentMap> list = query.list();
+
+				if (list.isEmpty()) {
+					if (useFinderCache) {
+						finderCache.putResult(
+							_finderPathFetchBySG_SFD, finderArgs, list);
+					}
+				}
+				else {
+					DocumentMap documentMap = list.get(0);
+
+					result = documentMap;
+
+					cacheResult(documentMap);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		if (result instanceof List<?>) {
+			return null;
+		}
+		else {
+			return (DocumentMap)result;
+		}
+	}
+
+	/**
+	 * Removes the document map where srcGroupId = &#63; and srcFolderId = &#63; from the database.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFolderId the src folder ID
+	 * @return the document map that was removed
+	 */
+	@Override
+	public DocumentMap removeBySG_SFD(String srcGroupId, String srcFolderId)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = findBySG_SFD(srcGroupId, srcFolderId);
+
+		return remove(documentMap);
+	}
+
+	/**
+	 * Returns the number of document maps where srcGroupId = &#63; and srcFolderId = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFolderId the src folder ID
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBySG_SFD(String srcGroupId, String srcFolderId) {
+		srcGroupId = Objects.toString(srcGroupId, "");
+		srcFolderId = Objects.toString(srcFolderId, "");
+
+		FinderPath finderPath = _finderPathCountBySG_SFD;
+
+		Object[] finderArgs = new Object[] {srcGroupId, srcFolderId};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(3);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_2);
+			}
+
+			boolean bindSrcFolderId = false;
+
+			if (srcFolderId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_3);
+			}
+			else {
+				bindSrcFolderId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_2);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				if (bindSrcFolderId) {
+					queryPos.add(srcFolderId);
+				}
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_SG_SFD_SRCGROUPID_2 =
+		"documentMap.srcGroupId = ? AND ";
+
+	private static final String _FINDER_COLUMN_SG_SFD_SRCGROUPID_3 =
+		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '') AND ";
+
+	private static final String _FINDER_COLUMN_SG_SFD_SRCFOLDERID_2 =
+		"documentMap.srcFolderId = ?";
+
+	private static final String _FINDER_COLUMN_SG_SFD_SRCFOLDERID_3 =
+		"(documentMap.srcFolderId IS NULL OR documentMap.srcFolderId = '')";
+
+	private FinderPath _finderPathFetchBySG_SF;
+	private FinderPath _finderPathCountBySG_SF;
+
+	/**
+	 * Returns the document map where srcGroupId = &#63; and srcFileId = &#63; or throws a <code>NoSuchDocumentMapException</code> if it could not be found.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFileId the src file ID
+	 * @return the matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBySG_SF(String srcGroupId, String srcFileId)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBySG_SF(srcGroupId, srcFileId);
+
+		if (documentMap == null) {
+			StringBundler sb = new StringBundler(6);
+
+			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+			sb.append("srcGroupId=");
+			sb.append(srcGroupId);
+
+			sb.append(", srcFileId=");
+			sb.append(srcFileId);
+
+			sb.append("}");
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(sb.toString());
+			}
+
+			throw new NoSuchDocumentMapException(sb.toString());
+		}
+
+		return documentMap;
+	}
+
+	/**
+	 * Returns the document map where srcGroupId = &#63; and srcFileId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFileId the src file ID
+	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySG_SF(String srcGroupId, String srcFileId) {
+		return fetchBySG_SF(srcGroupId, srcFileId, true);
+	}
+
+	/**
+	 * Returns the document map where srcGroupId = &#63; and srcFileId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFileId the src file ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySG_SF(
+		String srcGroupId, String srcFileId, boolean useFinderCache) {
+
+		srcGroupId = Objects.toString(srcGroupId, "");
+		srcFileId = Objects.toString(srcFileId, "");
+
+		Object[] finderArgs = null;
+
+		if (useFinderCache) {
+			finderArgs = new Object[] {srcGroupId, srcFileId};
+		}
+
+		Object result = null;
+
+		if (useFinderCache) {
+			result = finderCache.getResult(
+				_finderPathFetchBySG_SF, finderArgs, this);
+		}
+
+		if (result instanceof DocumentMap) {
+			DocumentMap documentMap = (DocumentMap)result;
+
+			if (!Objects.equals(srcGroupId, documentMap.getSrcGroupId()) ||
+				!Objects.equals(srcFileId, documentMap.getSrcFileId())) {
+
+				result = null;
+			}
+		}
+
+		if (result == null) {
+			StringBundler sb = new StringBundler(4);
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_2);
+			}
+
+			boolean bindSrcFileId = false;
+
+			if (srcFileId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_3);
+			}
+			else {
+				bindSrcFileId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_2);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				if (bindSrcFileId) {
+					queryPos.add(srcFileId);
+				}
+
+				List<DocumentMap> list = query.list();
+
+				if (list.isEmpty()) {
+					if (useFinderCache) {
+						finderCache.putResult(
+							_finderPathFetchBySG_SF, finderArgs, list);
+					}
+				}
+				else {
+					DocumentMap documentMap = list.get(0);
+
+					result = documentMap;
+
+					cacheResult(documentMap);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		if (result instanceof List<?>) {
+			return null;
+		}
+		else {
+			return (DocumentMap)result;
+		}
+	}
+
+	/**
+	 * Removes the document map where srcGroupId = &#63; and srcFileId = &#63; from the database.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFileId the src file ID
+	 * @return the document map that was removed
+	 */
+	@Override
+	public DocumentMap removeBySG_SF(String srcGroupId, String srcFileId)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = findBySG_SF(srcGroupId, srcFileId);
+
+		return remove(documentMap);
+	}
+
+	/**
+	 * Returns the number of document maps where srcGroupId = &#63; and srcFileId = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcFileId the src file ID
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBySG_SF(String srcGroupId, String srcFileId) {
+		srcGroupId = Objects.toString(srcGroupId, "");
+		srcFileId = Objects.toString(srcFileId, "");
+
+		FinderPath finderPath = _finderPathCountBySG_SF;
+
+		Object[] finderArgs = new Object[] {srcGroupId, srcFileId};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(3);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_2);
+			}
+
+			boolean bindSrcFileId = false;
+
+			if (srcFileId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_3);
+			}
+			else {
+				bindSrcFileId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_2);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				if (bindSrcFileId) {
+					queryPos.add(srcFileId);
+				}
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_SG_SF_SRCGROUPID_2 =
+		"documentMap.srcGroupId = ? AND ";
+
+	private static final String _FINDER_COLUMN_SG_SF_SRCGROUPID_3 =
+		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '') AND ";
+
+	private static final String _FINDER_COLUMN_SG_SF_SRCFILEID_2 =
+		"documentMap.srcFileId = ?";
+
+	private static final String _FINDER_COLUMN_SG_SF_SRCFILEID_3 =
+		"(documentMap.srcFileId IS NULL OR documentMap.srcFileId = '')";
+
+	private FinderPath _finderPathWithPaginationFindBySG_CT;
+	private FinderPath _finderPathWithoutPaginationFindBySG_CT;
+	private FinderPath _finderPathCountBySG_CT;
+
+	/**
+	 * Returns all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @return the matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySG_CT(String srcGroupId, int contentType) {
+		return findBySG_CT(
+			srcGroupId, contentType, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+			null);
+	}
+
+	/**
+	 * Returns a range of all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @return the range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySG_CT(
+		String srcGroupId, int contentType, int start, int end) {
+
+		return findBySG_CT(srcGroupId, contentType, start, end, null);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySG_CT(
+		String srcGroupId, int contentType, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		return findBySG_CT(
+			srcGroupId, contentType, start, end, orderByComparator, true);
+	}
+
+	/**
+	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param start the lower bound of the range of document maps
+	 * @param end the upper bound of the range of document maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching document maps
+	 */
+	@Override
+	public List<DocumentMap> findBySG_CT(
+		String srcGroupId, int contentType, int start, int end,
+		OrderByComparator<DocumentMap> orderByComparator,
+		boolean useFinderCache) {
+
+		srcGroupId = Objects.toString(srcGroupId, "");
+
+		FinderPath finderPath = null;
+		Object[] finderArgs = null;
+
+		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
+			(orderByComparator == null)) {
+
+			if (useFinderCache) {
+				finderPath = _finderPathWithoutPaginationFindBySG_CT;
+				finderArgs = new Object[] {srcGroupId, contentType};
+			}
+		}
+		else if (useFinderCache) {
+			finderPath = _finderPathWithPaginationFindBySG_CT;
+			finderArgs = new Object[] {
+				srcGroupId, contentType, start, end, orderByComparator
+			};
+		}
+
+		List<DocumentMap> list = null;
+
+		if (useFinderCache) {
+			list = (List<DocumentMap>)finderCache.getResult(
+				finderPath, finderArgs, this);
+
+			if ((list != null) && !list.isEmpty()) {
+				for (DocumentMap documentMap : list) {
+					if (!srcGroupId.equals(documentMap.getSrcGroupId()) ||
+						(contentType != documentMap.getContentType())) {
+
+						list = null;
+
+						break;
+					}
+				}
+			}
+		}
+
+		if (list == null) {
+			StringBundler sb = null;
+
+			if (orderByComparator != null) {
+				sb = new StringBundler(
+					4 + (orderByComparator.getOrderByFields().length * 2));
+			}
+			else {
+				sb = new StringBundler(4);
+			}
+
+			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_2);
+			}
+
+			sb.append(_FINDER_COLUMN_SG_CT_CONTENTTYPE_2);
+
+			if (orderByComparator != null) {
+				appendOrderByComparator(
+					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
+			}
+			else {
+				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+			}
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				queryPos.add(contentType);
+
+				list = (List<DocumentMap>)QueryUtil.list(
+					query, getDialect(), start, end);
+
+				cacheResult(list);
+
+				if (useFinderCache) {
+					finderCache.putResult(finderPath, finderArgs, list);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return list;
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBySG_CT_First(
+			String srcGroupId, int contentType,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBySG_CT_First(
+			srcGroupId, contentType, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(6);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("srcGroupId=");
+		sb.append(srcGroupId);
+
+		sb.append(", contentType=");
+		sb.append(contentType);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the first document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySG_CT_First(
+		String srcGroupId, int contentType,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		List<DocumentMap> list = findBySG_CT(
+			srcGroupId, contentType, 0, 1, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map
+	 * @throws NoSuchDocumentMapException if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap findBySG_CT_Last(
+			String srcGroupId, int contentType,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		DocumentMap documentMap = fetchBySG_CT_Last(
+			srcGroupId, contentType, orderByComparator);
+
+		if (documentMap != null) {
+			return documentMap;
+		}
+
+		StringBundler sb = new StringBundler(6);
+
+		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+		sb.append("srcGroupId=");
+		sb.append(srcGroupId);
+
+		sb.append(", contentType=");
+		sb.append(contentType);
+
+		sb.append("}");
+
+		throw new NoSuchDocumentMapException(sb.toString());
+	}
+
+	/**
+	 * Returns the last document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
+	 */
+	@Override
+	public DocumentMap fetchBySG_CT_Last(
+		String srcGroupId, int contentType,
+		OrderByComparator<DocumentMap> orderByComparator) {
+
+		int count = countBySG_CT(srcGroupId, contentType);
+
+		if (count == 0) {
+			return null;
+		}
+
+		List<DocumentMap> list = findBySG_CT(
+			srcGroupId, contentType, count - 1, count, orderByComparator);
+
+		if (!list.isEmpty()) {
+			return list.get(0);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Returns the document maps before and after the current document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * @param documentMapId the primary key of the current document map
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next document map
+	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
+	 */
+	@Override
+	public DocumentMap[] findBySG_CT_PrevAndNext(
+			long documentMapId, String srcGroupId, int contentType,
+			OrderByComparator<DocumentMap> orderByComparator)
+		throws NoSuchDocumentMapException {
+
+		srcGroupId = Objects.toString(srcGroupId, "");
+
+		DocumentMap documentMap = findByPrimaryKey(documentMapId);
+
+		Session session = null;
+
+		try {
+			session = openSession();
+
+			DocumentMap[] array = new DocumentMapImpl[3];
+
+			array[0] = getBySG_CT_PrevAndNext(
+				session, documentMap, srcGroupId, contentType,
+				orderByComparator, true);
+
+			array[1] = documentMap;
+
+			array[2] = getBySG_CT_PrevAndNext(
+				session, documentMap, srcGroupId, contentType,
+				orderByComparator, false);
+
+			return array;
+		}
+		catch (Exception exception) {
+			throw processException(exception);
+		}
+		finally {
+			closeSession(session);
+		}
+	}
+
+	protected DocumentMap getBySG_CT_PrevAndNext(
+		Session session, DocumentMap documentMap, String srcGroupId,
+		int contentType, OrderByComparator<DocumentMap> orderByComparator,
+		boolean previous) {
+
+		StringBundler sb = null;
+
+		if (orderByComparator != null) {
+			sb = new StringBundler(
+				5 + (orderByComparator.getOrderByConditionFields().length * 3) +
+					(orderByComparator.getOrderByFields().length * 3));
+		}
+		else {
+			sb = new StringBundler(4);
+		}
+
+		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
+
+		boolean bindSrcGroupId = false;
+
+		if (srcGroupId.isEmpty()) {
+			sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_3);
+		}
+		else {
+			bindSrcGroupId = true;
+
+			sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_2);
+		}
+
+		sb.append(_FINDER_COLUMN_SG_CT_CONTENTTYPE_2);
+
+		if (orderByComparator != null) {
+			String[] orderByConditionFields =
+				orderByComparator.getOrderByConditionFields();
+
+			if (orderByConditionFields.length > 0) {
+				sb.append(WHERE_AND);
+			}
+
+			for (int i = 0; i < orderByConditionFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByConditionFields[i]);
+
+				if ((i + 1) < orderByConditionFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(WHERE_GREATER_THAN);
+					}
+					else {
+						sb.append(WHERE_LESSER_THAN);
+					}
+				}
+			}
+
+			sb.append(ORDER_BY_CLAUSE);
+
+			String[] orderByFields = orderByComparator.getOrderByFields();
+
+			for (int i = 0; i < orderByFields.length; i++) {
+				sb.append(_ORDER_BY_ENTITY_ALIAS);
+				sb.append(orderByFields[i]);
+
+				if ((i + 1) < orderByFields.length) {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC_HAS_NEXT);
+					}
+					else {
+						sb.append(ORDER_BY_DESC_HAS_NEXT);
+					}
+				}
+				else {
+					if (orderByComparator.isAscending() ^ previous) {
+						sb.append(ORDER_BY_ASC);
+					}
+					else {
+						sb.append(ORDER_BY_DESC);
+					}
+				}
+			}
+		}
+		else {
+			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
+		}
+
+		String sql = sb.toString();
+
+		Query query = session.createQuery(sql);
+
+		query.setFirstResult(0);
+		query.setMaxResults(2);
+
+		QueryPos queryPos = QueryPos.getInstance(query);
+
+		if (bindSrcGroupId) {
+			queryPos.add(srcGroupId);
+		}
+
+		queryPos.add(contentType);
+
+		if (orderByComparator != null) {
+			for (Object orderByConditionValue :
+					orderByComparator.getOrderByConditionValues(documentMap)) {
+
+				queryPos.add(orderByConditionValue);
+			}
+		}
+
+		List<DocumentMap> list = query.list();
+
+		if (list.size() == 2) {
+			return list.get(1);
+		}
+		else {
+			return null;
+		}
+	}
+
+	/**
+	 * Removes all the document maps where srcGroupId = &#63; and contentType = &#63; from the database.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 */
+	@Override
+	public void removeBySG_CT(String srcGroupId, int contentType) {
+		for (DocumentMap documentMap :
+				findBySG_CT(
+					srcGroupId, contentType, QueryUtil.ALL_POS,
+					QueryUtil.ALL_POS, null)) {
+
+			remove(documentMap);
+		}
+	}
+
+	/**
+	 * Returns the number of document maps where srcGroupId = &#63; and contentType = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param contentType the content type
+	 * @return the number of matching document maps
+	 */
+	@Override
+	public int countBySG_CT(String srcGroupId, int contentType) {
+		srcGroupId = Objects.toString(srcGroupId, "");
+
+		FinderPath finderPath = _finderPathCountBySG_CT;
+
+		Object[] finderArgs = new Object[] {srcGroupId, contentType};
+
+		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(3);
+
+			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_2);
+			}
+
+			sb.append(_FINDER_COLUMN_SG_CT_CONTENTTYPE_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				queryPos.add(contentType);
+
+				count = (Long)query.uniqueResult();
+
+				finderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_SG_CT_SRCGROUPID_2 =
+		"documentMap.srcGroupId = ? AND ";
+
+	private static final String _FINDER_COLUMN_SG_CT_SRCGROUPID_3 =
+		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '') AND ";
+
+	private static final String _FINDER_COLUMN_SG_CT_CONTENTTYPE_2 =
+		"documentMap.contentType = ?";
+
 	private FinderPath _finderPathWithPaginationFindBySG_SU;
 	private FinderPath _finderPathWithoutPaginationFindBySG_SU;
 	private FinderPath _finderPathCountBySG_SU;
@@ -2364,535 +6079,6 @@ public class DocumentMapPersistenceImpl
 		"documentMap.srcUrl = ?";
 
 	private static final String _FINDER_COLUMN_SG_SU_SRCURL_3 =
-		"(documentMap.srcUrl IS NULL OR documentMap.srcUrl = '')";
-
-	private FinderPath _finderPathWithPaginationFindBySU;
-	private FinderPath _finderPathWithoutPaginationFindBySU;
-	private FinderPath _finderPathCountBySU;
-
-	/**
-	 * Returns all the document maps where srcUrl = &#63;.
-	 *
-	 * @param srcUrl the src url
-	 * @return the matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySU(String srcUrl) {
-		return findBySU(srcUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-	}
-
-	/**
-	 * Returns a range of all the document maps where srcUrl = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcUrl the src url
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @return the range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySU(String srcUrl, int start, int end) {
-		return findBySU(srcUrl, start, end, null);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where srcUrl = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcUrl the src url
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySU(
-		String srcUrl, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		return findBySU(srcUrl, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where srcUrl = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcUrl the src url
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySU(
-		String srcUrl, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator,
-		boolean useFinderCache) {
-
-		srcUrl = Objects.toString(srcUrl, "");
-
-		FinderPath finderPath = null;
-		Object[] finderArgs = null;
-
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBySU;
-				finderArgs = new Object[] {srcUrl};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBySU;
-			finderArgs = new Object[] {srcUrl, start, end, orderByComparator};
-		}
-
-		List<DocumentMap> list = null;
-
-		if (useFinderCache) {
-			list = (List<DocumentMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
-
-			if ((list != null) && !list.isEmpty()) {
-				for (DocumentMap documentMap : list) {
-					if (!srcUrl.equals(documentMap.getSrcUrl())) {
-						list = null;
-
-						break;
-					}
-				}
-			}
-		}
-
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					3 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(3);
-			}
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcUrl = false;
-
-			if (srcUrl.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SU_SRCURL_3);
-			}
-			else {
-				bindSrcUrl = true;
-
-				sb.append(_FINDER_COLUMN_SU_SRCURL_2);
-			}
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcUrl) {
-					queryPos.add(srcUrl);
-				}
-
-				list = (List<DocumentMap>)QueryUtil.list(
-					query, getDialect(), start, end);
-
-				cacheResult(list);
-
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return list;
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where srcUrl = &#63;.
-	 *
-	 * @param srcUrl the src url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBySU_First(
-			String srcUrl, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBySU_First(srcUrl, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("srcUrl=");
-		sb.append(srcUrl);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where srcUrl = &#63;.
-	 *
-	 * @param srcUrl the src url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySU_First(
-		String srcUrl, OrderByComparator<DocumentMap> orderByComparator) {
-
-		List<DocumentMap> list = findBySU(srcUrl, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where srcUrl = &#63;.
-	 *
-	 * @param srcUrl the src url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBySU_Last(
-			String srcUrl, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBySU_Last(srcUrl, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("srcUrl=");
-		sb.append(srcUrl);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where srcUrl = &#63;.
-	 *
-	 * @param srcUrl the src url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySU_Last(
-		String srcUrl, OrderByComparator<DocumentMap> orderByComparator) {
-
-		int count = countBySU(srcUrl);
-
-		if (count == 0) {
-			return null;
-		}
-
-		List<DocumentMap> list = findBySU(
-			srcUrl, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the document maps before and after the current document map in the ordered set where srcUrl = &#63;.
-	 *
-	 * @param documentMapId the primary key of the current document map
-	 * @param srcUrl the src url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next document map
-	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
-	 */
-	@Override
-	public DocumentMap[] findBySU_PrevAndNext(
-			long documentMapId, String srcUrl,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		srcUrl = Objects.toString(srcUrl, "");
-
-		DocumentMap documentMap = findByPrimaryKey(documentMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			DocumentMap[] array = new DocumentMapImpl[3];
-
-			array[0] = getBySU_PrevAndNext(
-				session, documentMap, srcUrl, orderByComparator, true);
-
-			array[1] = documentMap;
-
-			array[2] = getBySU_PrevAndNext(
-				session, documentMap, srcUrl, orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected DocumentMap getBySU_PrevAndNext(
-		Session session, DocumentMap documentMap, String srcUrl,
-		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(3);
-		}
-
-		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-		boolean bindSrcUrl = false;
-
-		if (srcUrl.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SU_SRCURL_3);
-		}
-		else {
-			bindSrcUrl = true;
-
-			sb.append(_FINDER_COLUMN_SU_SRCURL_2);
-		}
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
-		if (bindSrcUrl) {
-			queryPos.add(srcUrl);
-		}
-
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(documentMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<DocumentMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the document maps where srcUrl = &#63; from the database.
-	 *
-	 * @param srcUrl the src url
-	 */
-	@Override
-	public void removeBySU(String srcUrl) {
-		for (DocumentMap documentMap :
-				findBySU(srcUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
-
-			remove(documentMap);
-		}
-	}
-
-	/**
-	 * Returns the number of document maps where srcUrl = &#63;.
-	 *
-	 * @param srcUrl the src url
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBySU(String srcUrl) {
-		srcUrl = Objects.toString(srcUrl, "");
-
-		FinderPath finderPath = _finderPathCountBySU;
-
-		Object[] finderArgs = new Object[] {srcUrl};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(2);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcUrl = false;
-
-			if (srcUrl.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SU_SRCURL_3);
-			}
-			else {
-				bindSrcUrl = true;
-
-				sb.append(_FINDER_COLUMN_SU_SRCURL_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcUrl) {
-					queryPos.add(srcUrl);
-				}
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_SU_SRCURL_2 =
-		"documentMap.srcUrl = ?";
-
-	private static final String _FINDER_COLUMN_SU_SRCURL_3 =
 		"(documentMap.srcUrl IS NULL OR documentMap.srcUrl = '')";
 
 	private FinderPath _finderPathWithPaginationFindBySF_SN;
@@ -4095,1173 +7281,6 @@ public class DocumentMapPersistenceImpl
 	private static final String _FINDER_COLUMN_SF_T_TYPE_2 =
 		"documentMap.type = ?";
 
-	private FinderPath _finderPathWithPaginationFindBySG_T_S;
-	private FinderPath _finderPathWithoutPaginationFindBySG_T_S;
-	private FinderPath _finderPathCountBySG_T_S;
-
-	/**
-	 * Returns all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @return the matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySG_T_S(
-		String srcGroupId, int type, int status) {
-
-		return findBySG_T_S(
-			srcGroupId, type, status, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-			null);
-	}
-
-	/**
-	 * Returns a range of all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @return the range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySG_T_S(
-		String srcGroupId, int type, int status, int start, int end) {
-
-		return findBySG_T_S(srcGroupId, type, status, start, end, null);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySG_T_S(
-		String srcGroupId, int type, int status, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		return findBySG_T_S(
-			srcGroupId, type, status, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBySG_T_S(
-		String srcGroupId, int type, int status, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator,
-		boolean useFinderCache) {
-
-		srcGroupId = Objects.toString(srcGroupId, "");
-
-		FinderPath finderPath = null;
-		Object[] finderArgs = null;
-
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBySG_T_S;
-				finderArgs = new Object[] {srcGroupId, type, status};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBySG_T_S;
-			finderArgs = new Object[] {
-				srcGroupId, type, status, start, end, orderByComparator
-			};
-		}
-
-		List<DocumentMap> list = null;
-
-		if (useFinderCache) {
-			list = (List<DocumentMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
-
-			if ((list != null) && !list.isEmpty()) {
-				for (DocumentMap documentMap : list) {
-					if (!srcGroupId.equals(documentMap.getSrcGroupId()) ||
-						(type != documentMap.getType()) ||
-						(status != documentMap.getStatus())) {
-
-						list = null;
-
-						break;
-					}
-				}
-			}
-		}
-
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					5 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(5);
-			}
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
-			}
-
-			sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
-
-			sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				queryPos.add(type);
-
-				queryPos.add(status);
-
-				list = (List<DocumentMap>)QueryUtil.list(
-					query, getDialect(), start, end);
-
-				cacheResult(list);
-
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return list;
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBySG_T_S_First(
-			String srcGroupId, int type, int status,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBySG_T_S_First(
-			srcGroupId, type, status, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(8);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("srcGroupId=");
-		sb.append(srcGroupId);
-
-		sb.append(", type=");
-		sb.append(type);
-
-		sb.append(", status=");
-		sb.append(status);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySG_T_S_First(
-		String srcGroupId, int type, int status,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		List<DocumentMap> list = findBySG_T_S(
-			srcGroupId, type, status, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBySG_T_S_Last(
-			String srcGroupId, int type, int status,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBySG_T_S_Last(
-			srcGroupId, type, status, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(8);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("srcGroupId=");
-		sb.append(srcGroupId);
-
-		sb.append(", type=");
-		sb.append(type);
-
-		sb.append(", status=");
-		sb.append(status);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySG_T_S_Last(
-		String srcGroupId, int type, int status,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		int count = countBySG_T_S(srcGroupId, type, status);
-
-		if (count == 0) {
-			return null;
-		}
-
-		List<DocumentMap> list = findBySG_T_S(
-			srcGroupId, type, status, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the document maps before and after the current document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * @param documentMapId the primary key of the current document map
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next document map
-	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
-	 */
-	@Override
-	public DocumentMap[] findBySG_T_S_PrevAndNext(
-			long documentMapId, String srcGroupId, int type, int status,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		srcGroupId = Objects.toString(srcGroupId, "");
-
-		DocumentMap documentMap = findByPrimaryKey(documentMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			DocumentMap[] array = new DocumentMapImpl[3];
-
-			array[0] = getBySG_T_S_PrevAndNext(
-				session, documentMap, srcGroupId, type, status,
-				orderByComparator, true);
-
-			array[1] = documentMap;
-
-			array[2] = getBySG_T_S_PrevAndNext(
-				session, documentMap, srcGroupId, type, status,
-				orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected DocumentMap getBySG_T_S_PrevAndNext(
-		Session session, DocumentMap documentMap, String srcGroupId, int type,
-		int status, OrderByComparator<DocumentMap> orderByComparator,
-		boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				6 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(5);
-		}
-
-		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-		boolean bindSrcGroupId = false;
-
-		if (srcGroupId.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
-		}
-		else {
-			bindSrcGroupId = true;
-
-			sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
-		}
-
-		sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
-
-		sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
-		if (bindSrcGroupId) {
-			queryPos.add(srcGroupId);
-		}
-
-		queryPos.add(type);
-
-		queryPos.add(status);
-
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(documentMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<DocumentMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 */
-	@Override
-	public void removeBySG_T_S(String srcGroupId, int type, int status) {
-		for (DocumentMap documentMap :
-				findBySG_T_S(
-					srcGroupId, type, status, QueryUtil.ALL_POS,
-					QueryUtil.ALL_POS, null)) {
-
-			remove(documentMap);
-		}
-	}
-
-	/**
-	 * Returns the number of document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param status the status
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBySG_T_S(String srcGroupId, int type, int status) {
-		srcGroupId = Objects.toString(srcGroupId, "");
-
-		FinderPath finderPath = _finderPathCountBySG_T_S;
-
-		Object[] finderArgs = new Object[] {srcGroupId, type, status};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(4);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
-			}
-
-			sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
-
-			sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				queryPos.add(type);
-
-				queryPos.add(status);
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_SG_T_S_SRCGROUPID_2 =
-		"documentMap.srcGroupId = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_T_S_SRCGROUPID_3 =
-		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '') AND ";
-
-	private static final String _FINDER_COLUMN_SG_T_S_TYPE_2 =
-		"documentMap.type = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_T_S_STATUS_2 =
-		"documentMap.status = ?";
-
-	private FinderPath _finderPathFetchBySG_SF;
-	private FinderPath _finderPathCountBySG_SF;
-
-	/**
-	 * Returns the document map where srcGroupId = &#63; and srcFileId = &#63; or throws a <code>NoSuchDocumentMapException</code> if it could not be found.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFileId the src file ID
-	 * @return the matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBySG_SF(String srcGroupId, String srcFileId)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBySG_SF(srcGroupId, srcFileId);
-
-		if (documentMap == null) {
-			StringBundler sb = new StringBundler(6);
-
-			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-			sb.append("srcGroupId=");
-			sb.append(srcGroupId);
-
-			sb.append(", srcFileId=");
-			sb.append(srcFileId);
-
-			sb.append("}");
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(sb.toString());
-			}
-
-			throw new NoSuchDocumentMapException(sb.toString());
-		}
-
-		return documentMap;
-	}
-
-	/**
-	 * Returns the document map where srcGroupId = &#63; and srcFileId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFileId the src file ID
-	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySG_SF(String srcGroupId, String srcFileId) {
-		return fetchBySG_SF(srcGroupId, srcFileId, true);
-	}
-
-	/**
-	 * Returns the document map where srcGroupId = &#63; and srcFileId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFileId the src file ID
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySG_SF(
-		String srcGroupId, String srcFileId, boolean useFinderCache) {
-
-		srcGroupId = Objects.toString(srcGroupId, "");
-		srcFileId = Objects.toString(srcFileId, "");
-
-		Object[] finderArgs = null;
-
-		if (useFinderCache) {
-			finderArgs = new Object[] {srcGroupId, srcFileId};
-		}
-
-		Object result = null;
-
-		if (useFinderCache) {
-			result = finderCache.getResult(
-				_finderPathFetchBySG_SF, finderArgs, this);
-		}
-
-		if (result instanceof DocumentMap) {
-			DocumentMap documentMap = (DocumentMap)result;
-
-			if (!Objects.equals(srcGroupId, documentMap.getSrcGroupId()) ||
-				!Objects.equals(srcFileId, documentMap.getSrcFileId())) {
-
-				result = null;
-			}
-		}
-
-		if (result == null) {
-			StringBundler sb = new StringBundler(4);
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_2);
-			}
-
-			boolean bindSrcFileId = false;
-
-			if (srcFileId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_3);
-			}
-			else {
-				bindSrcFileId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				if (bindSrcFileId) {
-					queryPos.add(srcFileId);
-				}
-
-				List<DocumentMap> list = query.list();
-
-				if (list.isEmpty()) {
-					if (useFinderCache) {
-						finderCache.putResult(
-							_finderPathFetchBySG_SF, finderArgs, list);
-					}
-				}
-				else {
-					DocumentMap documentMap = list.get(0);
-
-					result = documentMap;
-
-					cacheResult(documentMap);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		if (result instanceof List<?>) {
-			return null;
-		}
-		else {
-			return (DocumentMap)result;
-		}
-	}
-
-	/**
-	 * Removes the document map where srcGroupId = &#63; and srcFileId = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFileId the src file ID
-	 * @return the document map that was removed
-	 */
-	@Override
-	public DocumentMap removeBySG_SF(String srcGroupId, String srcFileId)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = findBySG_SF(srcGroupId, srcFileId);
-
-		return remove(documentMap);
-	}
-
-	/**
-	 * Returns the number of document maps where srcGroupId = &#63; and srcFileId = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFileId the src file ID
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBySG_SF(String srcGroupId, String srcFileId) {
-		srcGroupId = Objects.toString(srcGroupId, "");
-		srcFileId = Objects.toString(srcFileId, "");
-
-		FinderPath finderPath = _finderPathCountBySG_SF;
-
-		Object[] finderArgs = new Object[] {srcGroupId, srcFileId};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(3);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SF_SRCGROUPID_2);
-			}
-
-			boolean bindSrcFileId = false;
-
-			if (srcFileId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_3);
-			}
-			else {
-				bindSrcFileId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SF_SRCFILEID_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				if (bindSrcFileId) {
-					queryPos.add(srcFileId);
-				}
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_SG_SF_SRCGROUPID_2 =
-		"documentMap.srcGroupId = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_SF_SRCGROUPID_3 =
-		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '') AND ";
-
-	private static final String _FINDER_COLUMN_SG_SF_SRCFILEID_2 =
-		"documentMap.srcFileId = ?";
-
-	private static final String _FINDER_COLUMN_SG_SF_SRCFILEID_3 =
-		"(documentMap.srcFileId IS NULL OR documentMap.srcFileId = '')";
-
-	private FinderPath _finderPathFetchBySG_SFD;
-	private FinderPath _finderPathCountBySG_SFD;
-
-	/**
-	 * Returns the document map where srcGroupId = &#63; and srcFolderId = &#63; or throws a <code>NoSuchDocumentMapException</code> if it could not be found.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFolderId the src folder ID
-	 * @return the matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBySG_SFD(String srcGroupId, String srcFolderId)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBySG_SFD(srcGroupId, srcFolderId);
-
-		if (documentMap == null) {
-			StringBundler sb = new StringBundler(6);
-
-			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-			sb.append("srcGroupId=");
-			sb.append(srcGroupId);
-
-			sb.append(", srcFolderId=");
-			sb.append(srcFolderId);
-
-			sb.append("}");
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(sb.toString());
-			}
-
-			throw new NoSuchDocumentMapException(sb.toString());
-		}
-
-		return documentMap;
-	}
-
-	/**
-	 * Returns the document map where srcGroupId = &#63; and srcFolderId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFolderId the src folder ID
-	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySG_SFD(String srcGroupId, String srcFolderId) {
-		return fetchBySG_SFD(srcGroupId, srcFolderId, true);
-	}
-
-	/**
-	 * Returns the document map where srcGroupId = &#63; and srcFolderId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFolderId the src folder ID
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBySG_SFD(
-		String srcGroupId, String srcFolderId, boolean useFinderCache) {
-
-		srcGroupId = Objects.toString(srcGroupId, "");
-		srcFolderId = Objects.toString(srcFolderId, "");
-
-		Object[] finderArgs = null;
-
-		if (useFinderCache) {
-			finderArgs = new Object[] {srcGroupId, srcFolderId};
-		}
-
-		Object result = null;
-
-		if (useFinderCache) {
-			result = finderCache.getResult(
-				_finderPathFetchBySG_SFD, finderArgs, this);
-		}
-
-		if (result instanceof DocumentMap) {
-			DocumentMap documentMap = (DocumentMap)result;
-
-			if (!Objects.equals(srcGroupId, documentMap.getSrcGroupId()) ||
-				!Objects.equals(srcFolderId, documentMap.getSrcFolderId())) {
-
-				result = null;
-			}
-		}
-
-		if (result == null) {
-			StringBundler sb = new StringBundler(4);
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_2);
-			}
-
-			boolean bindSrcFolderId = false;
-
-			if (srcFolderId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_3);
-			}
-			else {
-				bindSrcFolderId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				if (bindSrcFolderId) {
-					queryPos.add(srcFolderId);
-				}
-
-				List<DocumentMap> list = query.list();
-
-				if (list.isEmpty()) {
-					if (useFinderCache) {
-						finderCache.putResult(
-							_finderPathFetchBySG_SFD, finderArgs, list);
-					}
-				}
-				else {
-					DocumentMap documentMap = list.get(0);
-
-					result = documentMap;
-
-					cacheResult(documentMap);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		if (result instanceof List<?>) {
-			return null;
-		}
-		else {
-			return (DocumentMap)result;
-		}
-	}
-
-	/**
-	 * Removes the document map where srcGroupId = &#63; and srcFolderId = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFolderId the src folder ID
-	 * @return the document map that was removed
-	 */
-	@Override
-	public DocumentMap removeBySG_SFD(String srcGroupId, String srcFolderId)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = findBySG_SFD(srcGroupId, srcFolderId);
-
-		return remove(documentMap);
-	}
-
-	/**
-	 * Returns the number of document maps where srcGroupId = &#63; and srcFolderId = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcFolderId the src folder ID
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBySG_SFD(String srcGroupId, String srcFolderId) {
-		srcGroupId = Objects.toString(srcGroupId, "");
-		srcFolderId = Objects.toString(srcFolderId, "");
-
-		FinderPath finderPath = _finderPathCountBySG_SFD;
-
-		Object[] finderArgs = new Object[] {srcGroupId, srcFolderId};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(3);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCGROUPID_2);
-			}
-
-			boolean bindSrcFolderId = false;
-
-			if (srcFolderId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_3);
-			}
-			else {
-				bindSrcFolderId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SFD_SRCFOLDERID_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				if (bindSrcFolderId) {
-					queryPos.add(srcFolderId);
-				}
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_SG_SFD_SRCGROUPID_2 =
-		"documentMap.srcGroupId = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_SFD_SRCGROUPID_3 =
-		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '') AND ";
-
-	private static final String _FINDER_COLUMN_SG_SFD_SRCFOLDERID_2 =
-		"documentMap.srcFolderId = ?";
-
-	private static final String _FINDER_COLUMN_SG_SFD_SRCFOLDERID_3 =
-		"(documentMap.srcFolderId IS NULL OR documentMap.srcFolderId = '')";
-
 	private FinderPath _finderPathWithPaginationFindBySG_DPF_T;
 	private FinderPath _finderPathWithoutPaginationFindBySG_DPF_T;
 	private FinderPath _finderPathCountBySG_DPF_T;
@@ -5891,2130 +7910,82 @@ public class DocumentMapPersistenceImpl
 	private static final String _FINDER_COLUMN_SG_DPF_T_TYPE_2 =
 		"documentMap.type = ?";
 
-	private FinderPath _finderPathWithPaginationFindBydesFileEntryId;
-	private FinderPath _finderPathWithoutPaginationFindBydesFileEntryId;
-	private FinderPath _finderPathCountBydesFileEntryId;
+	private FinderPath _finderPathWithPaginationFindBySG_T_S;
+	private FinderPath _finderPathWithoutPaginationFindBySG_T_S;
+	private FinderPath _finderPathCountBySG_T_S;
 
 	/**
-	 * Returns all the document maps where desFileEntryId = &#63;.
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @return the matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesFileEntryId(long desFileEntryId) {
-		return findBydesFileEntryId(
-			desFileEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-	}
-
-	/**
-	 * Returns a range of all the document maps where desFileEntryId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @return the range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesFileEntryId(
-		long desFileEntryId, int start, int end) {
-
-		return findBydesFileEntryId(desFileEntryId, start, end, null);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where desFileEntryId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesFileEntryId(
-		long desFileEntryId, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		return findBydesFileEntryId(
-			desFileEntryId, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where desFileEntryId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesFileEntryId(
-		long desFileEntryId, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator,
-		boolean useFinderCache) {
-
-		FinderPath finderPath = null;
-		Object[] finderArgs = null;
-
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBydesFileEntryId;
-				finderArgs = new Object[] {desFileEntryId};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBydesFileEntryId;
-			finderArgs = new Object[] {
-				desFileEntryId, start, end, orderByComparator
-			};
-		}
-
-		List<DocumentMap> list = null;
-
-		if (useFinderCache) {
-			list = (List<DocumentMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
-
-			if ((list != null) && !list.isEmpty()) {
-				for (DocumentMap documentMap : list) {
-					if (desFileEntryId != documentMap.getDesFileEntryId()) {
-						list = null;
-
-						break;
-					}
-				}
-			}
-		}
-
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					3 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(3);
-			}
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			sb.append(_FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2);
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				queryPos.add(desFileEntryId);
-
-				list = (List<DocumentMap>)QueryUtil.list(
-					query, getDialect(), start, end);
-
-				cacheResult(list);
-
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return list;
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where desFileEntryId = &#63;.
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBydesFileEntryId_First(
-			long desFileEntryId,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBydesFileEntryId_First(
-			desFileEntryId, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("desFileEntryId=");
-		sb.append(desFileEntryId);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where desFileEntryId = &#63;.
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBydesFileEntryId_First(
-		long desFileEntryId, OrderByComparator<DocumentMap> orderByComparator) {
-
-		List<DocumentMap> list = findBydesFileEntryId(
-			desFileEntryId, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where desFileEntryId = &#63;.
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBydesFileEntryId_Last(
-			long desFileEntryId,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBydesFileEntryId_Last(
-			desFileEntryId, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("desFileEntryId=");
-		sb.append(desFileEntryId);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where desFileEntryId = &#63;.
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBydesFileEntryId_Last(
-		long desFileEntryId, OrderByComparator<DocumentMap> orderByComparator) {
-
-		int count = countBydesFileEntryId(desFileEntryId);
-
-		if (count == 0) {
-			return null;
-		}
-
-		List<DocumentMap> list = findBydesFileEntryId(
-			desFileEntryId, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the document maps before and after the current document map in the ordered set where desFileEntryId = &#63;.
-	 *
-	 * @param documentMapId the primary key of the current document map
-	 * @param desFileEntryId the des file entry ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next document map
-	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
-	 */
-	@Override
-	public DocumentMap[] findBydesFileEntryId_PrevAndNext(
-			long documentMapId, long desFileEntryId,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = findByPrimaryKey(documentMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			DocumentMap[] array = new DocumentMapImpl[3];
-
-			array[0] = getBydesFileEntryId_PrevAndNext(
-				session, documentMap, desFileEntryId, orderByComparator, true);
-
-			array[1] = documentMap;
-
-			array[2] = getBydesFileEntryId_PrevAndNext(
-				session, documentMap, desFileEntryId, orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected DocumentMap getBydesFileEntryId_PrevAndNext(
-		Session session, DocumentMap documentMap, long desFileEntryId,
-		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(3);
-		}
-
-		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-		sb.append(_FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2);
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
-		queryPos.add(desFileEntryId);
-
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(documentMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<DocumentMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the document maps where desFileEntryId = &#63; from the database.
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 */
-	@Override
-	public void removeBydesFileEntryId(long desFileEntryId) {
-		for (DocumentMap documentMap :
-				findBydesFileEntryId(
-					desFileEntryId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					null)) {
-
-			remove(documentMap);
-		}
-	}
-
-	/**
-	 * Returns the number of document maps where desFileEntryId = &#63;.
-	 *
-	 * @param desFileEntryId the des file entry ID
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBydesFileEntryId(long desFileEntryId) {
-		FinderPath finderPath = _finderPathCountBydesFileEntryId;
-
-		Object[] finderArgs = new Object[] {desFileEntryId};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(2);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			sb.append(_FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2);
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				queryPos.add(desFileEntryId);
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_DESFILEENTRYID_DESFILEENTRYID_2 =
-		"documentMap.desFileEntryId = ?";
-
-	private FinderPath _finderPathWithPaginationFindBydesUrl;
-	private FinderPath _finderPathWithoutPaginationFindBydesUrl;
-	private FinderPath _finderPathCountBydesUrl;
-
-	/**
-	 * Returns all the document maps where desUrl = &#63;.
-	 *
-	 * @param desUrl the des url
-	 * @return the matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesUrl(String desUrl) {
-		return findBydesUrl(desUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-	}
-
-	/**
-	 * Returns a range of all the document maps where desUrl = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param desUrl the des url
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @return the range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesUrl(String desUrl, int start, int end) {
-		return findBydesUrl(desUrl, start, end, null);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where desUrl = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param desUrl the des url
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesUrl(
-		String desUrl, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		return findBydesUrl(desUrl, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where desUrl = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param desUrl the des url
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBydesUrl(
-		String desUrl, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator,
-		boolean useFinderCache) {
-
-		desUrl = Objects.toString(desUrl, "");
-
-		FinderPath finderPath = null;
-		Object[] finderArgs = null;
-
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBydesUrl;
-				finderArgs = new Object[] {desUrl};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBydesUrl;
-			finderArgs = new Object[] {desUrl, start, end, orderByComparator};
-		}
-
-		List<DocumentMap> list = null;
-
-		if (useFinderCache) {
-			list = (List<DocumentMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
-
-			if ((list != null) && !list.isEmpty()) {
-				for (DocumentMap documentMap : list) {
-					if (!desUrl.equals(documentMap.getDesUrl())) {
-						list = null;
-
-						break;
-					}
-				}
-			}
-		}
-
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					3 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(3);
-			}
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			boolean bindDesUrl = false;
-
-			if (desUrl.isEmpty()) {
-				sb.append(_FINDER_COLUMN_DESURL_DESURL_3);
-			}
-			else {
-				bindDesUrl = true;
-
-				sb.append(_FINDER_COLUMN_DESURL_DESURL_2);
-			}
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindDesUrl) {
-					queryPos.add(desUrl);
-				}
-
-				list = (List<DocumentMap>)QueryUtil.list(
-					query, getDialect(), start, end);
-
-				cacheResult(list);
-
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return list;
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where desUrl = &#63;.
-	 *
-	 * @param desUrl the des url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBydesUrl_First(
-			String desUrl, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBydesUrl_First(
-			desUrl, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("desUrl=");
-		sb.append(desUrl);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where desUrl = &#63;.
-	 *
-	 * @param desUrl the des url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBydesUrl_First(
-		String desUrl, OrderByComparator<DocumentMap> orderByComparator) {
-
-		List<DocumentMap> list = findBydesUrl(desUrl, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where desUrl = &#63;.
-	 *
-	 * @param desUrl the des url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBydesUrl_Last(
-			String desUrl, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBydesUrl_Last(desUrl, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("desUrl=");
-		sb.append(desUrl);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where desUrl = &#63;.
-	 *
-	 * @param desUrl the des url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBydesUrl_Last(
-		String desUrl, OrderByComparator<DocumentMap> orderByComparator) {
-
-		int count = countBydesUrl(desUrl);
-
-		if (count == 0) {
-			return null;
-		}
-
-		List<DocumentMap> list = findBydesUrl(
-			desUrl, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the document maps before and after the current document map in the ordered set where desUrl = &#63;.
-	 *
-	 * @param documentMapId the primary key of the current document map
-	 * @param desUrl the des url
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next document map
-	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
-	 */
-	@Override
-	public DocumentMap[] findBydesUrl_PrevAndNext(
-			long documentMapId, String desUrl,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		desUrl = Objects.toString(desUrl, "");
-
-		DocumentMap documentMap = findByPrimaryKey(documentMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			DocumentMap[] array = new DocumentMapImpl[3];
-
-			array[0] = getBydesUrl_PrevAndNext(
-				session, documentMap, desUrl, orderByComparator, true);
-
-			array[1] = documentMap;
-
-			array[2] = getBydesUrl_PrevAndNext(
-				session, documentMap, desUrl, orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected DocumentMap getBydesUrl_PrevAndNext(
-		Session session, DocumentMap documentMap, String desUrl,
-		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(3);
-		}
-
-		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-		boolean bindDesUrl = false;
-
-		if (desUrl.isEmpty()) {
-			sb.append(_FINDER_COLUMN_DESURL_DESURL_3);
-		}
-		else {
-			bindDesUrl = true;
-
-			sb.append(_FINDER_COLUMN_DESURL_DESURL_2);
-		}
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
-		if (bindDesUrl) {
-			queryPos.add(desUrl);
-		}
-
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(documentMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<DocumentMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the document maps where desUrl = &#63; from the database.
-	 *
-	 * @param desUrl the des url
-	 */
-	@Override
-	public void removeBydesUrl(String desUrl) {
-		for (DocumentMap documentMap :
-				findBydesUrl(
-					desUrl, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
-
-			remove(documentMap);
-		}
-	}
-
-	/**
-	 * Returns the number of document maps where desUrl = &#63;.
-	 *
-	 * @param desUrl the des url
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBydesUrl(String desUrl) {
-		desUrl = Objects.toString(desUrl, "");
-
-		FinderPath finderPath = _finderPathCountBydesUrl;
-
-		Object[] finderArgs = new Object[] {desUrl};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(2);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			boolean bindDesUrl = false;
-
-			if (desUrl.isEmpty()) {
-				sb.append(_FINDER_COLUMN_DESURL_DESURL_3);
-			}
-			else {
-				bindDesUrl = true;
-
-				sb.append(_FINDER_COLUMN_DESURL_DESURL_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindDesUrl) {
-					queryPos.add(desUrl);
-				}
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_DESURL_DESURL_2 =
-		"documentMap.desUrl = ?";
-
-	private static final String _FINDER_COLUMN_DESURL_DESURL_3 =
-		"(documentMap.desUrl IS NULL OR documentMap.desUrl = '')";
-
-	private FinderPath _finderPathWithPaginationFindBystatus;
-	private FinderPath _finderPathWithoutPaginationFindBystatus;
-	private FinderPath _finderPathCountBystatus;
-
-	/**
-	 * Returns all the document maps where status = &#63;.
-	 *
-	 * @param status the status
-	 * @return the matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBystatus(int status) {
-		return findBystatus(status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-	}
-
-	/**
-	 * Returns a range of all the document maps where status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param status the status
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @return the range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBystatus(int status, int start, int end) {
-		return findBystatus(status, start, end, null);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param status the status
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBystatus(
-		int status, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		return findBystatus(status, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where status = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param status the status
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBystatus(
-		int status, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator,
-		boolean useFinderCache) {
-
-		FinderPath finderPath = null;
-		Object[] finderArgs = null;
-
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBystatus;
-				finderArgs = new Object[] {status};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBystatus;
-			finderArgs = new Object[] {status, start, end, orderByComparator};
-		}
-
-		List<DocumentMap> list = null;
-
-		if (useFinderCache) {
-			list = (List<DocumentMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
-
-			if ((list != null) && !list.isEmpty()) {
-				for (DocumentMap documentMap : list) {
-					if (status != documentMap.getStatus()) {
-						list = null;
-
-						break;
-					}
-				}
-			}
-		}
-
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					3 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(3);
-			}
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				queryPos.add(status);
-
-				list = (List<DocumentMap>)QueryUtil.list(
-					query, getDialect(), start, end);
-
-				cacheResult(list);
-
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return list;
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBystatus_First(
-			int status, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBystatus_First(
-			status, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("status=");
-		sb.append(status);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBystatus_First(
-		int status, OrderByComparator<DocumentMap> orderByComparator) {
-
-		List<DocumentMap> list = findBystatus(status, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBystatus_Last(
-			int status, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBystatus_Last(status, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("status=");
-		sb.append(status);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where status = &#63;.
-	 *
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBystatus_Last(
-		int status, OrderByComparator<DocumentMap> orderByComparator) {
-
-		int count = countBystatus(status);
-
-		if (count == 0) {
-			return null;
-		}
-
-		List<DocumentMap> list = findBystatus(
-			status, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the document maps before and after the current document map in the ordered set where status = &#63;.
-	 *
-	 * @param documentMapId the primary key of the current document map
-	 * @param status the status
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next document map
-	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
-	 */
-	@Override
-	public DocumentMap[] findBystatus_PrevAndNext(
-			long documentMapId, int status,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = findByPrimaryKey(documentMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			DocumentMap[] array = new DocumentMapImpl[3];
-
-			array[0] = getBystatus_PrevAndNext(
-				session, documentMap, status, orderByComparator, true);
-
-			array[1] = documentMap;
-
-			array[2] = getBystatus_PrevAndNext(
-				session, documentMap, status, orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected DocumentMap getBystatus_PrevAndNext(
-		Session session, DocumentMap documentMap, int status,
-		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(3);
-		}
-
-		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-		sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
-		queryPos.add(status);
-
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(documentMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<DocumentMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the document maps where status = &#63; from the database.
-	 *
-	 * @param status the status
-	 */
-	@Override
-	public void removeBystatus(int status) {
-		for (DocumentMap documentMap :
-				findBystatus(
-					status, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
-
-			remove(documentMap);
-		}
-	}
-
-	/**
-	 * Returns the number of document maps where status = &#63;.
-	 *
-	 * @param status the status
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBystatus(int status) {
-		FinderPath finderPath = _finderPathCountBystatus;
-
-		Object[] finderArgs = new Object[] {status};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(2);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			sb.append(_FINDER_COLUMN_STATUS_STATUS_2);
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				queryPos.add(status);
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_STATUS_STATUS_2 =
-		"documentMap.status = ?";
-
-	private FinderPath _finderPathWithPaginationFindBysrcName;
-	private FinderPath _finderPathWithoutPaginationFindBysrcName;
-	private FinderPath _finderPathCountBysrcName;
-
-	/**
-	 * Returns all the document maps where srcName = &#63;.
-	 *
-	 * @param srcName the src name
-	 * @return the matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBysrcName(String srcName) {
-		return findBysrcName(
-			srcName, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
-	}
-
-	/**
-	 * Returns a range of all the document maps where srcName = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcName the src name
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @return the range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBysrcName(String srcName, int start, int end) {
-		return findBysrcName(srcName, start, end, null);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where srcName = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcName the src name
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBysrcName(
-		String srcName, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator) {
-
-		return findBysrcName(srcName, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the document maps where srcName = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcName the src name
-	 * @param start the lower bound of the range of document maps
-	 * @param end the upper bound of the range of document maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching document maps
-	 */
-	@Override
-	public List<DocumentMap> findBysrcName(
-		String srcName, int start, int end,
-		OrderByComparator<DocumentMap> orderByComparator,
-		boolean useFinderCache) {
-
-		srcName = Objects.toString(srcName, "");
-
-		FinderPath finderPath = null;
-		Object[] finderArgs = null;
-
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBysrcName;
-				finderArgs = new Object[] {srcName};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBysrcName;
-			finderArgs = new Object[] {srcName, start, end, orderByComparator};
-		}
-
-		List<DocumentMap> list = null;
-
-		if (useFinderCache) {
-			list = (List<DocumentMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
-
-			if ((list != null) && !list.isEmpty()) {
-				for (DocumentMap documentMap : list) {
-					if (!srcName.equals(documentMap.getSrcName())) {
-						list = null;
-
-						break;
-					}
-				}
-			}
-		}
-
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					3 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(3);
-			}
-
-			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcName = false;
-
-			if (srcName.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_3);
-			}
-			else {
-				bindSrcName = true;
-
-				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_2);
-			}
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcName) {
-					queryPos.add(srcName);
-				}
-
-				list = (List<DocumentMap>)QueryUtil.list(
-					query, getDialect(), start, end);
-
-				cacheResult(list);
-
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return list;
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where srcName = &#63;.
-	 *
-	 * @param srcName the src name
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBysrcName_First(
-			String srcName, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBysrcName_First(
-			srcName, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("srcName=");
-		sb.append(srcName);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first document map in the ordered set where srcName = &#63;.
-	 *
-	 * @param srcName the src name
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBysrcName_First(
-		String srcName, OrderByComparator<DocumentMap> orderByComparator) {
-
-		List<DocumentMap> list = findBysrcName(
-			srcName, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where srcName = &#63;.
-	 *
-	 * @param srcName the src name
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map
-	 * @throws NoSuchDocumentMapException if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap findBysrcName_Last(
-			String srcName, OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		DocumentMap documentMap = fetchBysrcName_Last(
-			srcName, orderByComparator);
-
-		if (documentMap != null) {
-			return documentMap;
-		}
-
-		StringBundler sb = new StringBundler(4);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("srcName=");
-		sb.append(srcName);
-
-		sb.append("}");
-
-		throw new NoSuchDocumentMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last document map in the ordered set where srcName = &#63;.
-	 *
-	 * @param srcName the src name
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
-	 */
-	@Override
-	public DocumentMap fetchBysrcName_Last(
-		String srcName, OrderByComparator<DocumentMap> orderByComparator) {
-
-		int count = countBysrcName(srcName);
-
-		if (count == 0) {
-			return null;
-		}
-
-		List<DocumentMap> list = findBysrcName(
-			srcName, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the document maps before and after the current document map in the ordered set where srcName = &#63;.
-	 *
-	 * @param documentMapId the primary key of the current document map
-	 * @param srcName the src name
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next document map
-	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
-	 */
-	@Override
-	public DocumentMap[] findBysrcName_PrevAndNext(
-			long documentMapId, String srcName,
-			OrderByComparator<DocumentMap> orderByComparator)
-		throws NoSuchDocumentMapException {
-
-		srcName = Objects.toString(srcName, "");
-
-		DocumentMap documentMap = findByPrimaryKey(documentMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			DocumentMap[] array = new DocumentMapImpl[3];
-
-			array[0] = getBysrcName_PrevAndNext(
-				session, documentMap, srcName, orderByComparator, true);
-
-			array[1] = documentMap;
-
-			array[2] = getBysrcName_PrevAndNext(
-				session, documentMap, srcName, orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected DocumentMap getBysrcName_PrevAndNext(
-		Session session, DocumentMap documentMap, String srcName,
-		OrderByComparator<DocumentMap> orderByComparator, boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				4 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(3);
-		}
-
-		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
-
-		boolean bindSrcName = false;
-
-		if (srcName.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_3);
-		}
-		else {
-			bindSrcName = true;
-
-			sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_2);
-		}
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(DocumentMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
-		if (bindSrcName) {
-			queryPos.add(srcName);
-		}
-
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(documentMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<DocumentMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the document maps where srcName = &#63; from the database.
-	 *
-	 * @param srcName the src name
-	 */
-	@Override
-	public void removeBysrcName(String srcName) {
-		for (DocumentMap documentMap :
-				findBysrcName(
-					srcName, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null)) {
-
-			remove(documentMap);
-		}
-	}
-
-	/**
-	 * Returns the number of document maps where srcName = &#63;.
-	 *
-	 * @param srcName the src name
-	 * @return the number of matching document maps
-	 */
-	@Override
-	public int countBysrcName(String srcName) {
-		srcName = Objects.toString(srcName, "");
-
-		FinderPath finderPath = _finderPathCountBysrcName;
-
-		Object[] finderArgs = new Object[] {srcName};
-
-		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(2);
-
-			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
-
-			boolean bindSrcName = false;
-
-			if (srcName.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_3);
-			}
-			else {
-				bindSrcName = true;
-
-				sb.append(_FINDER_COLUMN_SRCNAME_SRCNAME_2);
-			}
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcName) {
-					queryPos.add(srcName);
-				}
-
-				count = (Long)query.uniqueResult();
-
-				finderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_SRCNAME_SRCNAME_2 =
-		"documentMap.srcName = ?";
-
-	private static final String _FINDER_COLUMN_SRCNAME_SRCNAME_3 =
-		"(documentMap.srcName IS NULL OR documentMap.srcName = '')";
-
-	private FinderPath _finderPathWithPaginationFindBySG_CT;
-	private FinderPath _finderPathWithoutPaginationFindBySG_CT;
-	private FinderPath _finderPathCountBySG_CT;
-
-	/**
-	 * Returns all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @return the matching document maps
 	 */
 	@Override
-	public List<DocumentMap> findBySG_CT(String srcGroupId, int contentType) {
-		return findBySG_CT(
-			srcGroupId, contentType, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
+	public List<DocumentMap> findBySG_T_S(
+		String srcGroupId, int type, int status) {
+
+		return findBySG_T_S(
+			srcGroupId, type, status, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
 			null);
 	}
 
 	/**
-	 * Returns a range of all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns a range of all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param start the lower bound of the range of document maps
 	 * @param end the upper bound of the range of document maps (not inclusive)
 	 * @return the range of matching document maps
 	 */
 	@Override
-	public List<DocumentMap> findBySG_CT(
-		String srcGroupId, int contentType, int start, int end) {
+	public List<DocumentMap> findBySG_T_S(
+		String srcGroupId, int type, int status, int start, int end) {
 
-		return findBySG_CT(srcGroupId, contentType, start, end, null);
+		return findBySG_T_S(srcGroupId, type, status, start, end, null);
 	}
 
 	/**
-	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param start the lower bound of the range of document maps
 	 * @param end the upper bound of the range of document maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching document maps
 	 */
 	@Override
-	public List<DocumentMap> findBySG_CT(
-		String srcGroupId, int contentType, int start, int end,
+	public List<DocumentMap> findBySG_T_S(
+		String srcGroupId, int type, int status, int start, int end,
 		OrderByComparator<DocumentMap> orderByComparator) {
 
-		return findBySG_CT(
-			srcGroupId, contentType, start, end, orderByComparator, true);
+		return findBySG_T_S(
+			srcGroupId, type, status, start, end, orderByComparator, true);
 	}
 
 	/**
-	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns an ordered range of all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>DocumentMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param start the lower bound of the range of document maps
 	 * @param end the upper bound of the range of document maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
@@ -8022,8 +7993,8 @@ public class DocumentMapPersistenceImpl
 	 * @return the ordered range of matching document maps
 	 */
 	@Override
-	public List<DocumentMap> findBySG_CT(
-		String srcGroupId, int contentType, int start, int end,
+	public List<DocumentMap> findBySG_T_S(
+		String srcGroupId, int type, int status, int start, int end,
 		OrderByComparator<DocumentMap> orderByComparator,
 		boolean useFinderCache) {
 
@@ -8036,14 +8007,14 @@ public class DocumentMapPersistenceImpl
 			(orderByComparator == null)) {
 
 			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindBySG_CT;
-				finderArgs = new Object[] {srcGroupId, contentType};
+				finderPath = _finderPathWithoutPaginationFindBySG_T_S;
+				finderArgs = new Object[] {srcGroupId, type, status};
 			}
 		}
 		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindBySG_CT;
+			finderPath = _finderPathWithPaginationFindBySG_T_S;
 			finderArgs = new Object[] {
-				srcGroupId, contentType, start, end, orderByComparator
+				srcGroupId, type, status, start, end, orderByComparator
 			};
 		}
 
@@ -8056,7 +8027,8 @@ public class DocumentMapPersistenceImpl
 			if ((list != null) && !list.isEmpty()) {
 				for (DocumentMap documentMap : list) {
 					if (!srcGroupId.equals(documentMap.getSrcGroupId()) ||
-						(contentType != documentMap.getContentType())) {
+						(type != documentMap.getType()) ||
+						(status != documentMap.getStatus())) {
 
 						list = null;
 
@@ -8071,10 +8043,10 @@ public class DocumentMapPersistenceImpl
 
 			if (orderByComparator != null) {
 				sb = new StringBundler(
-					4 + (orderByComparator.getOrderByFields().length * 2));
+					5 + (orderByComparator.getOrderByFields().length * 2));
 			}
 			else {
-				sb = new StringBundler(4);
+				sb = new StringBundler(5);
 			}
 
 			sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
@@ -8082,15 +8054,17 @@ public class DocumentMapPersistenceImpl
 			boolean bindSrcGroupId = false;
 
 			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_3);
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
 			}
 			else {
 				bindSrcGroupId = true;
 
-				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_2);
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
 			}
 
-			sb.append(_FINDER_COLUMN_SG_CT_CONTENTTYPE_2);
+			sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
+
+			sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
 
 			if (orderByComparator != null) {
 				appendOrderByComparator(
@@ -8115,7 +8089,9 @@ public class DocumentMapPersistenceImpl
 					queryPos.add(srcGroupId);
 				}
 
-				queryPos.add(contentType);
+				queryPos.add(type);
+
+				queryPos.add(status);
 
 				list = (List<DocumentMap>)QueryUtil.list(
 					query, getDialect(), start, end);
@@ -8138,36 +8114,40 @@ public class DocumentMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the first document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns the first document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching document map
 	 * @throws NoSuchDocumentMapException if a matching document map could not be found
 	 */
 	@Override
-	public DocumentMap findBySG_CT_First(
-			String srcGroupId, int contentType,
+	public DocumentMap findBySG_T_S_First(
+			String srcGroupId, int type, int status,
 			OrderByComparator<DocumentMap> orderByComparator)
 		throws NoSuchDocumentMapException {
 
-		DocumentMap documentMap = fetchBySG_CT_First(
-			srcGroupId, contentType, orderByComparator);
+		DocumentMap documentMap = fetchBySG_T_S_First(
+			srcGroupId, type, status, orderByComparator);
 
 		if (documentMap != null) {
 			return documentMap;
 		}
 
-		StringBundler sb = new StringBundler(6);
+		StringBundler sb = new StringBundler(8);
 
 		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
 		sb.append("srcGroupId=");
 		sb.append(srcGroupId);
 
-		sb.append(", contentType=");
-		sb.append(contentType);
+		sb.append(", type=");
+		sb.append(type);
+
+		sb.append(", status=");
+		sb.append(status);
 
 		sb.append("}");
 
@@ -8175,20 +8155,21 @@ public class DocumentMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the first document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns the first document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching document map, or <code>null</code> if a matching document map could not be found
 	 */
 	@Override
-	public DocumentMap fetchBySG_CT_First(
-		String srcGroupId, int contentType,
+	public DocumentMap fetchBySG_T_S_First(
+		String srcGroupId, int type, int status,
 		OrderByComparator<DocumentMap> orderByComparator) {
 
-		List<DocumentMap> list = findBySG_CT(
-			srcGroupId, contentType, 0, 1, orderByComparator);
+		List<DocumentMap> list = findBySG_T_S(
+			srcGroupId, type, status, 0, 1, orderByComparator);
 
 		if (!list.isEmpty()) {
 			return list.get(0);
@@ -8198,36 +8179,40 @@ public class DocumentMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the last document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns the last document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching document map
 	 * @throws NoSuchDocumentMapException if a matching document map could not be found
 	 */
 	@Override
-	public DocumentMap findBySG_CT_Last(
-			String srcGroupId, int contentType,
+	public DocumentMap findBySG_T_S_Last(
+			String srcGroupId, int type, int status,
 			OrderByComparator<DocumentMap> orderByComparator)
 		throws NoSuchDocumentMapException {
 
-		DocumentMap documentMap = fetchBySG_CT_Last(
-			srcGroupId, contentType, orderByComparator);
+		DocumentMap documentMap = fetchBySG_T_S_Last(
+			srcGroupId, type, status, orderByComparator);
 
 		if (documentMap != null) {
 			return documentMap;
 		}
 
-		StringBundler sb = new StringBundler(6);
+		StringBundler sb = new StringBundler(8);
 
 		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
 		sb.append("srcGroupId=");
 		sb.append(srcGroupId);
 
-		sb.append(", contentType=");
-		sb.append(contentType);
+		sb.append(", type=");
+		sb.append(type);
+
+		sb.append(", status=");
+		sb.append(status);
 
 		sb.append("}");
 
@@ -8235,26 +8220,27 @@ public class DocumentMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the last document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns the last document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching document map, or <code>null</code> if a matching document map could not be found
 	 */
 	@Override
-	public DocumentMap fetchBySG_CT_Last(
-		String srcGroupId, int contentType,
+	public DocumentMap fetchBySG_T_S_Last(
+		String srcGroupId, int type, int status,
 		OrderByComparator<DocumentMap> orderByComparator) {
 
-		int count = countBySG_CT(srcGroupId, contentType);
+		int count = countBySG_T_S(srcGroupId, type, status);
 
 		if (count == 0) {
 			return null;
 		}
 
-		List<DocumentMap> list = findBySG_CT(
-			srcGroupId, contentType, count - 1, count, orderByComparator);
+		List<DocumentMap> list = findBySG_T_S(
+			srcGroupId, type, status, count - 1, count, orderByComparator);
 
 		if (!list.isEmpty()) {
 			return list.get(0);
@@ -8264,18 +8250,19 @@ public class DocumentMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the document maps before and after the current document map in the ordered set where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns the document maps before and after the current document map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param documentMapId the primary key of the current document map
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the previous, current, and next document map
 	 * @throws NoSuchDocumentMapException if a document map with the primary key could not be found
 	 */
 	@Override
-	public DocumentMap[] findBySG_CT_PrevAndNext(
-			long documentMapId, String srcGroupId, int contentType,
+	public DocumentMap[] findBySG_T_S_PrevAndNext(
+			long documentMapId, String srcGroupId, int type, int status,
 			OrderByComparator<DocumentMap> orderByComparator)
 		throws NoSuchDocumentMapException {
 
@@ -8290,14 +8277,14 @@ public class DocumentMapPersistenceImpl
 
 			DocumentMap[] array = new DocumentMapImpl[3];
 
-			array[0] = getBySG_CT_PrevAndNext(
-				session, documentMap, srcGroupId, contentType,
+			array[0] = getBySG_T_S_PrevAndNext(
+				session, documentMap, srcGroupId, type, status,
 				orderByComparator, true);
 
 			array[1] = documentMap;
 
-			array[2] = getBySG_CT_PrevAndNext(
-				session, documentMap, srcGroupId, contentType,
+			array[2] = getBySG_T_S_PrevAndNext(
+				session, documentMap, srcGroupId, type, status,
 				orderByComparator, false);
 
 			return array;
@@ -8310,20 +8297,20 @@ public class DocumentMapPersistenceImpl
 		}
 	}
 
-	protected DocumentMap getBySG_CT_PrevAndNext(
-		Session session, DocumentMap documentMap, String srcGroupId,
-		int contentType, OrderByComparator<DocumentMap> orderByComparator,
+	protected DocumentMap getBySG_T_S_PrevAndNext(
+		Session session, DocumentMap documentMap, String srcGroupId, int type,
+		int status, OrderByComparator<DocumentMap> orderByComparator,
 		boolean previous) {
 
 		StringBundler sb = null;
 
 		if (orderByComparator != null) {
 			sb = new StringBundler(
-				5 + (orderByComparator.getOrderByConditionFields().length * 3) +
+				6 + (orderByComparator.getOrderByConditionFields().length * 3) +
 					(orderByComparator.getOrderByFields().length * 3));
 		}
 		else {
-			sb = new StringBundler(4);
+			sb = new StringBundler(5);
 		}
 
 		sb.append(_SQL_SELECT_DOCUMENTMAP_WHERE);
@@ -8331,15 +8318,17 @@ public class DocumentMapPersistenceImpl
 		boolean bindSrcGroupId = false;
 
 		if (srcGroupId.isEmpty()) {
-			sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_3);
+			sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
 		}
 		else {
 			bindSrcGroupId = true;
 
-			sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_2);
+			sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
 		}
 
-		sb.append(_FINDER_COLUMN_SG_CT_CONTENTTYPE_2);
+		sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
+
+		sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
 
 		if (orderByComparator != null) {
 			String[] orderByConditionFields =
@@ -8414,7 +8403,9 @@ public class DocumentMapPersistenceImpl
 			queryPos.add(srcGroupId);
 		}
 
-		queryPos.add(contentType);
+		queryPos.add(type);
+
+		queryPos.add(status);
 
 		if (orderByComparator != null) {
 			for (Object orderByConditionValue :
@@ -8435,16 +8426,17 @@ public class DocumentMapPersistenceImpl
 	}
 
 	/**
-	 * Removes all the document maps where srcGroupId = &#63; and contentType = &#63; from the database.
+	 * Removes all the document maps where srcGroupId = &#63; and type = &#63; and status = &#63; from the database.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 */
 	@Override
-	public void removeBySG_CT(String srcGroupId, int contentType) {
+	public void removeBySG_T_S(String srcGroupId, int type, int status) {
 		for (DocumentMap documentMap :
-				findBySG_CT(
-					srcGroupId, contentType, QueryUtil.ALL_POS,
+				findBySG_T_S(
+					srcGroupId, type, status, QueryUtil.ALL_POS,
 					QueryUtil.ALL_POS, null)) {
 
 			remove(documentMap);
@@ -8452,39 +8444,42 @@ public class DocumentMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the number of document maps where srcGroupId = &#63; and contentType = &#63;.
+	 * Returns the number of document maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param contentType the content type
+	 * @param type the type
+	 * @param status the status
 	 * @return the number of matching document maps
 	 */
 	@Override
-	public int countBySG_CT(String srcGroupId, int contentType) {
+	public int countBySG_T_S(String srcGroupId, int type, int status) {
 		srcGroupId = Objects.toString(srcGroupId, "");
 
-		FinderPath finderPath = _finderPathCountBySG_CT;
+		FinderPath finderPath = _finderPathCountBySG_T_S;
 
-		Object[] finderArgs = new Object[] {srcGroupId, contentType};
+		Object[] finderArgs = new Object[] {srcGroupId, type, status};
 
 		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
 
 		if (count == null) {
-			StringBundler sb = new StringBundler(3);
+			StringBundler sb = new StringBundler(4);
 
 			sb.append(_SQL_COUNT_DOCUMENTMAP_WHERE);
 
 			boolean bindSrcGroupId = false;
 
 			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_3);
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_3);
 			}
 			else {
 				bindSrcGroupId = true;
 
-				sb.append(_FINDER_COLUMN_SG_CT_SRCGROUPID_2);
+				sb.append(_FINDER_COLUMN_SG_T_S_SRCGROUPID_2);
 			}
 
-			sb.append(_FINDER_COLUMN_SG_CT_CONTENTTYPE_2);
+			sb.append(_FINDER_COLUMN_SG_T_S_TYPE_2);
+
+			sb.append(_FINDER_COLUMN_SG_T_S_STATUS_2);
 
 			String sql = sb.toString();
 
@@ -8501,7 +8496,9 @@ public class DocumentMapPersistenceImpl
 					queryPos.add(srcGroupId);
 				}
 
-				queryPos.add(contentType);
+				queryPos.add(type);
+
+				queryPos.add(status);
 
 				count = (Long)query.uniqueResult();
 
@@ -8518,14 +8515,17 @@ public class DocumentMapPersistenceImpl
 		return count.intValue();
 	}
 
-	private static final String _FINDER_COLUMN_SG_CT_SRCGROUPID_2 =
+	private static final String _FINDER_COLUMN_SG_T_S_SRCGROUPID_2 =
 		"documentMap.srcGroupId = ? AND ";
 
-	private static final String _FINDER_COLUMN_SG_CT_SRCGROUPID_3 =
+	private static final String _FINDER_COLUMN_SG_T_S_SRCGROUPID_3 =
 		"(documentMap.srcGroupId IS NULL OR documentMap.srcGroupId = '') AND ";
 
-	private static final String _FINDER_COLUMN_SG_CT_CONTENTTYPE_2 =
-		"documentMap.contentType = ?";
+	private static final String _FINDER_COLUMN_SG_T_S_TYPE_2 =
+		"documentMap.type = ? AND ";
+
+	private static final String _FINDER_COLUMN_SG_T_S_STATUS_2 =
+		"documentMap.status = ?";
 
 	public DocumentMapPersistenceImpl() {
 		Map<String, String> dbColumnNames = new HashMap<String, String>();
@@ -8552,16 +8552,16 @@ public class DocumentMapPersistenceImpl
 			DocumentMapImpl.class, documentMap.getPrimaryKey(), documentMap);
 
 		finderCache.putResult(
-			_finderPathFetchBySG_SF,
+			_finderPathFetchBySG_SFD,
 			new Object[] {
-				documentMap.getSrcGroupId(), documentMap.getSrcFileId()
+				documentMap.getSrcGroupId(), documentMap.getSrcFolderId()
 			},
 			documentMap);
 
 		finderCache.putResult(
-			_finderPathFetchBySG_SFD,
+			_finderPathFetchBySG_SF,
 			new Object[] {
-				documentMap.getSrcGroupId(), documentMap.getSrcFolderId()
+				documentMap.getSrcGroupId(), documentMap.getSrcFileId()
 			},
 			documentMap);
 	}
@@ -8634,16 +8634,6 @@ public class DocumentMapPersistenceImpl
 
 		Object[] args = new Object[] {
 			documentMapModelImpl.getSrcGroupId(),
-			documentMapModelImpl.getSrcFileId()
-		};
-
-		finderCache.putResult(
-			_finderPathCountBySG_SF, args, Long.valueOf(1), false);
-		finderCache.putResult(
-			_finderPathFetchBySG_SF, args, documentMapModelImpl, false);
-
-		args = new Object[] {
-			documentMapModelImpl.getSrcGroupId(),
 			documentMapModelImpl.getSrcFolderId()
 		};
 
@@ -8651,6 +8641,16 @@ public class DocumentMapPersistenceImpl
 			_finderPathCountBySG_SFD, args, Long.valueOf(1), false);
 		finderCache.putResult(
 			_finderPathFetchBySG_SFD, args, documentMapModelImpl, false);
+
+		args = new Object[] {
+			documentMapModelImpl.getSrcGroupId(),
+			documentMapModelImpl.getSrcFileId()
+		};
+
+		finderCache.putResult(
+			_finderPathCountBySG_SF, args, Long.valueOf(1), false);
+		finderCache.putResult(
+			_finderPathFetchBySG_SF, args, documentMapModelImpl, false);
 	}
 
 	/**
@@ -8792,24 +8792,24 @@ public class DocumentMapPersistenceImpl
 		ServiceContext serviceContext =
 			ServiceContextThreadLocal.getServiceContext();
 
-		Date now = new Date();
+		Date date = new Date();
 
 		if (isNew && (documentMap.getCreateDate() == null)) {
 			if (serviceContext == null) {
-				documentMap.setCreateDate(now);
+				documentMap.setCreateDate(date);
 			}
 			else {
-				documentMap.setCreateDate(serviceContext.getCreateDate(now));
+				documentMap.setCreateDate(serviceContext.getCreateDate(date));
 			}
 		}
 
 		if (!documentMapModelImpl.hasSetModifiedDate()) {
 			if (serviceContext == null) {
-				documentMap.setModifiedDate(now);
+				documentMap.setModifiedDate(date);
 			}
 			else {
 				documentMap.setModifiedDate(
-					serviceContext.getModifiedDate(now));
+					serviceContext.getModifiedDate(date));
 			}
 		}
 
@@ -9179,24 +9179,59 @@ public class DocumentMapPersistenceImpl
 			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
 			false);
 
-		_finderPathWithPaginationFindBySG_SU = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_SU",
+		_finderPathWithPaginationFindBysrcName = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBysrcName",
 			new String[] {
-				String.class.getName(), String.class.getName(),
-				Integer.class.getName(), Integer.class.getName(),
-				OrderByComparator.class.getName()
+				String.class.getName(), Integer.class.getName(),
+				Integer.class.getName(), OrderByComparator.class.getName()
 			},
-			new String[] {"srcGroupId", "srcUrl"}, true);
+			new String[] {"srcName"}, true);
 
-		_finderPathWithoutPaginationFindBySG_SU = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_SU",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcUrl"}, true);
+		_finderPathWithoutPaginationFindBysrcName = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBysrcName",
+			new String[] {String.class.getName()}, new String[] {"srcName"},
+			true);
 
-		_finderPathCountBySG_SU = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SU",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcUrl"}, false);
+		_finderPathCountBysrcName = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBysrcName",
+			new String[] {String.class.getName()}, new String[] {"srcName"},
+			false);
+
+		_finderPathWithPaginationFindBydesUrl = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBydesUrl",
+			new String[] {
+				String.class.getName(), Integer.class.getName(),
+				Integer.class.getName(), OrderByComparator.class.getName()
+			},
+			new String[] {"desUrl"}, true);
+
+		_finderPathWithoutPaginationFindBydesUrl = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBydesUrl",
+			new String[] {String.class.getName()}, new String[] {"desUrl"},
+			true);
+
+		_finderPathCountBydesUrl = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBydesUrl",
+			new String[] {String.class.getName()}, new String[] {"desUrl"},
+			false);
+
+		_finderPathWithPaginationFindBydesFileEntryId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBydesFileEntryId",
+			new String[] {
+				Long.class.getName(), Integer.class.getName(),
+				Integer.class.getName(), OrderByComparator.class.getName()
+			},
+			new String[] {"desFileEntryId"}, true);
+
+		_finderPathWithoutPaginationFindBydesFileEntryId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBydesFileEntryId",
+			new String[] {Long.class.getName()},
+			new String[] {"desFileEntryId"}, true);
+
+		_finderPathCountBydesFileEntryId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBydesFileEntryId",
+			new String[] {Long.class.getName()},
+			new String[] {"desFileEntryId"}, false);
 
 		_finderPathWithPaginationFindBySU = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySU",
@@ -9215,6 +9250,82 @@ public class DocumentMapPersistenceImpl
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySU",
 			new String[] {String.class.getName()}, new String[] {"srcUrl"},
 			false);
+
+		_finderPathWithPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBystatus",
+			new String[] {
+				Integer.class.getName(), Integer.class.getName(),
+				Integer.class.getName(), OrderByComparator.class.getName()
+			},
+			new String[] {"status"}, true);
+
+		_finderPathWithoutPaginationFindBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			true);
+
+		_finderPathCountBystatus = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBystatus",
+			new String[] {Integer.class.getName()}, new String[] {"status"},
+			false);
+
+		_finderPathFetchBySG_SFD = _createFinderPath(
+			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SFD",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcFolderId"}, true);
+
+		_finderPathCountBySG_SFD = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SFD",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcFolderId"}, false);
+
+		_finderPathFetchBySG_SF = _createFinderPath(
+			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SF",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcFileId"}, true);
+
+		_finderPathCountBySG_SF = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SF",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcFileId"}, false);
+
+		_finderPathWithPaginationFindBySG_CT = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_CT",
+			new String[] {
+				String.class.getName(), Integer.class.getName(),
+				Integer.class.getName(), Integer.class.getName(),
+				OrderByComparator.class.getName()
+			},
+			new String[] {"srcGroupId", "contentType"}, true);
+
+		_finderPathWithoutPaginationFindBySG_CT = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_CT",
+			new String[] {String.class.getName(), Integer.class.getName()},
+			new String[] {"srcGroupId", "contentType"}, true);
+
+		_finderPathCountBySG_CT = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_CT",
+			new String[] {String.class.getName(), Integer.class.getName()},
+			new String[] {"srcGroupId", "contentType"}, false);
+
+		_finderPathWithPaginationFindBySG_SU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_SU",
+			new String[] {
+				String.class.getName(), String.class.getName(),
+				Integer.class.getName(), Integer.class.getName(),
+				OrderByComparator.class.getName()
+			},
+			new String[] {"srcGroupId", "srcUrl"}, true);
+
+		_finderPathWithoutPaginationFindBySG_SU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_SU",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcUrl"}, true);
+
+		_finderPathCountBySG_SU = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SU",
+			new String[] {String.class.getName(), String.class.getName()},
+			new String[] {"srcGroupId", "srcUrl"}, false);
 
 		_finderPathWithPaginationFindBySF_SN = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySF_SN",
@@ -9254,51 +9365,6 @@ public class DocumentMapPersistenceImpl
 			new String[] {String.class.getName(), Integer.class.getName()},
 			new String[] {"srcFolderId", "type_"}, false);
 
-		_finderPathWithPaginationFindBySG_T_S = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_T_S",
-			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				Integer.class.getName(), Integer.class.getName(),
-				Integer.class.getName(), OrderByComparator.class.getName()
-			},
-			new String[] {"srcGroupId", "type_", "status"}, true);
-
-		_finderPathWithoutPaginationFindBySG_T_S = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_T_S",
-			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				Integer.class.getName()
-			},
-			new String[] {"srcGroupId", "type_", "status"}, true);
-
-		_finderPathCountBySG_T_S = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_T_S",
-			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				Integer.class.getName()
-			},
-			new String[] {"srcGroupId", "type_", "status"}, false);
-
-		_finderPathFetchBySG_SF = _createFinderPath(
-			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SF",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcFileId"}, true);
-
-		_finderPathCountBySG_SF = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SF",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcFileId"}, false);
-
-		_finderPathFetchBySG_SFD = _createFinderPath(
-			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SFD",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcFolderId"}, true);
-
-		_finderPathCountBySG_SFD = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SFD",
-			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcFolderId"}, false);
-
 		_finderPathWithPaginationFindBySG_DPF_T = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_DPF_T",
 			new String[] {
@@ -9324,96 +9390,30 @@ public class DocumentMapPersistenceImpl
 			},
 			new String[] {"srcGroupId", "desParentFolderId", "type_"}, false);
 
-		_finderPathWithPaginationFindBydesFileEntryId = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBydesFileEntryId",
-			new String[] {
-				Long.class.getName(), Integer.class.getName(),
-				Integer.class.getName(), OrderByComparator.class.getName()
-			},
-			new String[] {"desFileEntryId"}, true);
-
-		_finderPathWithoutPaginationFindBydesFileEntryId = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBydesFileEntryId",
-			new String[] {Long.class.getName()},
-			new String[] {"desFileEntryId"}, true);
-
-		_finderPathCountBydesFileEntryId = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBydesFileEntryId",
-			new String[] {Long.class.getName()},
-			new String[] {"desFileEntryId"}, false);
-
-		_finderPathWithPaginationFindBydesUrl = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBydesUrl",
-			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				Integer.class.getName(), OrderByComparator.class.getName()
-			},
-			new String[] {"desUrl"}, true);
-
-		_finderPathWithoutPaginationFindBydesUrl = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBydesUrl",
-			new String[] {String.class.getName()}, new String[] {"desUrl"},
-			true);
-
-		_finderPathCountBydesUrl = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBydesUrl",
-			new String[] {String.class.getName()}, new String[] {"desUrl"},
-			false);
-
-		_finderPathWithPaginationFindBystatus = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBystatus",
-			new String[] {
-				Integer.class.getName(), Integer.class.getName(),
-				Integer.class.getName(), OrderByComparator.class.getName()
-			},
-			new String[] {"status"}, true);
-
-		_finderPathWithoutPaginationFindBystatus = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBystatus",
-			new String[] {Integer.class.getName()}, new String[] {"status"},
-			true);
-
-		_finderPathCountBystatus = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBystatus",
-			new String[] {Integer.class.getName()}, new String[] {"status"},
-			false);
-
-		_finderPathWithPaginationFindBysrcName = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBysrcName",
-			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				Integer.class.getName(), OrderByComparator.class.getName()
-			},
-			new String[] {"srcName"}, true);
-
-		_finderPathWithoutPaginationFindBysrcName = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBysrcName",
-			new String[] {String.class.getName()}, new String[] {"srcName"},
-			true);
-
-		_finderPathCountBysrcName = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBysrcName",
-			new String[] {String.class.getName()}, new String[] {"srcName"},
-			false);
-
-		_finderPathWithPaginationFindBySG_CT = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_CT",
+		_finderPathWithPaginationFindBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySG_T_S",
 			new String[] {
 				String.class.getName(), Integer.class.getName(),
 				Integer.class.getName(), Integer.class.getName(),
-				OrderByComparator.class.getName()
+				Integer.class.getName(), OrderByComparator.class.getName()
 			},
-			new String[] {"srcGroupId", "contentType"}, true);
+			new String[] {"srcGroupId", "type_", "status"}, true);
 
-		_finderPathWithoutPaginationFindBySG_CT = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_CT",
-			new String[] {String.class.getName(), Integer.class.getName()},
-			new String[] {"srcGroupId", "contentType"}, true);
+		_finderPathWithoutPaginationFindBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySG_T_S",
+			new String[] {
+				String.class.getName(), Integer.class.getName(),
+				Integer.class.getName()
+			},
+			new String[] {"srcGroupId", "type_", "status"}, true);
 
-		_finderPathCountBySG_CT = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_CT",
-			new String[] {String.class.getName(), Integer.class.getName()},
-			new String[] {"srcGroupId", "contentType"}, false);
+		_finderPathCountBySG_T_S = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_T_S",
+			new String[] {
+				String.class.getName(), Integer.class.getName(),
+				Integer.class.getName()
+			},
+			new String[] {"srcGroupId", "type_", "status"}, false);
 	}
 
 	@Deactivate
@@ -9489,15 +9489,6 @@ public class DocumentMapPersistenceImpl
 	private static final Set<String> _badColumnNames = SetUtil.fromArray(
 		new String[] {"uuid", "type"});
 
-	static {
-		try {
-			Class.forName(CIPersistenceConstants.class.getName());
-		}
-		catch (ClassNotFoundException classNotFoundException) {
-			throw new ExceptionInInitializerError(classNotFoundException);
-		}
-	}
-
 	private FinderPath _createFinderPath(
 		String cacheName, String methodName, String[] params,
 		String[] columnNames, boolean baseModelResult) {
@@ -9558,6 +9549,13 @@ public class DocumentMapPersistenceImpl
 						documentMapModelImpl.getColumnBitmask(columnName);
 				}
 
+				if (finderPath.isBaseModelResult() &&
+					(FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION ==
+						finderPath.getCacheName())) {
+
+					finderPathColumnBitmask |= _ORDER_BY_COLUMNS_BITMASK;
+				}
+
 				_finderPathColumnBitmasksCache.put(
 					finderPath, finderPathColumnBitmask);
 			}
@@ -9569,7 +9567,7 @@ public class DocumentMapPersistenceImpl
 			return null;
 		}
 
-		private Object[] _getValue(
+		private static Object[] _getValue(
 			DocumentMapModelImpl documentMapModelImpl, String[] columnNames,
 			boolean original) {
 
@@ -9591,8 +9589,16 @@ public class DocumentMapPersistenceImpl
 			return arguments;
 		}
 
-		private static Map<FinderPath, Long> _finderPathColumnBitmasksCache =
-			new ConcurrentHashMap<>();
+		private static final Map<FinderPath, Long>
+			_finderPathColumnBitmasksCache = new ConcurrentHashMap<>();
+
+		private static final long _ORDER_BY_COLUMNS_BITMASK;
+
+		static {
+			long orderByColumnsBitmask = 0;
+
+			_ORDER_BY_COLUMNS_BITMASK = orderByColumnsBitmask;
+		}
 
 	}
 

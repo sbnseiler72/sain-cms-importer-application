@@ -14,9 +14,16 @@
 
 package ir.sain.cmsimporter.service;
 
-import org.osgi.framework.Bundle;
-import org.osgi.framework.FrameworkUtil;
-import org.osgi.util.tracker.ServiceTracker;
+import com.liferay.portal.kernel.dao.orm.DynamicQuery;
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.PersistedModel;
+import com.liferay.portal.kernel.util.OrderByComparator;
+
+import ir.sain.cmsimporter.model.ConvertSetting;
+
+import java.io.Serializable;
+
+import java.util.List;
 
 /**
  * Provides the local service utility for ConvertSetting. This utility wraps
@@ -48,17 +55,22 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was added
 	 */
-	public static ir.sain.cmsimporter.model.ConvertSetting addConvertSetting(
-		ir.sain.cmsimporter.model.ConvertSetting convertSetting) {
+	public static ConvertSetting addConvertSetting(
+		ConvertSetting convertSetting) {
 
 		return getService().addConvertSetting(convertSetting);
 	}
 
-	public static ir.sain.cmsimporter.model.ConvertSetting addConvertSetting(
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.ConvertSettingLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.ConvertSettingLocalServiceUtil</code>.
+	 */
+	public static ConvertSetting addConvertSetting(
 			String type,
 			com.liferay.portal.kernel.util.UnicodeProperties unicodeProperties,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().addConvertSetting(
 			type, unicodeProperties, serviceContext);
@@ -70,18 +82,16 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param convertSettingId the primary key for the new convert setting
 	 * @return the new convert setting
 	 */
-	public static ir.sain.cmsimporter.model.ConvertSetting createConvertSetting(
-		long convertSettingId) {
-
+	public static ConvertSetting createConvertSetting(long convertSettingId) {
 		return getService().createConvertSetting(convertSettingId);
 	}
 
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			createPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel createPersistedModel(
+			Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().createPersistedModel(primaryKeyObj);
 	}
@@ -96,8 +106,8 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was removed
 	 */
-	public static ir.sain.cmsimporter.model.ConvertSetting deleteConvertSetting(
-		ir.sain.cmsimporter.model.ConvertSetting convertSetting) {
+	public static ConvertSetting deleteConvertSetting(
+		ConvertSetting convertSetting) {
 
 		return getService().deleteConvertSetting(convertSetting);
 	}
@@ -113,9 +123,8 @@ public class ConvertSettingLocalServiceUtil {
 	 * @return the convert setting that was removed
 	 * @throws PortalException if a convert setting with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.ConvertSetting deleteConvertSetting(
-			long convertSettingId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static ConvertSetting deleteConvertSetting(long convertSettingId)
+		throws PortalException {
 
 		return getService().deleteConvertSetting(convertSettingId);
 	}
@@ -123,17 +132,14 @@ public class ConvertSettingLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			deletePersistedModel(
-				com.liferay.portal.kernel.model.PersistedModel persistedModel)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel deletePersistedModel(
+			PersistedModel persistedModel)
+		throws PortalException {
 
 		return getService().deletePersistedModel(persistedModel);
 	}
 
-	public static com.liferay.portal.kernel.dao.orm.DynamicQuery
-		dynamicQuery() {
-
+	public static DynamicQuery dynamicQuery() {
 		return getService().dynamicQuery();
 	}
 
@@ -143,9 +149,7 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static <T> List<T> dynamicQuery(DynamicQuery dynamicQuery) {
 		return getService().dynamicQuery(dynamicQuery);
 	}
 
@@ -161,9 +165,8 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param end the upper bound of the range of model instances (not inclusive)
 	 * @return the range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end) {
 
 		return getService().dynamicQuery(dynamicQuery, start, end);
 	}
@@ -181,10 +184,9 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching rows
 	 */
-	public static <T> java.util.List<T> dynamicQuery(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery, int start,
-		int end,
-		com.liferay.portal.kernel.util.OrderByComparator<T> orderByComparator) {
+	public static <T> List<T> dynamicQuery(
+		DynamicQuery dynamicQuery, int start, int end,
+		OrderByComparator<T> orderByComparator) {
 
 		return getService().dynamicQuery(
 			dynamicQuery, start, end, orderByComparator);
@@ -196,9 +198,7 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param dynamicQuery the dynamic query
 	 * @return the number of rows matching the dynamic query
 	 */
-	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery) {
-
+	public static long dynamicQueryCount(DynamicQuery dynamicQuery) {
 		return getService().dynamicQueryCount(dynamicQuery);
 	}
 
@@ -210,15 +210,13 @@ public class ConvertSettingLocalServiceUtil {
 	 * @return the number of rows matching the dynamic query
 	 */
 	public static long dynamicQueryCount(
-		com.liferay.portal.kernel.dao.orm.DynamicQuery dynamicQuery,
+		DynamicQuery dynamicQuery,
 		com.liferay.portal.kernel.dao.orm.Projection projection) {
 
 		return getService().dynamicQueryCount(dynamicQuery, projection);
 	}
 
-	public static ir.sain.cmsimporter.model.ConvertSetting fetchConvertSetting(
-		long convertSettingId) {
-
+	public static ConvertSetting fetchConvertSetting(long convertSettingId) {
 		return getService().fetchConvertSetting(convertSettingId);
 	}
 
@@ -235,16 +233,13 @@ public class ConvertSettingLocalServiceUtil {
 	 * @return the convert setting
 	 * @throws PortalException if a convert setting with the primary key could not be found
 	 */
-	public static ir.sain.cmsimporter.model.ConvertSetting getConvertSetting(
-			long convertSettingId)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static ConvertSetting getConvertSetting(long convertSettingId)
+		throws PortalException {
 
 		return getService().getConvertSetting(convertSettingId);
 	}
 
-	public static ir.sain.cmsimporter.model.ConvertSetting
-		getConvertSettingByType(String type) {
-
+	public static ConvertSetting getConvertSettingByType(String type) {
 		return getService().getConvertSettingByType(type);
 	}
 
@@ -259,9 +254,7 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param end the upper bound of the range of convert settings (not inclusive)
 	 * @return the range of convert settings
 	 */
-	public static java.util.List<ir.sain.cmsimporter.model.ConvertSetting>
-		getConvertSettings(int start, int end) {
-
+	public static List<ConvertSetting> getConvertSettings(int start, int end) {
 		return getService().getConvertSettings(start, end);
 	}
 
@@ -293,9 +286,8 @@ public class ConvertSettingLocalServiceUtil {
 	/**
 	 * @throws PortalException
 	 */
-	public static com.liferay.portal.kernel.model.PersistedModel
-			getPersistedModel(java.io.Serializable primaryKeyObj)
-		throws com.liferay.portal.kernel.exception.PortalException {
+	public static PersistedModel getPersistedModel(Serializable primaryKeyObj)
+		throws PortalException {
 
 		return getService().getPersistedModel(primaryKeyObj);
 	}
@@ -320,43 +312,25 @@ public class ConvertSettingLocalServiceUtil {
 	 * @param convertSetting the convert setting
 	 * @return the convert setting that was updated
 	 */
-	public static ir.sain.cmsimporter.model.ConvertSetting updateConvertSetting(
-		ir.sain.cmsimporter.model.ConvertSetting convertSetting) {
+	public static ConvertSetting updateConvertSetting(
+		ConvertSetting convertSetting) {
 
 		return getService().updateConvertSetting(convertSetting);
 	}
 
-	public static ir.sain.cmsimporter.model.ConvertSetting updateConvertSetting(
+	public static ConvertSetting updateConvertSetting(
 			long convertSettingId, String type,
 			com.liferay.portal.kernel.util.UnicodeProperties unicodeProperties)
-		throws com.liferay.portal.kernel.exception.PortalException {
+		throws PortalException {
 
 		return getService().updateConvertSetting(
 			convertSettingId, type, unicodeProperties);
 	}
 
 	public static ConvertSettingLocalService getService() {
-		return _serviceTracker.getService();
+		return _service;
 	}
 
-	private static ServiceTracker
-		<ConvertSettingLocalService, ConvertSettingLocalService>
-			_serviceTracker;
-
-	static {
-		Bundle bundle = FrameworkUtil.getBundle(
-			ConvertSettingLocalService.class);
-
-		ServiceTracker<ConvertSettingLocalService, ConvertSettingLocalService>
-			serviceTracker =
-				new ServiceTracker
-					<ConvertSettingLocalService, ConvertSettingLocalService>(
-						bundle.getBundleContext(),
-						ConvertSettingLocalService.class, null);
-
-		serviceTracker.open();
-
-		_serviceTracker = serviceTracker;
-	}
+	private static volatile ConvertSettingLocalService _service;
 
 }

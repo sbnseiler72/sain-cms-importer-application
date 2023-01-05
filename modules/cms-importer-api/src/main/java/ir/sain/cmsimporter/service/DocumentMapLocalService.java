@@ -80,12 +80,17 @@ public interface DocumentMapLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public DocumentMap addDocumentMap(DocumentMap documentMap);
 
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.DocumentMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.DocumentMapLocalServiceUtil</code>.
+	 */
 	public DocumentMap addFileDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFileId, String srcName,
 			String description, String srcUrl, byte[] byteArray,
 			ServiceContext serviceContext)
-		throws PortalException, SystemException;
+		throws PortalException;
 
 	public DocumentMap addFileDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
@@ -94,21 +99,21 @@ public interface DocumentMapLocalService
 			String srcUrl, byte[] byteArray, long fileEntryId,
 			ServiceContext serviceContext,
 			ServiceContext dlFileEntryServiceContext)
-		throws PortalException, SystemException;
+		throws PortalException;
 
 	public DocumentMap addFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFolderId, String srcName,
 			String description, String title, ServiceContext serviceContext,
 			ServiceContext folderServiceContext)
-		throws PortalException, SystemException;
+		throws PortalException;
 
 	public DocumentMap addOrFetchFolderDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFolderId, String srcName,
 			String description, String title, ServiceContext serviceContext,
 			ServiceContext dlFolderEntryServiceContext)
-		throws PortalException, SystemException;
+		throws PortalException;
 
 	public Folder addOrFetchRootFolder(
 			long groupId, String name, String description,

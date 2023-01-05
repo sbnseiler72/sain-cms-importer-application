@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.internal.ostanyazd;
 
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
@@ -13,166 +27,209 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.framework.BundleContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-
+/**
+ * @author Nader Jafari
+ */
 @Component(
         immediate = true,
         property = {
+
 //                "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.JOURNAL_KEY,
+
                 "cms.importer.convert.resource.key=" + NewsJournalArticleConvert.KEY
         },
         service = ConvertProcess.class
 )
-
 public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-    static final String KEY = "ostan-yazd-news";
+	static final String KEY = "ostan-yazd-news";
 
-    @Override
-    protected void doConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+	@Override
+	public String getKey() {
+		return KEY;
+	}
 
-        _log.warn("Call NewsJournalArticleConvert.doConvert");
+	//    private long getStructureKey(){
+	//        return Long.parseLong(_DDM_STRUCTURE_KEY);
+	//    }
 
-        if (isRemote()) {
-            _ddmStructureId = 38544;
-            _ddmTemplateId = 38549;
-        }
+	@Override
+	public boolean isEnabled() {
+		return true;
+	}
 
-        DDMStructure ddmStructure = _ddmStructureLocalService.getDDMStructure(_ddmStructureId);
-        DDMTemplate ddmTemplate = _ddmTemplateLocalService.getDDMTemplate(_ddmTemplateId);
+	@Activate
+	protected void activate(BundleContext bundleContext) {
+		_log.warn(
+			this.getClass(
+			).getName() + " has been Activated successfully");
+	}
 
-        _ddmStructureKey = ddmStructure.getStructureKey();
-        _ddmTemplateKey = ddmTemplate.getTemplateKey();
+	@Override
+	protected void doConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
-//        Service contexts
-        ServiceContext layoutPageTemplateEntryServiceContext = getServiceContext(LayoutPageTemplateEntry.class.getName(),
-                httpServletRequest);
+		_log.warn("Call NewsJournalArticleConvert.doConvert");
 
-        ServiceContext journalFolderServiceContext = getServiceContext(JournalFolder.class.getName(),
-                httpServletRequest);
+		if (isRemote()) {
+			_ddmStructureId = 38544;
+			_ddmTemplateId = 38549;
+		}
 
-        ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(AssetDisplayPageEntry.class.getName(),
-                httpServletRequest);
+		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
+			_ddmStructureId);
+		DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
+			_ddmTemplateId);
 
+		_ddmStructureKey = ddmStructure.getStructureKey();
+		_ddmTemplateKey = ddmTemplate.getTemplateKey();
 
-        LayoutPageTemplateEntry layoutPageTemplateEntry = addOrFetchLayoutPageTemplateEntry(_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
-                organizationMap.getDesGroupId(), layoutPageTemplateEntryServiceContext);
+		//        Service contexts
 
-        String[] journalArticleIds = getJournalArticleIds(154, organizationMap.getSrcGroupId(), _SRC_STRUCTURE_ID);
+		ServiceContext layoutPageTemplateEntryServiceContext =
+			getServiceContext(
+				LayoutPageTemplateEntry.class.getName(), httpServletRequest);
 
-        _log.warn("STARTING Convert Journal Articles with size : " + journalArticleIds.length);
+		ServiceContext journalFolderServiceContext = getServiceContext(
+			JournalFolder.class.getName(), httpServletRequest);
 
-        for (int i = 0; i < journalArticleIds.length; i++) {
+		ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
+			AssetDisplayPageEntry.class.getName(), httpServletRequest);
 
-//            TODO: remove this to final convert
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			addOrFetchLayoutPageTemplateEntry(
+				_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
+				organizationMap.getDesGroupId(),
+				layoutPageTemplateEntryServiceContext);
 
-            String journalArticleId = journalArticleIds[i];
+		String[] journalArticleIds = getJournalArticleIds(
+			154, organizationMap.getSrcGroupId(), _SRC_STRUCTURE_ID);
 
-            _log.warn("START converting Journal Article Id: " + journalArticleId);
+		_log.warn(
+			"STARTING Convert Journal Articles with size : " +
+				journalArticleIds.length);
 
-            SourceJournalArticle sourceJournalArticle = getJournalArticle(154,
-                    organizationMap.getSrcGroupId(), journalArticleId);
+		for (String journalArticleId : journalArticleIds) {
 
-            if (_journalMapLocalService.alreadyConverted(sourceJournalArticle.getExternalReferenceCode())) {
-                continue;
-            }
+			//            TODO: remove this to final convert
 
-            ServiceContext journalServiceContext = getJournalArticleServiceContext(sourceJournalArticle, httpServletRequest);
+			_log.warn(
+				"START converting Journal Article Id: " + journalArticleId);
 
-            String smallImageURL = getSmallImageURL(sourceJournalArticle);
-            File smallImageFile = getSmallImageFile(sourceJournalArticle);
+			SourceJournalArticle sourceJournalArticle = getJournalArticle(
+				154, organizationMap.getSrcGroupId(), journalArticleId);
 
-            String content = sourceJournalArticle.getContent();
+			if (journalMapLocalService.alreadyConverted(
+					sourceJournalArticle.getExternalReferenceCode())) {
 
-            Element rootElement = XMLLUtil.readRootElement(content);
-            Document document = SAXReaderUtil.createDocument();
-            Element newRootElement = JournalUtil.getRootElement(document, new String[]{"fa_IR"});
+				continue;
+			}
 
-            String lead = XMLLUtil.getFieldValue(rootElement, "lead");
-            String slideshow = XMLLUtil.getFieldValue(rootElement, "slideshow");
-            String contentField = XMLLUtil.getFieldValue(rootElement, "content");
-            Element[] imagesElements = XMLLUtil.getElements(rootElement, "images");
+			ServiceContext journalServiceContext =
+				getJournalArticleServiceContext(
+					sourceJournalArticle, httpServletRequest);
 
-            if (Validator.isNotNull(contentField)) {
-                contentField = replaceOldLinks(contentField);
-            }
+			String smallImageURL = getSmallImageURL(sourceJournalArticle);
+			File smallImageFile = getSmallImageFile(sourceJournalArticle);
 
-            addDynamicElement(newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
-                    , getInstanceId(), lead);
+			String content = sourceJournalArticle.getContent();
 
-            addDynamicElement(newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA, JournalUtil.ELEMENT_INDEX_TYPE_TEXT
-                    , getInstanceId(), contentField);
+			Element rootElement = XMLLUtil.readRootElement(content);
+			Document document = SAXReaderUtil.createDocument();
 
-            addMultipleImageElements(newRootElement, "images", imagesElements, null);
+			Element newRootElement = JournalUtil.getRootElement(
+				document, new String[] {"fa_IR"});
 
-            addDynamicElement(newRootElement, "slideshow", JournalUtil.ELEMENT_TYPE_BOOLEAN, JournalUtil.ELEMENT_INDEX_TYPE_NONE
-                    , getInstanceId(), slideshow);
+			String lead = XMLLUtil.getFieldValue(rootElement, "lead");
+			String slideshow = XMLLUtil.getFieldValue(rootElement, "slideshow");
+			String contentField = XMLLUtil.getFieldValue(
+				rootElement, "content");
+			Element[] imagesElements = XMLLUtil.getElements(
+				rootElement, "images");
 
-            _log.debug("Final Content: " + document.asXML());
+			if (Validator.isNotNull(contentField)) {
+				contentField = replaceOldLinks(contentField);
+			}
 
-//          TODO: uncomment below to final convert
+			addDynamicElement(
+				newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+				JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
 
-            _journalMapLocalService.addJournalMap(organizationMap.getSrcGroupId(), sourceJournalArticle.getExternalReferenceCode(),
-                    getKey(), organizationMap.getDesGroupId(), StringPool.BLANK, ddmStructure.getName(getDefaultLocale()),
-                    getFieldMap(sourceJournalArticle.getTitleMap()),
-                    getFieldMap(sourceJournalArticle.getDescriptionMap()), document.asXML(),
-                    _ddmStructureKey, _ddmStructureId, _ddmTemplateKey, sourceJournalArticle.getModifiedDate(), sourceJournalArticle.getModifiedDate(),
-                    sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry, true,
-                    (smallImageFile != null && smallImageFile.exists()) || Validator.isNotNull(smallImageURL),
-                    smallImageURL, smallImageFile,
-                    journalFolderServiceContext, journalServiceContext, assetDisplayPageEntryServiceContext);
+			addDynamicElement(
+				newRootElement, "content", JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+				JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+				contentField);
 
-            _log.warn("Finished converting of Journal Article with Id: " + journalArticleId);
+			addMultipleImageElements(
+				newRootElement, "images", imagesElements, null);
 
-        }
+			addDynamicElement(
+				newRootElement, "slideshow", JournalUtil.ELEMENT_TYPE_BOOLEAN,
+				JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+				slideshow);
 
-        _log.warn("Completed - Finished Converting Journal Articles with size: " + journalArticleIds.length);
+			_log.debug("Final Content: " + document.asXML());
 
-    }
+			//          TODO: uncomment below to final convert
 
+			journalMapLocalService.addJournalMap(
+				organizationMap.getSrcGroupId(),
+				sourceJournalArticle.getExternalReferenceCode(), getKey(),
+				organizationMap.getDesGroupId(), StringPool.BLANK,
+				ddmStructure.getName(getDefaultLocale()),
+				getFieldMap(sourceJournalArticle.getTitleMap()),
+				getFieldMap(sourceJournalArticle.getDescriptionMap()),
+				document.asXML(), _ddmStructureKey, _ddmStructureId,
+				_ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
+				sourceJournalArticle.getModifiedDate(),
+				sourceJournalArticle.getModifiedDate(), layoutPageTemplateEntry,
+				true,
+				((smallImageFile != null) && smallImageFile.exists()) ||
+				Validator.isNotNull(smallImageURL),
+				smallImageURL, smallImageFile, journalFolderServiceContext,
+				journalServiceContext, assetDisplayPageEntryServiceContext);
 
-//    private long getStructureKey(){
-//        return Long.parseLong(_DDM_STRUCTURE_KEY);
-//    }
+			_log.warn(
+				"Finished converting of Journal Article with Id: " +
+					journalArticleId);
+		}
 
+		_log.warn(
+			"Completed - Finished Converting Journal Articles with size: " +
+				journalArticleIds.length);
+	}
 
-    @Activate
-    protected void activate(BundleContext bundleContext) {
-        _log.warn(this.getClass().getName() + " has been Activated successfully");
-    }
+	//    Todo: move to configuration
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
+	private static final String _SRC_STRUCTURE_ID = "321907";
 
-    @Override
-    public String getKey() {
-        return KEY;
-    }
+	//    Todo: move to configuration
+	//    local
 
-    //    Todo: move to configuration
-    private static final String _SRC_STRUCTURE_ID = "321907";
+	private static final Log _log = LogFactoryUtil.getLog(
+		NewsJournalArticleConvert.class);
 
-    //    Todo: move to configuration
-    //    local
-    private long _ddmStructureId = 116129;
-    private long _ddmTemplateId = 116169;
+	private long _ddmStructureId = 116129;
+	private String _ddmStructureKey;
+	private long _ddmTemplateId = 116169;
+	private String _ddmTemplateKey;
 
-    private String _ddmStructureKey;
-    private String _ddmTemplateKey;
-
-    private static final Log _log = LogFactoryUtil.getLog(
-            NewsJournalArticleConvert.class);
 }

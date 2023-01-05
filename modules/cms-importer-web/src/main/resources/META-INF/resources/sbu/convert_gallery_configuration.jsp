@@ -1,80 +1,93 @@
-<%@ page import="java.util.List" %>
-<%@ page import="ir.sain.cmsimporter.source.SourceOrganization" %>
-<%@ page import="com.liferay.portal.kernel.util.HtmlUtil" %>
-<%@ page import="com.liferay.portal.kernel.util.Constants" %>
-<%@ page import="ir.sain.cmsimporter.model.DocumentMap" %>
-<%@ page import="ir.sain.cmsimporter.constants.DocumentMapConstants" %>
-<%@ page import="com.liferay.portal.kernel.dao.orm.QueryUtil" %>
-<%@ page import="com.liferay.document.library.kernel.model.DLFolder" %>
-<%@ page import="ir.sain.cmsimporter.constants.ContentTypeConstants" %>
 <%--
-  Created by IntelliJ IDEA.
-  User: jafari
-  Date: 25/11/2019
-  Time: 01:30 PM
-  To change this template use File | Settings | File Templates.
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
 --%>
 
-<%@ include file="../init.jsp" %>
+<%@ include file="/init.jsp" %>
 
 <%
-    CMSImporterDisplayContext cmsImporterDisplayContext = (CMSImporterDisplayContext) request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
-    OrganizationMap organizationMap = cmsImporterDisplayContext.getOrganizationMap();
-    String rootFolderName = organizationMap.getSrcURL().replace('/', '_');
-    if (rootFolderName == null || rootFolderName.length() == 0){
-        rootFolderName = "ROOT_fa";
-    }
-    long webRootFolderId = cmsImporterDisplayContext.getWebRootFolderIdByName(organizationMap.getDesGroupId(), rootFolderName);
-    List<DocumentMap> documentMaps = cmsImporterDisplayContext.getDocumentMaps(organizationMap.getSrcGroupId(), webRootFolderId,
-            DocumentMapConstants.TYPE_FOLDER, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-    %>
+CMSImporterDisplayContext cmsImporterDisplayContext = (CMSImporterDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 
-<portlet:actionURL name="convertContentType" var="convertContentType"/>
+OrganizationMap organizationMap = cmsImporterDisplayContext.getOrganizationMap();
+
+String srcURL = organizationMap.getSrcURL();
+
+String rootFolderName = srcURL.replace('/', '_');
+
+if ((rootFolderName == null) || (rootFolderName.length() == 0)) {
+	rootFolderName = "ROOT_fa";
+}
+
+long webRootFolderId = cmsImporterDisplayContext.getWebRootFolderIdByName(organizationMap.getDesGroupId(), rootFolderName);
+
+List<DocumentMap> documentMaps = cmsImporterDisplayContext.getDocumentMaps(organizationMap.getSrcGroupId(), webRootFolderId, DocumentMapConstants.TYPE_FOLDER, QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+%>
+
+<portlet:actionURL name="convertContentType" var="convertContentType" />
+
 <aui:form action="<%= convertContentType %>" cssClass="container-fluid-1280" method="post" name="fm">
-    <aui:input name="redirect" type="hidden" value="<%= redirect %>" />
-    <aui:input name="organizationMapId" type="hidden" value="<%= organizationMap.getOrganizationMapId() %>" />
-<%
+	<aui:input name="redirect" type="hidden" value="<%= redirect %>" />
+	<aui:input name="organizationMapId" type="hidden" value="<%= organizationMap.getOrganizationMapId() %>" />
 
-    for (int i = 0; i < documentMaps.size(); i++) {
-        DocumentMap documentMap = documentMaps.get(i);
-        boolean isImageGallery = false;
-//        DLFolder dlFolder = D
+<%
+for (int i = 0; i < documentMaps.size(); i++) {
+	DocumentMap documentMap = documentMaps.get(i);
+	boolean isImageGallery = false;
 %>
 
-<span>folder-name</span> : <span><%=documentMap.getSrcName()%></span>
-    <br>
+<span>folder-name</span> : <span><%= documentMap.getSrcName() %></span>
+	<br />
+
 <%
-    if (documentMap.getContentType() == ContentTypeConstants.NOT_DEFINED || documentMap.getContentType() == ContentTypeConstants.ZERO){
-        %>
-
-    <span class="label default">not-defined</span>
-    <br>
-        <%
-    }
-
-    if (documentMap.getContentType() == ContentTypeConstants.IMAGE_GALLERY){
-        isImageGallery = true;
-        %>
-    <span class="label success">image-gallery</span>
-        <%
-    }
+if ((documentMap.getContentType() == ContentTypeConstants.NOT_DEFINED) || (documentMap.getContentType() == ContentTypeConstants.ZERO)) {
 %>
-<aui:fieldset label="<%="folder-id : "+documentMap.getSrcFolderId()%>">
-    <aui:input checked="<%= isImageGallery %>" label="change-status-folder"
-               name='<%="contentType"+documentMap.getSrcFolderId()%>' type="toggle-switch"/>
+
+	<span class="default label">not-defined</span>
+
+	<br />
+
+		<%
+		}
+
+		if (documentMap.getContentType() == ContentTypeConstants.IMAGE_GALLERY) {
+			isImageGallery = true;
+		%>
+
+	<span class="label success">image-gallery</span>
+
+		<%
+		}
+		%>
+
+<aui:fieldset label='<%= "folder-id : "+documentMap.getSrcFolderId() %>'>
+	<aui:input
+		checked="<%= isImageGallery %>"
+		label="change-status-folder"
+		name='<%= "contentType"+documentMap.getSrcFolderId() %>'
+		type="toggle-switch"
+	/>
 </aui:fieldset>
 
-<br>
+</br>
 
 <%
-
-    }
+}
 %>
-    <aui:button-row>
-        <aui:button type="submit" />
 
-        <aui:button href="<%= redirect %>" type="cancel" />
-    </aui:button-row>
+	<aui:button-row>
+		<aui:button type="submit" />
+
+		<aui:button href="<%= redirect %>" type="cancel" />
+	</aui:button-row>
 </aui:form>
-
-

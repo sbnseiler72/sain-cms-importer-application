@@ -1,49 +1,72 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.util.database;
 
 import com.liferay.portal.kernel.dao.jdbc.DataSourceFactoryUtil;
 
-import javax.sql.DataSource;
 import java.sql.Connection;
-import java.sql.SQLException;
+
 import java.util.Properties;
 
+import javax.sql.DataSource;
+
+/**
+ * @author Nader Jafari
+ */
 public class PostgresConnector extends DatabaseConnectorImpl {
 
-    /**
-     * @param userId
-     * @param password
-     * @param serverAddress
-     * @param databaseName
-     */
-    public PostgresConnector(
-            String userId, String password, String serverAddress,
-            String databaseName, String port) {
+	/**
+	 * @param userId
+	 * @param password
+	 * @param serverAddress
+	 * @param databaseName
+	 */
+	public PostgresConnector(
+		String userId, String password, String serverAddress,
+		String databaseName, String port) {
 
-        super(userId, password, serverAddress, databaseName, null);
+		super(userId, password, serverAddress, databaseName, null);
 
-        _props = new Properties();
-        _props.setProperty("driverClassName", "org.postgresql.Driver");
-        _props.setProperty("url", "jdbc:postgresql://" + serverAddress + ":" + port + "/" + databaseName);
-        _props.setProperty("username", userId);
-        _props.setProperty("password", password);
+		_props = new Properties();
 
-    }
+		_props.setProperty("driverClassName", "org.postgresql.Driver");
 
-    @Override
-    public Connection getConnection() throws Exception {
+		_props.setProperty(
+			"url",
+			"jdbc:postgresql://" + serverAddress + ":" + port + "/" +
+				databaseName);
 
-        if(_dataSource == null){
-            _dataSource = DataSourceFactoryUtil.initDataSource(_props);
-        }
+		_props.setProperty("username", userId);
+		_props.setProperty("password", password);
+	}
 
-        if ((_connection == null || _connection.isClosed()) ) {
-                _connection = _dataSource.getConnection();
-        }
+	@Override
+	public Connection getConnection() throws Exception {
+		if (_dataSource == null) {
+			_dataSource = DataSourceFactoryUtil.initDataSource(_props);
+		}
 
-        return _connection;
-    }
+		if ((_connection == null) || _connection.isClosed()) {
+			_connection = _dataSource.getConnection();
+		}
 
-    private Properties _props;
-    private Connection _connection;
-    private DataSource _dataSource;
+		return _connection;
+	}
+
+	private Connection _connection;
+	private DataSource _dataSource;
+	private Properties _props;
+
 }

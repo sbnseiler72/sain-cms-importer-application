@@ -50,14 +50,18 @@ public class DocumentMapLocalServiceWrapper
 		return _documentMapLocalService.addDocumentMap(documentMap);
 	}
 
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.DocumentMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.DocumentMapLocalServiceUtil</code>.
+	 */
 	@Override
 	public ir.sain.cmsimporter.model.DocumentMap addFileDocumentMap(
 			long desGroupId, long parentFolderId, String srcGroupId,
 			String srcParentFolderId, String srcFileId, String srcName,
 			String description, String srcUrl, byte[] byteArray,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _documentMapLocalService.addFileDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
@@ -73,8 +77,7 @@ public class DocumentMapLocalServiceWrapper
 			com.liferay.portal.kernel.service.ServiceContext serviceContext,
 			com.liferay.portal.kernel.service.ServiceContext
 				dlFileEntryServiceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _documentMapLocalService.addFileDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
@@ -90,8 +93,7 @@ public class DocumentMapLocalServiceWrapper
 			com.liferay.portal.kernel.service.ServiceContext serviceContext,
 			com.liferay.portal.kernel.service.ServiceContext
 				folderServiceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _documentMapLocalService.addFolderDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,
@@ -107,8 +109,7 @@ public class DocumentMapLocalServiceWrapper
 			com.liferay.portal.kernel.service.ServiceContext serviceContext,
 			com.liferay.portal.kernel.service.ServiceContext
 				dlFolderEntryServiceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _documentMapLocalService.addOrFetchFolderDocumentMap(
 			desGroupId, parentFolderId, srcGroupId, srcParentFolderId,

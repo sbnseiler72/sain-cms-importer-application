@@ -12,6 +12,7 @@ create index IX_FA461F18 on CI_DocumentMap (srcGroupId[$COLUMN_LENGTH:75$], desP
 create unique index IX_C1BEE9B3 on CI_DocumentMap (srcGroupId[$COLUMN_LENGTH:75$], srcFileId[$COLUMN_LENGTH:75$]);
 create unique index IX_C2FBCD25 on CI_DocumentMap (srcGroupId[$COLUMN_LENGTH:75$], srcFolderId[$COLUMN_LENGTH:75$]);
 create index IX_A7156097 on CI_DocumentMap (srcGroupId[$COLUMN_LENGTH:75$], srcUrl[$COLUMN_LENGTH:4000$]);
+create index IX_B50D3E37 on CI_DocumentMap (srcGroupId[$COLUMN_LENGTH:75$], status, type_);
 create index IX_49485C3 on CI_DocumentMap (srcGroupId[$COLUMN_LENGTH:75$], type_, status);
 create index IX_3CD9E831 on CI_DocumentMap (srcName[$COLUMN_LENGTH:4000$]);
 create index IX_E158952D on CI_DocumentMap (srcUrl[$COLUMN_LENGTH:4000$]);
@@ -21,7 +22,7 @@ create index IX_4B7F5402 on CI_DocumentMap (uuid_[$COLUMN_LENGTH:75$], companyId
 create index IX_26607238 on CI_JournalMap (desJournalId);
 create index IX_FDE663C5 on CI_JournalMap (srcGroupId[$COLUMN_LENGTH:75$], srcJournalId[$COLUMN_LENGTH:75$], type_[$COLUMN_LENGTH:75$]);
 create index IX_FF2E5581 on CI_JournalMap (srcGroupId[$COLUMN_LENGTH:75$], status, type_[$COLUMN_LENGTH:75$]);
-create index IX_A84F7527 on CI_JournalMap (srcGroupId[$COLUMN_LENGTH:75$], type_[$COLUMN_LENGTH:75$]);
+create index IX_4EB59D0D on CI_JournalMap (srcGroupId[$COLUMN_LENGTH:75$], type_[$COLUMN_LENGTH:75$], status);
 create index IX_4281FA0C on CI_JournalMap (srcJournalId[$COLUMN_LENGTH:75$], status);
 create index IX_2799B1EF on CI_JournalMap (srcJournalId[$COLUMN_LENGTH:75$], type_[$COLUMN_LENGTH:75$]);
 create index IX_687B936A on CI_JournalMap (status);

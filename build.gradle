@@ -1,0 +1,33 @@
+// Check GETTING_STARTED.markdown for information regarding usage.
+apply plugin: "de.undercouch.download"
+
+downloadBundle {
+    username project.readUserName
+    password project.readPassword
+    quiet false
+    doLast{
+        logger.lifecycle "Store bundle in "+dest
+    }
+}
+
+verifyBundle.doFirst {
+
+    String bundleMD5FileName = "bundle.md5";
+
+    download.run {
+        src project.properties["liferay.workspace.bundle.url"] + ".md5"
+        dest {
+            new File(buildDir, bundleMD5FileName)
+        }
+        overwrite true
+        username project.readUserName
+        password project.readPassword
+        quiet true
+    }
+
+    File md5File = new File(buildDir, bundleMD5FileName)
+
+    if (md5File.exists()) {
+        checksum  md5File.text.split(" ")[0]
+    }
+}

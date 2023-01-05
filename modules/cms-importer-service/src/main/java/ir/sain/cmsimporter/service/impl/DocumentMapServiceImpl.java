@@ -42,9 +42,10 @@ import org.osgi.service.component.annotations.Component;
 )
 public class DocumentMapServiceImpl extends DocumentMapServiceBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. Always use <code>ir.sain.cmsimporter.service.DocumentMapServiceUtil</code> to access the document map remote service.
 	 */
+
 }

@@ -471,62 +471,201 @@ public interface JournalMapPersistence extends BasePersistence<JournalMap> {
 	public int countBydesJournalId(long desJournalId);
 
 	/**
-	 * Returns all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns all the journal maps where status = &#63;.
+	 *
+	 * @param status the status
+	 * @return the matching journal maps
+	 */
+	public java.util.List<JournalMap> findBystatus(int status);
+
+	/**
+	 * Returns a range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @return the range of matching journal maps
+	 */
+	public java.util.List<JournalMap> findBystatus(
+		int status, int start, int end);
+
+	/**
+	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @return the ordered range of matching journal maps
+	 */
+	public java.util.List<JournalMap> findBystatus(
+		int status, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
+			orderByComparator);
+
+	/**
+	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 *
+	 * <p>
+	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
+	 * </p>
+	 *
+	 * @param status the status
+	 * @param start the lower bound of the range of journal maps
+	 * @param end the upper bound of the range of journal maps (not inclusive)
+	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the ordered range of matching journal maps
+	 */
+	public java.util.List<JournalMap> findBystatus(
+		int status, int start, int end,
+		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
+			orderByComparator,
+		boolean useFinderCache);
+
+	/**
+	 * Returns the first journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching journal map
+	 * @throws NoSuchJournalMapException if a matching journal map could not be found
+	 */
+	public JournalMap findBystatus_First(
+			int status,
+			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
+				orderByComparator)
+		throws NoSuchJournalMapException;
+
+	/**
+	 * Returns the first journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
+	 */
+	public JournalMap fetchBystatus_First(
+		int status,
+		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
+			orderByComparator);
+
+	/**
+	 * Returns the last journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching journal map
+	 * @throws NoSuchJournalMapException if a matching journal map could not be found
+	 */
+	public JournalMap findBystatus_Last(
+			int status,
+			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
+				orderByComparator)
+		throws NoSuchJournalMapException;
+
+	/**
+	 * Returns the last journal map in the ordered set where status = &#63;.
+	 *
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
+	 */
+	public JournalMap fetchBystatus_Last(
+		int status,
+		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
+			orderByComparator);
+
+	/**
+	 * Returns the journal maps before and after the current journal map in the ordered set where status = &#63;.
+	 *
+	 * @param journalMapId the primary key of the current journal map
+	 * @param status the status
+	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
+	 * @return the previous, current, and next journal map
+	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
+	 */
+	public JournalMap[] findBystatus_PrevAndNext(
+			long journalMapId, int status,
+			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
+				orderByComparator)
+		throws NoSuchJournalMapException;
+
+	/**
+	 * Removes all the journal maps where status = &#63; from the database.
+	 *
+	 * @param status the status
+	 */
+	public void removeBystatus(int status);
+
+	/**
+	 * Returns the number of journal maps where status = &#63;.
+	 *
+	 * @param status the status
+	 * @return the number of matching journal maps
+	 */
+	public int countBystatus(int status);
+
+	/**
+	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @return the matching journal maps
 	 */
-	public java.util.List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type);
+	public java.util.List<JournalMap> findBySG_T(
+		String srcGroupId, String type);
 
 	/**
-	 * Returns a range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @return the range of matching journal maps
 	 */
-	public java.util.List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end);
+	public java.util.List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end);
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching journal maps
 	 */
-	public java.util.List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end,
+	public java.util.List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator);
 
 	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
@@ -534,107 +673,100 @@ public interface JournalMapPersistence extends BasePersistence<JournalMap> {
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the ordered range of matching journal maps
 	 */
-	public java.util.List<JournalMap> findBySG_S_T(
-		String srcGroupId, int status, String type, int start, int end,
+	public java.util.List<JournalMap> findBySG_T(
+		String srcGroupId, String type, int start, int end,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator,
 		boolean useFinderCache);
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public JournalMap findBySG_S_T_First(
-			String srcGroupId, int status, String type,
+	public JournalMap findBySG_T_First(
+			String srcGroupId, String type,
 			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 				orderByComparator)
 		throws NoSuchJournalMapException;
 
 	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public JournalMap fetchBySG_S_T_First(
-		String srcGroupId, int status, String type,
+	public JournalMap fetchBySG_T_First(
+		String srcGroupId, String type,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator);
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public JournalMap findBySG_S_T_Last(
-			String srcGroupId, int status, String type,
+	public JournalMap findBySG_T_Last(
+			String srcGroupId, String type,
 			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 				orderByComparator)
 		throws NoSuchJournalMapException;
 
 	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public JournalMap fetchBySG_S_T_Last(
-		String srcGroupId, int status, String type,
+	public JournalMap fetchBySG_T_Last(
+		String srcGroupId, String type,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator);
 
 	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param journalMapId the primary key of the current journal map
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the previous, current, and next journal map
 	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
 	 */
-	public JournalMap[] findBySG_S_T_PrevAndNext(
-			long journalMapId, String srcGroupId, int status, String type,
+	public JournalMap[] findBySG_T_PrevAndNext(
+			long journalMapId, String srcGroupId, String type,
 			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 				orderByComparator)
 		throws NoSuchJournalMapException;
 
 	/**
-	 * Removes all the journal maps where srcGroupId = &#63; and status = &#63; and type = &#63; from the database.
+	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; from the database.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 */
-	public void removeBySG_S_T(String srcGroupId, int status, String type);
+	public void removeBySG_T(String srcGroupId, String type);
 
 	/**
-	 * Returns the number of journal maps where srcGroupId = &#63; and status = &#63; and type = &#63;.
+	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
-	 * @param status the status
 	 * @param type the type
 	 * @return the number of matching journal maps
 	 */
-	public int countBySG_S_T(String srcGroupId, int status, String type);
+	public int countBySG_T(String srcGroupId, String type);
 
 	/**
 	 * Returns all the journal maps where srcJournalId = &#63; and type = &#63;.
@@ -1117,208 +1249,62 @@ public interface JournalMapPersistence extends BasePersistence<JournalMap> {
 		String srcGroupId, String srcJournalId, String type);
 
 	/**
-	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63;.
+	 * Returns all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
 	 * @param type the type
-	 * @return the matching journal maps
-	 */
-	public java.util.List<JournalMap> findBySG_T(
-		String srcGroupId, String type);
-
-	/**
-	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @return the range of matching journal maps
-	 */
-	public java.util.List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end);
-
-	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching journal maps
-	 */
-	public java.util.List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end,
-		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
-			orderByComparator);
-
-	/**
-	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param start the lower bound of the range of journal maps
-	 * @param end the upper bound of the range of journal maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching journal maps
-	 */
-	public java.util.List<JournalMap> findBySG_T(
-		String srcGroupId, String type, int start, int end,
-		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
-			orderByComparator,
-		boolean useFinderCache);
-
-	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching journal map
-	 * @throws NoSuchJournalMapException if a matching journal map could not be found
-	 */
-	public JournalMap findBySG_T_First(
-			String srcGroupId, String type,
-			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
-				orderByComparator)
-		throws NoSuchJournalMapException;
-
-	/**
-	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
-	 */
-	public JournalMap fetchBySG_T_First(
-		String srcGroupId, String type,
-		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
-			orderByComparator);
-
-	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching journal map
-	 * @throws NoSuchJournalMapException if a matching journal map could not be found
-	 */
-	public JournalMap findBySG_T_Last(
-			String srcGroupId, String type,
-			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
-				orderByComparator)
-		throws NoSuchJournalMapException;
-
-	/**
-	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
-	 */
-	public JournalMap fetchBySG_T_Last(
-		String srcGroupId, String type,
-		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
-			orderByComparator);
-
-	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param journalMapId the primary key of the current journal map
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next journal map
-	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
-	 */
-	public JournalMap[] findBySG_T_PrevAndNext(
-			long journalMapId, String srcGroupId, String type,
-			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
-				orderByComparator)
-		throws NoSuchJournalMapException;
-
-	/**
-	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 */
-	public void removeBySG_T(String srcGroupId, String type);
-
-	/**
-	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param type the type
-	 * @return the number of matching journal maps
-	 */
-	public int countBySG_T(String srcGroupId, String type);
-
-	/**
-	 * Returns all the journal maps where status = &#63;.
-	 *
 	 * @param status the status
 	 * @return the matching journal maps
 	 */
-	public java.util.List<JournalMap> findBystatus(int status);
+	public java.util.List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status);
 
 	/**
-	 * Returns a range of all the journal maps where status = &#63;.
+	 * Returns a range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @return the range of matching journal maps
 	 */
-	public java.util.List<JournalMap> findBystatus(
-		int status, int start, int end);
+	public java.util.List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end);
 
 	/**
-	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
 	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @return the ordered range of matching journal maps
 	 */
-	public java.util.List<JournalMap> findBystatus(
-		int status, int start, int end,
+	public java.util.List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator);
 
 	/**
-	 * Returns an ordered range of all the journal maps where status = &#63;.
+	 * Returns an ordered range of all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * <p>
 	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>JournalMapModelImpl</code>.
 	 * </p>
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param start the lower bound of the range of journal maps
 	 * @param end the upper bound of the range of journal maps (not inclusive)
@@ -1326,93 +1312,107 @@ public interface JournalMapPersistence extends BasePersistence<JournalMap> {
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the ordered range of matching journal maps
 	 */
-	public java.util.List<JournalMap> findBystatus(
-		int status, int start, int end,
+	public java.util.List<JournalMap> findBySG_T_S(
+		String srcGroupId, String type, int status, int start, int end,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator,
 		boolean useFinderCache);
 
 	/**
-	 * Returns the first journal map in the ordered set where status = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public JournalMap findBystatus_First(
-			int status,
+	public JournalMap findBySG_T_S_First(
+			String srcGroupId, String type, int status,
 			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 				orderByComparator)
 		throws NoSuchJournalMapException;
 
 	/**
-	 * Returns the first journal map in the ordered set where status = &#63;.
+	 * Returns the first journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the first matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public JournalMap fetchBystatus_First(
-		int status,
+	public JournalMap fetchBySG_T_S_First(
+		String srcGroupId, String type, int status,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator);
 
 	/**
-	 * Returns the last journal map in the ordered set where status = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map
 	 * @throws NoSuchJournalMapException if a matching journal map could not be found
 	 */
-	public JournalMap findBystatus_Last(
-			int status,
+	public JournalMap findBySG_T_S_Last(
+			String srcGroupId, String type, int status,
 			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 				orderByComparator)
 		throws NoSuchJournalMapException;
 
 	/**
-	 * Returns the last journal map in the ordered set where status = &#63;.
+	 * Returns the last journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the last matching journal map, or <code>null</code> if a matching journal map could not be found
 	 */
-	public JournalMap fetchBystatus_Last(
-		int status,
+	public JournalMap fetchBySG_T_S_Last(
+		String srcGroupId, String type, int status,
 		com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 			orderByComparator);
 
 	/**
-	 * Returns the journal maps before and after the current journal map in the ordered set where status = &#63;.
+	 * Returns the journal maps before and after the current journal map in the ordered set where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
 	 * @param journalMapId the primary key of the current journal map
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
 	 * @return the previous, current, and next journal map
 	 * @throws NoSuchJournalMapException if a journal map with the primary key could not be found
 	 */
-	public JournalMap[] findBystatus_PrevAndNext(
-			long journalMapId, int status,
+	public JournalMap[] findBySG_T_S_PrevAndNext(
+			long journalMapId, String srcGroupId, String type, int status,
 			com.liferay.portal.kernel.util.OrderByComparator<JournalMap>
 				orderByComparator)
 		throws NoSuchJournalMapException;
 
 	/**
-	 * Removes all the journal maps where status = &#63; from the database.
+	 * Removes all the journal maps where srcGroupId = &#63; and type = &#63; and status = &#63; from the database.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 */
-	public void removeBystatus(int status);
+	public void removeBySG_T_S(String srcGroupId, String type, int status);
 
 	/**
-	 * Returns the number of journal maps where status = &#63;.
+	 * Returns the number of journal maps where srcGroupId = &#63; and type = &#63; and status = &#63;.
 	 *
+	 * @param srcGroupId the src group ID
+	 * @param type the type
 	 * @param status the status
 	 * @return the number of matching journal maps
 	 */
-	public int countBystatus(int status);
+	public int countBySG_T_S(String srcGroupId, String type, int status);
 
 	/**
 	 * Caches the journal map in the entity cache if it is enabled.

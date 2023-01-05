@@ -97,8 +97,6 @@ public class DocumentMapCacheModel
 		sb.append(desFolderId);
 		sb.append(", desParentFolderId=");
 		sb.append(desParentFolderId);
-		sb.append(", status=");
-		sb.append(status);
 		sb.append(", type=");
 		sb.append(type);
 		sb.append(", extension=");
@@ -109,6 +107,8 @@ public class DocumentMapCacheModel
 		sb.append(title);
 		sb.append(", srcUrl=");
 		sb.append(srcUrl);
+		sb.append(", status=");
+		sb.append(status);
 		sb.append("}");
 
 		return sb.toString();
@@ -195,7 +195,6 @@ public class DocumentMapCacheModel
 		documentMapImpl.setDesFileEntryId(desFileEntryId);
 		documentMapImpl.setDesFolderId(desFolderId);
 		documentMapImpl.setDesParentFolderId(desParentFolderId);
-		documentMapImpl.setStatus(status);
 		documentMapImpl.setType(type);
 
 		if (extension == null) {
@@ -220,6 +219,8 @@ public class DocumentMapCacheModel
 		else {
 			documentMapImpl.setSrcUrl(srcUrl);
 		}
+
+		documentMapImpl.setStatus(status);
 
 		documentMapImpl.resetOriginalValues();
 
@@ -251,14 +252,14 @@ public class DocumentMapCacheModel
 
 		desParentFolderId = objectInput.readLong();
 
-		status = objectInput.readInt();
-
 		type = objectInput.readInt();
 		extension = objectInput.readUTF();
 
 		contentType = objectInput.readInt();
 		title = objectInput.readUTF();
 		srcUrl = objectInput.readUTF();
+
+		status = objectInput.readInt();
 	}
 
 	@Override
@@ -334,8 +335,6 @@ public class DocumentMapCacheModel
 
 		objectOutput.writeLong(desParentFolderId);
 
-		objectOutput.writeInt(status);
-
 		objectOutput.writeInt(type);
 
 		if (extension == null) {
@@ -360,6 +359,8 @@ public class DocumentMapCacheModel
 		else {
 			objectOutput.writeUTF(srcUrl);
 		}
+
+		objectOutput.writeInt(status);
 	}
 
 	public String uuid;
@@ -378,11 +379,11 @@ public class DocumentMapCacheModel
 	public long desFileEntryId;
 	public long desFolderId;
 	public long desParentFolderId;
-	public int status;
 	public int type;
 	public String extension;
 	public int contentType;
 	public String title;
 	public String srcUrl;
+	public int status;
 
 }

@@ -77,6 +77,11 @@ public interface ConvertSettingLocalService
 	@Indexable(type = IndexableType.REINDEX)
 	public ConvertSetting addConvertSetting(ConvertSetting convertSetting);
 
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.ConvertSettingLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.ConvertSettingLocalServiceUtil</code>.
+	 */
 	public ConvertSetting addConvertSetting(
 			String type, UnicodeProperties unicodeProperties,
 			ServiceContext serviceContext)

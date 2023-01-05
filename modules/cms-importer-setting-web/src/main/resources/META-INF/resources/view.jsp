@@ -1,15 +1,30 @@
-<%@ include file="init.jsp" %>
+<%--
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+--%>
+
+<%@ include file="/init.jsp" %>
 
 <%
-	String currentPage = "/setting/currentDatabase.jsp";
-	if (renderRequest.getAttribute("currentPage") != null)
-		currentPage = String.valueOf(renderRequest.getAttribute("currentPage"));
+String currentPage = "/setting/currentDatabase.jsp";
 
+if (renderRequest.getAttribute("currentPage") != null)
+	currentPage = String.valueOf(renderRequest.getAttribute("currentPage"));
 
-	SettingDisplayContext settingDisplayContext = (SettingDisplayContext) request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
-
+SettingDisplayContext settingDisplayContext = (SettingDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 %>
 
-<clay:navigation-bar inverted="<%= true %>"  navigationItems="<%= settingDisplayContext.getNavigationItems() %>"/>
+<clay:navigation-bar inverted="<%= true %>" navigationItems="<%= settingDisplayContext.getNavigationItems() %>" />
 
-<liferay-util:include page="<%=currentPage%>" servletContext="<%= application %>"/>
+<liferay-util:include page="<%= currentPage %>" servletContext="<%= application %>" />

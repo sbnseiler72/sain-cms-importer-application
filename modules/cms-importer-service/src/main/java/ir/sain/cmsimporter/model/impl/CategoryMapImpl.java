@@ -25,7 +25,7 @@ package ir.sain.cmsimporter.model.impl;
  */
 public class CategoryMapImpl extends CategoryMapBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. All methods that expect a category map model instance should use the {@link ir.sain.cmsimporter.model.CategoryMap} interface instead.

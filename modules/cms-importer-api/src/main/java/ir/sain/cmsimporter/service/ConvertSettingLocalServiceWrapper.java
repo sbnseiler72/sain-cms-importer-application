@@ -50,6 +50,11 @@ public class ConvertSettingLocalServiceWrapper
 		return _convertSettingLocalService.addConvertSetting(convertSetting);
 	}
 
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.ConvertSettingLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.ConvertSettingLocalServiceUtil</code>.
+	 */
 	@Override
 	public ir.sain.cmsimporter.model.ConvertSetting addConvertSetting(
 			String type,

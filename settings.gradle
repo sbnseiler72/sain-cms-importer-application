@@ -1,12 +1,37 @@
+
 buildscript {
 	dependencies {
-		classpath group: "com.liferay", name: "com.liferay.gradle.plugins.workspace", version: "3.3.2"
+		classpath group: "biz.aQute.bnd", name: "biz.aQute.bnd", version: "5.2.0"
+		classpath group: 'de.undercouch.download', name: 'de.undercouch.download.gradle.plugin', version: '5.1.2'
+		classpath(group: "com.liferay", name: "com.liferay.gradle.plugins.workspace", version: "3.4.14") {
+			exclude group: "biz.aQute.bnd", module: "biz.aQute.bnd"
+		}
 		classpath group: "net.saliman", name: "gradle-properties-plugin", version: "1.4.6"
 	}
 
 	repositories {
+		mavenLocal()
+
 		maven {
-			url "https://repository-cdn.liferay.com/nexus/content/groups/public"
+			credentials {
+				username getProperties().get("readUserName")
+				password  getProperties().get("readUserName")
+			}
+			url "https://repo.sain.ir/repository/maven-proxy"
+		}
+	}
+}
+
+gradle.allprojects {
+	repositories {
+		mavenLocal()
+
+		maven {
+			credentials {
+				username getProperties().get("readUserName")
+				password  getProperties().get("readUserName")
+			}
+			url "https://repo.sain.ir/repository/maven-proxy"
 		}
 	}
 }
@@ -14,5 +39,3 @@ buildscript {
 apply plugin: "net.saliman.properties"
 
 apply plugin: "com.liferay.workspace"
-
-rootProject.name = "Sain CMS Importer Application"

@@ -65,12 +65,18 @@ public interface OrganizationMapLocalService
 	 *
 	 * Never modify this interface directly. Add custom service methods to <code>ir.sain.cmsimporter.service.impl.OrganizationMapLocalServiceImpl</code> and rerun ServiceBuilder to automatically copy the method declarations to this interface. Consume the organization map local service via injection or a <code>org.osgi.util.tracker.ServiceTracker</code>. Use {@link OrganizationMapLocalServiceUtil} if injection and service tracking are not available.
 	 */
+
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.OrganizationMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil</code>.
+	 */
 	public OrganizationMap addOrganizationMap(
 			long companyId, String srcOrganizationId, String srcGroupId,
 			String srcDomain, String srcURL, String srcLanguageId,
 			long desOrganizationId, long desGroupId, String desLanguageId,
 			String desDomain, String title, ServiceContext serviceContext)
-		throws PortalException, SystemException;
+		throws PortalException;
 
 	/**
 	 * Adds the organization map to the database. Also notifies the appropriate model listeners.

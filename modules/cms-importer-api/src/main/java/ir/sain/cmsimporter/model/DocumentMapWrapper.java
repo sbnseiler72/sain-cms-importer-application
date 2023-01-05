@@ -59,12 +59,12 @@ public class DocumentMapWrapper
 		attributes.put("desFileEntryId", getDesFileEntryId());
 		attributes.put("desFolderId", getDesFolderId());
 		attributes.put("desParentFolderId", getDesParentFolderId());
-		attributes.put("status", getStatus());
 		attributes.put("type", getType());
 		attributes.put("extension", getExtension());
 		attributes.put("contentType", getContentType());
 		attributes.put("title", getTitle());
 		attributes.put("srcUrl", getSrcUrl());
+		attributes.put("status", getStatus());
 
 		return attributes;
 	}
@@ -167,12 +167,6 @@ public class DocumentMapWrapper
 			setDesParentFolderId(desParentFolderId);
 		}
 
-		Integer status = (Integer)attributes.get("status");
-
-		if (status != null) {
-			setStatus(status);
-		}
-
 		Integer type = (Integer)attributes.get("type");
 
 		if (type != null) {
@@ -201,6 +195,12 @@ public class DocumentMapWrapper
 
 		if (srcUrl != null) {
 			setSrcUrl(srcUrl);
+		}
+
+		Integer status = (Integer)attributes.get("status");
+
+		if (status != null) {
+			setStatus(status);
 		}
 	}
 

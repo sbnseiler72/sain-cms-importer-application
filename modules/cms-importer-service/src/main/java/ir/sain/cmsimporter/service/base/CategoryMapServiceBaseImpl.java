@@ -26,14 +26,18 @@ import com.liferay.portal.kernel.util.PortalUtil;
 
 import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.service.CategoryMapService;
+import ir.sain.cmsimporter.service.CategoryMapServiceUtil;
 import ir.sain.cmsimporter.service.persistence.CategoryMapPersistence;
 import ir.sain.cmsimporter.service.persistence.ConvertSettingPersistence;
 import ir.sain.cmsimporter.service.persistence.DocumentMapPersistence;
 import ir.sain.cmsimporter.service.persistence.JournalMapPersistence;
 import ir.sain.cmsimporter.service.persistence.OrganizationMapPersistence;
 
+import java.lang.reflect.Field;
+
 import javax.sql.DataSource;
 
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -54,8 +58,13 @@ public abstract class CategoryMapServiceBaseImpl
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this class directly. Use <code>CategoryMapService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.CategoryMapServiceUtil</code>.
+	 * Never modify or reference this class directly. Use <code>CategoryMapService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>CategoryMapServiceUtil</code>.
 	 */
+	@Deactivate
+	protected void deactivate() {
+		_setServiceUtilService(null);
+	}
+
 	@Override
 	public Class<?>[] getAopInterfaces() {
 		return new Class<?>[] {
@@ -66,6 +75,8 @@ public abstract class CategoryMapServiceBaseImpl
 	@Override
 	public void setAopProxy(Object aopProxy) {
 		categoryMapService = (CategoryMapService)aopProxy;
+
+		_setServiceUtilService(categoryMapService);
 	}
 
 	/**
@@ -107,6 +118,20 @@ public abstract class CategoryMapServiceBaseImpl
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
+		}
+	}
+
+	private void _setServiceUtilService(CategoryMapService categoryMapService) {
+		try {
+			Field field = CategoryMapServiceUtil.class.getDeclaredField(
+				"_service");
+
+			field.setAccessible(true);
+
+			field.set(null, categoryMapService);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new RuntimeException(reflectiveOperationException);
 		}
 	}
 

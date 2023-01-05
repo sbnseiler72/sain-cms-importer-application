@@ -25,7 +25,7 @@ package ir.sain.cmsimporter.model.impl;
  */
 public class DocumentMapImpl extends DocumentMapBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. All methods that expect a document map model instance should use the {@link ir.sain.cmsimporter.model.DocumentMap} interface instead.

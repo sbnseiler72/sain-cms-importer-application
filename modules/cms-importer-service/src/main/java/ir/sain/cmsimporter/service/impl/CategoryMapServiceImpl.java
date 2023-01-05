@@ -42,9 +42,10 @@ import org.osgi.service.component.annotations.Component;
 )
 public class CategoryMapServiceImpl extends CategoryMapServiceBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. Always use <code>ir.sain.cmsimporter.service.CategoryMapServiceUtil</code> to access the category map remote service.
 	 */
+
 }

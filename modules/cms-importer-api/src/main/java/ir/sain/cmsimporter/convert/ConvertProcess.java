@@ -15,37 +15,38 @@
 package ir.sain.cmsimporter.convert;
 
 import ir.sain.cmsimporter.model.OrganizationMap;
-import org.osgi.annotation.versioning.ProviderType;
 
 import javax.servlet.http.HttpServletRequest;
+
+import org.osgi.annotation.versioning.ProviderType;
 
 /**
  * @author Iván Zaera
  */
 @ProviderType
-
 public interface ConvertProcess {
 
-	public void convert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest);
+	public void convert(
+		OrganizationMap organizationMap, HttpServletRequest httpServletRequest);
 
-//	public String getConfigurationErrorMessage();
-//
-//	public String getDescription();
-//
-//	public String getParameterDescription();
-//
-//	public String[] getParameterNames();
-//
-//	public String getPath();
-
-	public boolean isEnabled();
-
-	public String getKey();
+	//	public String getConfigurationErrorMessage();
+	//
+	//	public String getDescription();
+	//
+	//	public String getParameterDescription();
+	//
+	//	public String[] getParameterNames();
+	//
+	//	public String getPath();
 
 	public String getConfigurationMVCRenderCommand();
 
-//	public void setParameterValues(String[] values);
-//
-//	public void validate() throws ConvertException;
+	public String getKey();
+
+	public boolean isEnabled();
+
+	//	public void setParameterValues(String[] values);
+	//
+	//	public void validate() throws ConvertException;
 
 }

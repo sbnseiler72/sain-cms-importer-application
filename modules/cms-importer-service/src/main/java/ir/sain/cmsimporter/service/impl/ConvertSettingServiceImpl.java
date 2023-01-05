@@ -42,9 +42,10 @@ import org.osgi.service.component.annotations.Component;
 )
 public class ConvertSettingServiceImpl extends ConvertSettingServiceBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. Always use <code>ir.sain.cmsimporter.service.ConvertSettingServiceUtil</code> to access the convert setting remote service.
 	 */
+
 }

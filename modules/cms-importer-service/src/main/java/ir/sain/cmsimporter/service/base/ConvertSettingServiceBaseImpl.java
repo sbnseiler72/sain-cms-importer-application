@@ -26,14 +26,18 @@ import com.liferay.portal.kernel.util.PortalUtil;
 
 import ir.sain.cmsimporter.model.ConvertSetting;
 import ir.sain.cmsimporter.service.ConvertSettingService;
+import ir.sain.cmsimporter.service.ConvertSettingServiceUtil;
 import ir.sain.cmsimporter.service.persistence.CategoryMapPersistence;
 import ir.sain.cmsimporter.service.persistence.ConvertSettingPersistence;
 import ir.sain.cmsimporter.service.persistence.DocumentMapPersistence;
 import ir.sain.cmsimporter.service.persistence.JournalMapPersistence;
 import ir.sain.cmsimporter.service.persistence.OrganizationMapPersistence;
 
+import java.lang.reflect.Field;
+
 import javax.sql.DataSource;
 
+import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -54,8 +58,13 @@ public abstract class ConvertSettingServiceBaseImpl
 	/*
 	 * NOTE FOR DEVELOPERS:
 	 *
-	 * Never modify or reference this class directly. Use <code>ConvertSettingService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.ConvertSettingServiceUtil</code>.
+	 * Never modify or reference this class directly. Use <code>ConvertSettingService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ConvertSettingServiceUtil</code>.
 	 */
+	@Deactivate
+	protected void deactivate() {
+		_setServiceUtilService(null);
+	}
+
 	@Override
 	public Class<?>[] getAopInterfaces() {
 		return new Class<?>[] {
@@ -66,6 +75,8 @@ public abstract class ConvertSettingServiceBaseImpl
 	@Override
 	public void setAopProxy(Object aopProxy) {
 		convertSettingService = (ConvertSettingService)aopProxy;
+
+		_setServiceUtilService(convertSettingService);
 	}
 
 	/**
@@ -107,6 +118,22 @@ public abstract class ConvertSettingServiceBaseImpl
 		}
 		catch (Exception exception) {
 			throw new SystemException(exception);
+		}
+	}
+
+	private void _setServiceUtilService(
+		ConvertSettingService convertSettingService) {
+
+		try {
+			Field field = ConvertSettingServiceUtil.class.getDeclaredField(
+				"_service");
+
+			field.setAccessible(true);
+
+			field.set(null, convertSettingService);
+		}
+		catch (ReflectiveOperationException reflectiveOperationException) {
+			throw new RuntimeException(reflectiveOperationException);
 		}
 	}
 

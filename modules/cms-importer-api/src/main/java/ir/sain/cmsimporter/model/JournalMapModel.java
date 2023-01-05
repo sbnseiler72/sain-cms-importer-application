@@ -127,20 +127,6 @@ public interface JournalMapModel extends BaseModel<JournalMap> {
 	public void setDesJournalId(long desJournalId);
 
 	/**
-	 * Returns the status of this journal map.
-	 *
-	 * @return the status of this journal map
-	 */
-	public int getStatus();
-
-	/**
-	 * Sets the status of this journal map.
-	 *
-	 * @param status the status of this journal map
-	 */
-	public void setStatus(int status);
-
-	/**
 	 * Returns the type of this journal map.
 	 *
 	 * @return the type of this journal map
@@ -154,5 +140,19 @@ public interface JournalMapModel extends BaseModel<JournalMap> {
 	 * @param type the type of this journal map
 	 */
 	public void setType(String type);
+
+	/**
+	 * Returns the status of this journal map.
+	 *
+	 * @return the status of this journal map
+	 */
+	public int getStatus();
+
+	/**
+	 * Sets the status of this journal map.
+	 *
+	 * @param status the status of this journal map
+	 */
+	public void setStatus(int status);
 
 }

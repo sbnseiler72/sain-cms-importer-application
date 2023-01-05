@@ -1,11 +1,11 @@
 /**
  * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
- * <p>
+ *
  * This library is free software; you can redistribute it and/or modify it under
  * the terms of the GNU Lesser General Public License as published by the Free
  * Software Foundation; either version 2.1 of the License, or (at your option)
  * any later version.
- * <p>
+ *
  * This library is distributed in the hope that it will be useful, but WITHOUT
  * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
  * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
@@ -14,27 +14,24 @@
 
 package ir.sain.cmsimporter.web.internal.context;
 
-
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.dao.search.EmptyOnClickRowChecker;
 import com.liferay.portal.kernel.dao.search.SearchContainer;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Organization;
 import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortalPreferences;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.service.OrganizationService;
-import com.liferay.portal.kernel.util.*;
+import com.liferay.portal.kernel.util.ParamUtil;
+
 import ir.sain.cmsimporter.constants.ConvertSettingConstants;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.finders.SBUFinder;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
-import ir.sain.cmsimporter.internal.sbu.SBUSourceOrganizationService;
 import ir.sain.cmsimporter.model.DocumentMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
@@ -44,13 +41,16 @@ import ir.sain.cmsimporter.source.SourceOrganization;
 import ir.sain.cmsimporter.source.SourceOrganizationService;
 import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
 import ir.sain.cmsimporter.web.internal.context.util.CMSImporterRequestHelper;
-import org.osgi.service.component.annotations.Reference;
 
-import javax.portlet.PortletURL;
-import javax.servlet.http.HttpServletRequest;
 import java.sql.SQLException;
+
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+
+import javax.portlet.PortletURL;
+
+import javax.servlet.http.HttpServletRequest;
 
 /**
  * @author Alessio Antonio Rendina
@@ -58,158 +58,176 @@ import java.util.Map;
  */
 public class CMSImporterDisplayContext {
 
-    public CMSImporterDisplayContext(
-            ConvertProcessUtils convertProcessUtils,
-            OrganizationService organizationService,
-            SourceOrganizationServiceRegistry sourceOrganizationServiceRegistry,
-            OrganizationMapLocalService organizationMapLocalService,
-            DLAppLocalService dlAppLocalService,
-            DocumentMapLocalService documentMapLocalService,
-            ConvertSettingLocalService convertSettingLocalService,
-            SBUFinderUtils sbuFinderUtils,
-            HttpServletRequest httpServletRequest
-    ) {
-        _convertSettingLocalService = convertSettingLocalService;
-        String cmsType = _convertSettingLocalService.getSetting(ConvertSettingConstants.CMS_SETTING,
-                ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
+	public CMSImporterDisplayContext(
+		ConvertProcessUtils convertProcessUtils,
+		OrganizationService organizationService,
+		SourceOrganizationServiceRegistry sourceOrganizationServiceRegistry,
+		OrganizationMapLocalService organizationMapLocalService,
+		DLAppLocalService dlAppLocalService,
+		DocumentMapLocalService documentMapLocalService,
+		ConvertSettingLocalService convertSettingLocalService,
+		SBUFinderUtils sbuFinderUtils, HttpServletRequest httpServletRequest) {
 
-        _convertProcessUtils = convertProcessUtils;
-        _organizationService = organizationService;
-        _sourceOrganizationServiceRegistry = sourceOrganizationServiceRegistry;
-        _organizationMapLocalService = organizationMapLocalService;
-        _docDocumentMapLocalService = documentMapLocalService;
-        _dlAppLocalService = dlAppLocalService;
-        _sourceOrganizationService = _sourceOrganizationServiceRegistry.getSourceOrganizationService(cmsType);
+		_convertProcessUtils = convertProcessUtils;
+		_organizationService = organizationService;
+		_sourceOrganizationServiceRegistry = sourceOrganizationServiceRegistry;
+		_organizationMapLocalService = organizationMapLocalService;
+		_dlAppLocalService = dlAppLocalService;
+		_convertSettingLocalService = convertSettingLocalService;
+		_sbuFinderUtils = sbuFinderUtils;
 
-        _sbuFinderUtils = sbuFinderUtils;
-        _sbuFinder = _sbuFinderUtils.getFinder();
+		_docDocumentMapLocalService = documentMapLocalService;
 
-        _cmsImporterRequestHelper = new CMSImporterRequestHelper(
-                httpServletRequest);
-        _portalPreferences = PortletPreferencesFactoryUtil.getPortalPreferences(
-                httpServletRequest);
-    }
+		String cmsType = _convertSettingLocalService.getSetting(
+			ConvertSettingConstants.CMS_SETTING,
+			ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
 
-    public List<SourceOrganization> getAllSourceOrganizations() {
-        List<SourceOrganization> sourceOrganizationList = null;
+		_sourceOrganizationService =
+			_sourceOrganizationServiceRegistry.getSourceOrganizationService(
+				cmsType);
 
-        try {
-            sourceOrganizationList = _sourceOrganizationService.getAllSrcOrganizations();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        } catch (ClassNotFoundException e) {
-            e.printStackTrace();
-        }
+		_sbuFinder = _sbuFinderUtils.getFinder();
 
-        return sourceOrganizationList;
-    }
+		_cmsImporterRequestHelper = new CMSImporterRequestHelper(
+			httpServletRequest);
 
-    public List<OrganizationMap> getAllOrganizationMaps() {
-        return _organizationMapLocalService.getOrganizationMaps(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
-    }
+		_portalPreferences = PortletPreferencesFactoryUtil.getPortalPreferences(
+			httpServletRequest);
+	}
 
-    public String getOrganizationName(OrganizationMap organizationMap) throws PortalException {
-        Organization organization = _organizationService.getOrganization(organizationMap.getDesOrganizationId());
-        return organization.getName();
-    }
+	public String[] getAllConvertProcessesKey() {
+		String cmsType = _convertSettingLocalService.getSetting(
+			ConvertSettingConstants.CMS_SETTING,
+			ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
 
-    public OrganizationMap getOrganizationMap() throws PortalException {
-        long organizationMapId = ParamUtil.getLong(_cmsImporterRequestHelper.getRequest(), "organizationMapId");
-        System.out.println("organizationMapId = " + organizationMapId);
-        return _organizationMapLocalService.getOrganizationMap(organizationMapId);
-    }
+		Map<String, ConvertProcess> convertProcessMap =
+			_convertProcessUtils.getConvertProcesses(cmsType);
 
-    public List<DocumentMap> getDocumentMaps(String srcGroupId, long desParentFolderId, int type, int start, int end) throws PortalException {
-        return _docDocumentMapLocalService.getDocumentMaps(srcGroupId, desParentFolderId, type, start, end);
-    }
+		String[] results = new String[0];
 
-    public long getWebRootFolderIdByName(long groupId, String name) throws PortalException {
-        return _docDocumentMapLocalService.getWebRootFolderIdByName(groupId, name);
-    }
+		if ((convertProcessMap != null) && !convertProcessMap.isEmpty()) {
+			Set<String> keySet = convertProcessMap.keySet();
 
-    public String[] getAllConvertProcessesKey() {
-        String cmsType = _convertSettingLocalService.getSetting(ConvertSettingConstants.CMS_SETTING,
-                ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
+			results = keySet.toArray(new String[0]);
+		}
 
-        Map<String, ConvertProcess> convertProcessMap = _convertProcessUtils.getConvertProcesses(cmsType);
-        String[] results = new String[0];
+		return results;
+	}
 
-        if (Validator.isNotNull(convertProcessMap) && convertProcessMap.size() > 0) {
-            results = convertProcessMap.keySet().toArray(new String[0]);
-        }
+	public List<OrganizationMap> getAllOrganizationMaps() {
+		return _organizationMapLocalService.getOrganizationMaps(
+			QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+	}
 
-        return results;
-    }
+	public List<SourceOrganization> getAllSourceOrganizations() {
+		List<SourceOrganization> sourceOrganizationList = null;
 
-    public ConvertProcess getConvertProcessesKey(String sourceOrganizationKey, String key) {
-        ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess(sourceOrganizationKey, key);
-        return convertProcess;
-    }
+		try {
+			sourceOrganizationList =
+				_sourceOrganizationService.getAllSrcOrganizations();
+		}
+		catch (SQLException sqlException) {
+			sqlException.printStackTrace();
+		}
+		catch (ClassNotFoundException classNotFoundException) {
+			classNotFoundException.printStackTrace();
+		}
 
-    public ConvertProcess getConvertProcessesKey(String key) {
-        String cmsType = _convertSettingLocalService.getSetting(ConvertSettingConstants.CMS_SETTING,
-                ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
-        ConvertProcess convertProcess = _convertProcessUtils.getConvertProcess(cmsType, key);
-        return convertProcess;
-    }
+		return sourceOrganizationList;
+	}
 
-    public PortletURL getPortletURL() {
-        LiferayPortletResponse liferayPortletResponse =
-                _cmsImporterRequestHelper.getLiferayPortletResponse();
+	public ConvertProcess getConvertProcessesKey(String key) {
+		String cmsType = _convertSettingLocalService.getSetting(
+			ConvertSettingConstants.CMS_SETTING,
+			ConvertSettingConstants.CMS_TYPE, StringPool.BLANK);
 
-        PortletURL portletURL = liferayPortletResponse.createRenderURL();
+		return _convertProcessUtils.getConvertProcess(cmsType, key);
+	}
 
-        return portletURL;
-    }
+	public ConvertProcess getConvertProcessesKey(
+		String sourceOrganizationKey, String key) {
 
-    public SearchContainer<OrganizationMap> getSearchContainer()
-            throws PortalException {
+		return _convertProcessUtils.getConvertProcess(
+			sourceOrganizationKey, key);
+	}
 
-        if (_searchContainer != null) {
-            return _searchContainer;
-        }
+	public List<DocumentMap> getDocumentMaps(
+			String srcGroupId, long desParentFolderId, int type, int start,
+			int end)
+		throws PortalException {
 
-        _searchContainer = new SearchContainer<>(
-                _cmsImporterRequestHelper.getLiferayPortletRequest(),
-                getPortletURL(), null, "no-organization-maps-were-found");
+		return _docDocumentMapLocalService.getDocumentMaps(
+			srcGroupId, desParentFolderId, type, start, end);
+	}
 
-        _searchContainer.setRowChecker(
-                new EmptyOnClickRowChecker(
-                        _cmsImporterRequestHelper.
-                                getLiferayPortletResponse()));
+	public OrganizationMap getOrganizationMap() throws PortalException {
+		long organizationMapId = ParamUtil.getLong(
+			_cmsImporterRequestHelper.getRequest(), "organizationMapId");
 
-        int total = 0;
-        List<OrganizationMap> results = null;
+		return _organizationMapLocalService.getOrganizationMap(
+			organizationMapId);
+	}
 
-        total = _organizationMapLocalService.getOrganizationMapsCount();
-        results = _organizationMapLocalService.getOrganizationMaps(
-                _searchContainer.getStart(), _searchContainer.getEnd());
+	public String getOrganizationName(OrganizationMap organizationMap)
+		throws PortalException {
 
+		Organization organization = _organizationService.getOrganization(
+			organizationMap.getDesOrganizationId());
 
-        _searchContainer.setTotal(total);
-        _searchContainer.setResults(results);
+		return organization.getName();
+	}
 
-        return _searchContainer;
-    }
+	public PortletURL getPortletURL() {
+		LiferayPortletResponse liferayPortletResponse =
+			_cmsImporterRequestHelper.getLiferayPortletResponse();
 
-    private static final Log _log = LogFactoryUtil.getLog(
-            CMSImporterDisplayContext.class);
-    private ConvertSettingLocalService _convertSettingLocalService;
-    private final CMSImporterRequestHelper _cmsImporterRequestHelper;
-    private final OrganizationService _organizationService;
-    private final ConvertProcessUtils _convertProcessUtils;
-    private final SourceOrganizationService _sourceOrganizationService;
-    private final SourceOrganizationServiceRegistry
-            _sourceOrganizationServiceRegistry;
-    private final OrganizationMapLocalService
-            _organizationMapLocalService;
-    private final DocumentMapLocalService
-            _docDocumentMapLocalService;
-    private final DLAppLocalService
-            _dlAppLocalService;
-    private final SBUFinder _sbuFinder;
-    private final SBUFinderUtils _sbuFinderUtils;
-    private final PortalPreferences _portalPreferences;
-    private SearchContainer<OrganizationMap> _searchContainer;
+		return liferayPortletResponse.createRenderURL();
+	}
+
+	public SearchContainer<OrganizationMap> getSearchContainer()
+		throws PortalException {
+
+		if (_searchContainer != null) {
+			return _searchContainer;
+		}
+
+		_searchContainer = new SearchContainer<>(
+			_cmsImporterRequestHelper.getLiferayPortletRequest(),
+			getPortletURL(), null, "no-organization-maps-were-found");
+
+		_searchContainer.setRowChecker(
+			new EmptyOnClickRowChecker(
+				_cmsImporterRequestHelper.getLiferayPortletResponse()));
+
+		_searchContainer.setTotal(
+			_organizationMapLocalService.getOrganizationMapsCount());
+		_searchContainer.setResults(
+			_organizationMapLocalService.getOrganizationMaps(
+				_searchContainer.getStart(), _searchContainer.getEnd()));
+
+		return _searchContainer;
+	}
+
+	public long getWebRootFolderIdByName(long groupId, String name)
+		throws PortalException {
+
+		return _docDocumentMapLocalService.getWebRootFolderIdByName(
+			groupId, name);
+	}
+
+	private final CMSImporterRequestHelper _cmsImporterRequestHelper;
+	private final ConvertProcessUtils _convertProcessUtils;
+	private ConvertSettingLocalService _convertSettingLocalService;
+	private final DLAppLocalService _dlAppLocalService;
+	private final DocumentMapLocalService _docDocumentMapLocalService;
+	private final OrganizationMapLocalService _organizationMapLocalService;
+	private final OrganizationService _organizationService;
+	private final PortalPreferences _portalPreferences;
+	private final SBUFinder _sbuFinder;
+	private final SBUFinderUtils _sbuFinderUtils;
+	private SearchContainer<OrganizationMap> _searchContainer;
+	private final SourceOrganizationService _sourceOrganizationService;
+	private final SourceOrganizationServiceRegistry
+		_sourceOrganizationServiceRegistry;
 
 }

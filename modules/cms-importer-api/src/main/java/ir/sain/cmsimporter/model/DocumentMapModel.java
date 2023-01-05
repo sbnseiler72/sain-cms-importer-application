@@ -319,20 +319,6 @@ public interface DocumentMapModel
 	public void setDesParentFolderId(long desParentFolderId);
 
 	/**
-	 * Returns the status of this document map.
-	 *
-	 * @return the status of this document map
-	 */
-	public int getStatus();
-
-	/**
-	 * Sets the status of this document map.
-	 *
-	 * @param status the status of this document map
-	 */
-	public void setStatus(int status);
-
-	/**
 	 * Returns the type of this document map.
 	 *
 	 * @return the type of this document map
@@ -404,5 +390,19 @@ public interface DocumentMapModel
 	 * @param srcUrl the src url of this document map
 	 */
 	public void setSrcUrl(String srcUrl);
+
+	/**
+	 * Returns the status of this document map.
+	 *
+	 * @return the status of this document map
+	 */
+	public int getStatus();
+
+	/**
+	 * Sets the status of this document map.
+	 *
+	 * @param status the status of this document map
+	 */
+	public void setStatus(int status);
 
 }

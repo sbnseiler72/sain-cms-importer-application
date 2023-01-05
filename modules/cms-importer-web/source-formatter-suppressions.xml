@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+
+<suppressions>
+	<checkstyle>
+		<suppress checks="MVCCommandNameCheck" files="*" />
+		<suppress checks="VariableNameCheck" files="src/main/java/ir/sain/cmsimporter/web/internal/context/SettingDisplayContext.java" />
+	</checkstyle>
+	<source-check>
+	</source-check>
+</suppressions>

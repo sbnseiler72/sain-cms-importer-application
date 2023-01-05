@@ -7,7 +7,7 @@ Export-Package:\
 	ir.sain.cmsimporter.finders,\
 	ir.sain.cmsimporter.finders.oy,\
 	ir.sain.cmsimporter.internal.liferay6.configuration.*,\
-    ir.sain.cmsimporter.internal.sbu.*
+	ir.sain.cmsimporter.internal.sbu.*
 Import-Package:\
 	!afu.org.checkerframework.*,\
 	!com.google.gson.*,\
@@ -42,20 +42,19 @@ Import-Package:\
 	*
 Liferay-Require-SchemaVersion: 1.0.0
 Liferay-Service: true
--dsannotations-options: inherit
 -check: EXPORTS
+-dsannotations-options: inherit
 -includeresource:\
-    @commons-lang3-*.jar,\
+	@commons-lang3-*.jar,\
 	@jericho-html-*.jar,\
 	@log4j-api-*.jar,\
 	@log4j-core-*.jar,\
 	@mssql-jdbc-*.jar,\
 	@adal4j-*.jar,\
 	@client-runtime-*.jar,\
-	@com.liferay.portal.dao.orm.custom.sql-*.jar,\
 	@azure-keyvault-*.jar,\
 	@okhttp-*.jar,\
 	@okio-*.jar,\
-    @commons-codec-*.jar,\
+	@commons-codec-*.jar,\
 	@httpclient-*.jar,\
-    @httpcore-*.jar
+	@httpcore-*.jar

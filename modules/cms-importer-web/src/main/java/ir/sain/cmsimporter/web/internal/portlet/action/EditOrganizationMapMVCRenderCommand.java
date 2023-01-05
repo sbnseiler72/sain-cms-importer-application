@@ -15,19 +15,16 @@
 package ir.sain.cmsimporter.web.internal.portlet.action;
 
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCRenderCommand;
-import ir.sain.cmsimporter.source.SourceOrganization;
-import ir.sain.cmsimporter.source.SourceOrganizationService;
+
 import ir.sain.cmsimporter.source.SourceOrganizationServiceRegistry;
-import ir.sain.cmsimporter.util.impl.SourceOrganizationServiceRegistryImpl;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 import javax.portlet.PortletException;
 import javax.portlet.RenderRequest;
 import javax.portlet.RenderResponse;
-import java.sql.SQLException;
-import java.util.List;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -48,13 +45,11 @@ public class EditOrganizationMapMVCRenderCommand implements MVCRenderCommand {
 			RenderRequest renderRequest, RenderResponse renderResponse)
 		throws PortletException {
 
-
 		return "/edit_organization_map.jsp";
 	}
 
-
 	@Reference
 	private SourceOrganizationServiceRegistry
-			_sourceOrganizationServiceRegistry;
+		_sourceOrganizationServiceRegistry;
 
 }

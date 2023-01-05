@@ -15,13 +15,15 @@
 package ir.sain.cmsimporter.internal.liferay6.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 /**
  * @author Alessio Antonio Rendina
  */
 @ExtendedObjectClassDefinition(
-	category = "cms-importer", scope = ExtendedObjectClassDefinition.Scope.COMPANY
+	category = "cms-importer",
+	scope = ExtendedObjectClassDefinition.Scope.COMPANY
 )
 @Meta.OCD(
 	id = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration",
@@ -30,10 +32,10 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface Liferay6DocumentConvertConfiguration {
 
-	@Meta.AD(required = false , name = "source-document-root-path")
+	@Meta.AD(name = "source-document-root-path", required = false)
 	public String sourceDocumentRootPath();
 
-	@Meta.AD(required = false , name = "fake-file-entry-uuid")
+	@Meta.AD(name = "fake-file-entry-uuid", required = false)
 	public String fakeFileEntryUUID();
 
 }

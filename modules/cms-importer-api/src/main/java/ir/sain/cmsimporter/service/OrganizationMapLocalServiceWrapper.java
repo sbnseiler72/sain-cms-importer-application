@@ -33,6 +33,11 @@ public class OrganizationMapLocalServiceWrapper
 		_organizationMapLocalService = organizationMapLocalService;
 	}
 
+	/**
+	 * NOTE FOR DEVELOPERS:
+	 *
+	 * Never reference this class directly. Use <code>ir.sain.cmsimporter.service.OrganizationMapLocalService</code> via injection or a <code>org.osgi.util.tracker.ServiceTracker</code> or use <code>ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil</code>.
+	 */
 	@Override
 	public ir.sain.cmsimporter.model.OrganizationMap addOrganizationMap(
 			long companyId, String srcOrganizationId, String srcGroupId,
@@ -40,8 +45,7 @@ public class OrganizationMapLocalServiceWrapper
 			long desOrganizationId, long desGroupId, String desLanguageId,
 			String desDomain, String title,
 			com.liferay.portal.kernel.service.ServiceContext serviceContext)
-		throws com.liferay.portal.kernel.exception.PortalException,
-			   com.liferay.portal.kernel.exception.SystemException {
+		throws com.liferay.portal.kernel.exception.PortalException {
 
 		return _organizationMapLocalService.addOrganizationMap(
 			companyId, srcOrganizationId, srcGroupId, srcDomain, srcURL,

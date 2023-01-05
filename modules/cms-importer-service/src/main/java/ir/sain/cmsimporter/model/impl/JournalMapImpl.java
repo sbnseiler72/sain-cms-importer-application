@@ -25,7 +25,7 @@ package ir.sain.cmsimporter.model.impl;
  */
 public class JournalMapImpl extends JournalMapBaseImpl {
 
-	/*
+	/**
 	 * NOTE FOR DEVELOPERS:
 	 *
 	 * Never reference this class directly. All methods that expect a journal map model instance should use the {@link ir.sain.cmsimporter.model.JournalMap} interface instead.

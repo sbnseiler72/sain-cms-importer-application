@@ -49,6 +49,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -83,9 +84,9 @@ public class DocumentMapModelImpl
 		{"srcFileId", Types.VARCHAR}, {"srcName", Types.VARCHAR},
 		{"desUrl", Types.VARCHAR}, {"desFileEntryId", Types.BIGINT},
 		{"desFolderId", Types.BIGINT}, {"desParentFolderId", Types.BIGINT},
-		{"status", Types.INTEGER}, {"type_", Types.INTEGER},
-		{"extension", Types.VARCHAR}, {"contentType", Types.INTEGER},
-		{"title", Types.VARCHAR}, {"srcUrl", Types.VARCHAR}
+		{"type_", Types.INTEGER}, {"extension", Types.VARCHAR},
+		{"contentType", Types.INTEGER}, {"title", Types.VARCHAR},
+		{"srcUrl", Types.VARCHAR}, {"status", Types.INTEGER}
 	};
 
 	public static final Map<String, Integer> TABLE_COLUMNS_MAP =
@@ -108,16 +109,16 @@ public class DocumentMapModelImpl
 		TABLE_COLUMNS_MAP.put("desFileEntryId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("desFolderId", Types.BIGINT);
 		TABLE_COLUMNS_MAP.put("desParentFolderId", Types.BIGINT);
-		TABLE_COLUMNS_MAP.put("status", Types.INTEGER);
 		TABLE_COLUMNS_MAP.put("type_", Types.INTEGER);
 		TABLE_COLUMNS_MAP.put("extension", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("contentType", Types.INTEGER);
 		TABLE_COLUMNS_MAP.put("title", Types.VARCHAR);
 		TABLE_COLUMNS_MAP.put("srcUrl", Types.VARCHAR);
+		TABLE_COLUMNS_MAP.put("status", Types.INTEGER);
 	}
 
 	public static final String TABLE_SQL_CREATE =
-		"create table CI_DocumentMap (uuid_ VARCHAR(75) null,documentMapId LONG not null primary key,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,srcGroupId VARCHAR(75) null,srcFolderId VARCHAR(75) null,srcParentFolderId VARCHAR(75) null,srcFileId VARCHAR(75) null,srcName STRING null,desUrl STRING null,desFileEntryId LONG,desFolderId LONG,desParentFolderId LONG,status INTEGER,type_ INTEGER,extension VARCHAR(75) null,contentType INTEGER,title STRING null,srcUrl STRING null)";
+		"create table CI_DocumentMap (uuid_ VARCHAR(75) null,documentMapId LONG not null primary key,companyId LONG,userId LONG,userName VARCHAR(75) null,createDate DATE null,modifiedDate DATE null,srcGroupId VARCHAR(75) null,srcFolderId VARCHAR(75) null,srcParentFolderId VARCHAR(75) null,srcFileId VARCHAR(75) null,srcName STRING null,desUrl STRING null,desFileEntryId LONG,desFolderId LONG,desParentFolderId LONG,type_ INTEGER,extension VARCHAR(75) null,contentType INTEGER,title STRING null,srcUrl STRING null,status INTEGER)";
 
 	public static final String TABLE_SQL_DROP = "drop table CI_DocumentMap";
 
@@ -134,86 +135,86 @@ public class DocumentMapModelImpl
 	public static final String TX_MANAGER = "liferayTransactionManager";
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long COMPANYID_COLUMN_BITMASK = 1L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long CONTENTTYPE_COLUMN_BITMASK = 2L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long DESFILEENTRYID_COLUMN_BITMASK = 4L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long DESPARENTFOLDERID_COLUMN_BITMASK = 8L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long DESURL_COLUMN_BITMASK = 16L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long SRCFILEID_COLUMN_BITMASK = 32L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long SRCFOLDERID_COLUMN_BITMASK = 64L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long SRCGROUPID_COLUMN_BITMASK = 128L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long SRCNAME_COLUMN_BITMASK = 256L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long SRCURL_COLUMN_BITMASK = 512L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long STATUS_COLUMN_BITMASK = 1024L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long TYPE_COLUMN_BITMASK = 2048L;
 
 	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link #getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long UUID_COLUMN_BITMASK = 4096L;
 
 	/**
 	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
-	 *		#getColumnBitmask(String)
+	 *		#getColumnBitmask(String)}
 	 */
 	@Deprecated
 	public static final long DOCUMENTMAPID_COLUMN_BITMASK = 8192L;
@@ -263,12 +264,12 @@ public class DocumentMapModelImpl
 		model.setDesFileEntryId(soapModel.getDesFileEntryId());
 		model.setDesFolderId(soapModel.getDesFolderId());
 		model.setDesParentFolderId(soapModel.getDesParentFolderId());
-		model.setStatus(soapModel.getStatus());
 		model.setType(soapModel.getType());
 		model.setExtension(soapModel.getExtension());
 		model.setContentType(soapModel.getContentType());
 		model.setTitle(soapModel.getTitle());
 		model.setSrcUrl(soapModel.getSrcUrl());
+		model.setStatus(soapModel.getStatus());
 
 		return model;
 	}
@@ -488,9 +489,6 @@ public class DocumentMapModelImpl
 		attributeSetterBiConsumers.put(
 			"desParentFolderId",
 			(BiConsumer<DocumentMap, Long>)DocumentMap::setDesParentFolderId);
-		attributeGetterFunctions.put("status", DocumentMap::getStatus);
-		attributeSetterBiConsumers.put(
-			"status", (BiConsumer<DocumentMap, Integer>)DocumentMap::setStatus);
 		attributeGetterFunctions.put("type", DocumentMap::getType);
 		attributeSetterBiConsumers.put(
 			"type", (BiConsumer<DocumentMap, Integer>)DocumentMap::setType);
@@ -509,6 +507,9 @@ public class DocumentMapModelImpl
 		attributeGetterFunctions.put("srcUrl", DocumentMap::getSrcUrl);
 		attributeSetterBiConsumers.put(
 			"srcUrl", (BiConsumer<DocumentMap, String>)DocumentMap::setSrcUrl);
+		attributeGetterFunctions.put("status", DocumentMap::getStatus);
+		attributeSetterBiConsumers.put(
+			"status", (BiConsumer<DocumentMap, Integer>)DocumentMap::setStatus);
 
 		_attributeGetterFunctions = Collections.unmodifiableMap(
 			attributeGetterFunctions);
@@ -904,31 +905,6 @@ public class DocumentMapModelImpl
 
 	@JSON
 	@Override
-	public int getStatus() {
-		return _status;
-	}
-
-	@Override
-	public void setStatus(int status) {
-		if (_columnOriginalValues == Collections.EMPTY_MAP) {
-			_setColumnOriginalValues();
-		}
-
-		_status = status;
-	}
-
-	/**
-	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
-	 *             #getColumnOriginalValue(String)}
-	 */
-	@Deprecated
-	public int getOriginalStatus() {
-		return GetterUtil.getInteger(
-			this.<Integer>getColumnOriginalValue("status"));
-	}
-
-	@JSON
-	@Override
 	public int getType() {
 		return _type;
 	}
@@ -1046,6 +1022,31 @@ public class DocumentMapModelImpl
 		return getColumnOriginalValue("srcUrl");
 	}
 
+	@JSON
+	@Override
+	public int getStatus() {
+		return _status;
+	}
+
+	@Override
+	public void setStatus(int status) {
+		if (_columnOriginalValues == Collections.EMPTY_MAP) {
+			_setColumnOriginalValues();
+		}
+
+		_status = status;
+	}
+
+	/**
+	 * @deprecated As of Athanasius (7.3.x), replaced by {@link
+	 *             #getColumnOriginalValue(String)}
+	 */
+	@Deprecated
+	public int getOriginalStatus() {
+		return GetterUtil.getInteger(
+			this.<Integer>getColumnOriginalValue("status"));
+	}
+
 	@Override
 	public StagedModelType getStagedModelType() {
 		return new StagedModelType(
@@ -1066,7 +1067,9 @@ public class DocumentMapModelImpl
 		for (Map.Entry<String, Object> entry :
 				_columnOriginalValues.entrySet()) {
 
-			if (entry.getValue() != getColumnValue(entry.getKey())) {
+			if (!Objects.equals(
+					entry.getValue(), getColumnValue(entry.getKey()))) {
+
 				_columnBitmask |= _columnBitmasks.get(entry.getKey());
 			}
 		}
@@ -1122,12 +1125,12 @@ public class DocumentMapModelImpl
 		documentMapImpl.setDesFileEntryId(getDesFileEntryId());
 		documentMapImpl.setDesFolderId(getDesFolderId());
 		documentMapImpl.setDesParentFolderId(getDesParentFolderId());
-		documentMapImpl.setStatus(getStatus());
 		documentMapImpl.setType(getType());
 		documentMapImpl.setExtension(getExtension());
 		documentMapImpl.setContentType(getContentType());
 		documentMapImpl.setTitle(getTitle());
 		documentMapImpl.setSrcUrl(getSrcUrl());
+		documentMapImpl.setStatus(getStatus());
 
 		documentMapImpl.resetOriginalValues();
 
@@ -1308,8 +1311,6 @@ public class DocumentMapModelImpl
 
 		documentMapCacheModel.desParentFolderId = getDesParentFolderId();
 
-		documentMapCacheModel.status = getStatus();
-
 		documentMapCacheModel.type = getType();
 
 		documentMapCacheModel.extension = getExtension();
@@ -1337,6 +1338,8 @@ public class DocumentMapModelImpl
 		if ((srcUrl != null) && (srcUrl.length() == 0)) {
 			documentMapCacheModel.srcUrl = null;
 		}
+
+		documentMapCacheModel.status = getStatus();
 
 		return documentMapCacheModel;
 	}
@@ -1428,12 +1431,12 @@ public class DocumentMapModelImpl
 	private long _desFileEntryId;
 	private long _desFolderId;
 	private long _desParentFolderId;
-	private int _status;
 	private int _type;
 	private String _extension;
 	private int _contentType;
 	private String _title;
 	private String _srcUrl;
+	private int _status;
 
 	public <T> T getColumnValue(String columnName) {
 		columnName = _attributeNames.getOrDefault(columnName, columnName);
@@ -1480,12 +1483,12 @@ public class DocumentMapModelImpl
 		_columnOriginalValues.put("desFileEntryId", _desFileEntryId);
 		_columnOriginalValues.put("desFolderId", _desFolderId);
 		_columnOriginalValues.put("desParentFolderId", _desParentFolderId);
-		_columnOriginalValues.put("status", _status);
 		_columnOriginalValues.put("type_", _type);
 		_columnOriginalValues.put("extension", _extension);
 		_columnOriginalValues.put("contentType", _contentType);
 		_columnOriginalValues.put("title", _title);
 		_columnOriginalValues.put("srcUrl", _srcUrl);
+		_columnOriginalValues.put("status", _status);
 	}
 
 	private static final Map<String, String> _attributeNames;
@@ -1542,17 +1545,17 @@ public class DocumentMapModelImpl
 
 		columnBitmasks.put("desParentFolderId", 32768L);
 
-		columnBitmasks.put("status", 65536L);
+		columnBitmasks.put("type_", 65536L);
 
-		columnBitmasks.put("type_", 131072L);
+		columnBitmasks.put("extension", 131072L);
 
-		columnBitmasks.put("extension", 262144L);
+		columnBitmasks.put("contentType", 262144L);
 
-		columnBitmasks.put("contentType", 524288L);
+		columnBitmasks.put("title", 524288L);
 
-		columnBitmasks.put("title", 1048576L);
+		columnBitmasks.put("srcUrl", 1048576L);
 
-		columnBitmasks.put("srcUrl", 2097152L);
+		columnBitmasks.put("status", 2097152L);
 
 		_columnBitmasks = Collections.unmodifiableMap(columnBitmasks);
 	}
