@@ -33,6 +33,10 @@ public class SQLServerConnector extends DatabaseConnectorImpl {
 	}
 
 	@Override
+	public void destroyDataSource() {
+	}
+
+	@Override
 	public String getJdbcURL() {
 		return "jdbc:sqlserver://" + getServerAddress() + ";databaseName=" +
 			getDatabaseName() + ";user=" + getUserId() + ";password=" +

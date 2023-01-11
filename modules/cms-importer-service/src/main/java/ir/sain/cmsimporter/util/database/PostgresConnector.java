@@ -15,6 +15,8 @@
 package ir.sain.cmsimporter.util.database;
 
 import com.liferay.portal.kernel.dao.jdbc.DataSourceFactoryUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import java.sql.Connection;
 
@@ -53,17 +55,31 @@ public class PostgresConnector extends DatabaseConnectorImpl {
 	}
 
 	@Override
+	public void destroyDataSource() {
+		try {
+			//DataSourceFactoryUtil.destroyDataSource(_dataSource);
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+		}
+	}
+
+	@Override
 	public Connection getConnection() throws Exception {
 		if (_dataSource == null) {
 			_dataSource = DataSourceFactoryUtil.initDataSource(_props);
 		}
 
 		if ((_connection == null) || _connection.isClosed()) {
+			_log.debug("Create New Connection");
 			_connection = _dataSource.getConnection();
 		}
 
 		return _connection;
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		PostgresConnector.class);
 
 	private Connection _connection;
 	private DataSource _dataSource;

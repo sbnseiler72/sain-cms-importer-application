@@ -242,6 +242,32 @@
 
 	</entity>
 
+	<entity cache-enabled="false" local-service="true" name="LayoutMap" remote-service="true">
+		<!-- PK fields -->
+		<column name="layoutMapId" primary="true" type="long" />
+
+		<!-- Other fields -->
+		<column name="srcGroupId" type="String" />
+		<column name="srcLayoutId" type="long" />
+		<column name="desGroupId" type="long" />
+		<column name="desLayoutId" type="long" />
+		<column name="status" type="int" />
+
+		<!-- Order -->
+
+		<order by="asc">
+			<order-column name="srcLayoutId" />
+		</order>
+
+		<!-- Finder methods -->
+
+		<finder name="SG_SL" return-type="LayoutMap" unique="true">
+			<finder-column name="srcGroupId" />
+			<finder-column name="srcLayoutId" />
+		</finder>
+
+	</entity>
+
 	<entity local-service="true" name="OrganizationMap" remote-service="false" uuid="true">
 
 		<!-- PK fields -->

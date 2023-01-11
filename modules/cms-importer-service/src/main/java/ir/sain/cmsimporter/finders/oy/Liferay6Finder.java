@@ -17,6 +17,7 @@ package ir.sain.cmsimporter.finders.oy;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import ir.sain.cmsimporter.database.DatabaseConnector;
 import ir.sain.cmsimporter.database.Finder;
@@ -64,6 +65,9 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 
 	public static final String FIND_JOURNAL_ARTICLES_BY_C_G_S =
 		Liferay6Finder.class.getName() + ".findJournalArticlesByC_G_S";
+
+	public static final String FIND_LAYOUTS_BY_C_G_T =
+		Liferay6Finder.class.getName() + ".findLayoutsBy_C_G_T";
 
 	public static final String FIND_ORGANIZATIONS_BY_C_P =
 		Liferay6Finder.class.getName() + ".findOrganizationsByC_P";
@@ -233,6 +237,29 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
 		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
 		sql = StringUtil.replace(sql, "[$STRUCTURE_ID$]", structureId);
+
+		return executeQuery(sql);
+	}
+
+	public List<HashMap<String, Object>> findLayouts(
+			long companyId, String groupId, String type, long parentlayoutid)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_LAYOUTS_BY_C_G_T);
+
+		sql = StringUtil.replace(
+			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+		sql = StringUtil.replace(
+			sql, "[$PARENT_LAYOUT_ID$]", String.valueOf(parentlayoutid));
+
+		if (Validator.isNull(type)) {
+			sql = StringUtil.replace(sql, "AND type_ = '[$TYPE$]'", "");
+		}
+		else {
+			sql = StringUtil.replace(sql, "[$TYPE$]", type);
+		}
 
 		return executeQuery(sql);
 	}

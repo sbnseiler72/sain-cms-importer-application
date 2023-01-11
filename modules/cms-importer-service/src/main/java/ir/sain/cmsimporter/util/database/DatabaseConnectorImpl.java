@@ -33,7 +33,7 @@ import java.util.List;
 /**
  * @author Nader Jafari
  */
-public class DatabaseConnectorImpl implements DatabaseConnector {
+public abstract class DatabaseConnectorImpl implements DatabaseConnector {
 
 	/**
 	 * @param userId
@@ -52,6 +52,8 @@ public class DatabaseConnectorImpl implements DatabaseConnector {
 		_databaseName = databaseName;
 		_classForName = classForName;
 	}
+
+	public abstract void destroyDataSource();
 
 	@Override
 	public List<HashMap<String, Object>> executeQuery(String sql)
@@ -80,6 +82,12 @@ public class DatabaseConnectorImpl implements DatabaseConnector {
 			}
 
 			long endTime = System.currentTimeMillis();
+
+			connection.close();
+			statement.close();
+			resultSet.close();
+
+			destroyDataSource();
 
 			if (_log.isDebugEnabled()) {
 				_log.debug("The query is: " + sql);

@@ -1,4 +1,4 @@
-
+//println(getProperties().get("readUserName"))
 buildscript {
 	dependencies {
 		classpath group: "biz.aQute.bnd", name: "biz.aQute.bnd", version: "5.2.0"
@@ -14,8 +14,8 @@ buildscript {
 
 		maven {
 			credentials {
-				username getProperties().get("readUserName")
-				password  getProperties().get("readUserName")
+				username 'sain-read'
+				password  'QMPM9cT5scOXty'
 			}
 			url "https://repo.sain.ir/repository/maven-proxy"
 		}
@@ -28,8 +28,8 @@ gradle.allprojects {
 
 		maven {
 			credentials {
-				username getProperties().get("readUserName")
-				password  getProperties().get("readUserName")
+				username 'sain-read'
+				password  'QMPM9cT5scOXty'
 			}
 			url "https://repo.sain.ir/repository/maven-proxy"
 		}

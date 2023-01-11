@@ -119,13 +119,12 @@ public class SettingDisplayContext {
 
 		PortletURL portletURL = _renderResponse.createRenderURL();
 
-		portletURL.setParameter(
-			"mvcRenderCommandName", "editPersianDatabaseSetting");
+		portletURL.setParameter("mvcRenderCommandName", "editMainSetting");
 
-		NavigationItem navigationItemPersianDatabase = _buildNavigationItem(
-			persianDatabaseActive, portletURL.toString(), "persian-database");
+		NavigationItem navigationItemMain = _buildNavigationItem(
+			mainActive, portletURL.toString(), "main");
 
-		_navigationItems.add(navigationItemPersianDatabase);
+		_navigationItems.add(navigationItemMain);
 
 		PortletURL portletURL2 = _renderResponse.createRenderURL();
 
@@ -195,12 +194,13 @@ public class SettingDisplayContext {
 
 		PortletURL portletURL8 = _renderResponse.createRenderURL();
 
-		portletURL8.setParameter("mvcRenderCommandName", "editMainSetting");
+		portletURL8.setParameter(
+			"mvcRenderCommandName", "editPersianDatabaseSetting");
 
-		NavigationItem navigationItemMain = _buildNavigationItem(
-			mainActive, portletURL8.toString(), "main");
+		NavigationItem navigationItemPersianDatabase = _buildNavigationItem(
+			persianDatabaseActive, portletURL8.toString(), "persian-database");
 
-		_navigationItems.add(navigationItemMain);
+		_navigationItems.add(navigationItemPersianDatabase);
 
 		return _navigationItems;
 	}

@@ -43,7 +43,7 @@ import org.osgi.service.component.annotations.Reference;
  * @author Nader Jafari
  */
 @Component(
-	configurationPid = "ir.sain.cmsimporter.web.internal.cms.liferay6.configuration.Liferay6Configuration\"",
+	configurationPid = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
 	immediate = true,
 	property = "cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.KEY,
 	service = SourceOrganizationService.class

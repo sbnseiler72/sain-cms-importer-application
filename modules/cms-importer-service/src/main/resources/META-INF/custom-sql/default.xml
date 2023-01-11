@@ -143,6 +143,22 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findLayoutsBy_C_G_T">
+		<![CDATA[
+			SELECT
+				  *
+			FROM layout
+		 	WHERE
+		 		companyid = [$COMPANY_ID$]
+		 		AND groupid = [$GROUP_ID$]
+		 		AND parentlayoutid = [$PARENT_LAYOUT_ID$]
+		 		AND type_ = '[$TYPE$]'
+			ORDER BY
+			 	parentlayoutid, priority ASC
+		]]>
+
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findOrganizationsByC_P">
 		<![CDATA[
 			SELECT

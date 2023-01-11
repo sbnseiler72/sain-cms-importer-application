@@ -60,8 +60,6 @@ public class OrganizationMapLocalServiceImpl
 			String desDomain, String title, ServiceContext serviceContext)
 		throws PortalException {
 
-		System.out.println("Ok addOrganizationMap!!! ");
-
 		User user = userLocalService.getUser(serviceContext.getUserId());
 
 		long organizationMapId = counterLocalService.increment();

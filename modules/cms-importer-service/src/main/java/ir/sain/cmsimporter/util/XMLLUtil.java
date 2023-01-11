@@ -67,6 +67,16 @@ public class XMLLUtil {
 		return fieldValue;
 	}
 
+	public static String getDefaultLocal(String xmlDocument) {
+		if (Validator.isNull(xmlDocument)) {
+			return null;
+		}
+
+		Element rootElement = readRootElement(xmlDocument);
+
+		return rootElement.attributeValue("default-locale");
+	}
+
 	public static Element getElement(
 			Element rootElement, String elementNameAttribute)
 		throws DocumentException, IOException {
