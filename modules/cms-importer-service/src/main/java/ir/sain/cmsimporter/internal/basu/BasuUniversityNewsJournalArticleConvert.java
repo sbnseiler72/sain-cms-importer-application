@@ -79,12 +79,12 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			this.getClass(
-			).getName() + " has been Activated successfully");
+				this.getClass(
+				).getName() + " has been Activated successfully");
 		_basuUniversityNewsJournalArticleConvertConfiguration =
-			ConfigurableUtil.createConfigurable(
-				BasuUniversityNewsJournalArticleConvertConfiguration.class,
-				properties);
+				ConfigurableUtil.createConfigurable(
+						BasuUniversityNewsJournalArticleConvertConfiguration.class,
+						properties);
 
 		super.activate(properties);
 	}
@@ -93,19 +93,19 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 	protected void doConvert(
 			OrganizationMap organizationMap,
 			HttpServletRequest httpServletRequest)
-		throws Exception {
+			throws Exception {
 
 		_log.warn("Call BasuUniversityNewsJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			_basuUniversityNewsJournalArticleConvertConfiguration.structureId();
+				_basuUniversityNewsJournalArticleConvertConfiguration.structureId();
 		_ddmTemplateId =
-			_basuUniversityNewsJournalArticleConvertConfiguration.templateId();
+				_basuUniversityNewsJournalArticleConvertConfiguration.templateId();
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
-			_ddmStructureId);
+				_ddmStructureId);
 		DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
-			_ddmTemplateId);
+				_ddmTemplateId);
 
 		_ddmStructureKey = ddmStructure.getStructureKey();
 		_ddmTemplateKey = ddmTemplate.getTemplateKey();
@@ -113,39 +113,39 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 		//        Service contexts
 
 		ServiceContext layoutPageTemplateEntryServiceContext =
-			getServiceContext(
-				LayoutPageTemplateEntry.class.getName(), httpServletRequest);
+				getServiceContext(
+						LayoutPageTemplateEntry.class.getName(), httpServletRequest);
 
 		ServiceContext journalFolderServiceContext = getServiceContext(
-			JournalFolder.class.getName(), httpServletRequest);
+				JournalFolder.class.getName(), httpServletRequest);
 
 		ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
-			AssetDisplayPageEntry.class.getName(), httpServletRequest);
+				AssetDisplayPageEntry.class.getName(), httpServletRequest);
 
 		LayoutPageTemplateEntry layoutPageTemplateEntry =
-			addOrFetchLayoutPageTemplateEntry(
-				_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
-				organizationMap.getDesGroupId(),
-				layoutPageTemplateEntryServiceContext);
+				addOrFetchLayoutPageTemplateEntry(
+						_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
+						organizationMap.getDesGroupId(),
+						layoutPageTemplateEntryServiceContext);
 
 		FileEntry defaultFileEntry = getDefaultFileEntry(organizationMap);
 
 		String[] journalArticleIds = getJournalArticleIds(
-			getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
-			_SRC_STRUCTURE_ID);
+				getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
+				_SRC_STRUCTURE_ID);
 
 		_log.warn(
-			"STARTING Convert Journal Articles with size : " +
-				journalArticleIds.length);
+				"STARTING Convert Journal Articles with size : " +
+						journalArticleIds.length);
 
 		for (String journalArticleId : journalArticleIds) {
 			try {
 				_log.warn(
-					"START converting Journal Article Id: " + journalArticleId);
+						"START converting Journal Article Id: " + journalArticleId);
 
 				SourceJournalArticle sourceJournalArticle = getJournalArticle(
-					getSourceOrganizationCompanyId(),
-					organizationMap.getSrcGroupId(), journalArticleId);
+						getSourceOrganizationCompanyId(),
+						organizationMap.getSrcGroupId(), journalArticleId);
 
 				if (journalMapLocalService.alreadyConverted(
 						sourceJournalArticle.getExternalReferenceCode())) {
@@ -154,8 +154,8 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 				}
 
 				ServiceContext journalServiceContext =
-					getJournalArticleServiceContext(
-						sourceJournalArticle, httpServletRequest);
+						getJournalArticleServiceContext(
+								sourceJournalArticle, httpServletRequest);
 
 				String smallImageURL = getSmallImageURL(sourceJournalArticle);
 				File smallImageFile = getSmallImageFile(sourceJournalArticle);
@@ -163,23 +163,22 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 				String content = sourceJournalArticle.getContent();
 
 				String[] availableLocales = XMLLUtil.getAvailableLocals(
-					content);
+						content);
 
 				Element rootElement = XMLLUtil.readRootElement(content);
 				Document document = SAXReaderUtil.createDocument();
 
 				Element newRootElement = JournalUtil.getRootElement(
-					document, availableLocales);
+						document, availableLocales);
 
 				Map<String, String> lead = XMLLUtil.getFieldValuesMap(
-					rootElement, "lead");
-
+						rootElement, "lead");
 
 				Map<String, String> contentField = XMLLUtil.getFieldValuesMap(
-					rootElement, "content");
+						rootElement, "content");
 
 				Element[] imagesElements = XMLLUtil.getElements(
-					rootElement, "images");
+						rootElement, "images");
 
 				Map<String, String> imageWidth = XMLLUtil.getFieldValuesMap(
 						rootElement, "image-width");
@@ -201,26 +200,26 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 				}
 
 				addDynamicElement(
-					newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
+						newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
 
 				addDynamicElement(
-					newRootElement, "content",
-					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					contentField);
+						newRootElement, "content",
+						JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						contentField);
 
 				addMultipleImageElements(
-					newRootElement, "images", imagesElements,
-					defaultFileEntry);
+						newRootElement, "images", imagesElements,
+						defaultFileEntry);
 
-				addDynamicElement(
+                /*addDynamicElement(
 						newRootElement, "image-width", JournalUtil.ELEMENT_TYPE_TEXT,
 						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), imageWidth);
 
 				addDynamicElement(
 						newRootElement, "image-height", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), imageHeight);
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), imageHeight);*/
 
 				addDynamicElement(
 						newRootElement, "slideshow", JournalUtil.ELEMENT_TYPE_BOOLEAN,
@@ -235,43 +234,42 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 				_log.debug("Final Content: " + document.asXML());
 
 				journalMapLocalService.addJournalMap(
-					organizationMap.getSrcGroupId(),
-					sourceJournalArticle.getExternalReferenceCode(), getKey(),
-					organizationMap.getDesGroupId(), StringPool.BLANK,
-					ddmStructure.getName(getDefaultLocale()),
-					getFieldMap(sourceJournalArticle.getTitleMap()),
-					getFieldMap(sourceJournalArticle.getDescriptionMap()),
-					document.asXML(), _ddmStructureKey, _ddmStructureId,
-					_ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
-					sourceJournalArticle.getModifiedDate(),
-					sourceJournalArticle.getModifiedDate(),
-					layoutPageTemplateEntry, true,
-					((smallImageFile != null) && smallImageFile.exists()) ||
-					Validator.isNotNull(smallImageURL),
-					smallImageURL, smallImageFile, journalFolderServiceContext,
-					journalServiceContext, assetDisplayPageEntryServiceContext);
+						organizationMap.getSrcGroupId(),
+						sourceJournalArticle.getExternalReferenceCode(), getKey(),
+						organizationMap.getDesGroupId(), StringPool.BLANK,
+						ddmStructure.getName(getDefaultLocale()),
+						getFieldMap(sourceJournalArticle.getTitleMap()),
+						getFieldMap(sourceJournalArticle.getDescriptionMap()),
+						document.asXML(), _ddmStructureKey, _ddmStructureId,
+						_ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
+						sourceJournalArticle.getModifiedDate(),
+						sourceJournalArticle.getModifiedDate(),
+						layoutPageTemplateEntry, true,
+						((smallImageFile != null) && smallImageFile.exists()) ||
+								Validator.isNotNull(smallImageURL),
+						smallImageURL, smallImageFile, journalFolderServiceContext,
+						journalServiceContext, assetDisplayPageEntryServiceContext);
 
 				_log.warn(
-					"Finished converting of Journal Article with Id: " +
-						journalArticleId);
-			}
-			catch (Exception e) {
+						"Finished converting of Journal Article with Id: " +
+								journalArticleId);
+			} catch (Exception e) {
 				_log.error(e);
 			}
 		}
 
 		_log.warn(
-			"Completed - Finished Converting Journal Articles with size: " +
-				journalArticleIds.length);
+				"Completed - Finished Converting Journal Articles with size: " +
+						journalArticleIds.length);
 	}
 
 	protected volatile BasuUniversityNewsJournalArticleConvertConfiguration
-		_basuUniversityNewsJournalArticleConvertConfiguration;
+			_basuUniversityNewsJournalArticleConvertConfiguration;
 
-	private static final String _SRC_STRUCTURE_ID = "11133";
+	private static final String _SRC_STRUCTURE_ID = "14009";
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		BasuUniversityNewsJournalArticleConvert.class);
+			BasuUniversityNewsJournalArticleConvert.class);
 
 	private long _ddmStructureId;
 	private String _ddmStructureKey;
