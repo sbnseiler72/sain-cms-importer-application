@@ -180,12 +180,6 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 				Element[] imagesElements = XMLLUtil.getElements(
 						rootElement, "images");
 
-				Map<String, String> imageWidth = XMLLUtil.getFieldValuesMap(
-						rootElement, "image-width");
-
-				Map<String, String> imageHeight = XMLLUtil.getFieldValuesMap(
-						rootElement, "image-height");
-
 				Map<String, String> slideshow = XMLLUtil.getFieldValuesMap(
 						rootElement, "slideshow");
 
@@ -212,14 +206,6 @@ public class BasuUniversityNewsJournalArticleConvert extends Liferay6BaseJournal
 				addMultipleImageElements(
 						newRootElement, "images", imagesElements,
 						defaultFileEntry);
-
-                /*addDynamicElement(
-						newRootElement, "image-width", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), imageWidth);
-
-				addDynamicElement(
-						newRootElement, "image-height", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), imageHeight);*/
 
 				addDynamicElement(
 						newRootElement, "slideshow", JournalUtil.ELEMENT_TYPE_BOOLEAN,
