@@ -29,21 +29,24 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
-import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
-import ir.sain.cmsimporter.internal.basu.BasuUniversityOrganizationService;
 import ir.sain.cmsimporter.internal.basu.configuration.BasuUniversityEventJournalArticleConvertConfiguration;
+import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
 
 /**
  * @author Nader Jafari
@@ -63,7 +66,7 @@ import java.util.Map;
 )
 public class BasuUniversityEventJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-	static final String KEY = "basu-university-events";
+	public static final String KEY = "basu-university-events";
 
 	@Override
 	public String getKey() {
@@ -78,10 +81,8 @@ public class BasuUniversityEventJournalArticleConvert extends Liferay6BaseJourna
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) {
-		_log.warn(
-			this.getClass(
-			).getName() + " has been Activated successfully");
-		_basuUniversityEventJournalArticleConvertConfiguration =
+		_log.warn(getClass().getName() + " has been Activated successfully");
+		basuUniversityEventJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
 				BasuUniversityEventJournalArticleConvertConfiguration.class,
 				properties);
@@ -98,10 +99,9 @@ public class BasuUniversityEventJournalArticleConvert extends Liferay6BaseJourna
 		_log.warn("Call BasuUniversityEventJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			_basuUniversityEventJournalArticleConvertConfiguration.
-				structureId();
+			basuUniversityEventJournalArticleConvertConfiguration.structureId();
 		_ddmTemplateId =
-			_basuUniversityEventJournalArticleConvertConfiguration.templateId();
+			basuUniversityEventJournalArticleConvertConfiguration.templateId();
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_ddmStructureId);
@@ -163,17 +163,17 @@ public class BasuUniversityEventJournalArticleConvert extends Liferay6BaseJourna
 
 				String content = sourceJournalArticle.getContent();
 
-				String[] availableLocales = XMLLUtil.getAvailableLocals(
-					content);
+				String[] availableLocals = XMLLUtil.getAvailableLocals(content);
 
 				Element rootElement = XMLLUtil.readRootElement(content);
+
 				Document document = SAXReaderUtil.createDocument();
 
 				Element newRootElement = JournalUtil.getRootElement(
-					document, availableLocales);
+					document, availableLocals);
 
 				Map<String, String> lead = XMLLUtil.getFieldValuesMap(
-						rootElement, "lead");
+					rootElement, "lead");
 
 				Map<String, String> contentField = XMLLUtil.getFieldValuesMap(
 					rootElement, "content");
@@ -181,57 +181,57 @@ public class BasuUniversityEventJournalArticleConvert extends Liferay6BaseJourna
 				String files = XMLLUtil.getFieldValue(rootElement, "files");
 
 				Element[] imagesElements = XMLLUtil.getElements(
-						rootElement, "other_images");
+					rootElement, "other_images");
 
 				String audio = XMLLUtil.getFieldValue(rootElement, "audio");
 
 				String video = XMLLUtil.getFieldValue(rootElement, "video");
 
-				String imageSnapshot = XMLLUtil.getFieldValue(rootElement, "image_snapshot");
+				String imageSnapshot = XMLLUtil.getFieldValue(
+					rootElement, "image_snapshot");
 
 				if (contentField != null) {
 					contentField = replaceOldLinks(contentField);
 				}
 
 				addDynamicElement(
-						newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
+					newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
 
 				addDynamicElement(
-						newRootElement, "content",
-						JournalUtil.ELEMENT_TYPE_TEXT_AREA,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						contentField);
+					newRootElement, "content",
+					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					contentField);
 
 				addDynamicDocumentElement(
-						newRootElement, "files", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(files));
+					newRootElement, "files", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(files));
 
 				addMultipleImageElements(
-						newRootElement, "other_images", imagesElements,
-						defaultFileEntry);
+					newRootElement, "other_images", imagesElements,
+					defaultFileEntry);
 
 				addDynamicDocumentElement(
-						newRootElement, "video", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(video));
+					newRootElement, "video", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(video));
 
 				addDynamicDocumentElement(
-						newRootElement, "audio", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(audio));
+					newRootElement, "audio", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(audio));
 
 				addDynamicDocumentElement(
-						newRootElement, "image_snapshot", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(imageSnapshot));
-
-
+					newRootElement, "image_snapshot",
+					JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(imageSnapshot));
 
 				_log.warn("Final Content: " + document.asXML());
 
@@ -256,8 +256,8 @@ public class BasuUniversityEventJournalArticleConvert extends Liferay6BaseJourna
 					"Finished converting of Journal Article with Id: " +
 						journalArticleId);
 			}
-			catch (Exception e) {
-				_log.error(e);
+			catch (Exception exception) {
+				_log.error(exception);
 			}
 		}
 
@@ -267,7 +267,7 @@ public class BasuUniversityEventJournalArticleConvert extends Liferay6BaseJourna
 	}
 
 	protected volatile BasuUniversityEventJournalArticleConvertConfiguration
-		_basuUniversityEventJournalArticleConvertConfiguration;
+		basuUniversityEventJournalArticleConvertConfiguration;
 
 	private static final String _SRC_STRUCTURE_ID = "192038";
 

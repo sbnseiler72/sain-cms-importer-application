@@ -15,19 +15,22 @@
 package ir.sain.cmsimporter.internal.basu;
 
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.log.Log;
-import com.liferay.portal.kernel.log.LogFactoryUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6DocumentConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
+
+import java.io.IOException;
+
+import java.sql.SQLException;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.IOException;
-import java.sql.SQLException;
-import java.util.Map;
 
 /**
  * @author Nader Jafari
@@ -62,12 +65,9 @@ public class BasuUniversityDocumentConvert extends Liferay6DocumentConvert {
 			OrganizationMap organizationMap,
 			HttpServletRequest httpServletRequest)
 		throws ClassNotFoundException, IOException, PortalException,
-			SQLException {
+			   SQLException {
 
 		super.doConvert(organizationMap, httpServletRequest);
 	}
-
-	private static final Log _log = LogFactoryUtil.getLog(
-		BasuUniversityDocumentConvert.class);
 
 }

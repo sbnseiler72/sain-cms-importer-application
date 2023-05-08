@@ -15,6 +15,7 @@
 package ir.sain.cmsimporter.internal.basu.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 /**
