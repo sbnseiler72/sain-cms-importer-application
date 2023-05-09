@@ -1,0 +1,4 @@
+Bundle-Name: cms-importer-kub-university
+Bundle-SymbolicName: ir.sain.cmsimporter.kub
+Bundle-Version: 1.0.0
+Export-Package: ir.sain.cmsimporter.kub.api
