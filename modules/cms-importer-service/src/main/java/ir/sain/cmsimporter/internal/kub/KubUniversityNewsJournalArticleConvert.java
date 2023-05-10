@@ -12,7 +12,7 @@
  * details.
  */
 
-package ir.sain.cmsimporter.kub.component;
+package ir.sain.cmsimporter.internal.kub;
 
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -23,14 +23,15 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import ir.sain.cmsimporter.convert.ConvertProcess;
+import ir.sain.cmsimporter.internal.kub.configuration.KubUniversityNewsJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
-import ir.sain.cmsimporter.kub.configuration.KubUniversityDepartmentJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
@@ -50,18 +51,18 @@ import java.util.Map;
         immediate = true,
 //        enabled = false,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "r.sain.cmsimporter.kub.configuration.KubUniversityDepartmentJournalArticleConvertConfiguration",
+                "ir.sain.cmsimporter.internal.kub.configuration.KubUniversityNewsJournalArticleConvertConfiguration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
         },
         property = {
                 "cms.importer.source.organization.key=" + KubUniversityOrganizationService.JOURNAL_KEY,
-                "cms.importer.convert.resource.key=" + KubUniversityDepartmentJournalArticleConvert.KEY
+                "cms.importer.convert.resource.key=" + KubUniversityNewsJournalArticleConvert.KEY
         },
         service = ConvertProcess.class
 )
-public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJournalConvert {
+public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-	public static final String KEY = "kub-university-seminar";
+	public static final String KEY = "kub-university-news";
 
 	@Override
 	public String getKey() {
@@ -77,11 +78,11 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"KubUniversitySeminarJournalArticleConvert has been Activated " +
+			"KubUniversityNewsJournalArticleConvert has been Activated " +
 				"successfully");
-		kubUniversityDepartmentJournalArticleConvertConfiguration =
+		kubUniversityNewsJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
-				KubUniversityDepartmentJournalArticleConvertConfiguration.class,
+				KubUniversityNewsJournalArticleConvertConfiguration.class,
 				properties);
 
 		super.activate(properties);
@@ -93,14 +94,12 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Call KubUniversitySeminarJournalArticleConvert.doConvert");
+		_log.warn("Call KubUniversityNewsJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			kubUniversityDepartmentJournalArticleConvertConfiguration.
-				structureId();
+			kubUniversityNewsJournalArticleConvertConfiguration.structureId();
 		_ddmTemplateId =
-			kubUniversityDepartmentJournalArticleConvertConfiguration.
-				templateId();
+			kubUniversityNewsJournalArticleConvertConfiguration.templateId();
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_ddmStructureId);
@@ -127,6 +126,8 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 				_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
 				organizationMap.getDesGroupId(),
 				layoutPageTemplateEntryServiceContext);
+
+		FileEntry defaultFileEntry = getDefaultFileEntry(organizationMap);
 
 		String[] journalArticleIds = getJournalArticleIds(
 			getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
@@ -169,92 +170,66 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 				Element newRootElement = JournalUtil.getRootElement(
 					document, availableLocals);
 
-				Map<String, String> partType = XMLLUtil.getFieldValuesMap(
-					rootElement, "partType");
+				Map<String, String> lead = XMLLUtil.getFieldValuesMap(
+						rootElement, "lead");
+
+				Map<String, String> contentField = XMLLUtil.getFieldValuesMap(
+						rootElement, "content");
+
+				String files = XMLLUtil.getFieldValue(rootElement, "files");
+
+				Element[] imagesElements = XMLLUtil.getElements(
+						rootElement, "other_images");
+
+				String audio = XMLLUtil.getFieldValue(rootElement, "audio");
+
+				String video = XMLLUtil.getFieldValue(rootElement, "video");
+
+				String imageSnapshot = XMLLUtil.getFieldValue(
+						rootElement, "image_snapshot");
+
+				if (contentField != null) {
+					contentField = replaceOldLinks(contentField);
+				}
 
 				addDynamicElement(
-					newRootElement, "partType", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partType);
-
-				Map<String, String> partSection = XMLLUtil.getFieldValuesMap(
-					rootElement, "partSection");
+						newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
 
 				addDynamicElement(
-					newRootElement, "partSection",
-					JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partSection);
-
-				Map<String, String> partAbstract = XMLLUtil.getFieldValuesMap(
-					rootElement, "partAbstract");
-
-				addDynamicElement(
-					newRootElement, "partAbstract",
-					JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partAbstract);
-
-				Map<String, String> partName = XMLLUtil.getFieldValuesMap(
-					rootElement, "partName");
-
-				addDynamicElement(
-					newRootElement, "partName", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partName);
-
-				Map<String, String> partSupervisors =
-					XMLLUtil.getFieldValuesMap(rootElement, "partSupervisors");
-
-				addDynamicElement(
-					newRootElement, "partSupervisors",
-					JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partSupervisors);
-
-				Map<String, String> partAdvisory = XMLLUtil.getFieldValuesMap(
-					rootElement, "partAdvisory");
-
-				addDynamicElement(
-					newRootElement, "partAdvisory",
-					JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partAdvisory);
-
-				Map<String, String> partReferee = XMLLUtil.getFieldValuesMap(
-					rootElement, "partReferee");
-
-				addDynamicElement(
-					newRootElement, "partReferee",
-					JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partReferee);
-
-				Map<String, String> partDate = XMLLUtil.getFieldValuesMap(
-					rootElement, "partDate");
-
-				addDynamicElement(
-					newRootElement, "partDate", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partDate);
-
-				Map<String, String> partPlace = XMLLUtil.getFieldValuesMap(
-					rootElement, "partPlace");
-
-				addDynamicElement(
-					newRootElement, "partPlace", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					partPlace);
-
-				String partFile = XMLLUtil.getFieldValue(
-					rootElement, "partFile");
+						newRootElement, "content",
+						JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						contentField);
 
 				addDynamicDocumentElement(
-					newRootElement, "partFile",
-					JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-					getLiferayFileEntry(partFile));
+						newRootElement, "files", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						getLiferayFileEntry(files));
+
+				addMultipleImageElements(
+						newRootElement, "other_images", imagesElements,
+						defaultFileEntry);
+
+				addDynamicDocumentElement(
+						newRootElement, "video", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						getLiferayFileEntry(video));
+
+				addDynamicDocumentElement(
+						newRootElement, "audio", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						getLiferayFileEntry(audio));
+
+				addDynamicDocumentElement(
+						newRootElement, "image_snapshot",
+						JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						getLiferayFileEntry(imageSnapshot));
 
 				_log.debug("Final Content: " + document.asXML());
 
@@ -289,13 +264,13 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 				journalArticleIds.length);
 	}
 
-	protected volatile KubUniversityDepartmentJournalArticleConvertConfiguration
-		kubUniversityDepartmentJournalArticleConvertConfiguration;
+	protected volatile KubUniversityNewsJournalArticleConvertConfiguration
+		kubUniversityNewsJournalArticleConvertConfiguration;
 
-	private static final String _SRC_STRUCTURE_ID = "1832657";
+	private static final String _SRC_STRUCTURE_ID = "32873305";
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		KubUniversityDepartmentJournalArticleConvert.class);
+		KubUniversityNewsJournalArticleConvert.class);
 
 	private long _ddmStructureId;
 	private String _ddmStructureKey;

@@ -12,7 +12,7 @@
  * details.
  */
 
-package ir.sain.cmsimporter.kub.component;
+package ir.sain.cmsimporter.internal.kub;
 
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseOrganizationService;
 import ir.sain.cmsimporter.source.SourceOrganizationService;

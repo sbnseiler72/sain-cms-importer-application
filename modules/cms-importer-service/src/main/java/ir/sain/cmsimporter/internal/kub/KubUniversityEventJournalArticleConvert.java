@@ -12,7 +12,7 @@
  * details.
  */
 
-package ir.sain.cmsimporter.kub.component;
+package ir.sain.cmsimporter.internal.kub;
 
 import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
@@ -30,8 +30,8 @@ import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import ir.sain.cmsimporter.convert.ConvertProcess;
+import ir.sain.cmsimporter.internal.kub.configuration.KubUniversityEventJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
-import ir.sain.cmsimporter.kub.configuration.KubUniversityNewsJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
@@ -51,18 +51,18 @@ import java.util.Map;
         immediate = true,
 //        enabled = false,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.kub.configuration.KubUniversityNewsJournalArticleConvertConfiguration",
+                "ir.sain.cmsimporter.internal.kub.configuration.KubUniversityEventJournalArticleConvertConfiguration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
         },
         property = {
                 "cms.importer.source.organization.key=" + KubUniversityOrganizationService.JOURNAL_KEY,
-                "cms.importer.convert.resource.key=" + KubUniversityNewsJournalArticleConvert.KEY
+                "cms.importer.convert.resource.key=" + KubUniversityEventJournalArticleConvert.KEY
         },
         service = ConvertProcess.class
 )
-public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalConvert {
+public class KubUniversityEventJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-	public static final String KEY = "kub-university-news";
+	public static final String KEY = "kub-university-events";
 
 	@Override
 	public String getKey() {
@@ -77,12 +77,10 @@ public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalC
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) {
-		_log.warn(
-			"KubUniversityNewsJournalArticleConvert has been Activated " +
-				"successfully");
-		kubUniversityNewsJournalArticleConvertConfiguration =
+		_log.warn(getClass().getName() + " has been Activated successfully");
+		kubUniversityEventJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
-				KubUniversityNewsJournalArticleConvertConfiguration.class,
+				KubUniversityEventJournalArticleConvertConfiguration.class,
 				properties);
 
 		super.activate(properties);
@@ -94,12 +92,12 @@ public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalC
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Call KubUniversityNewsJournalArticleConvert.doConvert");
+		_log.warn("Call KubUniversityEventJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			kubUniversityNewsJournalArticleConvertConfiguration.structureId();
+			kubUniversityEventJournalArticleConvertConfiguration.structureId();
 		_ddmTemplateId =
-			kubUniversityNewsJournalArticleConvertConfiguration.templateId();
+			kubUniversityEventJournalArticleConvertConfiguration.templateId();
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_ddmStructureId);
@@ -126,8 +124,6 @@ public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalC
 				_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
 				organizationMap.getDesGroupId(),
 				layoutPageTemplateEntryServiceContext);
-
-		FileEntry defaultFileEntry = getDefaultFileEntry(organizationMap);
 
 		String[] journalArticleIds = getJournalArticleIds(
 			getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
@@ -170,30 +166,26 @@ public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalC
 				Element newRootElement = JournalUtil.getRootElement(
 					document, availableLocals);
 
-				Map<String, String> lead = XMLLUtil.getFieldValuesMap(
-					rootElement, "lead");
+				Map<String, String> eventDay = XMLLUtil.getFieldValuesMap(
+					rootElement, "eventDay");
+
+				Map<String, String> eventMonth = XMLLUtil.getFieldValuesMap(
+					rootElement, "eventMonth");
 
 				Map<String, String> contentField = XMLLUtil.getFieldValuesMap(
 					rootElement, "content");
-
-				Element[] imagesElements = XMLLUtil.getElements(
-					rootElement, "images");
-
-				Map<String, String> slideshow = XMLLUtil.getFieldValuesMap(
-					rootElement, "slideshow");
-
-				Map<String, String> activeCaption = XMLLUtil.getFieldValuesMap(
-					rootElement, "activeCaption");
-
-				_log.warn("images Elements " + imagesElements.length);
 
 				if (contentField != null) {
 					contentField = replaceOldLinks(contentField);
 				}
 
 				addDynamicElement(
-					newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
+					newRootElement, "eventDay", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), eventDay);
+
+				addDynamicElement(
+					newRootElement, "eventMonth", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), eventMonth);
 
 				addDynamicElement(
 					newRootElement, "content",
@@ -201,22 +193,7 @@ public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalC
 					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
 					contentField);
 
-				addMultipleImageElements(
-					newRootElement, "images", imagesElements, defaultFileEntry);
-
-				addDynamicElement(
-					newRootElement, "slideshow",
-					JournalUtil.ELEMENT_TYPE_BOOLEAN,
-					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-					slideshow);
-
-				addDynamicElement(
-					newRootElement, "activeCaption",
-					JournalUtil.ELEMENT_TYPE_BOOLEAN,
-					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-					activeCaption);
-
-				_log.debug("Final Content: " + document.asXML());
+				_log.warn("Final Content: " + document.asXML());
 
 				journalMapLocalService.addJournalMap(
 					organizationMap.getSrcGroupId(),
@@ -249,13 +226,13 @@ public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalC
 				journalArticleIds.length);
 	}
 
-	protected volatile KubUniversityNewsJournalArticleConvertConfiguration
-		kubUniversityNewsJournalArticleConvertConfiguration;
+	protected volatile KubUniversityEventJournalArticleConvertConfiguration
+		kubUniversityEventJournalArticleConvertConfiguration;
 
-	private static final String _SRC_STRUCTURE_ID = "14009";
+	private static final String _SRC_STRUCTURE_ID = "32873308";
 
 	private static final Log _log = LogFactoryUtil.getLog(
-		KubUniversityNewsJournalArticleConvert.class);
+		KubUniversityEventJournalArticleConvert.class);
 
 	private long _ddmStructureId;
 	private String _ddmStructureKey;

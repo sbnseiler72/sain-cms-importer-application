@@ -12,7 +12,7 @@
  * details.
  */
 
-package ir.sain.cmsimporter.kub.component;
+package ir.sain.cmsimporter.internal.kub;
 
 import com.liferay.portal.kernel.exception.PortalException;
 import ir.sain.cmsimporter.convert.ConvertProcess;

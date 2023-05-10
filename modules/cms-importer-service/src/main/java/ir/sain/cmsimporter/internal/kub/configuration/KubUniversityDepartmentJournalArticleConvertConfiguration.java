@@ -12,7 +12,7 @@
  * details.
  */
 
-package ir.sain.cmsimporter.kub.configuration;
+package ir.sain.cmsimporter.internal.kub.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
@@ -25,11 +25,11 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 	scope = ExtendedObjectClassDefinition.Scope.COMPANY
 )
 @Meta.OCD(
-	id = "ir.sain.cmsimporter.kub.configuration.KubUniversityNewsJournalArticleConvertConfiguration",
+	id = "ir.sain.cmsimporter.internal.kub.configuration.KubUniversityDepartmentJournalArticleConvertConfiguration",
 	localization = "content/Language",
-	name = "kub-university-news-journal-article-configuration-name"
+	name = "kub-university-department-journal-article-configuration-name"
 )
-public interface KubUniversityNewsJournalArticleConvertConfiguration {
+public interface KubUniversityDepartmentJournalArticleConvertConfiguration {
 
 	@Meta.AD(name = "structure-id", required = false)
 	public long structureId();
