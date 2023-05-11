@@ -23,12 +23,12 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.kub.configuration.KubUniversityDepartmentJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
@@ -36,13 +36,16 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
 
 /**
  * @author Nader Jafari
@@ -174,9 +177,10 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 					rootElement, "facultyName");
 
 				addDynamicElement(
-					newRootElement, "facultyName", JournalUtil.ELEMENT_TYPE_TEXT,
+					newRootElement, "facultyName",
+					JournalUtil.ELEMENT_TYPE_TEXT,
 					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyName);
+					facultyName);
 
 				Map<String, String> facultyUrl = XMLLUtil.getFieldValuesMap(
 					rootElement, "facultyUrl");
@@ -184,18 +188,19 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 				addDynamicElement(
 					newRootElement, "facultyUrl", JournalUtil.ELEMENT_TYPE_TEXT,
 					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyUrl);
+					facultyUrl);
 
 				Map<String, String> facultyImage = XMLLUtil.getFieldValuesMap(
 					rootElement, "facultyImage");
 
 				addDynamicElement(
-					newRootElement, "facultyImage", JournalUtil.ELEMENT_TYPE_TEXT,
+					newRootElement, "facultyImage",
+					JournalUtil.ELEMENT_TYPE_TEXT,
 					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyImage);
+					facultyImage);
 
-
-				Map<String, String> facultyDescription = XMLLUtil.getFieldValuesMap(
+				Map<String, String> facultyDescription =
+					XMLLUtil.getFieldValuesMap(
 						rootElement, "facultyDescription");
 
 				if (facultyDescription != null) {
@@ -203,58 +208,62 @@ public class KubUniversityDepartmentJournalArticleConvert extends Liferay6BaseJo
 				}
 
 				addDynamicElement(
-						newRootElement, "facultyDescription",
-						JournalUtil.ELEMENT_TYPE_TEXT_AREA,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyDescription);
+					newRootElement, "facultyDescription",
+					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					facultyDescription);
 
 				Element[] facultyFieldTitle = XMLLUtil.getElements(
-						rootElement, "facultyFieldTitle");
+					rootElement, "facultyFieldTitle");
 
 				addMultipleDynamicElements(
-						newRootElement, "facultyFieldTitle", facultyFieldTitle);
+					newRootElement, "facultyFieldTitle", facultyFieldTitle);
 
-				Map<String, String> facultyFieldUrl = XMLLUtil.getFieldValuesMap(
-						rootElement, "facultyFieldUrl");
+				Map<String, String> facultyFieldUrl =
+					XMLLUtil.getFieldValuesMap(rootElement, "facultyFieldUrl");
 
 				addDynamicElement(
-						newRootElement, "facultyFieldUrl", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyFieldUrl);
+					newRootElement, "facultyFieldUrl",
+					JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					facultyFieldUrl);
 
-				Map<String, String> facultyTelegramTitle = XMLLUtil.getFieldValuesMap(
+				Map<String, String> facultyTelegramTitle =
+					XMLLUtil.getFieldValuesMap(
 						rootElement, "facultyTelegramTitle");
 
 				addDynamicElement(
-						newRootElement, "facultyTelegramTitle", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyTelegramTitle);
+					newRootElement, "facultyTelegramTitle",
+					JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					facultyTelegramTitle);
 
-				Map<String, String> facultyTelegramUrl = XMLLUtil.getFieldValuesMap(
+				Map<String, String> facultyTelegramUrl =
+					XMLLUtil.getFieldValuesMap(
 						rootElement, "facultyTelegramUrl");
 
 				addDynamicElement(
-						newRootElement, "facultyTelegramUrl", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyTelegramUrl);
+					newRootElement, "facultyTelegramUrl",
+					JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					facultyTelegramUrl);
 
 				Map<String, String> facultyEmail = XMLLUtil.getFieldValuesMap(
-						rootElement, "facultyEmail");
+					rootElement, "facultyEmail");
 
 				addDynamicElement(
-						newRootElement, "facultyEmail", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyEmail);
+					newRootElement, "facultyEmail",
+					JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					facultyEmail);
 
 				Map<String, String> facultyTel = XMLLUtil.getFieldValuesMap(
-						rootElement, "facultyTel");
+					rootElement, "facultyTel");
 
 				addDynamicElement(
-						newRootElement, "facultyTel", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						facultyTel);
-
-
+					newRootElement, "facultyTel", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					facultyTel);
 
 				_log.debug("Final Content: " + document.asXML());
 

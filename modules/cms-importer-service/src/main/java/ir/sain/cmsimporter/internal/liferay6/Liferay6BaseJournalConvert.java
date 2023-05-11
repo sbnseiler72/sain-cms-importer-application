@@ -189,25 +189,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			getFieldValues(_LANGUAGE_ID_FA, value));
 	}
 
-	protected void addMultipleDynamicElements(
-			com.liferay.portal.kernel.xml.Element newRootElement,
-			String newFieldName,
-			com.liferay.portal.kernel.xml.Element[] elements)
-			throws PortalException {
-
-		for (com.liferay.portal.kernel.xml.Element element : elements) {
-			Map<String, String> elementContent =
-					XMLLUtil.getFieldDynamicContentMap(element);
-
-			addDynamicElement(
-					newRootElement, newFieldName,
-					JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT,
-					getInstanceId(),
-					elementContent);
-		}
-	}
-
 	protected void addMultipleDocumentElements(
 			com.liferay.portal.kernel.xml.Element newRootElement,
 			String newFieldName,
@@ -232,6 +213,23 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
 					fileEntryMap);
 			}
+		}
+	}
+
+	protected void addMultipleDynamicElements(
+			com.liferay.portal.kernel.xml.Element newRootElement,
+			String newFieldName,
+			com.liferay.portal.kernel.xml.Element[] elements)
+		throws PortalException {
+
+		for (com.liferay.portal.kernel.xml.Element element : elements) {
+			Map<String, String> elementContent =
+				XMLLUtil.getFieldDynamicContentMap(element);
+
+			addDynamicElement(
+				newRootElement, newFieldName, JournalUtil.ELEMENT_TYPE_TEXT,
+				JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+				elementContent);
 		}
 	}
 

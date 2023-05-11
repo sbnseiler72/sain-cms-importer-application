@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.kub.configuration.KubUniversityNewsJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
@@ -36,13 +37,16 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
 
 /**
  * @author Nader Jafari
@@ -171,65 +175,65 @@ public class KubUniversityNewsJournalArticleConvert extends Liferay6BaseJournalC
 					document, availableLocals);
 
 				Map<String, String> lead = XMLLUtil.getFieldValuesMap(
-						rootElement, "lead");
+					rootElement, "lead");
 
 				Map<String, String> contentField = XMLLUtil.getFieldValuesMap(
-						rootElement, "content");
+					rootElement, "content");
 
 				String files = XMLLUtil.getFieldValue(rootElement, "files");
 
 				Element[] imagesElements = XMLLUtil.getElements(
-						rootElement, "other_images");
+					rootElement, "other_images");
 
 				String audio = XMLLUtil.getFieldValue(rootElement, "audio");
 
 				String video = XMLLUtil.getFieldValue(rootElement, "video");
 
 				String imageSnapshot = XMLLUtil.getFieldValue(
-						rootElement, "image_snapshot");
+					rootElement, "image_snapshot");
 
 				if (contentField != null) {
 					contentField = replaceOldLinks(contentField);
 				}
 
 				addDynamicElement(
-						newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
+					newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), lead);
 
 				addDynamicElement(
-						newRootElement, "content",
-						JournalUtil.ELEMENT_TYPE_TEXT_AREA,
-						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-						contentField);
+					newRootElement, "content",
+					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					contentField);
 
 				addDynamicDocumentElement(
-						newRootElement, "files", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(files));
+					newRootElement, "files", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(files));
 
 				addMultipleImageElements(
-						newRootElement, "other_images", imagesElements,
-						defaultFileEntry);
+					newRootElement, "other_images", imagesElements,
+					defaultFileEntry);
 
 				addDynamicDocumentElement(
-						newRootElement, "video", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(video));
+					newRootElement, "video", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(video));
 
 				addDynamicDocumentElement(
-						newRootElement, "audio", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(audio));
+					newRootElement, "audio", JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(audio));
 
 				addDynamicDocumentElement(
-						newRootElement, "image_snapshot",
-						JournalUtil.DOCUMENT_TYPE_DOCUMENT,
-						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
-						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
-						getLiferayFileEntry(imageSnapshot));
+					newRootElement, "image_snapshot",
+					JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+					JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					getLiferayFileEntry(imageSnapshot));
 
 				_log.debug("Final Content: " + document.asXML());
 
