@@ -123,10 +123,11 @@ SearchContainer<OrganizationMap> commerceWishListSearchContainer = cmsImporterDi
 </portlet:resourceURL>
 
 <script>
-	<portlet:namespace />activateAccount = function (key,organizationMapId) {
+	<portlet:namespace />doConvert = function (key,organizationMapId,cmd) {
 		let formData = new FormData();
 		formData.append('<portlet:namespace />key', key);
 		formData.append('<portlet:namespace />organizationMapId', organizationMapId);
+		formData.append('<portlet:namespace />cmd', cmd);
 
 		fetch(
 			'<%= convertProcessURL %>',

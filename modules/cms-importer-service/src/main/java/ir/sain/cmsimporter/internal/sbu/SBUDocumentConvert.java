@@ -118,6 +118,12 @@ public class SBUDocumentConvert extends BaseConvertProcess {
 		}
 	}
 
+	@Override
+	protected void revertConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+		_log.error("Not implemented");
+
+	}
+
 	private void convertAllFiles(ServiceContext serviceContext, String listId)
 		throws ClassNotFoundException, PortalException, SQLException {
 

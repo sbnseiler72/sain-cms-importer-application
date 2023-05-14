@@ -55,6 +55,15 @@ create table CI_JournalMap (
 	status INTEGER
 );
 
+create table CI_LayoutMap (
+	layoutMapId LONG not null primary key,
+	srcGroupId VARCHAR(75) null,
+	srcLayoutId LONG,
+	desGroupId LONG,
+	desLayoutId LONG,
+	status INTEGER
+);
+
 create table CI_OrganizationMap (
 	uuid_ VARCHAR(75) null,
 	organizationMapId LONG not null primary key,

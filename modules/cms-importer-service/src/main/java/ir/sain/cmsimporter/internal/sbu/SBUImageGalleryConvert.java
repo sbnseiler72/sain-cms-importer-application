@@ -24,6 +24,8 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -139,6 +141,12 @@ public class SBUImageGalleryConvert extends BaseConvertProcess {
 					assetDisplayPageEntryServiceContext);
 			}
 		}
+	}
+
+	@Override
+	protected void revertConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+		_log.error("Not implemented");
+
 	}
 
 	@Reference(unbind = "-")
@@ -383,6 +391,9 @@ public class SBUImageGalleryConvert extends BaseConvertProcess {
 
 	@Reference
 	private DDMTemplateLocalService _ddmTemplateLocalService;
+
+	private static final Log _log = LogFactoryUtil.getLog(
+			SBUImageGalleryConvert.class);
 
 	//    private final long STRUCTURE_ID = 53127; // for main server
 

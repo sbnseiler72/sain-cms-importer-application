@@ -74,6 +74,8 @@ public class ConvertProccessMVCResourceCommand extends BaseMVCResourceCommand {
 			long organizationMapId = ParamUtil.getLong(
 				resourceRequest, "organizationMapId");
 
+			String cmd = ParamUtil.getString(resourceRequest, "cmd");
+
 			OrganizationMap organizationMap =
 				_organizationMapLocalService.getOrganizationMap(
 					organizationMapId);
@@ -81,7 +83,15 @@ public class ConvertProccessMVCResourceCommand extends BaseMVCResourceCommand {
 			ConvertProcess convertProcess =
 				_convertProcessUtils.getConvertProcess(cmsType, key);
 
-			convertProcess.convert(organizationMap, httpServletRequest);
+			if (cmd.equals(ConvertProcess.CMD_RUN)) {
+				convertProcess.convert(organizationMap, httpServletRequest);
+			}
+			else if (cmd.equals(ConvertProcess.CMD_REVERT)) {
+				convertProcess.revert(organizationMap, httpServletRequest);
+			}
+			else {
+				throw new UnsupportedOperationException();
+			}
 		}
 
 		JSONArray jsonArray = _jsonFactory.createJSONArray();

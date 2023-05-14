@@ -31,6 +31,7 @@ import ir.sain.cmsimporter.service.persistence.CategoryMapPersistence;
 import ir.sain.cmsimporter.service.persistence.ConvertSettingPersistence;
 import ir.sain.cmsimporter.service.persistence.DocumentMapPersistence;
 import ir.sain.cmsimporter.service.persistence.JournalMapPersistence;
+import ir.sain.cmsimporter.service.persistence.LayoutMapPersistence;
 import ir.sain.cmsimporter.service.persistence.OrganizationMapPersistence;
 
 import java.lang.reflect.Field;
@@ -152,6 +153,9 @@ public abstract class DocumentMapServiceBaseImpl
 
 	@Reference
 	protected JournalMapPersistence journalMapPersistence;
+
+	@Reference
+	protected LayoutMapPersistence layoutMapPersistence;
 
 	@Reference
 	protected OrganizationMapPersistence organizationMapPersistence;

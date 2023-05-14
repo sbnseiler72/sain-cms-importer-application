@@ -319,6 +319,14 @@ public class OrganizationMapLocalServiceWrapper
 			companyId, srcOrganizationId);
 	}
 
+	@Override
+	public ir.sain.cmsimporter.model.OrganizationMap
+		getOrganizationMapBySrcGroupId(long companyId, String srcGroupId) {
+
+		return _organizationMapLocalService.getOrganizationMapBySrcGroupId(
+			companyId, srcGroupId);
+	}
+
 	/**
 	 * Returns the organization map with the matching UUID and company.
 	 *

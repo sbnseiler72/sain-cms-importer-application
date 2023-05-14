@@ -1,0 +1,45 @@
+{
+	"definition": {
+		"fragment": {
+			"key": "com.liferay.fragment.internal.renderer.ContentObjectFragmentRenderer"
+		},
+		"fragmentConfig": {
+			"itemSelector": {
+				"className": "com.liferay.journal.model.JournalArticle",
+				"classNameId": "22901",
+				"classPK": "57771",
+				"title": "Test"
+			}
+		},
+		"fragmentFields": [
+		],
+		"fragmentStyle": {
+			"backgroundFragmentImage": {
+			},
+			"borderRadius": "",
+			"borderWidth": "0",
+			"fontFamily": "",
+			"fontSize": "",
+			"fontWeight": "",
+			"height": "",
+			"marginBottom": "5",
+			"marginLeft": "",
+			"marginRight": "",
+			"marginTop": "",
+			"maxHeight": "",
+			"maxWidth": "",
+			"minHeight": "",
+			"minWidth": "",
+			"opacity": "100",
+			"overflow": "",
+			"paddingBottom": "",
+			"paddingLeft": "",
+			"paddingRight": "",
+			"paddingTop": "",
+			"shadow": "",
+			"textAlign": "",
+			"width": ""
+		}
+	},
+	"type": "Fragment"
+}

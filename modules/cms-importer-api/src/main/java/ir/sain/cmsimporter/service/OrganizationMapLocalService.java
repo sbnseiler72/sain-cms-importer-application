@@ -252,6 +252,10 @@ public interface OrganizationMapLocalService
 			long companyId, String srcOrganizationId)
 		throws NoSuchOrganizationMapException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public OrganizationMap getOrganizationMapBySrcGroupId(
+		long companyId, String srcGroupId);
+
 	/**
 	 * Returns the organization map with the matching UUID and company.
 	 *

@@ -261,9 +261,18 @@
 
 		<!-- Finder methods -->
 
+		<finder name="SRCGroupId" return-type="Collection">
+			<finder-column name="srcGroupId" />
+		</finder>
+
 		<finder name="SG_SL" return-type="LayoutMap" unique="true">
 			<finder-column name="srcGroupId" />
 			<finder-column name="srcLayoutId" />
+		</finder>
+
+		<finder name="DG_DL" return-type="LayoutMap" unique="true">
+			<finder-column name="desGroupId" />
+			<finder-column name="desLayoutId" />
 		</finder>
 
 	</entity>
@@ -312,7 +321,7 @@
 			<finder-column name="srcOrganizationId" />
 		</finder>
 
-		<finder name="C_SG" return-type="Collection">
+		<finder name="C_SG" return-type="OrganizationMap" unique="true">
 			<finder-column name="companyId" />
 			<finder-column name="srcGroupId" />
 		</finder>

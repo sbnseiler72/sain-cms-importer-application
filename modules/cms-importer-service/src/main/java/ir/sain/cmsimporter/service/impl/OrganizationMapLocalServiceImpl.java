@@ -108,6 +108,12 @@ public class OrganizationMapLocalServiceImpl
 			companyId, srcOrganizationId);
 	}
 
+	public OrganizationMap getOrganizationMapBySrcGroupId(
+		long companyId, String srcGroupId) {
+
+		return organizationMapPersistence.fetchByC_SG(companyId, srcGroupId);
+	}
+
 	@Reference(unbind = "-")
 	protected void setDocumentMapLocalService(
 		DocumentMapLocalService documentMapLocalService) {

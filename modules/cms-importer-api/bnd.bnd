@@ -10,6 +10,8 @@ Export-Package:\
 	ir.sain.cmsimporter.model,\
 	ir.sain.cmsimporter.rule.type,\
 	ir.sain.cmsimporter.service,\
-	ir.sain.cmsimporter.service.persistence
+	ir.sain.cmsimporter.service.persistence,\
+	ir.sain.cmsimporter.liferay6.layout.template,\
+	ir.sain.cmsimporter.liferay6.portlet
 -check: EXPORTS
 -includeresource: META-INF/service.xml=../cms-importer-service/service.xml

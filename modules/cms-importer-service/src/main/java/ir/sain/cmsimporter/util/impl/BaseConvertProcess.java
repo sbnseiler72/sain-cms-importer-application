@@ -16,6 +16,7 @@ package ir.sain.cmsimporter.util.impl;
 
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringBundler;
 
 import ir.sain.cmsimporter.convert.ConvertProcess;
@@ -71,7 +72,65 @@ public abstract class BaseConvertProcess implements ConvertProcess {
 		}
 	}
 
+	@Override
+	public void revert(
+		OrganizationMap organizationMap,
+		HttpServletRequest httpServletRequest) {
+
+		try {
+			StopWatch stopWatch = new StopWatch();
+
+			stopWatch.start();
+
+			if (_log.isInfoEnabled()) {
+				Class<?> clazz = getClass();
+
+				_log.info("Starting revert for " + clazz.getName());
+			}
+
+			revertConvert(organizationMap, httpServletRequest);
+
+			if (_log.isInfoEnabled()) {
+				Class<?> clazz = getClass();
+
+				_log.info(
+					StringBundler.concat(
+						"Finished revert for ", clazz.getName(), " in ",
+						String.valueOf(stopWatch.getTime()), " ms"));
+			}
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+		}
+		finally {
+			if (_log.isInfoEnabled()) {
+				Class<?> clazz = getClass();
+
+				_log.info(
+					StringBundler.concat(
+						"Closed revert for ", clazz.getName()));
+			}
+		}
+	}
+
 	protected abstract void doConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception;
+
+	protected boolean getBooleanValue(Object value, boolean defaultValue) {
+		if (value instanceof Long) {
+			if (GetterUtil.getLong(value) > 0) {
+				return true;
+			}
+
+			return false;
+		}
+
+		return GetterUtil.getBoolean(value, defaultValue);
+	}
+
+	protected abstract void revertConvert(
 			OrganizationMap organizationMap,
 			HttpServletRequest httpServletRequest)
 		throws Exception;

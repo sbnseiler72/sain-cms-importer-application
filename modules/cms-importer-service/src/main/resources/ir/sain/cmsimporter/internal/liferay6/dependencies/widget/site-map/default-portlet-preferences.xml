@@ -1,0 +1,34 @@
+<portlet-preferences>
+	<preference>
+		<name>displayStyle</name>
+		<value>default</value>
+	</preference>
+	<preference>
+		<name>displayDepth</name>
+		<value>0</value>
+	</preference>
+	<preference>
+		<name>showCurrentPage</name>
+		<value>false</value>
+	</preference>
+	<preference>
+		<name>includeRootInTree</name>
+		<value>false</value>
+	</preference>
+	<preference>
+		<name>displayStyleGroupId</name>
+		<value>38903</value>
+	</preference>
+	<preference>
+		<name>showHiddenPages</name>
+		<value>false</value>
+	</preference>
+	<preference>
+		<name>useHtmlTitle</name>
+		<value>false</value>
+	</preference>
+	<preference>
+		<name>rootLayoutUuid</name>
+		<value>5b06a6be-1c79-c34e-59f7-d5184fb876fe</value>
+	</preference>
+</portlet-preferences>

@@ -26,8 +26,14 @@ import org.osgi.annotation.versioning.ProviderType;
 @ProviderType
 public interface ConvertProcess {
 
+	public static final String CMD_REVERT = "revert";
+
+	public static final String CMD_RUN = "run";
+
 	public void convert(
 		OrganizationMap organizationMap, HttpServletRequest httpServletRequest);
+
+	public String getConfigurationMVCRenderCommand();
 
 	//	public String getConfigurationErrorMessage();
 	//
@@ -39,11 +45,12 @@ public interface ConvertProcess {
 	//
 	//	public String getPath();
 
-	public String getConfigurationMVCRenderCommand();
-
 	public String getKey();
 
 	public boolean isEnabled();
+
+	public void revert(
+		OrganizationMap organizationMap, HttpServletRequest httpServletRequest);
 
 	//	public void setParameterValues(String[] values);
 	//

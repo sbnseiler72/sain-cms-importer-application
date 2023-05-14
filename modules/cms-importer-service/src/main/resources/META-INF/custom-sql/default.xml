@@ -4,6 +4,14 @@
 
 	<!--	Liferay 6 finders -->
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAllClassNames">
+		<![CDATA[
+			SELECT
+				  *
+			FROM classname_
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetCategoryByV_PC">
 		<![CDATA[
 			SELECT
@@ -40,6 +48,7 @@
 		 		classpk = [$CLASSPK$]
 		]]>
 	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetVocabularyByC_G">
 		<![CDATA[
 			SELECT
@@ -52,6 +61,16 @@
 				vocabularyid DESC
 		]]>
 
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findClassNameByValue">
+		<![CDATA[
+			SELECT
+				  *
+			FROM classname_
+		 	WHERE
+		 		value = [$VALUE$]
+		]]>
 	</sql>
 
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlFileEntriesByC_G">
@@ -85,7 +104,7 @@
 				ON group_.classnameid = t1.classnameid
 		 	WHERE
 		 		companyid = [$COMPANY_ID$]
-		 		AND active_ = true
+		 		AND active_ = [$TRUE$]
 		 		AND t1.value = 'com.liferay.portal.model.Company'
 		]]>
 	</sql>
@@ -122,7 +141,6 @@
 		 		AND articleid = '[$ARTICLE_ID$]'
 			ORDER BY
 			 	version DESC
-			LIMIT 1
 		]]>
 	</sql>
 
@@ -140,6 +158,42 @@
 			 	articleid,groupid
 			ORDER By
 				articleid DESC
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findLayoutBy_UUID">
+		<![CDATA[
+			SELECT
+				  *
+			FROM layout
+		 	WHERE
+		 		 companyid = [$COMPANY_ID$]
+		 		 AND groupid = [$GROUP_ID$]
+		 		 AND uuid_ = '[$UUID$]'
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findLayoutBy_C_G_L">
+		<![CDATA[
+			SELECT
+				  *
+			FROM layout
+		 	WHERE
+		 		 companyid = [$COMPANY_ID$]
+		 		 AND groupid = [$GROUP_ID$]
+		 		 AND layoutid = '[$LAYOUTID$]'
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findLayoutBy_C_G_PL">
+		<![CDATA[
+			SELECT
+				  *
+			FROM layout
+		 	WHERE
+		 		 companyid = [$COMPANY_ID$]
+		 		 AND groupid = [$GROUP_ID$]
+		 		 AND plid = '[$PLID$]'
 		]]>
 	</sql>
 
@@ -170,6 +224,19 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findPortletPreferencesByPL_P">
+		<![CDATA[
+			SELECT
+				  *
+			FROM portletpreferences
+		 	WHERE
+		 		plid = [$PLID$]
+		 		AND portletid = '[$PORTLET_ID$]'
+		 		AND ownertype = 3
+		 		AND ownerid = 0
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findSiteGroupsBy_C">
 		<![CDATA[
 			SELECT
@@ -177,8 +244,8 @@
 			FROM group_
 		 	WHERE
 		 		companyid = [$COMPANY_ID$]
-		 		AND site = true
-		 		AND active_ = true
+		 		AND site = [$TRUE$]
+		 		AND active_ = [$TRUE$]
 		 		AND (type_ = 3 OR type_ = 1)
 		 		AND classnameid = 2
 		]]>

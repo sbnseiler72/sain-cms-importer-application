@@ -1970,136 +1970,97 @@ public class OrganizationMapPersistenceImpl
 	private static final String _FINDER_COLUMN_C_SO_SRCORGANIZATIONID_3 =
 		"(organizationMap.srcOrganizationId IS NULL OR organizationMap.srcOrganizationId = '')";
 
-	private FinderPath _finderPathWithPaginationFindByC_SG;
-	private FinderPath _finderPathWithoutPaginationFindByC_SG;
+	private FinderPath _finderPathFetchByC_SG;
 	private FinderPath _finderPathCountByC_SG;
 
 	/**
-	 * Returns all the organization maps where companyId = &#63; and srcGroupId = &#63;.
+	 * Returns the organization map where companyId = &#63; and srcGroupId = &#63; or throws a <code>NoSuchOrganizationMapException</code> if it could not be found.
 	 *
 	 * @param companyId the company ID
 	 * @param srcGroupId the src group ID
-	 * @return the matching organization maps
+	 * @return the matching organization map
+	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
 	 */
 	@Override
-	public List<OrganizationMap> findByC_SG(long companyId, String srcGroupId) {
-		return findByC_SG(
-			companyId, srcGroupId, QueryUtil.ALL_POS, QueryUtil.ALL_POS, null);
+	public OrganizationMap findByC_SG(long companyId, String srcGroupId)
+		throws NoSuchOrganizationMapException {
+
+		OrganizationMap organizationMap = fetchByC_SG(companyId, srcGroupId);
+
+		if (organizationMap == null) {
+			StringBundler sb = new StringBundler(6);
+
+			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+			sb.append("companyId=");
+			sb.append(companyId);
+
+			sb.append(", srcGroupId=");
+			sb.append(srcGroupId);
+
+			sb.append("}");
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(sb.toString());
+			}
+
+			throw new NoSuchOrganizationMapException(sb.toString());
+		}
+
+		return organizationMap;
 	}
 
 	/**
-	 * Returns a range of all the organization maps where companyId = &#63; and srcGroupId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
+	 * Returns the organization map where companyId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
 	 * @param companyId the company ID
 	 * @param srcGroupId the src group ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @return the range of matching organization maps
+	 * @return the matching organization map, or <code>null</code> if a matching organization map could not be found
 	 */
 	@Override
-	public List<OrganizationMap> findByC_SG(
-		long companyId, String srcGroupId, int start, int end) {
-
-		return findByC_SG(companyId, srcGroupId, start, end, null);
+	public OrganizationMap fetchByC_SG(long companyId, String srcGroupId) {
+		return fetchByC_SG(companyId, srcGroupId, true);
 	}
 
 	/**
-	 * Returns an ordered range of all the organization maps where companyId = &#63; and srcGroupId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
+	 * Returns the organization map where companyId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
 	 * @param companyId the company ID
 	 * @param srcGroupId the src group ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
-	 * @return the ordered range of matching organization maps
-	 */
-	@Override
-	public List<OrganizationMap> findByC_SG(
-		long companyId, String srcGroupId, int start, int end,
-		OrderByComparator<OrganizationMap> orderByComparator) {
-
-		return findByC_SG(
-			companyId, srcGroupId, start, end, orderByComparator, true);
-	}
-
-	/**
-	 * Returns an ordered range of all the organization maps where companyId = &#63; and srcGroupId = &#63;.
-	 *
-	 * <p>
-	 * Useful when paginating results. Returns a maximum of <code>end - start</code> instances. <code>start</code> and <code>end</code> are not primary keys, they are indexes in the result set. Thus, <code>0</code> refers to the first result in the set. Setting both <code>start</code> and <code>end</code> to <code>QueryUtil#ALL_POS</code> will return the full result set. If <code>orderByComparator</code> is specified, then the query will include the given ORDER BY logic. If <code>orderByComparator</code> is absent, then the query will include the default ORDER BY logic from <code>OrganizationMapModelImpl</code>.
-	 * </p>
-	 *
-	 * @param companyId the company ID
-	 * @param srcGroupId the src group ID
-	 * @param start the lower bound of the range of organization maps
-	 * @param end the upper bound of the range of organization maps (not inclusive)
-	 * @param orderByComparator the comparator to order the results by (optionally <code>null</code>)
 	 * @param useFinderCache whether to use the finder cache
-	 * @return the ordered range of matching organization maps
+	 * @return the matching organization map, or <code>null</code> if a matching organization map could not be found
 	 */
 	@Override
-	public List<OrganizationMap> findByC_SG(
-		long companyId, String srcGroupId, int start, int end,
-		OrderByComparator<OrganizationMap> orderByComparator,
-		boolean useFinderCache) {
+	public OrganizationMap fetchByC_SG(
+		long companyId, String srcGroupId, boolean useFinderCache) {
 
 		srcGroupId = Objects.toString(srcGroupId, "");
 
-		FinderPath finderPath = null;
 		Object[] finderArgs = null;
 
-		if ((start == QueryUtil.ALL_POS) && (end == QueryUtil.ALL_POS) &&
-			(orderByComparator == null)) {
-
-			if (useFinderCache) {
-				finderPath = _finderPathWithoutPaginationFindByC_SG;
-				finderArgs = new Object[] {companyId, srcGroupId};
-			}
-		}
-		else if (useFinderCache) {
-			finderPath = _finderPathWithPaginationFindByC_SG;
-			finderArgs = new Object[] {
-				companyId, srcGroupId, start, end, orderByComparator
-			};
+		if (useFinderCache) {
+			finderArgs = new Object[] {companyId, srcGroupId};
 		}
 
-		List<OrganizationMap> list = null;
+		Object result = null;
 
 		if (useFinderCache) {
-			list = (List<OrganizationMap>)finderCache.getResult(
-				finderPath, finderArgs, this);
+			result = finderCache.getResult(
+				_finderPathFetchByC_SG, finderArgs, this);
+		}
 
-			if ((list != null) && !list.isEmpty()) {
-				for (OrganizationMap organizationMap : list) {
-					if ((companyId != organizationMap.getCompanyId()) ||
-						!srcGroupId.equals(organizationMap.getSrcGroupId())) {
+		if (result instanceof OrganizationMap) {
+			OrganizationMap organizationMap = (OrganizationMap)result;
 
-						list = null;
+			if ((companyId != organizationMap.getCompanyId()) ||
+				!Objects.equals(srcGroupId, organizationMap.getSrcGroupId())) {
 
-						break;
-					}
-				}
+				result = null;
 			}
 		}
 
-		if (list == null) {
-			StringBundler sb = null;
-
-			if (orderByComparator != null) {
-				sb = new StringBundler(
-					4 + (orderByComparator.getOrderByFields().length * 2));
-			}
-			else {
-				sb = new StringBundler(4);
-			}
+		if (result == null) {
+			StringBundler sb = new StringBundler(4);
 
 			sb.append(_SQL_SELECT_ORGANIZATIONMAP_WHERE);
 
@@ -2114,14 +2075,6 @@ public class OrganizationMapPersistenceImpl
 				bindSrcGroupId = true;
 
 				sb.append(_FINDER_COLUMN_C_SG_SRCGROUPID_2);
-			}
-
-			if (orderByComparator != null) {
-				appendOrderByComparator(
-					sb, _ORDER_BY_ENTITY_ALIAS, orderByComparator);
-			}
-			else {
-				sb.append(OrganizationMapModelImpl.ORDER_BY_JPQL);
 			}
 
 			String sql = sb.toString();
@@ -2141,13 +2094,20 @@ public class OrganizationMapPersistenceImpl
 					queryPos.add(srcGroupId);
 				}
 
-				list = (List<OrganizationMap>)QueryUtil.list(
-					query, getDialect(), start, end);
+				List<OrganizationMap> list = query.list();
 
-				cacheResult(list);
+				if (list.isEmpty()) {
+					if (useFinderCache) {
+						finderCache.putResult(
+							_finderPathFetchByC_SG, finderArgs, list);
+					}
+				}
+				else {
+					OrganizationMap organizationMap = list.get(0);
 
-				if (useFinderCache) {
-					finderCache.putResult(finderPath, finderArgs, list);
+					result = organizationMap;
+
+					cacheResult(organizationMap);
 				}
 			}
 			catch (Exception exception) {
@@ -2158,322 +2118,28 @@ public class OrganizationMapPersistenceImpl
 			}
 		}
 
-		return list;
-	}
-
-	/**
-	 * Returns the first organization map in the ordered set where companyId = &#63; and srcGroupId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param srcGroupId the src group ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching organization map
-	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
-	 */
-	@Override
-	public OrganizationMap findByC_SG_First(
-			long companyId, String srcGroupId,
-			OrderByComparator<OrganizationMap> orderByComparator)
-		throws NoSuchOrganizationMapException {
-
-		OrganizationMap organizationMap = fetchByC_SG_First(
-			companyId, srcGroupId, orderByComparator);
-
-		if (organizationMap != null) {
-			return organizationMap;
-		}
-
-		StringBundler sb = new StringBundler(6);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("companyId=");
-		sb.append(companyId);
-
-		sb.append(", srcGroupId=");
-		sb.append(srcGroupId);
-
-		sb.append("}");
-
-		throw new NoSuchOrganizationMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the first organization map in the ordered set where companyId = &#63; and srcGroupId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param srcGroupId the src group ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the first matching organization map, or <code>null</code> if a matching organization map could not be found
-	 */
-	@Override
-	public OrganizationMap fetchByC_SG_First(
-		long companyId, String srcGroupId,
-		OrderByComparator<OrganizationMap> orderByComparator) {
-
-		List<OrganizationMap> list = findByC_SG(
-			companyId, srcGroupId, 0, 1, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
-		}
-
-		return null;
-	}
-
-	/**
-	 * Returns the last organization map in the ordered set where companyId = &#63; and srcGroupId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param srcGroupId the src group ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching organization map
-	 * @throws NoSuchOrganizationMapException if a matching organization map could not be found
-	 */
-	@Override
-	public OrganizationMap findByC_SG_Last(
-			long companyId, String srcGroupId,
-			OrderByComparator<OrganizationMap> orderByComparator)
-		throws NoSuchOrganizationMapException {
-
-		OrganizationMap organizationMap = fetchByC_SG_Last(
-			companyId, srcGroupId, orderByComparator);
-
-		if (organizationMap != null) {
-			return organizationMap;
-		}
-
-		StringBundler sb = new StringBundler(6);
-
-		sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-		sb.append("companyId=");
-		sb.append(companyId);
-
-		sb.append(", srcGroupId=");
-		sb.append(srcGroupId);
-
-		sb.append("}");
-
-		throw new NoSuchOrganizationMapException(sb.toString());
-	}
-
-	/**
-	 * Returns the last organization map in the ordered set where companyId = &#63; and srcGroupId = &#63;.
-	 *
-	 * @param companyId the company ID
-	 * @param srcGroupId the src group ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the last matching organization map, or <code>null</code> if a matching organization map could not be found
-	 */
-	@Override
-	public OrganizationMap fetchByC_SG_Last(
-		long companyId, String srcGroupId,
-		OrderByComparator<OrganizationMap> orderByComparator) {
-
-		int count = countByC_SG(companyId, srcGroupId);
-
-		if (count == 0) {
+		if (result instanceof List<?>) {
 			return null;
 		}
-
-		List<OrganizationMap> list = findByC_SG(
-			companyId, srcGroupId, count - 1, count, orderByComparator);
-
-		if (!list.isEmpty()) {
-			return list.get(0);
+		else {
+			return (OrganizationMap)result;
 		}
-
-		return null;
 	}
 
 	/**
-	 * Returns the organization maps before and after the current organization map in the ordered set where companyId = &#63; and srcGroupId = &#63;.
+	 * Removes the organization map where companyId = &#63; and srcGroupId = &#63; from the database.
 	 *
-	 * @param organizationMapId the primary key of the current organization map
 	 * @param companyId the company ID
 	 * @param srcGroupId the src group ID
-	 * @param orderByComparator the comparator to order the set by (optionally <code>null</code>)
-	 * @return the previous, current, and next organization map
-	 * @throws NoSuchOrganizationMapException if a organization map with the primary key could not be found
+	 * @return the organization map that was removed
 	 */
 	@Override
-	public OrganizationMap[] findByC_SG_PrevAndNext(
-			long organizationMapId, long companyId, String srcGroupId,
-			OrderByComparator<OrganizationMap> orderByComparator)
+	public OrganizationMap removeByC_SG(long companyId, String srcGroupId)
 		throws NoSuchOrganizationMapException {
 
-		srcGroupId = Objects.toString(srcGroupId, "");
+		OrganizationMap organizationMap = findByC_SG(companyId, srcGroupId);
 
-		OrganizationMap organizationMap = findByPrimaryKey(organizationMapId);
-
-		Session session = null;
-
-		try {
-			session = openSession();
-
-			OrganizationMap[] array = new OrganizationMapImpl[3];
-
-			array[0] = getByC_SG_PrevAndNext(
-				session, organizationMap, companyId, srcGroupId,
-				orderByComparator, true);
-
-			array[1] = organizationMap;
-
-			array[2] = getByC_SG_PrevAndNext(
-				session, organizationMap, companyId, srcGroupId,
-				orderByComparator, false);
-
-			return array;
-		}
-		catch (Exception exception) {
-			throw processException(exception);
-		}
-		finally {
-			closeSession(session);
-		}
-	}
-
-	protected OrganizationMap getByC_SG_PrevAndNext(
-		Session session, OrganizationMap organizationMap, long companyId,
-		String srcGroupId, OrderByComparator<OrganizationMap> orderByComparator,
-		boolean previous) {
-
-		StringBundler sb = null;
-
-		if (orderByComparator != null) {
-			sb = new StringBundler(
-				5 + (orderByComparator.getOrderByConditionFields().length * 3) +
-					(orderByComparator.getOrderByFields().length * 3));
-		}
-		else {
-			sb = new StringBundler(4);
-		}
-
-		sb.append(_SQL_SELECT_ORGANIZATIONMAP_WHERE);
-
-		sb.append(_FINDER_COLUMN_C_SG_COMPANYID_2);
-
-		boolean bindSrcGroupId = false;
-
-		if (srcGroupId.isEmpty()) {
-			sb.append(_FINDER_COLUMN_C_SG_SRCGROUPID_3);
-		}
-		else {
-			bindSrcGroupId = true;
-
-			sb.append(_FINDER_COLUMN_C_SG_SRCGROUPID_2);
-		}
-
-		if (orderByComparator != null) {
-			String[] orderByConditionFields =
-				orderByComparator.getOrderByConditionFields();
-
-			if (orderByConditionFields.length > 0) {
-				sb.append(WHERE_AND);
-			}
-
-			for (int i = 0; i < orderByConditionFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByConditionFields[i]);
-
-				if ((i + 1) < orderByConditionFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN_HAS_NEXT);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(WHERE_GREATER_THAN);
-					}
-					else {
-						sb.append(WHERE_LESSER_THAN);
-					}
-				}
-			}
-
-			sb.append(ORDER_BY_CLAUSE);
-
-			String[] orderByFields = orderByComparator.getOrderByFields();
-
-			for (int i = 0; i < orderByFields.length; i++) {
-				sb.append(_ORDER_BY_ENTITY_ALIAS);
-				sb.append(orderByFields[i]);
-
-				if ((i + 1) < orderByFields.length) {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC_HAS_NEXT);
-					}
-					else {
-						sb.append(ORDER_BY_DESC_HAS_NEXT);
-					}
-				}
-				else {
-					if (orderByComparator.isAscending() ^ previous) {
-						sb.append(ORDER_BY_ASC);
-					}
-					else {
-						sb.append(ORDER_BY_DESC);
-					}
-				}
-			}
-		}
-		else {
-			sb.append(OrganizationMapModelImpl.ORDER_BY_JPQL);
-		}
-
-		String sql = sb.toString();
-
-		Query query = session.createQuery(sql);
-
-		query.setFirstResult(0);
-		query.setMaxResults(2);
-
-		QueryPos queryPos = QueryPos.getInstance(query);
-
-		queryPos.add(companyId);
-
-		if (bindSrcGroupId) {
-			queryPos.add(srcGroupId);
-		}
-
-		if (orderByComparator != null) {
-			for (Object orderByConditionValue :
-					orderByComparator.getOrderByConditionValues(
-						organizationMap)) {
-
-				queryPos.add(orderByConditionValue);
-			}
-		}
-
-		List<OrganizationMap> list = query.list();
-
-		if (list.size() == 2) {
-			return list.get(1);
-		}
-		else {
-			return null;
-		}
-	}
-
-	/**
-	 * Removes all the organization maps where companyId = &#63; and srcGroupId = &#63; from the database.
-	 *
-	 * @param companyId the company ID
-	 * @param srcGroupId the src group ID
-	 */
-	@Override
-	public void removeByC_SG(long companyId, String srcGroupId) {
-		for (OrganizationMap organizationMap :
-				findByC_SG(
-					companyId, srcGroupId, QueryUtil.ALL_POS, QueryUtil.ALL_POS,
-					null)) {
-
-			remove(organizationMap);
-		}
+		return remove(organizationMap);
 	}
 
 	/**
@@ -3668,6 +3334,13 @@ public class OrganizationMapPersistenceImpl
 				organizationMap.getSrcOrganizationId()
 			},
 			organizationMap);
+
+		finderCache.putResult(
+			_finderPathFetchByC_SG,
+			new Object[] {
+				organizationMap.getCompanyId(), organizationMap.getSrcGroupId()
+			},
+			organizationMap);
 	}
 
 	/**
@@ -3746,6 +3419,16 @@ public class OrganizationMapPersistenceImpl
 			_finderPathCountByC_SO, args, Long.valueOf(1), false);
 		finderCache.putResult(
 			_finderPathFetchByC_SO, args, organizationMapModelImpl, false);
+
+		args = new Object[] {
+			organizationMapModelImpl.getCompanyId(),
+			organizationMapModelImpl.getSrcGroupId()
+		};
+
+		finderCache.putResult(
+			_finderPathCountByC_SG, args, Long.valueOf(1), false);
+		finderCache.putResult(
+			_finderPathFetchByC_SG, args, organizationMapModelImpl, false);
 	}
 
 	/**
@@ -4291,17 +3974,8 @@ public class OrganizationMapPersistenceImpl
 			new String[] {Long.class.getName(), String.class.getName()},
 			new String[] {"companyId", "srcOrganizationId"}, false);
 
-		_finderPathWithPaginationFindByC_SG = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findByC_SG",
-			new String[] {
-				Long.class.getName(), String.class.getName(),
-				Integer.class.getName(), Integer.class.getName(),
-				OrderByComparator.class.getName()
-			},
-			new String[] {"companyId", "srcGroupId"}, true);
-
-		_finderPathWithoutPaginationFindByC_SG = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findByC_SG",
+		_finderPathFetchByC_SG = _createFinderPath(
+			FINDER_CLASS_NAME_ENTITY, "fetchByC_SG",
 			new String[] {Long.class.getName(), String.class.getName()},
 			new String[] {"companyId", "srcGroupId"}, true);
 

@@ -19,6 +19,8 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 
 import ir.sain.cmsimporter.database.DatabaseConnector;
 
+import java.math.BigDecimal;
+
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
@@ -65,6 +67,11 @@ public abstract class DatabaseConnectorImpl implements DatabaseConnector {
 			Statement statement = connection.createStatement();
 			ResultSet resultSet = statement.executeQuery(sql)) {
 
+			if (connection instanceof OracleConnector) {
+				sql = sql.replace("[$TRUE$]", "1");
+				sql = sql.replace("[$FALSE$]", "0");
+			}
+
 			ResultSetMetaData md = resultSet.getMetaData();
 
 			int columns = md.getColumnCount();
@@ -75,7 +82,54 @@ public abstract class DatabaseConnectorImpl implements DatabaseConnector {
 				HashMap<String, Object> row = new HashMap(columns);
 
 				for (int i = 1; i <= columns; ++i) {
-					row.put(md.getColumnName(i), resultSet.getObject(i));
+					if (resultSet.getObject(i) != null) {
+						if (resultSet.getObject(i) instanceof BigDecimal) {
+							ResultSetMetaData resultSetMetaData = md;
+
+							Object resultSetObject = resultSet.getObject(i);
+
+							String columnName = resultSetMetaData.getColumnName(
+								i);
+
+							BigDecimal bigDecimal = (BigDecimal)resultSetObject;
+
+							row.put(
+								columnName.toLowerCase(),
+								bigDecimal.longValue());
+						}
+						else {
+							Object resultSetObject = resultSet.getObject(i);
+
+							Class<?> resultSetObjectClass =
+								resultSetObject.getClass();
+
+							String resultSetObjectClassName =
+								resultSetObjectClass.getName();
+
+							if (resultSetObjectClassName.equals(
+									"oracle.sql.CLOB")) {
+
+								String columnName = md.getColumnName(i);
+
+								row.put(
+									columnName.toLowerCase(),
+									resultSet.getString(i));
+							}
+							else {
+								String columnName = md.getColumnName(i);
+
+								row.put(
+									columnName.toLowerCase(),
+									resultSet.getObject(i));
+							}
+						}
+					}
+					else {
+						String columnName = md.getColumnName(i);
+
+						row.put(
+							columnName.toLowerCase(), resultSet.getObject(i));
+					}
 				}
 
 				list.add(row);

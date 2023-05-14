@@ -200,6 +200,15 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
 				journalArticleIds.length);
 	}
 
+	@Override
+	protected void revertConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		_log.info("Revert converted layouts");
+	}
+
 	private static final String _SRC_STRUCTURE_ID = StringPool.BLANK;
 
 	private static final Log _log = LogFactoryUtil.getLog(

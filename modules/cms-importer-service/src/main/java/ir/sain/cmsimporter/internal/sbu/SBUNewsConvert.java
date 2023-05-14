@@ -24,6 +24,8 @@ import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -121,6 +123,12 @@ public class SBUNewsConvert extends BaseConvertProcess {
 		convertNews(
 			rootFolderName, journalMapServiceContext,
 			pageTemplateServiceContext, assetDisplayPageEntryServiceContext);
+	}
+
+	@Override
+	protected void revertConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+		_log.error("Not implemented");
+
 	}
 
 	@Reference(unbind = "-")
@@ -741,5 +749,8 @@ public class SBUNewsConvert extends BaseConvertProcess {
 		"C8D1FDAC-FDA3-44F6-8BD0-D9CEC46E81A4";
 	private final String defaultVocabularyNewsName = "news";
 	private final String defaultVocabularyNewsResourceName = "news resource";
+
+	private static final Log _log = LogFactoryUtil.getLog(
+			SBUNewsConvert.class);
 
 }

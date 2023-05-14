@@ -1,0 +1,34 @@
+<portlet-preferences>
+	<preference>
+		<name>portletSetupUseCustomTitle</name>
+		<value>true</value>
+	</preference>
+	<preference>
+		<name>useHtmlTitle</name>
+		<value>false</value>
+	</preference>
+	<preference>
+		<name>showHiddenPages</name>
+		<value>false</value>
+	</preference>
+	<preference>
+		<name>displayDepth</name>
+		<value>0</value>
+	</preference>
+	<preference>
+		<name>portletSetupTitle_fa_IR</name>
+		<value>تقویم دانشگاه</value>
+	</preference>
+	<preference>
+		<name>rootLayoutUuid</name>
+		<value>09f1e19f-8735-48ba-8195-48ffaf31becb</value>
+	</preference>
+	<preference>
+		<name>showCurrentPage</name>
+		<value>false</value>
+	</preference>
+	<preference>
+		<name>includeRootInTree</name>
+		<value>false</value>
+	</preference>
+</portlet-preferences>

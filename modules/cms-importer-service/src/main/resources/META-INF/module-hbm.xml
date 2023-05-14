@@ -6,6 +6,7 @@
 	<import class="ir.sain.cmsimporter.model.ConvertSetting" />
 	<import class="ir.sain.cmsimporter.model.DocumentMap" />
 	<import class="ir.sain.cmsimporter.model.JournalMap" />
+	<import class="ir.sain.cmsimporter.model.LayoutMap" />
 	<import class="ir.sain.cmsimporter.model.OrganizationMap" />
 	<class name="ir.sain.cmsimporter.model.impl.CategoryMapImpl" table="CI_CategoryMap">
 		<id access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="categoryMapId" type="long">
@@ -66,6 +67,16 @@
 		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="srcJournalId" type="com.liferay.portal.dao.orm.hibernate.StringType" />
 		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="desJournalId" type="com.liferay.portal.dao.orm.hibernate.LongType" />
 		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" column="type_" name="type" type="com.liferay.portal.dao.orm.hibernate.StringType" />
+		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="status" type="com.liferay.portal.dao.orm.hibernate.IntegerType" />
+	</class>
+	<class name="ir.sain.cmsimporter.model.impl.LayoutMapImpl" table="CI_LayoutMap">
+		<id access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="layoutMapId" type="long">
+			<generator class="assigned" />
+		</id>
+		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="srcGroupId" type="com.liferay.portal.dao.orm.hibernate.StringType" />
+		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="srcLayoutId" type="com.liferay.portal.dao.orm.hibernate.LongType" />
+		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="desGroupId" type="com.liferay.portal.dao.orm.hibernate.LongType" />
+		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="desLayoutId" type="com.liferay.portal.dao.orm.hibernate.LongType" />
 		<property access="com.liferay.portal.dao.orm.hibernate.LiferayPropertyAccessor" name="status" type="com.liferay.portal.dao.orm.hibernate.IntegerType" />
 	</class>
 	<class name="ir.sain.cmsimporter.model.impl.OrganizationMapImpl" table="CI_OrganizationMap">

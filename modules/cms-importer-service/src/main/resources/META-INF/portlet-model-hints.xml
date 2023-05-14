@@ -66,6 +66,14 @@
 		<field name="type" type="String" />
 		<field name="status" type="int" />
 	</model>
+	<model name="ir.sain.cmsimporter.model.LayoutMap">
+		<field name="layoutMapId" type="long" />
+		<field name="srcGroupId" type="String" />
+		<field name="srcLayoutId" type="long" />
+		<field name="desGroupId" type="long" />
+		<field name="desLayoutId" type="long" />
+		<field name="status" type="int" />
+	</model>
 	<model name="ir.sain.cmsimporter.model.OrganizationMap">
 		<field name="uuid" type="String" />
 		<field name="organizationMapId" type="long" />

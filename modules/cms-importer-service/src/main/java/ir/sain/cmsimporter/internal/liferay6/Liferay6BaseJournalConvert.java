@@ -616,12 +616,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return smallImageURL;
 	}
 
-	//    Todo: just for test purpose, remember to delete
-	//     and replace with correct configurations ...
-
 	protected long getSourceOrganizationCompanyId() {
 		return liferay6Configuration.sourceCompanyId();
 	}
+
+	//    Todo: just for test purpose, remember to delete
+	//     and replace with correct configurations ...
 
 	protected boolean isRemote() {
 		String userName = convertSettingLocalService.getSetting(
@@ -765,6 +765,15 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		}
 
 		return outputDocument.toString();
+	}
+
+	@Override
+	protected void revertConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		_log.error("Not implemented");
 	}
 
 	@Reference(unbind = "-")

@@ -1,0 +1,13 @@
+{
+	"definition": {
+		"widgetInstance": {
+			"widgetConfig": {
+				"widgetInstanceId": "${WIDGET_INSTANCE_ID}",
+				"widgetName": "${WIDGET_NAME}"
+			},
+			"widgetInstanceId": "${WIDGET_INSTANCE_ID}",
+			"widgetName": "${WIDGET_NAME}"
+		}
+	},
+	"type": "Widget"
+}

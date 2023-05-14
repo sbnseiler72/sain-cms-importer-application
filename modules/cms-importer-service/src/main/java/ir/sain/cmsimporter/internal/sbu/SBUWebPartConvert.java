@@ -23,6 +23,8 @@ import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
@@ -140,6 +142,12 @@ public class SBUWebPartConvert extends BaseConvertProcess {
 				pageTemplateServiceContext,
 				assetDisplayPageEntryServiceContext);
 		}
+	}
+
+	@Override
+	protected void revertConvert(OrganizationMap organizationMap, HttpServletRequest httpServletRequest) throws Exception {
+		_log.error("Not implemented");
+
 	}
 
 	@Reference(unbind = "-")
@@ -738,5 +746,8 @@ public class SBUWebPartConvert extends BaseConvertProcess {
 
 	private String defaultFeatureId = "22A9EF51-737B-4FF2-9346-694633FE4416";
 	private String defaultPersianBaseURL = "https://www.sbu.ac.ir";
+
+	private static final Log _log = LogFactoryUtil.getLog(
+			SBUWebPartConvert.class);
 
 }

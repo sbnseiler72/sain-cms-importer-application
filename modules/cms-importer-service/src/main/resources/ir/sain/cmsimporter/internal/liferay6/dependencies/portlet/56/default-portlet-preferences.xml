@@ -1,0 +1,18 @@
+<portlet-preferences>
+	<preference>
+		<name>portletSetupUseCustomTitle</name>
+		<value>true</value>
+	</preference>
+	<preference>
+		<name>articleId</name>
+		<value>3293795</value>
+	</preference>
+	<preference>
+		<name>portletSetupTitle_fa_IR</name>
+		<value></value>
+	</preference>
+	<preference>
+		<name>groupId</name>
+		<value>169107</value>
+	</preference>
+</portlet-preferences>

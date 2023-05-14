@@ -53,6 +53,9 @@ public class Liferay6FinderUtils implements FinderUtils {
 		DatabaseConnector postgresConnector = new PostgresConnector(
 			userName, password, address, name, "5432");
 
+		//		DatabaseConnector postgresConnector = new OracleConnector(
+		//			"wportal", "wportal", "192.168.8.141", "devdb", "1521");
+
 		return new Liferay6Finder(postgresConnector, _customSQL);
 	}
 

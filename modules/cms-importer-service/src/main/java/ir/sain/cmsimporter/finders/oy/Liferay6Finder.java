@@ -33,6 +33,9 @@ import java.util.List;
  */
 public class Liferay6Finder extends FinderImpl implements Finder {
 
+	public static final String FIND_ALL_CLASS_NAMES =
+		Liferay6Finder.class.getName() + ".findAllClassNames";
+
 	public static final String FIND_ASSET_CATEGORY_BY_V_PC =
 		Liferay6Finder.class.getName() + ".findAssetCategoryByV_PC";
 
@@ -44,6 +47,9 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 
 	public static final String FIND_ASSET_VOCABULARY_BY_C_G =
 		Liferay6Finder.class.getName() + ".findAssetVocabularyByC_G";
+
+	public static final String FIND_CLASS_NAME_BY_VALUE =
+		Liferay6Finder.class.getName() + ".findClassNameByValue";
 
 	public static final String FIND_DL_FILE_ENTRIES_BY_C_G_F =
 		Liferay6Finder.class.getName() + ".findDlFileEntriesByC_G";
@@ -66,11 +72,23 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 	public static final String FIND_JOURNAL_ARTICLES_BY_C_G_S =
 		Liferay6Finder.class.getName() + ".findJournalArticlesByC_G_S";
 
+	public static final String FIND_LAYOUT_BY_C_G_L =
+		Liferay6Finder.class.getName() + ".findLayoutBy_C_G_L";
+
+	public static final String FIND_LAYOUT_BY_C_G_PL =
+		Liferay6Finder.class.getName() + ".findLayoutBy_C_G_PL";
+
+	public static final String FIND_LAYOUT_BY_UUID =
+		Liferay6Finder.class.getName() + ".findLayoutBy_UUID";
+
 	public static final String FIND_LAYOUTS_BY_C_G_T =
 		Liferay6Finder.class.getName() + ".findLayoutsBy_C_G_T";
 
 	public static final String FIND_ORGANIZATIONS_BY_C_P =
 		Liferay6Finder.class.getName() + ".findOrganizationsByC_P";
+
+	public static final String FIND_PORTLET_PREFERENCES_BY_PL_P =
+		Liferay6Finder.class.getName() + ".findPortletPreferencesByPL_P";
 
 	public static final String FIND_SITE_GROUPS_BY_C =
 		Liferay6Finder.class.getName() + ".findSiteGroupsBy_C";
@@ -81,6 +99,14 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		super(databaseConnector);
 
 		_customSQL = customSQL;
+	}
+
+	public List<HashMap<String, Object>> findAllClassNames()
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(Liferay6Finder.class, FIND_ALL_CLASS_NAMES);
+
+		return executeQuery(sql);
 	}
 
 	public List<HashMap<String, Object>> findAssetCategory(
@@ -134,6 +160,43 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
 
 		return executeQuery(sql);
+	}
+
+	public HashMap<String, Object> findChildLayouts(
+			long companyId, String groupId, String uuid)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(Liferay6Finder.class, FIND_LAYOUT_BY_UUID);
+
+		sql = StringUtil.replace(
+			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+		sql = StringUtil.replace(sql, "[$UUID$]", uuid);
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return results.get(0);
+		}
+
+		return null;
+	}
+
+	public HashMap<String, Object> findClassName(String value)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_CLASS_NAME_BY_VALUE);
+
+		sql = StringUtil.replace(sql, "[$VALUE$]", value);
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return (HashMap<String, Object>)results.get(0);
+		}
+
+		return null;
 	}
 
 	public List<HashMap<String, Object>> findDlFileEntries(
@@ -241,6 +304,67 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		return executeQuery(sql);
 	}
 
+	public HashMap<String, Object> findLayout(
+			long companyId, String groupId, long plid)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_LAYOUT_BY_C_G_PL);
+
+		sql = StringUtil.replace(
+			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+		sql = StringUtil.replace(sql, "[$PLID$]", String.valueOf(plid));
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return results.get(0);
+		}
+
+		return null;
+	}
+
+	public HashMap<String, Object> findLayout(
+			long companyId, String groupId, String uuid)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(Liferay6Finder.class, FIND_LAYOUT_BY_UUID);
+
+		sql = StringUtil.replace(
+			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+		sql = StringUtil.replace(sql, "[$UUID$]", uuid);
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return results.get(0);
+		}
+
+		return null;
+	}
+
+	public HashMap<String, Object> findLayoutByLayoutId(
+			long companyId, String groupId, long layoutId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(Liferay6Finder.class, FIND_LAYOUT_BY_C_G_L);
+
+		sql = StringUtil.replace(
+			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+		sql = StringUtil.replace(sql, "[$LAYOUTID$]", String.valueOf(layoutId));
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return results.get(0);
+		}
+
+		return null;
+	}
+
 	public List<HashMap<String, Object>> findLayouts(
 			long companyId, String groupId, String type, long parentlayoutid)
 		throws ClassNotFoundException, SQLException {
@@ -286,6 +410,25 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		}
 
 		return executeQuery(sql);
+	}
+
+	public HashMap<String, Object> findPortletPreferences(
+			long plid, String portletId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_PORTLET_PREFERENCES_BY_PL_P);
+
+		sql = StringUtil.replace(sql, "[$PLID$]", String.valueOf(plid));
+		sql = StringUtil.replace(sql, "[$PORTLET_ID$]", portletId);
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return results.get(0);
+		}
+
+		return null;
 	}
 
 	public List<HashMap<String, Object>> findSiteGroups(long companyId)

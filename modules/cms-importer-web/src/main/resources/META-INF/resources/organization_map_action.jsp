@@ -53,9 +53,17 @@ OrganizationMap organizationMap = (OrganizationMap)row.getObject();
 		</c:if>
 
 		<liferay-ui:icon
-			message="<%= key %>"
+			message='<%= "Run "+key %>'
 			onClick='<%=
-				liferayPortletResponse.getNamespace() + "activateAccount('" + key + "','" + organizationMap.getOrganizationMapId() + "');"
+				liferayPortletResponse.getNamespace() + "doConvert('" + key + "','" + organizationMap.getOrganizationMapId() + "', '" + ConvertProcess.CMD_RUN + "');"
+			%>'
+			url="javascript:;"
+		/>
+
+		<liferay-ui:icon
+			message='<%= "Revert "+key %>'
+			onClick='<%=
+				liferayPortletResponse.getNamespace() + "doConvert('" + key + "','" + organizationMap.getOrganizationMapId() + "', '" + ConvertProcess.CMD_REVERT + "');"
 			%>'
 			url="javascript:;"
 		/>

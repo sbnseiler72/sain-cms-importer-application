@@ -1,0 +1,14 @@
+{
+	"definition": {
+		"fragment": {
+			"key": "BASIC_COMPONENT-heading"
+		},
+		"fragmentConfig": {
+			"bottomSpacing": "3",
+			"headingLevel": "${HEADING_LEVEL}"
+		},
+		"fragmentFields": [
+		]
+	},
+	"type": "Fragment"
+}

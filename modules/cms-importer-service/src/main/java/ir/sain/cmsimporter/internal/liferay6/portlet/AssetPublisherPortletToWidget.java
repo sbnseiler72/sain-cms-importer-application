@@ -1,0 +1,398 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
+package ir.sain.cmsimporter.internal.liferay6.portlet;
+
+import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.dynamic.data.mapping.constants.DDMTemplateConstants;
+import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalServiceUtil;
+import com.liferay.headless.delivery.dto.v1_0.PageElement;
+import com.liferay.headless.delivery.dto.v1_0.PageWidgetInstanceDefinition;
+import com.liferay.headless.delivery.dto.v1_0.WidgetInstance;
+import com.liferay.portal.kernel.json.JSONException;
+import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.Layout;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.PortletPreferencesLocalServiceUtil;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.template.TemplateConstants;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portlet.display.template.PortletDisplayTemplate;
+
+import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
+import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
+import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
+import ir.sain.cmsimporter.model.CategoryMap;
+import ir.sain.cmsimporter.model.LayoutMap;
+import ir.sain.cmsimporter.model.OrganizationMap;
+import ir.sain.cmsimporter.service.CategoryMapLocalService;
+import ir.sain.cmsimporter.service.LayoutMapLocalService;
+import ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil;
+
+import java.io.IOException;
+
+import java.util.Locale;
+import java.util.Map;
+
+import javax.portlet.PortletPreferences;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+
+/**
+ * @author Nader Jafari
+ */
+@Component(
+	immediate = true,
+	property = "liferay6.portlet.key=" + AssetPublisherPortletToWidget.PORTLET_KEY,
+	service = PortletToWidgetMap.class
+)
+public class AssetPublisherPortletToWidget
+	extends BasePortletToWidgetMap implements PortletToWidgetMap {
+
+	public static final String PORTLET_KEY = "101";
+
+	public static final String WIDGET_KEY =
+		"com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet";
+
+	@Override
+	public PageElement[] getElementDefinition(
+			String srcPortletId, String srcPortletPreferences,
+			long sourceCompanyId, LayoutMap layoutMap,
+			OrganizationMap organizationMap)
+		throws IOException, JSONException {
+
+		PageElement[] pageElements = addTitlePageElement(
+			srcPortletPreferences, new PageElement[0]);
+
+		PageElement pageElement = new PageElement();
+
+		pageElement.setType(PageElement.Type.create("Widget"));
+
+		WidgetInstance widgetInstance = new WidgetInstance();
+
+		widgetInstance.setWidgetName(WIDGET_KEY);
+
+		widgetInstance.setWidgetInstanceId(getInstanceId(srcPortletId));
+
+		PageWidgetInstanceDefinition pageWidgetInstanceDefinition =
+			new PageWidgetInstanceDefinition();
+
+		pageWidgetInstanceDefinition.setWidgetInstance(widgetInstance);
+
+		pageElement.setDefinition(pageWidgetInstanceDefinition);
+
+		pageElements = ArrayUtil.append(pageElements, pageElement);
+
+		for (PageElement element : pageElements) {
+			_log.info(element.toString());
+		}
+
+		return pageElements;
+	}
+
+	@Override
+	public String getKEY() {
+		return PORTLET_KEY;
+	}
+
+	@Override
+	public String getWidgetKey() {
+		return WIDGET_KEY;
+	}
+
+	@Override
+	public void postConvert(
+			String srcPortletId, String srcPortletPreferences,
+			long sourceCompanyId, LayoutMap layoutMap,
+			OrganizationMap organizationMap,
+			Map<Long, String> srcClassNameIdMap, long portletPreferencesId)
+		throws Exception {
+
+		_log.info("Post Convert " + WIDGET_KEY);
+
+		com.liferay.portal.kernel.model.PortletPreferences
+			liferay7PortletPreferences =
+				PortletPreferencesLocalServiceUtil.getPortletPreferences(
+					portletPreferencesId);
+
+		PortletPreferences liferay6Preferences = getPortletPreferences(
+			srcPortletPreferences);
+
+		PortletPreferences liferay7Preferences = getPortletPreferences(
+			liferay7PortletPreferences.getPreferences());
+
+		Group globalGroup = _groupLocalService.getCompanyGroup(
+			organizationMap.getCompanyId());
+
+		String anyAssetType = liferay6Preferences.getValue(
+			"anyAssetType", "true");
+		String delta = liferay6Preferences.getValue("delta", "20");
+		String paginationType = liferay6Preferences.getValue(
+			"paginationType", "none");
+		String displayStyle = liferay6Preferences.getValue(
+			"displayStyle", "title-list");
+		//TODO: implement class type ids map and store in preferences
+		/*
+				String classTypeIdsJournalArticleAssetRendererFactory =
+					liferay6Preferences.getValue(
+						"classTypeIdsJournalArticleAssetRendererFactory", "");
+		*/
+		String[] classNameIds = liferay6Preferences.getValues(
+			"classNameIds", null);
+
+		String orderByColumn1 = liferay6Preferences.getValue(
+			"orderByColumn1", "modifiedDate");
+		String orderByType1 = liferay6Preferences.getValue(
+			"orderByType1", "DESC");
+
+		String orderByColumn2 = liferay6Preferences.getValue(
+			"orderByColumn2", "title");
+		String orderByType2 = liferay6Preferences.getValue(
+			"orderByType2", "ASC");
+
+		String[] scopeIds = liferay6Preferences.getValues("scopeIds", null);
+
+		DDMTemplate ddmTemplate = _addORGetDDMTemplate(
+			displayStyle, globalGroup);
+
+		String[] liferay7ClassNameIds = _liferay7ClassNameIds(
+			srcClassNameIdMap, classNameIds);
+
+		liferay7Preferences.setValue("anyAssetType", anyAssetType);
+
+		liferay7Preferences.setValue("orderByColumn1", orderByColumn1);
+		liferay7Preferences.setValue("orderByType1", orderByType1);
+		liferay7Preferences.setValue("orderByColumn2", orderByColumn2);
+		liferay7Preferences.setValue("orderByType2", orderByType2);
+		liferay7Preferences.setValue("delta", delta);
+		liferay7Preferences.setValue("paginationType", paginationType);
+
+		liferay7Preferences.setValue(
+			"displayStyle", "ddmTemplate_" + ddmTemplate.getTemplateKey());
+		liferay7Preferences.setValue(
+			"displayStyleGroupId", String.valueOf(globalGroup.getGroupId()));
+		liferay7Preferences.setValues("classNameIds", liferay7ClassNameIds);
+
+		String[] liferay7ScopeIds = {};
+
+		for (String scopeId : scopeIds) {
+			String stringScopeId = StringUtil.removeSubstring(
+				scopeId, "Group_");
+
+			OrganizationMap scopeOrganizationMap =
+				OrganizationMapLocalServiceUtil.getOrganizationMapBySrcGroupId(
+					organizationMap.getCompanyId(), stringScopeId);
+
+			if (scopeOrganizationMap != null) {
+				liferay7ScopeIds = ArrayUtil.append(
+					liferay7ScopeIds,
+					"Group_" + scopeOrganizationMap.getDesGroupId());
+			}
+		}
+
+		if ((liferay7ScopeIds != null) && (liferay7ScopeIds.length > 0)) {
+			liferay7Preferences.setValues("scopeIds", liferay7ScopeIds);
+		}
+
+		for (int i = 0; i < 10; i++) {
+			String[] queryValues = liferay6Preferences.getValues(
+				"queryValues" + i, null);
+
+			if (queryValues == null) {
+				continue;
+			}
+
+			String queryName = liferay6Preferences.getValue(
+				"queryName" + i, "");
+			String queryAndOperator = liferay6Preferences.getValue(
+				"queryAndOperator" + i, "");
+			String queryContains = liferay6Preferences.getValue(
+				"queryContains" + i, "");
+
+			liferay7Preferences.setValue("queryName" + i, queryName);
+			liferay7Preferences.setValue(
+				"queryAndOperator" + i, queryAndOperator);
+			liferay7Preferences.setValue("queryContains" + i, queryContains);
+
+			if (queryName.equals("assetCategories")) {
+				String[] categoryIds = _getLiferay7CategoryIds(queryValues);
+
+				liferay7Preferences.setValues("queryValues" + i, categoryIds);
+			}
+		}
+
+		Layout layout = _layoutLocalService.getLayout(
+			liferay7PortletPreferences.getPlid());
+
+		Layout draftLayout = layout.fetchDraftLayout();
+
+		PortletPreferencesLocalServiceUtil.updatePreferences(
+			liferay7PortletPreferences.getOwnerId(),
+			liferay7PortletPreferences.getOwnerType(),
+			liferay7PortletPreferences.getPlid(),
+			liferay7PortletPreferences.getPortletId(), liferay7Preferences);
+
+		if (draftLayout != null) {
+			PortletPreferencesLocalServiceUtil.updatePreferences(
+				liferay7PortletPreferences.getOwnerId(),
+				liferay7PortletPreferences.getOwnerType(),
+				draftLayout.getPlid(),
+				liferay7PortletPreferences.getPortletId(), liferay7Preferences);
+		}
+	}
+
+	@Reference(unbind = "-")
+	protected void setLiferay6FinderUtils(
+		Liferay6FinderUtils liferay6FinderUtils) {
+
+		this.liferay6FinderUtils = liferay6FinderUtils;
+		liferay6Finder = liferay6FinderUtils.getFinder();
+	}
+
+	protected Liferay6Finder liferay6Finder;
+
+	@Reference
+	protected Liferay6FinderUtils liferay6FinderUtils;
+
+	private DDMTemplate _addORGetDDMTemplate(
+			String displayStyle, Group globalGroup)
+		throws Exception {
+
+		DDMTemplate ddmTemplate = DDMTemplateLocalServiceUtil.fetchTemplate(
+			globalGroup.getGroupId(),
+			_portal.getClassNameId(AssetEntry.class.getName()), displayStyle);
+
+		if (ddmTemplate == null) {
+			Class<?> clazz = getClass();
+
+			String defaultDDMTemplate = StringUtil.read(
+				clazz.getClassLoader(),
+				"ir/sain/cmsimporter/internal/liferay6/dependencies" +
+					"/ddm.template/default-asset-publisher-template.ftl");
+
+			ddmTemplate = DDMTemplateLocalServiceUtil.addTemplate(
+				_userLocalService.getDefaultUserId(globalGroup.getCompanyId()),
+				globalGroup.getGroupId(),
+				_portal.getClassNameId(AssetEntry.class.getName()), 0,
+				_portal.getClassNameId(PortletDisplayTemplate.class.getName()),
+				displayStyle,
+				HashMapBuilder.put(
+					LocaleUtil.getSiteDefault(), displayStyle
+				).build(),
+				null, DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null,
+				TemplateConstants.LANG_TYPE_FTL, defaultDDMTemplate, false,
+				false, null, null,
+				_createServiceContext(globalGroup.getGroupId()));
+		}
+
+		return ddmTemplate;
+	}
+
+	private ServiceContext _createServiceContext(long groupId)
+		throws Exception {
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setAddGroupPermissions(true);
+		serviceContext.setAddGuestPermissions(true);
+
+		Locale locale = LocaleUtil.getSiteDefault();
+
+		serviceContext.setLanguageId(LanguageUtil.getLanguageId(locale));
+
+		serviceContext.setScopeGroupId(groupId);
+
+		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
+
+		serviceContext.setTimeZone(user.getTimeZone());
+		serviceContext.setUserId(user.getUserId());
+
+		return serviceContext;
+	}
+
+	private String[] _getLiferay7CategoryIds(String[] queryValues)
+		throws Exception {
+
+		String[] categoryIds = new String[0];
+
+		for (String queryValue : queryValues) {
+			CategoryMap categoryMap = _categoryMapLocalService.getCategoryMap(
+				Long.valueOf(queryValue));
+
+			if (categoryMap != null) {
+				categoryIds = ArrayUtil.append(
+					categoryIds,
+					String.valueOf(categoryMap.getDesCategoryId()));
+			}
+		}
+
+		return categoryIds;
+	}
+
+	private String[] _liferay7ClassNameIds(
+		Map<Long, String> srcClassNameIdMap, String[] classNameIds) {
+
+		String[] liferay7ClassNameIds = null;
+
+		for (String classNameId : classNameIds) {
+			String liferay6ClassName = srcClassNameIdMap.get(
+				Long.valueOf(classNameId));
+
+			long liferay7ClassNameId = ClassNameLocalServiceUtil.getClassNameId(
+				liferay6ClassName);
+
+			liferay7ClassNameIds = ArrayUtil.append(
+				classNameIds, String.valueOf(liferay7ClassNameId));
+		}
+
+		return liferay7ClassNameIds;
+	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		AssetPublisherPortletToWidget.class);
+
+	@Reference
+	private CategoryMapLocalService _categoryMapLocalService;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
+
+	@Reference
+	private LayoutLocalService _layoutLocalService;
+
+	@Reference
+	private LayoutMapLocalService _layoutMapLocalService;
+
+	@Reference
+	private Portal _portal;
+
+	@Reference
+	private UserLocalService _userLocalService;
+
+}

@@ -28,8 +28,11 @@ create index IX_2799B1EF on CI_JournalMap (srcJournalId[$COLUMN_LENGTH:75$], typ
 create index IX_687B936A on CI_JournalMap (status);
 create index IX_EB2834B0 on CI_JournalMap (uuid_[$COLUMN_LENGTH:75$]);
 
+create unique index IX_22AC3A4C on CI_LayoutMap (desGroupId, desLayoutId);
+create unique index IX_19E305F0 on CI_LayoutMap (srcGroupId[$COLUMN_LENGTH:75$], srcLayoutId);
+
 create index IX_556E0A6E on CI_OrganizationMap (companyId, desGroupId);
 create index IX_AE5F295E on CI_OrganizationMap (companyId, desOrganizationId);
-create index IX_13DCBCDC on CI_OrganizationMap (companyId, srcGroupId[$COLUMN_LENGTH:75$]);
+create unique index IX_13DCBCDC on CI_OrganizationMap (companyId, srcGroupId[$COLUMN_LENGTH:75$]);
 create unique index IX_AC257F30 on CI_OrganizationMap (companyId, srcOrganizationId[$COLUMN_LENGTH:75$]);
 create index IX_CC91C16A on CI_OrganizationMap (uuid_[$COLUMN_LENGTH:75$], companyId);

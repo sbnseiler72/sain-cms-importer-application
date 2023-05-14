@@ -290,6 +290,13 @@ public class OrganizationMapLocalServiceUtil {
 		return getService().getOrganizationMap(companyId, srcOrganizationId);
 	}
 
+	public static OrganizationMap getOrganizationMapBySrcGroupId(
+		long companyId, String srcGroupId) {
+
+		return getService().getOrganizationMapBySrcGroupId(
+			companyId, srcGroupId);
+	}
+
 	/**
 	 * Returns the organization map with the matching UUID and company.
 	 *

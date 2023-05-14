@@ -137,6 +137,15 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			sourceCompanyId, serviceContext, dlFileEntryServiceContext);
 	}
 
+	@Override
+	protected void revertConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		_log.error("Not implemented");
+	}
+
 	@Reference(unbind = "-")
 	protected void setDocumentMapLocalService(
 		DocumentMapLocalService documentMapLocalService) {
