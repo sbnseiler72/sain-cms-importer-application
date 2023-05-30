@@ -50,7 +50,7 @@ import java.util.Map;
  */
 @Component(
         immediate = true,
-        enabled = false,
+//        enabled = false,
         configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
                 "ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
