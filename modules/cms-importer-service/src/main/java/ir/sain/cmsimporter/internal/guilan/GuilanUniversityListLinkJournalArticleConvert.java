@@ -31,7 +31,6 @@ import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityListLinkJournalArticleConvertConfiguration;
-import ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
@@ -63,7 +62,7 @@ import java.util.Map;
 )
 public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-	public static final String KEY = "guilan-university-news";
+	public static final String KEY = "guilan-university-list-link";
 
 	@Override
 	public String getKey() {
@@ -79,7 +78,7 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"GuilanUniversityNewsJournalArticleConvert has been Activated " +
+			"GuilanUniversityListLinkJournalArticleConvert has been Activated " +
 				"successfully");
 		guilanUniversityListLinkJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
@@ -95,7 +94,7 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Call GuilanUniversityNewsJournalArticleConvert.doConvert");
+		_log.warn("Call GuilanUniversityListLinkJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
 			guilanUniversityListLinkJournalArticleConvertConfiguration.structureId();
@@ -127,8 +126,6 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 				_ddmStructureId, ddmStructure.getName(getDefaultLocale()),
 				organizationMap.getDesGroupId(),
 				layoutPageTemplateEntryServiceContext);
-
-		FileEntry defaultFileEntry = getDefaultFileEntry(organizationMap);
 
 		String[] journalArticleIds = getJournalArticleIds(
 			getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
@@ -171,22 +168,20 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 				Element newRootElement = JournalUtil.getRootElement(
 					document, availableLocals);
 
-				Map<String, String> linkName = XMLLUtil.getFieldValuesMap(
-					rootElement, "link-name");
+				Map<String, String> linkUrl = XMLLUtil.getFieldValuesMap(
+					rootElement, "link-url");
 
-				Element[] linkUrl = XMLLUtil.getElements(
-						rootElement, "link-url");
-
-
+				Element[] linkName = XMLLUtil.getElements(
+						rootElement, "link-name");
 
 				addDynamicElement(
-					newRootElement, "link_name", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), linkName);
+					newRootElement, "link_url", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), linkUrl);
 
 				addMultipleDynamicElements(
-						newRootElement, "link_url", linkUrl);
+						newRootElement, "link_name", linkName);
 
-				_log.debug("Final Content: " + document.asXML());
+				_log.warn("Final Content: " + document.asXML());
 
 				journalMapLocalService.addJournalMap(
 					organizationMap.getSrcGroupId(),
