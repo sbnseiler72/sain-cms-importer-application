@@ -383,7 +383,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	protected Map<Locale, String> getFieldMap(Map<String, String> valueMap) {
 		Map<Locale, String> resultValueMap = new HashMap<>();
 
-		String anotherTitle = "Not translate";
+		String anotherTitle = StringPool.BLANK;
 
 		String languageId = LocaleUtil.toLanguageId(LocaleUtil.getDefault());
 
@@ -400,7 +400,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			resultValueMap.put(locale, valueMap.get(entry.getKey()));
 		}
 
-		if (Validator.isNull(sourceTitle)) {
+		if (Validator.isNull(sourceTitle) && Validator.isNotNull(anotherTitle)) {
 			resultValueMap.put(LocaleUtil.getDefault(), anotherTitle);
 		}
 
