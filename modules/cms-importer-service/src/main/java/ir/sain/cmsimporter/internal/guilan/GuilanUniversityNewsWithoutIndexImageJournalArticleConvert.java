@@ -29,21 +29,24 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
-import ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
 
 /**
  * @author Nader Jafari
@@ -63,7 +66,8 @@ import java.util.Map;
 )
 public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends Liferay6BaseJournalConvert {
 
-	public static final String KEY = "guilan-university-news-without-index-image";
+	public static final String KEY =
+		"guilan-university-news-without-index-image";
 
 	@Override
 	public String getKey() {
@@ -83,7 +87,7 @@ public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends 
 				"successfully");
 		guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
-					GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.class,
+				GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.class,
 				properties);
 
 		super.activate(properties);
@@ -98,9 +102,11 @@ public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends 
 		_log.warn("Call GuilanUniversityNewsJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.structureId();
+			guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.
+				structureId();
 		_ddmTemplateId =
-			guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.templateId();
+			guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.
+				templateId();
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_ddmStructureId);
@@ -257,8 +263,9 @@ public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends 
 				journalArticleIds.length);
 	}
 
-	protected volatile GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration
-		guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration;
+	protected volatile
+		GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration
+			guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration;
 
 	private static final String _SRC_STRUCTURE_ID = "1611506";
 

@@ -109,7 +109,6 @@ public class JournalUtil {
 		String sourceContent = filedValues.get(languageId);
 
 		for (Map.Entry<String, String> entry : filedValues.entrySet()) {
-
 			if (Validator.isNotNull(entry.getValue())) {
 				anotherContent = entry.getValue();
 			}
@@ -118,9 +117,11 @@ public class JournalUtil {
 				dynamicElementElement, entry.getValue(), entry.getKey());
 		}
 
-		if (Validator.isNull(sourceContent) && Validator.isNotNull(anotherContent)) {
+		if (Validator.isNull(sourceContent) &&
+			Validator.isNotNull(anotherContent)) {
+
 			addDynamicContentElement(
-					dynamicElementElement, anotherContent, languageId);
+				dynamicElementElement, anotherContent, languageId);
 		}
 
 		return dynamicElementElement;

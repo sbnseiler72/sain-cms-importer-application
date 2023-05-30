@@ -390,7 +390,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		String sourceTitle = valueMap.get(languageId);
 
 		for (Map.Entry<String, String> entry : valueMap.entrySet()) {
-
 			if (Validator.isNotNull(valueMap.get(entry.getKey()))) {
 				anotherTitle = valueMap.get(entry.getKey());
 			}
@@ -400,7 +399,9 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			resultValueMap.put(locale, valueMap.get(entry.getKey()));
 		}
 
-		if (Validator.isNull(sourceTitle) && Validator.isNotNull(anotherTitle)) {
+		if (Validator.isNull(sourceTitle) &&
+			Validator.isNotNull(anotherTitle)) {
+
 			resultValueMap.put(LocaleUtil.getDefault(), anotherTitle);
 		}
 

@@ -29,6 +29,7 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
@@ -36,13 +37,16 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
 
 /**
  * @author Nader Jafari
@@ -97,7 +101,8 @@ public class GuilanUniversityNewsJournalArticleConvert extends Liferay6BaseJourn
 		_log.warn("Call GuilanUniversityNewsJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			guilanUniversityNewsJournalArticleConvertConfiguration.structureId();
+			guilanUniversityNewsJournalArticleConvertConfiguration.
+				structureId();
 		_ddmTemplateId =
 			guilanUniversityNewsJournalArticleConvertConfiguration.templateId();
 

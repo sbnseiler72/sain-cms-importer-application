@@ -24,12 +24,11 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.ResourceBundleUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityEventJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
@@ -37,14 +36,16 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
-import java.util.ResourceBundle;
 
 /**
  * @author Nader Jafari
@@ -97,9 +98,11 @@ public class GuilanUniversityEventJournalArticleConvert extends Liferay6BaseJour
 		_log.warn("Call GuilanUniversityEventJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			guilanUniversityEventJournalArticleConvertConfiguration.structureId();
+			guilanUniversityEventJournalArticleConvertConfiguration.
+				structureId();
 		_ddmTemplateId =
-			guilanUniversityEventJournalArticleConvertConfiguration.templateId();
+			guilanUniversityEventJournalArticleConvertConfiguration.
+				templateId();
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_ddmStructureId);

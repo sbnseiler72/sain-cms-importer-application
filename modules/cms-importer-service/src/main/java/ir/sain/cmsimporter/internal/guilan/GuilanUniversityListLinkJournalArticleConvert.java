@@ -23,12 +23,12 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityListLinkJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
@@ -36,13 +36,16 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
+
+import java.io.File;
+
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
-
-import javax.servlet.http.HttpServletRequest;
-import java.io.File;
-import java.util.Map;
 
 /**
  * @author Nader Jafari
@@ -78,11 +81,12 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"GuilanUniversityListLinkJournalArticleConvert has been Activated " +
-				"successfully");
+			"GuilanUniversityListLinkJournalArticleConvert has been " +
+				"Activated successfully");
 		guilanUniversityListLinkJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
-					GuilanUniversityListLinkJournalArticleConvertConfiguration.class,
+				GuilanUniversityListLinkJournalArticleConvertConfiguration.
+					class,
 				properties);
 
 		super.activate(properties);
@@ -94,12 +98,15 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Call GuilanUniversityListLinkJournalArticleConvert.doConvert");
+		_log.warn(
+			"Call GuilanUniversityListLinkJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
-			guilanUniversityListLinkJournalArticleConvertConfiguration.structureId();
+			guilanUniversityListLinkJournalArticleConvertConfiguration.
+				structureId();
 		_ddmTemplateId =
-			guilanUniversityListLinkJournalArticleConvertConfiguration.templateId();
+			guilanUniversityListLinkJournalArticleConvertConfiguration.
+				templateId();
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_ddmStructureId);
@@ -172,14 +179,15 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 					rootElement, "link-url");
 
 				Element[] linkName = XMLLUtil.getElements(
-						rootElement, "link-name");
+					rootElement, "link-name");
 
 				addDynamicElement(
 					newRootElement, "link_url", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(), linkUrl);
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					linkUrl);
 
 				addMultipleDynamicElements(
-						newRootElement, "link_name", linkName);
+					newRootElement, "link_name", linkName);
 
 				_log.warn("Final Content: " + document.asXML());
 
@@ -214,8 +222,9 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 				journalArticleIds.length);
 	}
 
-	protected volatile GuilanUniversityListLinkJournalArticleConvertConfiguration
-		guilanUniversityListLinkJournalArticleConvertConfiguration;
+	protected volatile
+		GuilanUniversityListLinkJournalArticleConvertConfiguration
+			guilanUniversityListLinkJournalArticleConvertConfiguration;
 
 	private static final String _SRC_STRUCTURE_ID = "859307";
 

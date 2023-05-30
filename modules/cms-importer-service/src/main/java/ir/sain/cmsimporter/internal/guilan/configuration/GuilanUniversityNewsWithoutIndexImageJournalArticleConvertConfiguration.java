@@ -15,6 +15,7 @@
 package ir.sain.cmsimporter.internal.guilan.configuration;
 
 import aQute.bnd.annotation.metatype.Meta;
+
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
 
 /**
@@ -29,7 +30,8 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 	localization = "content/Language",
 	name = "guilan-university-news-without-index-image-journal-article-configuration-name"
 )
-public interface GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration {
+public interface
+	GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration {
 
 	@Meta.AD(name = "structure-id", required = false)
 	public long structureId();
