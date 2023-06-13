@@ -383,10 +383,26 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	protected Map<Locale, String> getFieldMap(Map<String, String> valueMap) {
 		Map<Locale, String> resultValueMap = new HashMap<>();
 
+		String anotherTitle = StringPool.BLANK;
+
+		String languageId = LocaleUtil.toLanguageId(LocaleUtil.getDefault());
+
+		String sourceTitle = valueMap.get(languageId);
+
 		for (Map.Entry<String, String> entry : valueMap.entrySet()) {
+			if (Validator.isNotNull(valueMap.get(entry.getKey()))) {
+				anotherTitle = valueMap.get(entry.getKey());
+			}
+
 			Locale locale = LocaleUtil.fromLanguageId(entry.getKey());
 
 			resultValueMap.put(locale, valueMap.get(entry.getKey()));
+		}
+
+		if (Validator.isNull(sourceTitle) &&
+			Validator.isNotNull(anotherTitle)) {
+
+			resultValueMap.put(LocaleUtil.getDefault(), anotherTitle);
 		}
 
 		return resultValueMap;
