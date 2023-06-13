@@ -47,6 +47,11 @@ SearchContainer<OrganizationMap> commerceWishListSearchContainer = cmsImporterDi
 			<portlet:param name="redirect" value="<%= currentURL %>" />
 		</liferay-portlet:actionURL>
 
+		<liferay-portlet:actionURL name="verifyOrganizationFriendlyURL" var="verifyOrganizationFriendlyURLActionURL">
+			<portlet:param name="redirect" value="<%= currentURL %>" />
+			<portlet:param name="cmd" value="<%= Constants.UPDATE %>" />
+		</liferay-portlet:actionURL>
+
 		<liferay-portlet:actionURL name="editLiferay6DocumentMap" var="generateAllLiferay6DocumentMap">
 			<portlet:param name="redirect" value="<%= currentURL %>" />
 		</liferay-portlet:actionURL>
@@ -74,6 +79,8 @@ SearchContainer<OrganizationMap> commerceWishListSearchContainer = cmsImporterDi
 		<liferay-frontend:management-bar-button href="<%= generateAllLiferay6CategoryMap %>" label="add-liferay6-categories" />
 
 		<liferay-frontend:management-bar-button href="<%= generateAllLiferay6DocumentMap %>" label="add-liferay6-documnts" />
+
+		<liferay-frontend:management-bar-button  href="<%= verifyOrganizationFriendlyURLActionURL %>" label="verify-organization-friendly-url" />
 
 		<liferay-frontend:management-bar-button href="<%= generateAllLiferay6JournalMap %>" label="add-liferay6-journals" />
 	</liferay-frontend:management-bar-buttons>

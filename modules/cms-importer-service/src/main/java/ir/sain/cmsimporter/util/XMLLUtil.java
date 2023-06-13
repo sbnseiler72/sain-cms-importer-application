@@ -15,6 +15,8 @@
 package ir.sain.cmsimporter.util;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -42,6 +44,10 @@ public class XMLLUtil {
 		}
 
 		Element rootElement = readRootElement(xmlDocument);
+
+		if (rootElement == null) {
+			return new String[0];
+		}
 
 		String availableLocales = rootElement.attributeValue(
 			"available-locales");
@@ -73,6 +79,10 @@ public class XMLLUtil {
 		}
 
 		Element rootElement = readRootElement(xmlDocument);
+
+		if (rootElement == null) {
+			return StringPool.BLANK;
+		}
 
 		return rootElement.attributeValue("default-locale");
 	}
@@ -263,12 +273,18 @@ public class XMLLUtil {
 
 		try {
 			document = SAXReaderUtil.read(xmlContent);
+			return document.getRootElement();
 		}
 		catch (DocumentException documentException) {
-			documentException.printStackTrace();
+			_log.warn("Unable to pars " + xmlContent);
+			_log.error(documentException.getMessage());
 		}
 
-		return document.getRootElement();
+		return null;
 	}
+
+
+	private static final Log _log = LogFactoryUtil.getLog(
+			XMLLUtil.class);
 
 }

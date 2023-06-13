@@ -54,16 +54,19 @@
 									"columnViewports": [
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "landscapeMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "portraitMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "tablet"
 										}
@@ -133,16 +136,19 @@
 									"columnViewports": [
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "landscapeMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "portraitMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "tablet"
 										}
@@ -158,16 +164,19 @@
 									"columnViewports": [
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "landscapeMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "portraitMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "tablet"
 										}
@@ -237,16 +246,19 @@
 									"columnViewports": [
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "landscapeMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "portraitMobile"
 										},
 										{
 											"columnViewportDefinition": {
+												"size": 12
 											},
 											"id": "tablet"
 										}
