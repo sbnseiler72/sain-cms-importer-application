@@ -18,6 +18,8 @@ import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.service.JournalArticleLocalService;
+import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.petra.string.StringPool;
@@ -48,6 +50,7 @@ import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConve
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration;
 import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.model.DocumentMap;
+import ir.sain.cmsimporter.model.JournalMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
@@ -789,7 +792,28 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.error("Not implemented");
+		_log.warn("Start Revert JournalArticles for organization: " + organizationMap.getTitle() + " By desOrganizationId: " + organizationMap.getDesOrganizationId());
+
+		List<JournalMap> journalMapList = journalMapLocalService.getJournalMapBySrcGroupId(organizationMap.getSrcGroupId());
+
+		for (JournalMap journalMap :
+				journalMapList) {
+
+			JournalArticle journalArticle = JournalArticleLocalServiceUtil.fetchLatestArticle(journalMap.getDesJournalId());
+
+			if (journalArticle != null) {
+				JournalArticleLocalServiceUtil.deleteJournalArticle(journalArticle);
+
+				journalMapLocalService.deleteJournalMap(journalMap.getJournalMapId());
+
+				_log.info("Delete successfully journalArticle by resourcePrimaryKey: " + journalArticle.getResourcePrimKey());
+			} else {
+				System.out.println("Not found journal article by " + journalMap.getDesJournalId());
+			}
+
+		}
+
+		_log.error("Finished Revert JournalArticles");
 	}
 
 	@Reference(unbind = "-")
