@@ -60,6 +60,12 @@ public class OrganizationMapLocalServiceImpl
 			String desDomain, String title, ServiceContext serviceContext)
 		throws PortalException {
 
+		OrganizationMap organizationMapExist = organizationMapPersistence.fetchByC_SG(companyId, srcGroupId);
+
+		if (organizationMapExist != null) {
+			throw new NoSuchOrganizationMapException("There is exist another organization map by srcGroupId: " + srcGroupId);
+		}
+
 		User user = userLocalService.getUser(serviceContext.getUserId());
 
 		long organizationMapId = counterLocalService.increment();

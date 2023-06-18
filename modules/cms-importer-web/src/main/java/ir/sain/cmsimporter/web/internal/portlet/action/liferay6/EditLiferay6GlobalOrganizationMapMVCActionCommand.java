@@ -16,6 +16,8 @@ package ir.sain.cmsimporter.web.internal.portlet.action.liferay6;
 
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
@@ -28,6 +30,7 @@ import com.liferay.portal.kernel.util.WebKeys;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
+import ir.sain.cmsimporter.internal.sbu.SBUNewsConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
@@ -103,10 +106,16 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 		Group globalGroup = _groupLocalService.getCompanyGroup(
 			themeDisplay.getCompanyId());
 
-		_organizationMapLocalService.addOrganizationMap(
-			themeDisplay.getCompanyId(), "", String.valueOf(srcGroupId), "", "",
-			"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
-			organizationMapServiceContext);
+		try {
+
+			_organizationMapLocalService.addOrganizationMap(
+					themeDisplay.getCompanyId(), "", String.valueOf(srcGroupId), "", "",
+					"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
+					organizationMapServiceContext);
+
+		} catch (Exception exception) {
+			_log.error(exception.getMessage());
+		}
 
 		// Store User Group Map
 		List<HashMap<String, Object>> userGroups = _finder.findUserGroup(companyId);
@@ -114,10 +123,15 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 		for (HashMap<String, Object> map :
 				userGroups) {
 
+			try {
+
 			_organizationMapLocalService.addOrganizationMap(
 					themeDisplay.getCompanyId(), "", String.valueOf((long)map.get("groupid")), "", String.valueOf(map.get("friendlyurl")),
 					"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
 					organizationMapServiceContext);
+			} catch (Exception exception) {
+				_log.error(exception.getMessage());
+			}
 		}
 	}
 
@@ -131,5 +145,8 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 
 	@Reference
 	private OrganizationMapLocalService _organizationMapLocalService;
+
+	private static final Log _log = LogFactoryUtil.getLog(
+			EditLiferay6GlobalOrganizationMapMVCActionCommand.class);
 
 }
