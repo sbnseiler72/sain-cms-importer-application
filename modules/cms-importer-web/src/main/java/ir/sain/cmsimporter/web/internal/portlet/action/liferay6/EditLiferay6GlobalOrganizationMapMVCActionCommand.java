@@ -117,7 +117,7 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 			_log.error(exception.getMessage());
 		}
 
-		// Store User Group Map
+		// Store User Group Site Map
 		List<HashMap<String, Object>> userGroups = _finder.findUserGroup(companyId);
 
 		for (HashMap<String, Object> map :
@@ -127,7 +127,7 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 
 			_organizationMapLocalService.addOrganizationMap(
 					themeDisplay.getCompanyId(), "", String.valueOf((long)map.get("groupid")), "", String.valueOf(map.get("friendlyurl")),
-					"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
+					"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", String.valueOf(map.get("name")),
 					organizationMapServiceContext);
 			} catch (Exception exception) {
 				_log.error(exception.getMessage());
