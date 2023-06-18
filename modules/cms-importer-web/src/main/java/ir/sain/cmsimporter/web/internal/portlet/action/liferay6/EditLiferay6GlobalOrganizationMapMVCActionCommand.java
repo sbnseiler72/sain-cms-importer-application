@@ -35,6 +35,7 @@ import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
 import java.sql.SQLException;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import javax.portlet.ActionRequest;
@@ -106,6 +107,18 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 			themeDisplay.getCompanyId(), "", String.valueOf(srcGroupId), "", "",
 			"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
 			organizationMapServiceContext);
+
+		// Store User Group Map
+		List<HashMap<String, Object>> userGroups = _finder.findUserGroup(companyId);
+
+		for (HashMap<String, Object> map :
+				userGroups) {
+
+			_organizationMapLocalService.addOrganizationMap(
+					themeDisplay.getCompanyId(), "", String.valueOf((long)map.get("groupid")), "", String.valueOf(map.get("friendlyurl")),
+					"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
+					organizationMapServiceContext);
+		}
 	}
 
 	private Liferay6Finder _finder;
