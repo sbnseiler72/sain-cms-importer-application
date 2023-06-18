@@ -90,475 +90,6 @@ public class LayoutMapPersistenceImpl
 	private FinderPath _finderPathWithPaginationFindAll;
 	private FinderPath _finderPathWithoutPaginationFindAll;
 	private FinderPath _finderPathCountAll;
-	private FinderPath _finderPathFetchBySG_SL;
-	private FinderPath _finderPathCountBySG_SL;
-
-	/**
-	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the matching layout map
-	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
-	 */
-	@Override
-	public LayoutMap findBySG_SL(String srcGroupId, long srcLayoutId)
-		throws NoSuchLayoutMapException {
-
-		LayoutMap layoutMap = fetchBySG_SL(srcGroupId, srcLayoutId);
-
-		if (layoutMap == null) {
-			StringBundler sb = new StringBundler(6);
-
-			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-			sb.append("srcGroupId=");
-			sb.append(srcGroupId);
-
-			sb.append(", srcLayoutId=");
-			sb.append(srcLayoutId);
-
-			sb.append("}");
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(sb.toString());
-			}
-
-			throw new NoSuchLayoutMapException(sb.toString());
-		}
-
-		return layoutMap;
-	}
-
-	/**
-	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	@Override
-	public LayoutMap fetchBySG_SL(String srcGroupId, long srcLayoutId) {
-		return fetchBySG_SL(srcGroupId, srcLayoutId, true);
-	}
-
-	/**
-	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	@Override
-	public LayoutMap fetchBySG_SL(
-		String srcGroupId, long srcLayoutId, boolean useFinderCache) {
-
-		srcGroupId = Objects.toString(srcGroupId, "");
-
-		Object[] finderArgs = null;
-
-		if (useFinderCache) {
-			finderArgs = new Object[] {srcGroupId, srcLayoutId};
-		}
-
-		Object result = null;
-
-		if (useFinderCache) {
-			result = dummyFinderCache.getResult(
-				_finderPathFetchBySG_SL, finderArgs, this);
-		}
-
-		if (result instanceof LayoutMap) {
-			LayoutMap layoutMap = (LayoutMap)result;
-
-			if (!Objects.equals(srcGroupId, layoutMap.getSrcGroupId()) ||
-				(srcLayoutId != layoutMap.getSrcLayoutId())) {
-
-				result = null;
-			}
-		}
-
-		if (result == null) {
-			StringBundler sb = new StringBundler(4);
-
-			sb.append(_SQL_SELECT_LAYOUTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_2);
-			}
-
-			sb.append(_FINDER_COLUMN_SG_SL_SRCLAYOUTID_2);
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				queryPos.add(srcLayoutId);
-
-				List<LayoutMap> list = query.list();
-
-				if (list.isEmpty()) {
-					if (useFinderCache) {
-						dummyFinderCache.putResult(
-							_finderPathFetchBySG_SL, finderArgs, list);
-					}
-				}
-				else {
-					LayoutMap layoutMap = list.get(0);
-
-					result = layoutMap;
-
-					cacheResult(layoutMap);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		if (result instanceof List<?>) {
-			return null;
-		}
-		else {
-			return (LayoutMap)result;
-		}
-	}
-
-	/**
-	 * Removes the layout map where srcGroupId = &#63; and srcLayoutId = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the layout map that was removed
-	 */
-	@Override
-	public LayoutMap removeBySG_SL(String srcGroupId, long srcLayoutId)
-		throws NoSuchLayoutMapException {
-
-		LayoutMap layoutMap = findBySG_SL(srcGroupId, srcLayoutId);
-
-		return remove(layoutMap);
-	}
-
-	/**
-	 * Returns the number of layout maps where srcGroupId = &#63; and srcLayoutId = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the number of matching layout maps
-	 */
-	@Override
-	public int countBySG_SL(String srcGroupId, long srcLayoutId) {
-		srcGroupId = Objects.toString(srcGroupId, "");
-
-		FinderPath finderPath = _finderPathCountBySG_SL;
-
-		Object[] finderArgs = new Object[] {srcGroupId, srcLayoutId};
-
-		Long count = (Long)dummyFinderCache.getResult(
-			finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(3);
-
-			sb.append(_SQL_COUNT_LAYOUTMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_2);
-			}
-
-			sb.append(_FINDER_COLUMN_SG_SL_SRCLAYOUTID_2);
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
-				queryPos.add(srcLayoutId);
-
-				count = (Long)query.uniqueResult();
-
-				dummyFinderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_SG_SL_SRCGROUPID_2 =
-		"layoutMap.srcGroupId = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_SL_SRCGROUPID_3 =
-		"(layoutMap.srcGroupId IS NULL OR layoutMap.srcGroupId = '') AND ";
-
-	private static final String _FINDER_COLUMN_SG_SL_SRCLAYOUTID_2 =
-		"layoutMap.srcLayoutId = ?";
-
-	private FinderPath _finderPathFetchByDG_DL;
-	private FinderPath _finderPathCountByDG_DL;
-
-	/**
-	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the matching layout map
-	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
-	 */
-	@Override
-	public LayoutMap findByDG_DL(long desGroupId, long desLayoutId)
-		throws NoSuchLayoutMapException {
-
-		LayoutMap layoutMap = fetchByDG_DL(desGroupId, desLayoutId);
-
-		if (layoutMap == null) {
-			StringBundler sb = new StringBundler(6);
-
-			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
-
-			sb.append("desGroupId=");
-			sb.append(desGroupId);
-
-			sb.append(", desLayoutId=");
-			sb.append(desLayoutId);
-
-			sb.append("}");
-
-			if (_log.isDebugEnabled()) {
-				_log.debug(sb.toString());
-			}
-
-			throw new NoSuchLayoutMapException(sb.toString());
-		}
-
-		return layoutMap;
-	}
-
-	/**
-	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	@Override
-	public LayoutMap fetchByDG_DL(long desGroupId, long desLayoutId) {
-		return fetchByDG_DL(desGroupId, desLayoutId, true);
-	}
-
-	/**
-	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	@Override
-	public LayoutMap fetchByDG_DL(
-		long desGroupId, long desLayoutId, boolean useFinderCache) {
-
-		Object[] finderArgs = null;
-
-		if (useFinderCache) {
-			finderArgs = new Object[] {desGroupId, desLayoutId};
-		}
-
-		Object result = null;
-
-		if (useFinderCache) {
-			result = dummyFinderCache.getResult(
-				_finderPathFetchByDG_DL, finderArgs, this);
-		}
-
-		if (result instanceof LayoutMap) {
-			LayoutMap layoutMap = (LayoutMap)result;
-
-			if ((desGroupId != layoutMap.getDesGroupId()) ||
-				(desLayoutId != layoutMap.getDesLayoutId())) {
-
-				result = null;
-			}
-		}
-
-		if (result == null) {
-			StringBundler sb = new StringBundler(4);
-
-			sb.append(_SQL_SELECT_LAYOUTMAP_WHERE);
-
-			sb.append(_FINDER_COLUMN_DG_DL_DESGROUPID_2);
-
-			sb.append(_FINDER_COLUMN_DG_DL_DESLAYOUTID_2);
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				queryPos.add(desGroupId);
-
-				queryPos.add(desLayoutId);
-
-				List<LayoutMap> list = query.list();
-
-				if (list.isEmpty()) {
-					if (useFinderCache) {
-						dummyFinderCache.putResult(
-							_finderPathFetchByDG_DL, finderArgs, list);
-					}
-				}
-				else {
-					LayoutMap layoutMap = list.get(0);
-
-					result = layoutMap;
-
-					cacheResult(layoutMap);
-				}
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		if (result instanceof List<?>) {
-			return null;
-		}
-		else {
-			return (LayoutMap)result;
-		}
-	}
-
-	/**
-	 * Removes the layout map where desGroupId = &#63; and desLayoutId = &#63; from the database.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the layout map that was removed
-	 */
-	@Override
-	public LayoutMap removeByDG_DL(long desGroupId, long desLayoutId)
-		throws NoSuchLayoutMapException {
-
-		LayoutMap layoutMap = findByDG_DL(desGroupId, desLayoutId);
-
-		return remove(layoutMap);
-	}
-
-	/**
-	 * Returns the number of layout maps where desGroupId = &#63; and desLayoutId = &#63;.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the number of matching layout maps
-	 */
-	@Override
-	public int countByDG_DL(long desGroupId, long desLayoutId) {
-		FinderPath finderPath = _finderPathCountByDG_DL;
-
-		Object[] finderArgs = new Object[] {desGroupId, desLayoutId};
-
-		Long count = (Long)dummyFinderCache.getResult(
-			finderPath, finderArgs, this);
-
-		if (count == null) {
-			StringBundler sb = new StringBundler(3);
-
-			sb.append(_SQL_COUNT_LAYOUTMAP_WHERE);
-
-			sb.append(_FINDER_COLUMN_DG_DL_DESGROUPID_2);
-
-			sb.append(_FINDER_COLUMN_DG_DL_DESLAYOUTID_2);
-
-			String sql = sb.toString();
-
-			Session session = null;
-
-			try {
-				session = openSession();
-
-				Query query = session.createQuery(sql);
-
-				QueryPos queryPos = QueryPos.getInstance(query);
-
-				queryPos.add(desGroupId);
-
-				queryPos.add(desLayoutId);
-
-				count = (Long)query.uniqueResult();
-
-				dummyFinderCache.putResult(finderPath, finderArgs, count);
-			}
-			catch (Exception exception) {
-				throw processException(exception);
-			}
-			finally {
-				closeSession(session);
-			}
-		}
-
-		return count.intValue();
-	}
-
-	private static final String _FINDER_COLUMN_DG_DL_DESGROUPID_2 =
-		"layoutMap.desGroupId = ? AND ";
-
-	private static final String _FINDER_COLUMN_DG_DL_DESLAYOUTID_2 =
-		"layoutMap.desLayoutId = ?";
-
 	private FinderPath _finderPathWithPaginationFindBySRCGroupId;
 	private FinderPath _finderPathWithoutPaginationFindBySRCGroupId;
 	private FinderPath _finderPathCountBySRCGroupId;
@@ -1098,6 +629,475 @@ public class LayoutMapPersistenceImpl
 
 	private static final String _FINDER_COLUMN_SRCGROUPID_SRCGROUPID_3 =
 		"(layoutMap.srcGroupId IS NULL OR layoutMap.srcGroupId = '')";
+
+	private FinderPath _finderPathFetchBySG_SL;
+	private FinderPath _finderPathCountBySG_SL;
+
+	/**
+	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the matching layout map
+	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
+	 */
+	@Override
+	public LayoutMap findBySG_SL(String srcGroupId, long srcLayoutId)
+		throws NoSuchLayoutMapException {
+
+		LayoutMap layoutMap = fetchBySG_SL(srcGroupId, srcLayoutId);
+
+		if (layoutMap == null) {
+			StringBundler sb = new StringBundler(6);
+
+			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+			sb.append("srcGroupId=");
+			sb.append(srcGroupId);
+
+			sb.append(", srcLayoutId=");
+			sb.append(srcLayoutId);
+
+			sb.append("}");
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(sb.toString());
+			}
+
+			throw new NoSuchLayoutMapException(sb.toString());
+		}
+
+		return layoutMap;
+	}
+
+	/**
+	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	@Override
+	public LayoutMap fetchBySG_SL(String srcGroupId, long srcLayoutId) {
+		return fetchBySG_SL(srcGroupId, srcLayoutId, true);
+	}
+
+	/**
+	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	@Override
+	public LayoutMap fetchBySG_SL(
+		String srcGroupId, long srcLayoutId, boolean useFinderCache) {
+
+		srcGroupId = Objects.toString(srcGroupId, "");
+
+		Object[] finderArgs = null;
+
+		if (useFinderCache) {
+			finderArgs = new Object[] {srcGroupId, srcLayoutId};
+		}
+
+		Object result = null;
+
+		if (useFinderCache) {
+			result = dummyFinderCache.getResult(
+				_finderPathFetchBySG_SL, finderArgs, this);
+		}
+
+		if (result instanceof LayoutMap) {
+			LayoutMap layoutMap = (LayoutMap)result;
+
+			if (!Objects.equals(srcGroupId, layoutMap.getSrcGroupId()) ||
+				(srcLayoutId != layoutMap.getSrcLayoutId())) {
+
+				result = null;
+			}
+		}
+
+		if (result == null) {
+			StringBundler sb = new StringBundler(4);
+
+			sb.append(_SQL_SELECT_LAYOUTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_2);
+			}
+
+			sb.append(_FINDER_COLUMN_SG_SL_SRCLAYOUTID_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				queryPos.add(srcLayoutId);
+
+				List<LayoutMap> list = query.list();
+
+				if (list.isEmpty()) {
+					if (useFinderCache) {
+						dummyFinderCache.putResult(
+							_finderPathFetchBySG_SL, finderArgs, list);
+					}
+				}
+				else {
+					LayoutMap layoutMap = list.get(0);
+
+					result = layoutMap;
+
+					cacheResult(layoutMap);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		if (result instanceof List<?>) {
+			return null;
+		}
+		else {
+			return (LayoutMap)result;
+		}
+	}
+
+	/**
+	 * Removes the layout map where srcGroupId = &#63; and srcLayoutId = &#63; from the database.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the layout map that was removed
+	 */
+	@Override
+	public LayoutMap removeBySG_SL(String srcGroupId, long srcLayoutId)
+		throws NoSuchLayoutMapException {
+
+		LayoutMap layoutMap = findBySG_SL(srcGroupId, srcLayoutId);
+
+		return remove(layoutMap);
+	}
+
+	/**
+	 * Returns the number of layout maps where srcGroupId = &#63; and srcLayoutId = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the number of matching layout maps
+	 */
+	@Override
+	public int countBySG_SL(String srcGroupId, long srcLayoutId) {
+		srcGroupId = Objects.toString(srcGroupId, "");
+
+		FinderPath finderPath = _finderPathCountBySG_SL;
+
+		Object[] finderArgs = new Object[] {srcGroupId, srcLayoutId};
+
+		Long count = (Long)dummyFinderCache.getResult(
+			finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(3);
+
+			sb.append(_SQL_COUNT_LAYOUTMAP_WHERE);
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SL_SRCGROUPID_2);
+			}
+
+			sb.append(_FINDER_COLUMN_SG_SL_SRCLAYOUTID_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
+				}
+
+				queryPos.add(srcLayoutId);
+
+				count = (Long)query.uniqueResult();
+
+				dummyFinderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_SG_SL_SRCGROUPID_2 =
+		"layoutMap.srcGroupId = ? AND ";
+
+	private static final String _FINDER_COLUMN_SG_SL_SRCGROUPID_3 =
+		"(layoutMap.srcGroupId IS NULL OR layoutMap.srcGroupId = '') AND ";
+
+	private static final String _FINDER_COLUMN_SG_SL_SRCLAYOUTID_2 =
+		"layoutMap.srcLayoutId = ?";
+
+	private FinderPath _finderPathFetchByDG_DL;
+	private FinderPath _finderPathCountByDG_DL;
+
+	/**
+	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the matching layout map
+	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
+	 */
+	@Override
+	public LayoutMap findByDG_DL(long desGroupId, long desLayoutId)
+		throws NoSuchLayoutMapException {
+
+		LayoutMap layoutMap = fetchByDG_DL(desGroupId, desLayoutId);
+
+		if (layoutMap == null) {
+			StringBundler sb = new StringBundler(6);
+
+			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
+
+			sb.append("desGroupId=");
+			sb.append(desGroupId);
+
+			sb.append(", desLayoutId=");
+			sb.append(desLayoutId);
+
+			sb.append("}");
+
+			if (_log.isDebugEnabled()) {
+				_log.debug(sb.toString());
+			}
+
+			throw new NoSuchLayoutMapException(sb.toString());
+		}
+
+		return layoutMap;
+	}
+
+	/**
+	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	@Override
+	public LayoutMap fetchByDG_DL(long desGroupId, long desLayoutId) {
+		return fetchByDG_DL(desGroupId, desLayoutId, true);
+	}
+
+	/**
+	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	@Override
+	public LayoutMap fetchByDG_DL(
+		long desGroupId, long desLayoutId, boolean useFinderCache) {
+
+		Object[] finderArgs = null;
+
+		if (useFinderCache) {
+			finderArgs = new Object[] {desGroupId, desLayoutId};
+		}
+
+		Object result = null;
+
+		if (useFinderCache) {
+			result = dummyFinderCache.getResult(
+				_finderPathFetchByDG_DL, finderArgs, this);
+		}
+
+		if (result instanceof LayoutMap) {
+			LayoutMap layoutMap = (LayoutMap)result;
+
+			if ((desGroupId != layoutMap.getDesGroupId()) ||
+				(desLayoutId != layoutMap.getDesLayoutId())) {
+
+				result = null;
+			}
+		}
+
+		if (result == null) {
+			StringBundler sb = new StringBundler(4);
+
+			sb.append(_SQL_SELECT_LAYOUTMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_DG_DL_DESGROUPID_2);
+
+			sb.append(_FINDER_COLUMN_DG_DL_DESLAYOUTID_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(desGroupId);
+
+				queryPos.add(desLayoutId);
+
+				List<LayoutMap> list = query.list();
+
+				if (list.isEmpty()) {
+					if (useFinderCache) {
+						dummyFinderCache.putResult(
+							_finderPathFetchByDG_DL, finderArgs, list);
+					}
+				}
+				else {
+					LayoutMap layoutMap = list.get(0);
+
+					result = layoutMap;
+
+					cacheResult(layoutMap);
+				}
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		if (result instanceof List<?>) {
+			return null;
+		}
+		else {
+			return (LayoutMap)result;
+		}
+	}
+
+	/**
+	 * Removes the layout map where desGroupId = &#63; and desLayoutId = &#63; from the database.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the layout map that was removed
+	 */
+	@Override
+	public LayoutMap removeByDG_DL(long desGroupId, long desLayoutId)
+		throws NoSuchLayoutMapException {
+
+		LayoutMap layoutMap = findByDG_DL(desGroupId, desLayoutId);
+
+		return remove(layoutMap);
+	}
+
+	/**
+	 * Returns the number of layout maps where desGroupId = &#63; and desLayoutId = &#63;.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the number of matching layout maps
+	 */
+	@Override
+	public int countByDG_DL(long desGroupId, long desLayoutId) {
+		FinderPath finderPath = _finderPathCountByDG_DL;
+
+		Object[] finderArgs = new Object[] {desGroupId, desLayoutId};
+
+		Long count = (Long)dummyFinderCache.getResult(
+			finderPath, finderArgs, this);
+
+		if (count == null) {
+			StringBundler sb = new StringBundler(3);
+
+			sb.append(_SQL_COUNT_LAYOUTMAP_WHERE);
+
+			sb.append(_FINDER_COLUMN_DG_DL_DESGROUPID_2);
+
+			sb.append(_FINDER_COLUMN_DG_DL_DESLAYOUTID_2);
+
+			String sql = sb.toString();
+
+			Session session = null;
+
+			try {
+				session = openSession();
+
+				Query query = session.createQuery(sql);
+
+				QueryPos queryPos = QueryPos.getInstance(query);
+
+				queryPos.add(desGroupId);
+
+				queryPos.add(desLayoutId);
+
+				count = (Long)query.uniqueResult();
+
+				dummyFinderCache.putResult(finderPath, finderArgs, count);
+			}
+			catch (Exception exception) {
+				throw processException(exception);
+			}
+			finally {
+				closeSession(session);
+			}
+		}
+
+		return count.intValue();
+	}
+
+	private static final String _FINDER_COLUMN_DG_DL_DESGROUPID_2 =
+		"layoutMap.desGroupId = ? AND ";
+
+	private static final String _FINDER_COLUMN_DG_DL_DESLAYOUTID_2 =
+		"layoutMap.desLayoutId = ?";
 
 	public LayoutMapPersistenceImpl() {
 		setModelClass(LayoutMap.class);
@@ -1644,6 +1644,24 @@ public class LayoutMapPersistenceImpl
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countAll",
 			new String[0], new String[0], false);
 
+		_finderPathWithPaginationFindBySRCGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySRCGroupId",
+			new String[] {
+				String.class.getName(), Integer.class.getName(),
+				Integer.class.getName(), OrderByComparator.class.getName()
+			},
+			new String[] {"srcGroupId"}, true);
+
+		_finderPathWithoutPaginationFindBySRCGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySRCGroupId",
+			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
+			true);
+
+		_finderPathCountBySRCGroupId = _createFinderPath(
+			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySRCGroupId",
+			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
+			false);
+
 		_finderPathFetchBySG_SL = _createFinderPath(
 			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SL",
 			new String[] {String.class.getName(), Long.class.getName()},
@@ -1663,24 +1681,6 @@ public class LayoutMapPersistenceImpl
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByDG_DL",
 			new String[] {Long.class.getName(), Long.class.getName()},
 			new String[] {"desGroupId", "desLayoutId"}, false);
-
-		_finderPathWithPaginationFindBySRCGroupId = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITH_PAGINATION, "findBySRCGroupId",
-			new String[] {
-				String.class.getName(), Integer.class.getName(),
-				Integer.class.getName(), OrderByComparator.class.getName()
-			},
-			new String[] {"srcGroupId"}, true);
-
-		_finderPathWithoutPaginationFindBySRCGroupId = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "findBySRCGroupId",
-			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
-			true);
-
-		_finderPathCountBySRCGroupId = _createFinderPath(
-			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySRCGroupId",
-			new String[] {String.class.getName()}, new String[] {"srcGroupId"},
-			false);
 	}
 
 	@Deactivate

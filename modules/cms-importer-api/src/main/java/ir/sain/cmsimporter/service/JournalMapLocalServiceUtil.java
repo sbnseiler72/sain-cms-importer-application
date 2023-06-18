@@ -308,6 +308,12 @@ public class JournalMapLocalServiceUtil {
 		return getService().getJournalMapBYSJ_S(srcJournalId, status);
 	}
 
+	public static List<JournalMap> getJournalMapBySrcGroupId(
+		String srcGroupId) {
+
+		return getService().getJournalMapBySrcGroupId(srcGroupId);
+	}
+
 	/**
 	 * Returns a range of all the journal maps.
 	 *

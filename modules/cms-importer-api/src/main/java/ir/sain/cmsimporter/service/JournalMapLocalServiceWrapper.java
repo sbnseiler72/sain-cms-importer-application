@@ -337,6 +337,13 @@ public class JournalMapLocalServiceWrapper
 			srcJournalId, status);
 	}
 
+	@Override
+	public java.util.List<ir.sain.cmsimporter.model.JournalMap>
+		getJournalMapBySrcGroupId(String srcGroupId) {
+
+		return _journalMapLocalService.getJournalMapBySrcGroupId(srcGroupId);
+	}
+
 	/**
 	 * Returns a range of all the journal maps.
 	 *

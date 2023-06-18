@@ -42,106 +42,6 @@ public interface LayoutMapPersistence extends BasePersistence<LayoutMap> {
 	 */
 
 	/**
-	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the matching layout map
-	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
-	 */
-	public LayoutMap findBySG_SL(String srcGroupId, long srcLayoutId)
-		throws NoSuchLayoutMapException;
-
-	/**
-	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	public LayoutMap fetchBySG_SL(String srcGroupId, long srcLayoutId);
-
-	/**
-	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	public LayoutMap fetchBySG_SL(
-		String srcGroupId, long srcLayoutId, boolean useFinderCache);
-
-	/**
-	 * Removes the layout map where srcGroupId = &#63; and srcLayoutId = &#63; from the database.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the layout map that was removed
-	 */
-	public LayoutMap removeBySG_SL(String srcGroupId, long srcLayoutId)
-		throws NoSuchLayoutMapException;
-
-	/**
-	 * Returns the number of layout maps where srcGroupId = &#63; and srcLayoutId = &#63;.
-	 *
-	 * @param srcGroupId the src group ID
-	 * @param srcLayoutId the src layout ID
-	 * @return the number of matching layout maps
-	 */
-	public int countBySG_SL(String srcGroupId, long srcLayoutId);
-
-	/**
-	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the matching layout map
-	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
-	 */
-	public LayoutMap findByDG_DL(long desGroupId, long desLayoutId)
-		throws NoSuchLayoutMapException;
-
-	/**
-	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	public LayoutMap fetchByDG_DL(long desGroupId, long desLayoutId);
-
-	/**
-	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @param useFinderCache whether to use the finder cache
-	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
-	 */
-	public LayoutMap fetchByDG_DL(
-		long desGroupId, long desLayoutId, boolean useFinderCache);
-
-	/**
-	 * Removes the layout map where desGroupId = &#63; and desLayoutId = &#63; from the database.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the layout map that was removed
-	 */
-	public LayoutMap removeByDG_DL(long desGroupId, long desLayoutId)
-		throws NoSuchLayoutMapException;
-
-	/**
-	 * Returns the number of layout maps where desGroupId = &#63; and desLayoutId = &#63;.
-	 *
-	 * @param desGroupId the des group ID
-	 * @param desLayoutId the des layout ID
-	 * @return the number of matching layout maps
-	 */
-	public int countByDG_DL(long desGroupId, long desLayoutId);
-
-	/**
 	 * Returns all the layout maps where srcGroupId = &#63;.
 	 *
 	 * @param srcGroupId the src group ID
@@ -283,6 +183,106 @@ public interface LayoutMapPersistence extends BasePersistence<LayoutMap> {
 	 * @return the number of matching layout maps
 	 */
 	public int countBySRCGroupId(String srcGroupId);
+
+	/**
+	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the matching layout map
+	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
+	 */
+	public LayoutMap findBySG_SL(String srcGroupId, long srcLayoutId)
+		throws NoSuchLayoutMapException;
+
+	/**
+	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	public LayoutMap fetchBySG_SL(String srcGroupId, long srcLayoutId);
+
+	/**
+	 * Returns the layout map where srcGroupId = &#63; and srcLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	public LayoutMap fetchBySG_SL(
+		String srcGroupId, long srcLayoutId, boolean useFinderCache);
+
+	/**
+	 * Removes the layout map where srcGroupId = &#63; and srcLayoutId = &#63; from the database.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the layout map that was removed
+	 */
+	public LayoutMap removeBySG_SL(String srcGroupId, long srcLayoutId)
+		throws NoSuchLayoutMapException;
+
+	/**
+	 * Returns the number of layout maps where srcGroupId = &#63; and srcLayoutId = &#63;.
+	 *
+	 * @param srcGroupId the src group ID
+	 * @param srcLayoutId the src layout ID
+	 * @return the number of matching layout maps
+	 */
+	public int countBySG_SL(String srcGroupId, long srcLayoutId);
+
+	/**
+	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or throws a <code>NoSuchLayoutMapException</code> if it could not be found.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the matching layout map
+	 * @throws NoSuchLayoutMapException if a matching layout map could not be found
+	 */
+	public LayoutMap findByDG_DL(long desGroupId, long desLayoutId)
+		throws NoSuchLayoutMapException;
+
+	/**
+	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	public LayoutMap fetchByDG_DL(long desGroupId, long desLayoutId);
+
+	/**
+	 * Returns the layout map where desGroupId = &#63; and desLayoutId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @param useFinderCache whether to use the finder cache
+	 * @return the matching layout map, or <code>null</code> if a matching layout map could not be found
+	 */
+	public LayoutMap fetchByDG_DL(
+		long desGroupId, long desLayoutId, boolean useFinderCache);
+
+	/**
+	 * Removes the layout map where desGroupId = &#63; and desLayoutId = &#63; from the database.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the layout map that was removed
+	 */
+	public LayoutMap removeByDG_DL(long desGroupId, long desLayoutId)
+		throws NoSuchLayoutMapException;
+
+	/**
+	 * Returns the number of layout maps where desGroupId = &#63; and desLayoutId = &#63;.
+	 *
+	 * @param desGroupId the des group ID
+	 * @param desLayoutId the des layout ID
+	 * @return the number of matching layout maps
+	 */
+	public int countByDG_DL(long desGroupId, long desLayoutId);
 
 	/**
 	 * Caches the layout map in the entity cache if it is enabled.

@@ -257,6 +257,9 @@ public interface JournalMapLocalService
 	public List<JournalMap> getJournalMapBYSJ_S(
 		String srcJournalId, int status);
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<JournalMap> getJournalMapBySrcGroupId(String srcGroupId);
+
 	/**
 	 * Returns a range of all the journal maps.
 	 *

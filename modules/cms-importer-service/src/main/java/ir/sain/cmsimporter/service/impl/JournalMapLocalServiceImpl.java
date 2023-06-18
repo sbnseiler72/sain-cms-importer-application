@@ -260,6 +260,10 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 		return false;
 	}
 
+	public List<JournalMap> getJournalMapBySrcGroupId(String srcGroupId) {
+		return journalMapPersistence.findBysrcGroupId(srcGroupId);
+	}
+
 	public JournalMap deleteJournalMapBYSJ_S(String srcJournalId, int status)
 		throws PortalException {
 
