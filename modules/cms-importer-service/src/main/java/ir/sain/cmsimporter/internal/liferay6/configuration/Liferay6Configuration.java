@@ -37,7 +37,10 @@ public interface Liferay6Configuration {
 	@Meta.AD(name = "source-portal-domain", required = false)
 	public String sourcePortalDomain();
 
-	@Meta.AD(name = "destination-portal-domain", required = false, deflt = "localhost:8080")
+	@Meta.AD(
+		deflt = "localhost:8080", name = "destination-portal-domain",
+		required = false
+	)
 	public String destPortalDomain();
 
 }

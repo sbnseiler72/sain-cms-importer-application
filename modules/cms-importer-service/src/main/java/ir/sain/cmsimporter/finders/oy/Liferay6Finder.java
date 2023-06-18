@@ -60,9 +60,6 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 	public static final String FIND_GLOBAL_GROUP_BY_C =
 		Liferay6Finder.class.getName() + ".findGlobalGroupBy_C";
 
-	public static final String FIND_USER_GROUP_BY_C =
-		Liferay6Finder.class.getName() + ".findUserGroupBy_C";
-
 	public static final String FIND_GROUP_BY_C_CP =
 		Liferay6Finder.class.getName() + ".findGroupBy_C_CP";
 
@@ -95,6 +92,9 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 
 	public static final String FIND_SITE_GROUPS_BY_C =
 		Liferay6Finder.class.getName() + ".findSiteGroupsBy_C";
+
+	public static final String FIND_USER_GROUP_BY_C =
+		Liferay6Finder.class.getName() + ".findUserGroupBy_C";
 
 	public Liferay6Finder(
 		DatabaseConnector databaseConnector, CustomSQL customSQL) {
@@ -247,20 +247,6 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		}
 
 		return null;
-	}
-
-	public List<HashMap<String, Object>> findUserGroup(long companyId)
-		throws ClassNotFoundException, SQLException {
-
-		String sql = _customSQL.get(
-			Liferay6Finder.class, FIND_USER_GROUP_BY_C);
-
-		sql = StringUtil.replace(
-			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
-
-		List<HashMap<String, Object>> result = executeQuery(sql);
-
-		return result;
 	}
 
 	public List<HashMap<String, Object>> findGroup(long companyId, long classPK)
@@ -458,6 +444,19 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
 
 		return executeQuery(sql);
+	}
+
+	public List<HashMap<String, Object>> findUserGroup(long companyId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(Liferay6Finder.class, FIND_USER_GROUP_BY_C);
+
+		sql = StringUtil.replace(
+			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
+
+		List<HashMap<String, Object>> result = executeQuery(sql);
+
+		return result;
 	}
 
 	private CustomSQL _customSQL;

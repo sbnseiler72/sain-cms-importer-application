@@ -16,9 +16,10 @@ package ir.sain.cmsimporter.internal.liferay6.layout.template;
 
 import ir.sain.cmsimporter.liferay6.layout.template.BaseLayoutTemplateGridMap;
 import ir.sain.cmsimporter.liferay6.layout.template.LayoutTemplateGridMap;
-import org.osgi.service.component.annotations.Component;
 
 import java.io.IOException;
+
+import org.osgi.service.component.annotations.Component;
 
 /**
  * @author Nader Jafari

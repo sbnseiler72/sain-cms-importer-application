@@ -18,14 +18,13 @@ import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.headless.delivery.dto.v1_0.PageWidgetInstanceDefinition;
 import com.liferay.headless.delivery.dto.v1_0.WidgetInstance;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
+
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
@@ -33,14 +32,18 @@ import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
 import ir.sain.cmsimporter.model.LayoutMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.LayoutMapLocalService;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
-import javax.portlet.PortletPreferences;
 import java.io.IOException;
+
 import java.sql.SQLException;
+
 import java.util.HashMap;
 import java.util.Map;
+
+import javax.portlet.PortletPreferences;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Nader Jafari
@@ -64,14 +67,14 @@ public class SiteNavigationMenuMapPortletToWidget
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
 			OrganizationMap organizationMap)
-			throws ClassNotFoundException, IOException, PortalException,
-			SQLException {
+		throws ClassNotFoundException, IOException, PortalException,
+			   SQLException {
 
 		PageElement[] pageElements = addTitlePageElement(
 			srcPortletPreferences, new PageElement[0]);
 
 		Group globalGroup = _groupLocalService.getCompanyGroup(
-				organizationMap.getCompanyId());
+			organizationMap.getCompanyId());
 
 		PortletPreferences portletPreferences = getPortletPreferences(
 			srcPortletPreferences);
@@ -88,16 +91,12 @@ public class SiteNavigationMenuMapPortletToWidget
 
 		Map<String, Object> widgetConfig = new HashMap<>();
 
-		widgetConfig.put(
-			"rootMenuItemType", "relative");
+		widgetConfig.put("rootMenuItemType", "relative");
+
+		widgetConfig.put("displayStyle", "ddmTemplate_LIST-MENU-FTL");
 
 		widgetConfig.put(
-			"displayStyle", "ddmTemplate_LIST-MENU-FTL");
-
-		widgetConfig.put(
-			"displayStyleGroupId",
-			String.valueOf(globalGroup.getGroupId()));
-
+			"displayStyleGroupId", String.valueOf(globalGroup.getGroupId()));
 
 		widgetInstance.setWidgetConfig(widgetConfig);
 
@@ -151,10 +150,10 @@ public class SiteNavigationMenuMapPortletToWidget
 		SiteNavigationMenuMapPortletToWidget.class);
 
 	@Reference
-	private LayoutLocalService _layoutLocalService;
+	private GroupLocalService _groupLocalService;
 
 	@Reference
-	private GroupLocalService _groupLocalService;
+	private LayoutLocalService _layoutLocalService;
 
 	@Reference
 	private LayoutMapLocalService _layoutMapLocalService;

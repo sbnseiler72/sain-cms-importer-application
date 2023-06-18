@@ -41,6 +41,7 @@
 <@getMetadataField fieldName="view-count" />
 
 <div class="asset-content">
+
 <#--			<@getSocialBookmarks />-->
 
 <div class="asset-summary">

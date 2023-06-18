@@ -273,6 +273,7 @@ public class XMLLUtil {
 
 		try {
 			document = SAXReaderUtil.read(xmlContent);
+
 			return document.getRootElement();
 		}
 		catch (DocumentException documentException) {
@@ -283,8 +284,6 @@ public class XMLLUtil {
 		return null;
 	}
 
-
-	private static final Log _log = LogFactoryUtil.getLog(
-			XMLLUtil.class);
+	private static final Log _log = LogFactoryUtil.getLog(XMLLUtil.class);
 
 }

@@ -128,21 +128,19 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 		long desFolderId = 0;
 
 		//Check if this site is User Group Site -> Create Root folder in Global Site
-		if (organizationMap.getDesOrganizationId() == 0) {
 
+		if (organizationMap.getDesOrganizationId() == 0) {
 			DocumentMap documentMap =
-					documentMapLocalService.fetchFolderDocumentMaps(
-							organizationMap.getSrcGroupId(),
-							String.valueOf(0));
+				documentMapLocalService.fetchFolderDocumentMaps(
+					organizationMap.getSrcGroupId(), String.valueOf(0));
 
 			if (documentMap == null) {
-
 				documentMap = documentMapLocalService.addFolderDocumentMap(
-						organizationMap.getDesGroupId(), 0,
-						organizationMap.getSrcGroupId(), "0",
-						"0", organizationMap.getTitle(), organizationMap.getSrcGroupId(),
-						organizationMap.getTitle(), serviceContext, dlFolderEntryServiceContext);
-
+					organizationMap.getDesGroupId(), 0,
+					organizationMap.getSrcGroupId(), "0", "0",
+					organizationMap.getTitle(), organizationMap.getSrcGroupId(),
+					organizationMap.getTitle(), serviceContext,
+					dlFolderEntryServiceContext);
 			}
 
 			desFolderId = documentMap.getDesFolderId();
