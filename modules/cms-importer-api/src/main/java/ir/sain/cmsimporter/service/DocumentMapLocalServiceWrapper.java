@@ -423,6 +423,13 @@ public class DocumentMapLocalServiceWrapper
 			srcGroupId, desParentFolderId, type, start, end);
 	}
 
+	@Override
+	public java.util.List<ir.sain.cmsimporter.model.DocumentMap>
+		getDocumentMapsBySrcGroupId(String srcGroupId) {
+
+		return _documentMapLocalService.getDocumentMapsBySrcGroupId(srcGroupId);
+	}
+
 	/**
 	 * Returns the number of document maps.
 	 *

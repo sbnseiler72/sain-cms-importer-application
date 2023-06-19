@@ -378,6 +378,12 @@ public class DocumentMapLocalServiceUtil {
 			srcGroupId, desParentFolderId, type, start, end);
 	}
 
+	public static List<DocumentMap> getDocumentMapsBySrcGroupId(
+		String srcGroupId) {
+
+		return getService().getDocumentMapsBySrcGroupId(srcGroupId);
+	}
+
 	/**
 	 * Returns the number of document maps.
 	 *

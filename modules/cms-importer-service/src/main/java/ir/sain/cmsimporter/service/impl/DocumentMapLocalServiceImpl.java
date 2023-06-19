@@ -399,6 +399,10 @@ public class DocumentMapLocalServiceImpl
 		return dlAppLocalService.getFileEntry(fileEntryId);
 	}
 
+	public List<DocumentMap> getDocumentMapsBySrcGroupId(String srcGroupId) {
+		return documentMapPersistence.findBysrcGroupId(srcGroupId);
+	}
+
 	public long getWebRootFolderIdByName(long groupId, String name)
 		throws PortalException {
 

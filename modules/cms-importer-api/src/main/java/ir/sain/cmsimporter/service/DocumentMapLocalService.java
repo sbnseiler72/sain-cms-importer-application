@@ -317,6 +317,9 @@ public interface DocumentMapLocalService
 			int end)
 		throws PortalException;
 
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<DocumentMap> getDocumentMapsBySrcGroupId(String srcGroupId);
+
 	/**
 	 * Returns the number of document maps.
 	 *
