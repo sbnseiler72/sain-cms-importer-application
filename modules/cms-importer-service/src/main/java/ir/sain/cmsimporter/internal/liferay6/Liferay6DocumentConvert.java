@@ -16,6 +16,7 @@ package ir.sain.cmsimporter.internal.liferay6;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -26,6 +27,7 @@ import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.FileUtil;
 
+import ir.sain.cmsimporter.constants.DocumentMapConstants;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
@@ -164,7 +166,26 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.error("Not implemented");
+		_log.warn("Start Revert DocumentMaps for organization: " + organizationMap.getTitle() + " By desOrganizationId: " + organizationMap.getDesOrganizationId());
+
+		List<DocumentMap> documentMapList = documentMapLocalService.getDocumentMapsBySG_T_S(organizationMap.getSrcGroupId(), DocumentMapConstants.TYPE_FILE, DocumentMapConstants.STATUS_CONVERTED);
+
+		for (DocumentMap documentMap :
+				documentMapList) {
+			DLFileEntry dlFileEntry = DLFileEntryLocalServiceUtil.fetchDLFileEntry(documentMap.getDesFileEntryId());
+
+			if (dlFileEntry != null) {
+				DLFileEntryLocalServiceUtil.deleteDLFileEntry(dlFileEntry);
+
+				documentMapLocalService.deleteDocumentMap(documentMap.getDocumentMapId());
+
+				_log.info("Delete successfully documentMap by desFileEntryId: " + documentMap.getDesFileEntryId());
+			} else {
+				System.out.println("Not found dlFileEntry by " + documentMap.getDesFileEntryId());
+			}
+		}
+
+		_log.error("Finished Revert DocumentMaps");
 	}
 
 	@Reference(unbind = "-")
