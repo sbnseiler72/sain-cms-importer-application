@@ -155,7 +155,7 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 		//      Convert all files from source organization
 
 		_convertAllFiles(
-			sourceCompanyId, serviceContext, dlFileEntryServiceContext);
+			sourceCompanyId, desFolderId, serviceContext, dlFileEntryServiceContext);
 	}
 
 	@Override
@@ -204,7 +204,7 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 	protected SBUFinderUtils sbuFinderUtils;
 
 	private void _convertAllFiles(
-			long sourceCompanyId, ServiceContext serviceContext,
+			long sourceCompanyId, long desFolderId, ServiceContext serviceContext,
 			ServiceContext dlFileEntryServiceContext)
 		throws ClassNotFoundException, IOException, PortalException,
 			   SQLException {
@@ -261,7 +261,7 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 
 				documentMap = documentMapLocalService.addFileDocumentMap(
 					organizationMap.getDesGroupId(),
-					(folderDocumentMap == null) ? 0 :
+					(folderDocumentMap == null) ? desFolderId :
 						folderDocumentMap.getDesFolderId(),
 					organizationMap.getSrcGroupId(),
 					String.valueOf(srcFolderId), String.valueOf(srcFileEntryId),
