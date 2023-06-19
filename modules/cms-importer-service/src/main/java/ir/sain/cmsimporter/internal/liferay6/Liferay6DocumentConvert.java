@@ -16,6 +16,8 @@ package ir.sain.cmsimporter.internal.liferay6;
 
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
+import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -175,7 +177,7 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			DLFileEntry dlFileEntry = DLFileEntryLocalServiceUtil.fetchDLFileEntry(documentMap.getDesFileEntryId());
 
 			if (dlFileEntry != null) {
-				DLFileEntryLocalServiceUtil.deleteDLFileEntry(dlFileEntry);
+				DLAppLocalServiceUtil.deleteFileEntry(dlFileEntry.getFileEntryId());
 
 				documentMapLocalService.deleteDocumentMap(documentMap.getDocumentMapId());
 
