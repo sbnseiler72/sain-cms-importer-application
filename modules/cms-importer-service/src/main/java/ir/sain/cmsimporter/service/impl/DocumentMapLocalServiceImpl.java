@@ -403,6 +403,10 @@ public class DocumentMapLocalServiceImpl
 		return documentMapPersistence.findBysrcGroupId(srcGroupId);
 	}
 
+	public List<DocumentMap> getDocumentMapsBySG_T_S(String srcGroupId, int type, int status) {
+		return documentMapPersistence.findBySG_T_S(srcGroupId, type, status);
+	}
+
 	public long getWebRootFolderIdByName(long groupId, String name)
 		throws PortalException {
 

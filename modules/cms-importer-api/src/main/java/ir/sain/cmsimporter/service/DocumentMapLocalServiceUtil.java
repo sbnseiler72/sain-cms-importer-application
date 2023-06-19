@@ -378,6 +378,12 @@ public class DocumentMapLocalServiceUtil {
 			srcGroupId, desParentFolderId, type, start, end);
 	}
 
+	public static List<DocumentMap> getDocumentMapsBySG_T_S(
+		String srcGroupId, int type, int status) {
+
+		return getService().getDocumentMapsBySG_T_S(srcGroupId, type, status);
+	}
+
 	public static List<DocumentMap> getDocumentMapsBySrcGroupId(
 		String srcGroupId) {
 

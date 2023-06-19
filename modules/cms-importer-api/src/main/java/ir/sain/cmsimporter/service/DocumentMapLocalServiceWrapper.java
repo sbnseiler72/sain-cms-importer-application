@@ -425,6 +425,14 @@ public class DocumentMapLocalServiceWrapper
 
 	@Override
 	public java.util.List<ir.sain.cmsimporter.model.DocumentMap>
+		getDocumentMapsBySG_T_S(String srcGroupId, int type, int status) {
+
+		return _documentMapLocalService.getDocumentMapsBySG_T_S(
+			srcGroupId, type, status);
+	}
+
+	@Override
+	public java.util.List<ir.sain.cmsimporter.model.DocumentMap>
 		getDocumentMapsBySrcGroupId(String srcGroupId) {
 
 		return _documentMapLocalService.getDocumentMapsBySrcGroupId(srcGroupId);

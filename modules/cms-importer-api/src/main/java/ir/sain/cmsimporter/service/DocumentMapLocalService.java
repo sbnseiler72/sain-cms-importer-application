@@ -318,6 +318,10 @@ public interface DocumentMapLocalService
 		throws PortalException;
 
 	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public List<DocumentMap> getDocumentMapsBySG_T_S(
+		String srcGroupId, int type, int status);
+
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
 	public List<DocumentMap> getDocumentMapsBySrcGroupId(String srcGroupId);
 
 	/**
