@@ -67,7 +67,7 @@ import org.osgi.service.component.annotations.Modified;
 public class GuilanUniversityNewsConvertJournalArticleConvert extends Liferay6BaseJournalConvert {
 
 	public static final String KEY =
-		"guilan-university-news-without-index-image";
+		"guilan-university-news-convert";
 
 	@Override
 	public String getKey() {
@@ -83,7 +83,7 @@ public class GuilanUniversityNewsConvertJournalArticleConvert extends Liferay6Ba
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"GuilanUniversityNewsJournalArticleConvert has been Activated " +
+			"GuilanUniversityNewsConvertJournalArticleConvert has been Activated " +
 				"successfully");
 		guilanUniversityNewsConvertJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
@@ -100,7 +100,7 @@ public class GuilanUniversityNewsConvertJournalArticleConvert extends Liferay6Ba
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Call GuilanUniversityNewsJournalArticleConvert.doConvert");
+		_log.warn("Call GuilanUniversityNewsConvertJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
 			guilanUniversityNewsConvertJournalArticleConvertConfiguration.

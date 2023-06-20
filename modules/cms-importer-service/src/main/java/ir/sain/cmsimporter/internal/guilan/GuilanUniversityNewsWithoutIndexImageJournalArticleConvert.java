@@ -83,7 +83,7 @@ public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends 
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"GuilanUniversityNewsJournalArticleConvert has been Activated " +
+			"GuilanUniversityNewsWithoutIndexImageJournalArticleConvert has been Activated " +
 				"successfully");
 		guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
@@ -99,7 +99,7 @@ public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends 
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Call GuilanUniversityNewsJournalArticleConvert.doConvert");
+		_log.warn("Call GuilanUniversityNewsWithoutIndexImageJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
 			guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.
