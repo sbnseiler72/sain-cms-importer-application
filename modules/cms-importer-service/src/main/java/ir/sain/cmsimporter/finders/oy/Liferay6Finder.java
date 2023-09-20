@@ -165,26 +165,6 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		return executeQuery(sql);
 	}
 
-	public HashMap<String, Object> findChildLayouts(
-			long companyId, String groupId, String uuid)
-		throws ClassNotFoundException, SQLException {
-
-		String sql = _customSQL.get(Liferay6Finder.class, FIND_LAYOUT_BY_UUID);
-
-		sql = StringUtil.replace(
-			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
-		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
-		sql = StringUtil.replace(sql, "[$UUID$]", uuid);
-
-		List<HashMap<String, Object>> results = executeQuery(sql);
-
-		if (!results.isEmpty()) {
-			return results.get(0);
-		}
-
-		return null;
-	}
-
 	public HashMap<String, Object> findClassName(String value)
 		throws ClassNotFoundException, SQLException {
 
@@ -454,9 +434,7 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		sql = StringUtil.replace(
 			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
 
-		List<HashMap<String, Object>> result = executeQuery(sql);
-
-		return result;
+		return executeQuery(sql);
 	}
 
 	private CustomSQL _customSQL;

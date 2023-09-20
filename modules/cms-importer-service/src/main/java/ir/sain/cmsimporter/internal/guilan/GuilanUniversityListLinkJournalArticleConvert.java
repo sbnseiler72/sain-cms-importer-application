@@ -39,6 +39,7 @@ import ir.sain.cmsimporter.util.XMLLUtil;
 
 import java.io.File;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -175,19 +176,41 @@ public class GuilanUniversityListLinkJournalArticleConvert extends Liferay6BaseJ
 				Element newRootElement = JournalUtil.getRootElement(
 					document, availableLocals);
 
-				Map<String, String> linkUrl = XMLLUtil.getFieldValuesMap(
-					rootElement, "link-url");
-
-				Element[] linkName = XMLLUtil.getElements(
+				Element[] links = XMLLUtil.getElements(
 					rootElement, "link-name");
 
-				addDynamicElement(
-					newRootElement, "link_url", JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-					linkUrl);
+				for (Element linkElement : links) {
+					Map<String, String> linkNameMap =
+						XMLLUtil.getFieldDynamicContentMap(linkElement);
+					Map<String, String> linkURLMap = XMLLUtil.getFieldValuesMap(
+						linkElement, "link-url");
+					Map<String, String> replacedLinkURLMap = new HashMap<>();
 
-				addMultipleDynamicElements(
-					newRootElement, "link_name", linkName);
+					_log.warn("linkURLMap = " + linkURLMap);
+					_log.warn("linkNameMap = " + linkNameMap);
+
+					for (Map.Entry<String, String> entry :
+							linkURLMap.entrySet()) {
+
+						replacedLinkURLMap.put(
+							entry.getKey(),
+							getLiferayFileLink(entry.getValue(), true));
+					}
+
+					_log.warn("replacedLinkURLMap = " + replacedLinkURLMap);
+
+					Element newInnerVideoElement = addDynamicElement(
+						newRootElement, "link_name",
+						JournalUtil.ELEMENT_TYPE_TEXT,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						linkNameMap);
+
+					addDynamicElement(
+						newInnerVideoElement, "link_url",
+						JournalUtil.ELEMENT_TYPE_TEXT,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						replacedLinkURLMap);
+				}
 
 				_log.warn("Final Content: " + document.asXML());
 

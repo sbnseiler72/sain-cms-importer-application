@@ -18,7 +18,6 @@ import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalService;
 import com.liferay.journal.model.JournalArticle;
-import com.liferay.journal.service.JournalArticleLocalService;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
@@ -768,7 +767,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 								builder.append(attribute);
 							}
 
-							builder.append("/>");
+							builder.append(">");
 
 							outputDocument.replace(startTag, builder);
 						}
@@ -792,25 +791,37 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Start Revert JournalArticles for organization: " + organizationMap.getTitle() + " By desOrganizationId: " + organizationMap.getDesOrganizationId());
+		_log.warn(
+			"Start Revert JournalArticles for organization: " +
+				organizationMap.getTitle() + " By desOrganizationId: " +
+					organizationMap.getDesOrganizationId());
 
-		List<JournalMap> journalMapList = journalMapLocalService.getJournalMapBySrcGroupId(organizationMap.getSrcGroupId());
+		List<JournalMap> journalMapList =
+			journalMapLocalService.getJournalMapBySrcGroupId(
+				organizationMap.getSrcGroupId());
 
-		for (JournalMap journalMap :
-				journalMapList) {
-
-			JournalArticle journalArticle = JournalArticleLocalServiceUtil.fetchLatestArticle(journalMap.getDesJournalId());
+		for (JournalMap journalMap : journalMapList) {
+			JournalArticle journalArticle =
+				JournalArticleLocalServiceUtil.fetchLatestArticle(
+					journalMap.getDesJournalId());
 
 			if (journalArticle != null) {
-				JournalArticleLocalServiceUtil.deleteJournalArticle(journalArticle);
+				JournalArticleLocalServiceUtil.deleteJournalArticle(
+					journalArticle);
 
-				journalMapLocalService.deleteJournalMap(journalMap.getJournalMapId());
+				journalMapLocalService.deleteJournalMap(
+					journalMap.getJournalMapId());
 
-				_log.info("Delete successfully journalArticle by resourcePrimaryKey: " + journalArticle.getResourcePrimKey());
-			} else {
-				System.out.println("Not found journal article by " + journalMap.getDesJournalId());
+				_log.info(
+					"Delete successfully journalArticle by " +
+						"resourcePrimaryKey: " +
+							journalArticle.getResourcePrimKey());
 			}
-
+			else {
+				System.out.println(
+					"Not found journal article by " +
+						journalMap.getDesJournalId());
+			}
 		}
 
 		_log.error("Finished Revert JournalArticles");

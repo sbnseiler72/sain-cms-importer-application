@@ -80,7 +80,7 @@ SearchContainer<OrganizationMap> commerceWishListSearchContainer = cmsImporterDi
 
 		<liferay-frontend:management-bar-button href="<%= generateAllLiferay6DocumentMap %>" label="add-liferay6-documnts" />
 
-		<liferay-frontend:management-bar-button  href="<%= verifyOrganizationFriendlyURLActionURL %>" label="verify-organization-friendly-url" />
+		<liferay-frontend:management-bar-button href="<%= verifyOrganizationFriendlyURLActionURL %>" label="verify-organization-friendly-url" />
 
 		<liferay-frontend:management-bar-button href="<%= generateAllLiferay6JournalMap %>" label="add-liferay6-journals" />
 	</liferay-frontend:management-bar-buttons>

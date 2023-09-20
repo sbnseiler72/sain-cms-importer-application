@@ -21,6 +21,8 @@ import com.liferay.headless.delivery.dto.v1_0.FragmentImage;
 import com.liferay.headless.delivery.dto.v1_0.FragmentStyle;
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.headless.delivery.dto.v1_0.PageFragmentInstanceDefinition;
+import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONUtil;
@@ -29,6 +31,7 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
 
 import ir.sain.cmsimporter.constants.JournalMapConstants;
@@ -108,6 +111,7 @@ public class WebContentDisplayPortletToWidget
 		String groupId = portletPreferences.getValue("groupId", "");
 
 		long classPK = 0;
+		String title = "";
 
 		if (Validator.isNotNull(articleId) && Validator.isNotNull(groupId)) {
 			List<HashMap<String, Object>> journalArticleList =
@@ -141,6 +145,15 @@ public class WebContentDisplayPortletToWidget
 						JournalMap journalMap = journalMapList.get(0);
 
 						classPK = journalMap.getDesJournalId();
+
+						JournalArticle journalArticle1 =
+							JournalArticleLocalServiceUtil.fetchLatestArticle(
+								classPK);
+
+						if (journalArticle1 != null) {
+							title = journalArticle1.getTitle(
+								LocaleUtil.getSiteDefault(), true);
+						}
 					}
 				}
 			}
@@ -179,6 +192,8 @@ public class WebContentDisplayPortletToWidget
 					"classNameId", classNameId
 				).put(
 					"classPK", classPK
+				).put(
+					"title", title
 				));
 
 			pageFragmentInstanceDefinition.setFragmentConfig(configMap);

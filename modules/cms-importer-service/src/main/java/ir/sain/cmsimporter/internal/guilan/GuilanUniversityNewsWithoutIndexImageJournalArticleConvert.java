@@ -52,19 +52,20 @@ import org.osgi.service.component.annotations.Modified;
  * @author Nader Jafari
  */
 @Component(
-        immediate = true,
-//        enabled = false,
-        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
-        },
-        property = {
-                "cms.importer.source.organization.key=" + GuilanUniversityOrganizationService.JOURNAL_KEY,
-                "cms.importer.convert.resource.key=" + GuilanUniversityNewsWithoutIndexImageJournalArticleConvert.KEY
-        },
-        service = ConvertProcess.class
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
+	},
+	immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + GuilanUniversityOrganizationService.JOURNAL_KEY,
+		"cms.importer.convert.resource.key=" + GuilanUniversityNewsWithoutIndexImageJournalArticleConvert.KEY
+	},
+	service = ConvertProcess.class
 )
-public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends Liferay6BaseJournalConvert {
+public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert
+	extends Liferay6BaseJournalConvert {
 
 	public static final String KEY =
 		"guilan-university-news-without-index-image";
@@ -83,8 +84,8 @@ public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends 
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"GuilanUniversityNewsWithoutIndexImageJournalArticleConvert has been Activated " +
-				"successfully");
+			"GuilanUniversityNewsWithoutIndexImageJournalArticleConvert has " +
+				"been Activated successfully");
 		guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
 				GuilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.class,
@@ -98,8 +99,6 @@ public class GuilanUniversityNewsWithoutIndexImageJournalArticleConvert extends 
 			OrganizationMap organizationMap,
 			HttpServletRequest httpServletRequest)
 		throws Exception {
-
-		_log.warn("Call GuilanUniversityNewsWithoutIndexImageJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
 			guilanUniversityNewsWithoutIndexImageJournalArticleConvertConfiguration.

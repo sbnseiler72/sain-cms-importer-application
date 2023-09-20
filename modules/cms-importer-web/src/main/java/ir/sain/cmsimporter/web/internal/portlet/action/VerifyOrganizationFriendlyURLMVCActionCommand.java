@@ -14,43 +14,33 @@
 
 package ir.sain.cmsimporter.web.internal.portlet.action;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.dao.orm.QueryUtil;
 import com.liferay.portal.kernel.exception.GroupFriendlyURLException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
-import com.liferay.portal.kernel.model.ListTypeConstants;
-import com.liferay.portal.kernel.model.Organization;
-import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.OrganizationService;
-import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.Constants;
 import com.liferay.portal.kernel.util.ParamUtil;
 import com.liferay.portal.kernel.util.Validator;
-import com.liferay.portal.kernel.util.WebKeys;
-import ir.sain.cmsimporter.constants.ConvertSettingConstants;
-import ir.sain.cmsimporter.internal.liferay6.Liferay6LayoutConvert;
+
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
-import ir.sain.cmsimporter.source.SourceOrganization;
-import ir.sain.cmsimporter.source.SourceOrganizationService;
 import ir.sain.cmsimporter.source.SourceOrganizationUtils;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
+
+import java.util.List;
 
 import javax.portlet.ActionRequest;
 import javax.portlet.ActionResponse;
-import java.sql.SQLException;
-import java.util.List;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Alessio Antonio Rendina
@@ -63,7 +53,8 @@ import java.util.List;
 	},
 	service = MVCActionCommand.class
 )
-public class VerifyOrganizationFriendlyURLMVCActionCommand extends BaseMVCActionCommand {
+public class VerifyOrganizationFriendlyURLMVCActionCommand
+	extends BaseMVCActionCommand {
 
 	@Override
 	protected void doProcessAction(
@@ -85,29 +76,43 @@ public class VerifyOrganizationFriendlyURLMVCActionCommand extends BaseMVCAction
 	protected void verifyOrganizationsFriendlyURL(ActionRequest actionRequest)
 		throws PortalException {
 
-		List<OrganizationMap> organizationMaps = _organizationMapLocalService.getOrganizationMaps(QueryUtil.ALL_POS, QueryUtil.ALL_POS);
+		List<OrganizationMap> organizationMaps =
+			_organizationMapLocalService.getOrganizationMaps(
+				QueryUtil.ALL_POS, QueryUtil.ALL_POS);
 
-		for (int i = 0; i < organizationMaps.size(); i++) {
-			OrganizationMap organizationMap =  organizationMaps.get(i);
+		for (OrganizationMap organizationMap : organizationMaps) {
 			if (Validator.isNotNull(organizationMap.getSrcURL())) {
-				Group group = GroupLocalServiceUtil.getGroup(organizationMap.getDesGroupId());
+				Group group = GroupLocalServiceUtil.getGroup(
+					organizationMap.getDesGroupId());
 
 				try {
-					GroupLocalServiceUtil.updateFriendlyURL(organizationMap.getDesGroupId(), organizationMap.getSrcURL());
-					_log.info("Friendly URL for organization " + organizationMap.getTitle() + " Changed from " + group.getFriendlyURL() + " to " + organizationMap.getSrcURL());
-				} catch (GroupFriendlyURLException groupFriendlyURLException) {
-					_log.error(groupFriendlyURLException);
-					_log.error("Unable to change " + organizationMap.getTitle() + " friendly url from " + group.getFriendlyURL() + " to " + organizationMap.getSrcURL());
+					GroupLocalServiceUtil.updateFriendlyURL(
+						organizationMap.getDesGroupId(),
+						organizationMap.getSrcURL());
+					_log.info(
+						"Friendly URL for organization " +
+							organizationMap.getTitle() + " Changed from " +
+								group.getFriendlyURL() + " to " +
+									organizationMap.getSrcURL());
 				}
-
-
-			} else {
-				_log.info("Friendly URL for organization " + organizationMap.getTitle() + " is null");
+				catch (GroupFriendlyURLException groupFriendlyURLException) {
+					_log.error(groupFriendlyURLException);
+					_log.error(
+						"Unable to change " + organizationMap.getTitle() +
+							" friendly url from " + group.getFriendlyURL() +
+								" to " + organizationMap.getSrcURL());
+				}
 			}
-
+			else {
+				_log.info(
+					"Friendly URL for organization " +
+						organizationMap.getTitle() + " is null");
+			}
 		}
-
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		VerifyOrganizationFriendlyURLMVCActionCommand.class);
 
 	@Reference
 	private ConvertSettingLocalService _convertSettingLocalService;
@@ -120,8 +125,5 @@ public class VerifyOrganizationFriendlyURLMVCActionCommand extends BaseMVCAction
 
 	@Reference
 	private SourceOrganizationUtils _sourceOrganizationUtils;
-
-	private static final Log _log = LogFactoryUtil.getLog(
-			VerifyOrganizationFriendlyURLMVCActionCommand.class);
 
 }

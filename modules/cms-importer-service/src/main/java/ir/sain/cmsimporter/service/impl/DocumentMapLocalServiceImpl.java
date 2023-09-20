@@ -387,6 +387,16 @@ public class DocumentMapLocalServiceImpl
 			srcGroupId, desParentFolderId, type, start, end);
 	}
 
+	public List<DocumentMap> getDocumentMapsBySG_T_S(
+		String srcGroupId, int type, int status) {
+
+		return documentMapPersistence.findBySG_T_S(srcGroupId, type, status);
+	}
+
+	public List<DocumentMap> getDocumentMapsBySrcGroupId(String srcGroupId) {
+		return documentMapPersistence.findBysrcGroupId(srcGroupId);
+	}
+
 	public int getDocumentMapsCount(
 			String srcGroupId, long desParentFolderId, int type)
 		throws PortalException {
@@ -397,14 +407,6 @@ public class DocumentMapLocalServiceImpl
 
 	public FileEntry getFileEntry(long fileEntryId) throws PortalException {
 		return dlAppLocalService.getFileEntry(fileEntryId);
-	}
-
-	public List<DocumentMap> getDocumentMapsBySrcGroupId(String srcGroupId) {
-		return documentMapPersistence.findBysrcGroupId(srcGroupId);
-	}
-
-	public List<DocumentMap> getDocumentMapsBySG_T_S(String srcGroupId, int type, int status) {
-		return documentMapPersistence.findBySG_T_S(srcGroupId, type, status);
 	}
 
 	public long getWebRootFolderIdByName(long groupId, String name)

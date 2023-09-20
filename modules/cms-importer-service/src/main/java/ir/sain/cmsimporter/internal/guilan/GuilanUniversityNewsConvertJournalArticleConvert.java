@@ -52,22 +52,22 @@ import org.osgi.service.component.annotations.Modified;
  * @author Nader Jafari
  */
 @Component(
-        immediate = true,
-//        enabled = false,
-        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsConvertJournalArticleConvertConfiguration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
-        },
-        property = {
-                "cms.importer.source.organization.key=" + GuilanUniversityOrganizationService.JOURNAL_KEY,
-                "cms.importer.convert.resource.key=" + GuilanUniversityNewsConvertJournalArticleConvert.KEY
-        },
-        service = ConvertProcess.class
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsConvertJournalArticleConvertConfiguration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
+	},
+	immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + GuilanUniversityOrganizationService.JOURNAL_KEY,
+		"cms.importer.convert.resource.key=" + GuilanUniversityNewsConvertJournalArticleConvert.KEY
+	},
+	service = ConvertProcess.class
 )
-public class GuilanUniversityNewsConvertJournalArticleConvert extends Liferay6BaseJournalConvert {
+public class GuilanUniversityNewsConvertJournalArticleConvert
+	extends Liferay6BaseJournalConvert {
 
-	public static final String KEY =
-		"guilan-university-news-convert";
+	public static final String KEY = "guilan-university-news-convert";
 
 	@Override
 	public String getKey() {
@@ -83,8 +83,8 @@ public class GuilanUniversityNewsConvertJournalArticleConvert extends Liferay6Ba
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"GuilanUniversityNewsConvertJournalArticleConvert has been Activated " +
-				"successfully");
+			"GuilanUniversityNewsConvertJournalArticleConvert has been " +
+				"Activated successfully");
 		guilanUniversityNewsConvertJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
 				GuilanUniversityNewsConvertJournalArticleConvertConfiguration.
@@ -100,7 +100,8 @@ public class GuilanUniversityNewsConvertJournalArticleConvert extends Liferay6Ba
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Call GuilanUniversityNewsConvertJournalArticleConvert.doConvert");
+		_log.warn(
+			"Call GuilanUniversityNewsConvertJournalArticleConvert.doConvert");
 
 		_ddmStructureId =
 			guilanUniversityNewsConvertJournalArticleConvertConfiguration.

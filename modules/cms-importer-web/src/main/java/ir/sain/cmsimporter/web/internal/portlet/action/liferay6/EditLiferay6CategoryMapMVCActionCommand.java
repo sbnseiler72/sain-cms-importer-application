@@ -21,8 +21,10 @@ import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.StringUtil;
@@ -146,6 +148,17 @@ public class EditLiferay6CategoryMapMVCActionCommand
 
 			for (OrganizationMap organizationMap : organizationMaps) {
 				_log.warn("Organization Title: " + organizationMap.getTitle());
+
+				Group group = GroupLocalServiceUtil.fetchGroup(
+					organizationMap.getDesGroupId());
+
+				if (group == null) {
+					_log.error(
+						"group does not exist, group id:" +
+							organizationMap.getDesGroupId());
+
+					continue;
+				}
 
 				List<HashMap<String, Object>> assetVocabulariesHashMap =
 					_finder.findAssetVocabulary(

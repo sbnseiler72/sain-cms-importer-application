@@ -52,19 +52,20 @@ import org.osgi.service.component.annotations.Modified;
  * @author Nader Jafari
  */
 @Component(
-        immediate = true,
-//        enabled = false,
-        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsJournalArticleConvertConfiguration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
-        },
-        property = {
-                "cms.importer.source.organization.key=" + GuilanUniversityOrganizationService.JOURNAL_KEY,
-                "cms.importer.convert.resource.key=" + GuilanUniversityNewsJournalArticleConvert.KEY
-        },
-        service = ConvertProcess.class
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.guilan.configuration.GuilanUniversityNewsJournalArticleConvertConfiguration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
+	},
+	immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + GuilanUniversityOrganizationService.JOURNAL_KEY,
+		"cms.importer.convert.resource.key=" + GuilanUniversityNewsJournalArticleConvert.KEY
+	},
+	service = ConvertProcess.class
 )
-public class GuilanUniversityNewsJournalArticleConvert extends Liferay6BaseJournalConvert {
+public class GuilanUniversityNewsJournalArticleConvert
+	extends Liferay6BaseJournalConvert {
 
 	public static final String KEY = "guilan-university-news";
 

@@ -45,6 +45,7 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
 import com.liferay.portal.kernel.model.Portlet;
@@ -53,8 +54,21 @@ import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
-import com.liferay.portal.kernel.service.*;
-import com.liferay.portal.kernel.util.*;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.service.LayoutLocalService;
+import com.liferay.portal.kernel.service.PortletLocalService;
+import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.UnicodeProperties;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 
 import ir.sain.cmsimporter.convert.ConvertProcess;
@@ -63,6 +77,8 @@ import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration;
+import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTabBootstrapGridMap;
+import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTabGridMap;
 import ir.sain.cmsimporter.liferay6.layout.template.LayoutTemplateGridMap;
 import ir.sain.cmsimporter.liferay6.layout.template.LayoutTemplateGridMapTracker;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
@@ -81,7 +97,13 @@ import java.sql.SQLException;
 
 import java.text.SimpleDateFormat;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -405,9 +427,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		this.organizationMap = organizationMap;
 		liferay6Finder = liferay6FinderUtils.getFinder();
 
-		_layoutConvertErrorCSVReport = getCSVReportUtil("layouts-error");
-		_layoutConvertSuccessCSVReport = getCSVReportUtil("layouts-success");
-		_portletConvertCSVReport = getCSVReportUtil("portlets");
+		_layoutConvertErrorCSVReport = _getCSVReportUtil("layouts-error");
+		_layoutConvertSuccessCSVReport = _getCSVReportUtil("layouts-success");
+		_portletConvertCSVReport = _getCSVReportUtil("portlets");
 
 		_log.warn(
 			"organizationMap.getSrcURL() = " + organizationMap.getSrcURL());
@@ -559,9 +581,25 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		String title = (String)layout.get("title");
 		String description = (String)layout.get("description");
 
+		String typesettings = (String)layout.get("typesettings");
+
+		UnicodeProperties themeSettingsUnicodeProperties =
+			new UnicodeProperties(true);
+
+		themeSettingsUnicodeProperties.fastLoad(typesettings);
+
+		boolean showInAllLanguages = GetterUtil.getBoolean(
+			themeSettingsUnicodeProperties.get("show-in-all-languages"), true);
+
+		_log.info("Show in all languages: " + showInAllLanguages);
+
 		String url = (String)layout.get("url");
 
 		boolean hidden = getBooleanValue(layout.get("hidden_"), false);
+
+		if (!showInAllLanguages) {
+			hidden = true;
+		}
 
 		boolean privateLayout = getBooleanValue(
 			layout.get("privatelayout"), false);
@@ -577,15 +615,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		List<HashMap<String, Object>> childLayouts = liferay6Finder.findLayouts(
 			sourceCompanyId, organizationMap.getSrcGroupId(), null, layoutId);
 
-		boolean isLinkLayout = false;
+		boolean linkLayout = false;
 
 		if (srcType.equals(LayoutConstants.TYPE_URL) ||
 			srcType.equals(LayoutConstants.TYPE_LINK_TO_LAYOUT)) {
 
-			isLinkLayout = true;
+			linkLayout = true;
 		}
 
-		if (!childLayouts.isEmpty() && isLinkLayout) {
+		if (!childLayouts.isEmpty() && linkLayout) {
 			desType = LayoutConstants.TYPE_CONTENT;
 		}
 
@@ -606,26 +644,28 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 				_layoutConvertErrorCSVReport.addRecord(
 					CSVReportUtil.createHyperLink(
-						getDestLayoutURL(
+						_getDestLayoutURL(
 							destLayout.getFriendlyURL(
 								LocaleUtil.getDefault()))),
-					CSVReportUtil.createHyperLink(getSrcLayoutURL(friendlyURL)),
+					CSVReportUtil.createHyperLink(
+						_getSrcLayoutURL(friendlyURL)),
 					destLayout.getName(LocaleUtil.getDefault()), desType,
 					srcType, "Layout friendly URL error");
 			}
 
-			if (srcType.equals(LayoutConstants.TYPE_URL)) {
+			if (Validator.isNotNull(defaultURLLocaleValue) &&
+				srcType.equals(LayoutConstants.TYPE_URL)) {
+
 				UnicodeProperties typeSettingsUnicodeProperties =
 					destLayout.getTypeSettingsProperties();
 
-				if (Validator.isNotNull(defaultURLLocaleValue)) {
-					typeSettingsUnicodeProperties.setProperty(
-						"url", defaultURLLocaleValue);
-					destLayout = _layoutLocalService.updateLayout(
-						_serviceContext.getScopeGroupId(),
-						destLayout.isPrivateLayout(), destLayout.getLayoutId(),
-						typeSettingsUnicodeProperties.toString());
-				}
+				typeSettingsUnicodeProperties.setProperty(
+					"url", defaultURLLocaleValue);
+
+				destLayout = _layoutLocalService.updateLayout(
+					_serviceContext.getScopeGroupId(),
+					destLayout.isPrivateLayout(), destLayout.getLayoutId(),
+					typeSettingsUnicodeProperties.toString());
 			}
 
 			Layout draftLayout = destLayout.fetchDraftLayout();
@@ -652,53 +692,55 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				"Layout successfully converted: " +
 					_getLayoutLog(friendlyURL, name, path));
 
-			if (isLinkLayout &&
-				destLayout.getType(
-				).equals(
-					LayoutConstants.TYPE_CONTENT
-				)) {
+			String destLayoutType = destLayout.getType();
+
+			if (linkLayout &&
+				destLayoutType.equals(LayoutConstants.TYPE_CONTENT)) {
 
 				_layoutConvertErrorCSVReport.addRecord(
 					CSVReportUtil.createHyperLink(
-						getDestLayoutURL(
+						_getDestLayoutURL(
 							destLayout.getFriendlyURL(
 								LocaleUtil.getDefault()))),
-					CSVReportUtil.createHyperLink(getSrcLayoutURL(friendlyURL)),
+					CSVReportUtil.createHyperLink(
+						_getSrcLayoutURL(friendlyURL)),
 					destLayout.getName(LocaleUtil.getDefault()), desType,
 					srcType, "Change layout srcType to Content", url);
 			}
 
 			if (Validator.isNull(defaultURLLocaleValue) &&
-				Validator.isNotNull(url) && isLinkLayout) {
+				Validator.isNotNull(url) && linkLayout) {
 
 				_log.warn(
 					"We can not get default url locale value for: " + url);
 				_layoutConvertErrorCSVReport.addRecord(
 					CSVReportUtil.createHyperLink(
-						getDestLayoutURL(
+						_getDestLayoutURL(
 							destLayout.getFriendlyURL(
 								LocaleUtil.getDefault()))),
-					CSVReportUtil.createHyperLink(getSrcLayoutURL(friendlyURL)),
+					CSVReportUtil.createHyperLink(
+						_getSrcLayoutURL(friendlyURL)),
 					destLayout.getName(LocaleUtil.getDefault()), desType,
 					srcType, "Problem in URL", url);
 			}
 
 			_layoutConvertSuccessCSVReport.addRecord(
 				CSVReportUtil.createHyperLink(
-					getDestLayoutURL(
+					_getDestLayoutURL(
 						destLayout.getFriendlyURL(LocaleUtil.getDefault()))),
-				CSVReportUtil.createHyperLink(getSrcLayoutURL(friendlyURL)),
+				CSVReportUtil.createHyperLink(_getSrcLayoutURL(friendlyURL)),
 				destLayout.getName(LocaleUtil.getDefault()), desType, srcType);
 		}
 		catch (Exception exception) {
+			_log.error(exception);
+
 			_log.error(
 				"Failed to converted: " +
 					_getLayoutLog(friendlyURL, name, path));
 			_layoutConvertErrorCSVReport.addRecord(
-				"", CSVReportUtil.createHyperLink(getSrcLayoutURL(friendlyURL)),
-				destLayout.getName(LocaleUtil.getDefault()), srcType, desType,
-				"Failed to converted layout");
-			_log.error(exception);
+				"",
+				CSVReportUtil.createHyperLink(_getSrcLayoutURL(friendlyURL)),
+				"", srcType, desType, "Failed to converted layout");
 		}
 
 		return destLayout;
@@ -729,7 +771,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 			if (selLayout != null) {
 				String typesettings = (String)selLayout.get("typesettings");
+
 				String friendlyURL = (String)selLayout.get("friendlyurl");
+
 				String type = (String)selLayout.get("type_");
 
 				if (!type.equals(LayoutConstants.TYPE_PORTLET)) {
@@ -752,14 +796,31 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				Layout layout = _layoutLocalService.getLayout(
 					layoutMap.getDesLayoutId());
 
-				if (layoutTemplateGridMap == null) {
+				/*
+				if(!layout.getFriendlyURL(LocaleUtil.getSiteDefault()).
+				equals("/test-history")){
+									continue;
+								}*/
+
+				String layoutURL = _getDestLayoutURL(
+					layout.getFriendlyURL(LocaleUtil.getDefault()));
+
+				_log.info(
+					"Convert portlets in Page: " +
+						layout.getName(LocaleUtil.getDefault()) + " from " +
+							_getSrcLayoutURL(friendlyURL) + " To: " +
+								layoutURL);
+
+				if ((layoutTemplateGridMap == null) ||
+					layoutTemplateId.equals(
+						LayoutTemplateMultiTabBootstrapGridMap.KEY) ||
+					layoutTemplateId.equals(
+						LayoutTemplateMultiTabGridMap.KEY)) {
+
 					_portletConvertCSVReport.addRecord(
+						CSVReportUtil.createHyperLink(layoutURL),
 						CSVReportUtil.createHyperLink(
-							getDestLayoutURL(
-								layout.getFriendlyURL(
-									LocaleUtil.getDefault()))),
-						CSVReportUtil.createHyperLink(
-							getSrcLayoutURL(friendlyURL)),
+							_getSrcLayoutURL(friendlyURL)),
 						layout.getName(LocaleUtil.getDefault()),
 						"This layout template must convert manually" +
 							layoutTemplateId);
@@ -822,6 +883,18 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		_serviceContext = serviceContext;
 	}
 
+	private CSVReportUtil _getCSVReportUtil(String type) {
+		try {
+			return new CSVReportUtil(
+				organizationMap.getTitle() + StringPool.UNDERLINE + type +
+					StringPool.UNDERLINE +
+						_csvReportNameDateFormat.format(new Date()));
+		}
+		catch (FileNotFoundException fileNotFoundException) {
+			throw new RuntimeException(fileNotFoundException);
+		}
+	}
+
 	private String _getDefaultLocaleValue(String content, String fieldName) {
 		String[] availableLocals = XMLLUtil.getAvailableLocals(content);
 		String defaultLocale = XMLLUtil.getDefaultLocal(content);
@@ -838,6 +911,20 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		}
 
 		return null;
+	}
+
+	private String _getDestLayoutURL(String friendlyURL)
+		throws PortalException {
+
+		return _getDestSiteURL() + friendlyURL;
+	}
+
+	private String _getDestSiteURL() throws PortalException {
+		Group group = GroupLocalServiceUtil.getGroup(
+			organizationMap.getDesGroupId());
+
+		return "http://" + liferay6Configuration.destPortalDomain() + "/web" +
+			group.getFriendlyURL();
 	}
 
 	private String _getLayoutLog(String friendlyURL, String name, String path) {
@@ -922,6 +1009,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 	private PortletToWidgetMap _getPortletToWidgetMapTracker(String key) {
 		return _portletToWidgetMapTracker.getPortletToWidgetMap(key);
+	}
+
+	private String _getSrcLayoutURL(String friendlyURL) throws PortalException {
+		return _getSrcSiteURL() + friendlyURL;
+	}
+
+	private String _getSrcSiteURL() {
+		return "http://" + liferay6Configuration.reportSourcePortalDomain() +
+			"/web" + organizationMap.getSrcURL();
 	}
 
 	private String _getTypeSettingValue(String typeSettings, String fieldName) {
@@ -1050,14 +1146,30 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				sourceCompanyId, organizationMap.getSrcGroupId(),
 				layoutMap.getSrcLayoutId());
 
-			if (selLayout != null) {
-				Layout layout = _layoutLocalService.getLayout(
-					layoutMap.getDesLayoutId());
+			Layout layout = _layoutLocalService.getLayout(
+				layoutMap.getDesLayoutId());
 
+			_log.info(
+				"Post Portlet Convert for portlets in layout  " +
+					layout.getFriendlyURL(LocaleUtil.getSiteDefault()) +
+						" plid: " + layout.getPlid());
+
+			if (selLayout != null) {
 				List<PortletPreferences> portletPreferencesList =
 					_portletPreferencesLocalService.getPortletPreferences(
 						PortletKeys.PREFS_OWNER_ID_DEFAULT,
 						PortletKeys.PREFS_OWNER_TYPE_LAYOUT, layout.getPlid());
+
+				if ((portletPreferencesList != null) &&
+					!portletPreferencesList.isEmpty()) {
+
+					_log.info(
+						"Preferences size is: " +
+							portletPreferencesList.size());
+				}
+				else {
+					_log.warn("No portlet in this page!");
+				}
 
 				for (PortletPreferences portletPreferences :
 						portletPreferencesList) {
@@ -1120,6 +1232,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						layoutMap, organizationMap, _getLiferay6CalssNamesMap(),
 						portletPreferences.getPortletPreferencesId());
 				}
+			}
+			else {
+				_log.info(
+					"Skip Post Portlet Convert because source layout does " +
+						"not found for layout " +
+							layout.getFriendlyURL(LocaleUtil.getSiteDefault()));
 			}
 		}
 	}
@@ -1206,8 +1324,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				}
 				else {
 					String message =
-						"No need to change layout settings because of child size " +
-							"is";
+						"No need to change layout settings because of child " +
+							"size is";
 
 					_log.info(
 						message + childLayouts.size() + " for " +
@@ -1355,37 +1473,36 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				String preferences = (String)portletPreferencesMap.get(
 					"preferences");
 
+				javax.portlet.PortletPreferences portletPreferences =
+					PortletPreferencesFactoryUtil.fromDefaultXML(preferences);
+
 				if (portletKey.equals("118")) {
 					PageElement nestedPortletPageElement = null;
 
-					javax.portlet.PortletPreferences portletPreferences =
-						PortletPreferencesFactoryUtil.fromDefaultXML(
-							preferences);
-
 					String nestedLayoutTemplateId = portletPreferences.getValue(
-						"layoutTemplateId", "");
+						"layoutTemplateId", "2_columns_i");
 
 					_log.info(
-						"Converting Nested Portlet with layout:" +
+						"Converting Nested Portlet with layout: " +
 							nestedLayoutTemplateId);
 
 					if (nestedLayoutTemplateId.equals("multi-tab") ||
 						nestedLayoutTemplateId.equals(
-							"multi_tab_bootstrap_pills")) {
+							LayoutTemplateMultiTabBootstrapGridMap.KEY)) {
 
 						String[] tabNames = _getNestedPortletTabNames(
 							"farsi", portletPreferences);
 
 						_portletConvertCSVReport.addRecord(
 							CSVReportUtil.createHyperLink(
-								getDestLayoutURL(
+								_getDestLayoutURL(
 									layout.getFriendlyURL(
 										LocaleUtil.getDefault()))),
 							CSVReportUtil.createHyperLink(
-								getSrcLayoutURL(srcLayoutFriendlyURL)),
+								_getSrcLayoutURL(srcLayoutFriendlyURL)),
 							layout.getName(LocaleUtil.getDefault()),
-							"This page contains Nested Portlet, Pleas check it carefully" +
-								_getPortletName(portletKey));
+							"This page contains Nested Portlet, Pleas check " +
+								"it carefully" + _getPortletName(portletKey));
 
 						nestedPortletPageElement = _renderPortlets(
 							nestedLayoutTemplateId, false,
@@ -1414,15 +1531,16 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						for (int i = 0; i < tabNames.length; i++) {
 							String tabName = tabNames[i];
 
-							if (Validator.isNull(tabName)) {
-								numberOfTabs = i;
-
-								break;
+							if (Validator.isNotNull(tabName)) {
+								numberOfTabs++;
+							}
+							else {
+								continue;
 							}
 
 							FragmentField fragmentField = new FragmentField();
 
-							fragmentField.setId("title" + (i + 1));
+							fragmentField.setId("title" + numberOfTabs);
 
 							fragmentField.setValue(
 								JSONUtil.put(
@@ -1485,11 +1603,11 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				if (portletToWidgetMap1 == null) {
 					_portletConvertCSVReport.addRecord(
 						CSVReportUtil.createHyperLink(
-							getDestLayoutURL(
+							_getDestLayoutURL(
 								layout.getFriendlyURL(
 									LocaleUtil.getDefault()))),
 						CSVReportUtil.createHyperLink(
-							getSrcLayoutURL(srcLayoutFriendlyURL)),
+							_getSrcLayoutURL(srcLayoutFriendlyURL)),
 						layout.getName(LocaleUtil.getDefault()),
 						"This portlet does NOT supported yet",
 						_getPortletName(portletKey));
@@ -1551,12 +1669,13 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		else {
 			_portletConvertCSVReport.addRecord(
 				CSVReportUtil.createHyperLink(
-					getDestLayoutURL(
+					_getDestLayoutURL(
 						layout.getFriendlyURL(LocaleUtil.getDefault()))),
 				CSVReportUtil.createHyperLink(
-					getSrcLayoutURL(srcLayoutFriendlyURL)),
+					_getSrcLayoutURL(srcLayoutFriendlyURL)),
 				layout.getName(LocaleUtil.getDefault()),
 				"There is no portlet in this page");
+
 			PageElement[] rootPageElements = new PageElement[0];
 
 			for (PageElement[] pageElements : layoutPageElements) {
@@ -1624,46 +1743,14 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			WorkflowConstants.STATUS_APPROVED, _serviceContext);
 	}
 
-	private CSVReportUtil getCSVReportUtil(String type) {
-		try {
-			return new CSVReportUtil(
-				organizationMap.getTitle() + StringPool.UNDERLINE + type +
-					StringPool.UNDERLINE +
-						csvReportNameDateFormat.format(new Date()));
-		}
-		catch (FileNotFoundException e) {
-			throw new RuntimeException(e);
-		}
-	}
-
-	private String getDestLayoutURL(String friendlyURL) throws PortalException {
-		return getDestSiteURL() + friendlyURL;
-	}
-
-	private String getDestSiteURL() throws PortalException {
-		return "http://" + liferay6Configuration.destPortalDomain() + "/web" +
-			GroupLocalServiceUtil.getGroup(
-				organizationMap.getDesGroupId()
-			).getFriendlyURL();
-	}
-
-	private String getSrcLayoutURL(String friendlyURL) throws PortalException {
-		return getSrcSiteURL() + friendlyURL;
-	}
-
-	private String getSrcSiteURL() {
-		return "http://" + liferay6Configuration.sourcePortalDomain() + "/web" +
-			organizationMap.getSrcURL();
-	}
-
 	private static final String _INSTANCE_SEPARATOR = "_INSTANCE_";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		Liferay6LayoutConvert.class);
 
-	private static final ObjectMapper _objectMapper = new ObjectMapper();
-	private static final SimpleDateFormat csvReportNameDateFormat =
+	private static final SimpleDateFormat _csvReportNameDateFormat =
 		new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss");
+	private static final ObjectMapper _objectMapper = new ObjectMapper();
 
 	private CSVReportUtil _layoutConvertErrorCSVReport;
 	private CSVReportUtil _layoutConvertSuccessCSVReport;

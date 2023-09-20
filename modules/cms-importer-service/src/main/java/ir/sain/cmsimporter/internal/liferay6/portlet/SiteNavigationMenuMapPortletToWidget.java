@@ -40,8 +40,6 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.portlet.PortletPreferences;
-
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -75,9 +73,6 @@ public class SiteNavigationMenuMapPortletToWidget
 
 		Group globalGroup = _groupLocalService.getCompanyGroup(
 			organizationMap.getCompanyId());
-
-		PortletPreferences portletPreferences = getPortletPreferences(
-			srcPortletPreferences);
 
 		PageElement pageElement = new PageElement();
 

@@ -21,6 +21,7 @@ import com.liferay.headless.delivery.dto.v1_0.FragmentViewportStyle;
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.layout.responsive.ViewportSize;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
@@ -28,9 +29,11 @@ import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -109,6 +112,13 @@ public class BasePortletToWidgetMap {
 			).put(
 				"WIDGET_NAME", widgetName
 			).build());
+	}
+
+	protected String getDestLayoutURL(
+			String friendlyURL, String desPortalDomain, long desGroupId)
+		throws PortalException {
+
+		return _getDestSiteURL(desPortalDomain, desGroupId) + friendlyURL;
 	}
 
 	protected long getDisplayStyleGroupId(long companyId, String srcGroupId) {
@@ -224,6 +234,14 @@ public class BasePortletToWidgetMap {
 		).put(
 			"id", fieldName
 		);
+	}
+
+	private String _getDestSiteURL(String desPortalDomain, long desGroupId)
+		throws PortalException {
+
+		Group group = GroupLocalServiceUtil.getGroup(desGroupId);
+
+		return "http://" + desPortalDomain + "/web" + group.getFriendlyURL();
 	}
 
 	private String _getPortletTitleElementDefinition(

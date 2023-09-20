@@ -30,7 +30,6 @@ import com.liferay.portal.kernel.util.WebKeys;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
-import ir.sain.cmsimporter.internal.sbu.SBUNewsConvert;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.OrganizationMapLocalService;
 import ir.sain.cmsimporter.web.internal.constants.CMSImporterPortletKeys;
@@ -107,33 +106,38 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 			themeDisplay.getCompanyId());
 
 		try {
-
 			_organizationMapLocalService.addOrganizationMap(
-					themeDisplay.getCompanyId(), "", String.valueOf(srcGroupId), "", "",
-					"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
-					organizationMapServiceContext);
-
-		} catch (Exception exception) {
+				themeDisplay.getCompanyId(), "", String.valueOf(srcGroupId), "",
+				"", "fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
+				organizationMapServiceContext);
+		}
+		catch (Exception exception) {
 			_log.error(exception.getMessage());
 		}
 
 		// Store User Group Site Map
-		List<HashMap<String, Object>> userGroups = _finder.findUserGroup(companyId);
 
-		for (HashMap<String, Object> map :
-				userGroups) {
+		List<HashMap<String, Object>> userGroups = _finder.findUserGroup(
+			companyId);
 
+		for (HashMap<String, Object> map : userGroups) {
 			try {
-
-			_organizationMapLocalService.addOrganizationMap(
-					themeDisplay.getCompanyId(), "", String.valueOf((long)map.get("groupid")), "", String.valueOf(map.get("friendlyurl")),
-					"fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", String.valueOf(map.get("name")),
+				_organizationMapLocalService.addOrganizationMap(
+					themeDisplay.getCompanyId(), "",
+					String.valueOf((long)map.get("groupid")), "",
+					String.valueOf(map.get("friendlyurl")), "fa_IR", 0,
+					globalGroup.getGroupId(), "fa_IR", "",
+					String.valueOf(map.get("name")),
 					organizationMapServiceContext);
-			} catch (Exception exception) {
+			}
+			catch (Exception exception) {
 				_log.error(exception.getMessage());
 			}
 		}
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		EditLiferay6GlobalOrganizationMapMVCActionCommand.class);
 
 	private Liferay6Finder _finder;
 
@@ -145,8 +149,5 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 
 	@Reference
 	private OrganizationMapLocalService _organizationMapLocalService;
-
-	private static final Log _log = LogFactoryUtil.getLog(
-			EditLiferay6GlobalOrganizationMapMVCActionCommand.class);
 
 }

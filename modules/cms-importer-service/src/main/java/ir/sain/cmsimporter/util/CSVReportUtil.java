@@ -1,3 +1,17 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
 package ir.sain.cmsimporter.util;
 
 import com.liferay.petra.io.OutputStreamWriter;
@@ -5,8 +19,15 @@ import com.liferay.petra.io.unsync.UnsyncBufferedWriter;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.util.GetterUtil;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.Writer;
 
+/**
+ * @author Nader Jafari
+ */
 public class CSVReportUtil implements AutoCloseable {
 
 	public static String createHyperLink(String link) {
@@ -35,7 +56,7 @@ public class CSVReportUtil implements AutoCloseable {
 
 		for (int i = 0; i < values.length; i++) {
 			_content.append(
-				i == 0 ? _getValue(values[i]) :
+				(i == 0) ? _getValue(values[i]) :
 					StringPool.COMMA + _getValue(values[i]));
 		}
 	}
@@ -62,9 +83,9 @@ public class CSVReportUtil implements AutoCloseable {
 			return StringPool.BLANK;
 		}
 
-		if (obj instanceof Integer || obj instanceof Long ||
-			obj instanceof Float || obj instanceof Boolean ||
-			obj instanceof Double || obj instanceof String) {
+		if (obj instanceof Boolean || obj instanceof Double ||
+			obj instanceof Float || obj instanceof Integer ||
+			obj instanceof Long || obj instanceof String) {
 
 			return String.valueOf(obj);
 		}

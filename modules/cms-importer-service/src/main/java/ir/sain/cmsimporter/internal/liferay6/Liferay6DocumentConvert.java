@@ -17,7 +17,6 @@ package ir.sain.cmsimporter.internal.liferay6;
 import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
-import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -131,7 +130,9 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 
 		long desFolderId = 0;
 
-		//Check if this site is User Group Site -> Create Root folder in Global Site
+		//Check if this site is User Group Site ->
+
+		// Create Root folder in Global Site
 
 		if (organizationMap.getDesOrganizationId() == 0) {
 			DocumentMap documentMap =
@@ -159,7 +160,8 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 		//      Convert all files from source organization
 
 		_convertAllFiles(
-			sourceCompanyId, desFolderId, serviceContext, dlFileEntryServiceContext);
+			sourceCompanyId, desFolderId, serviceContext,
+			dlFileEntryServiceContext);
 	}
 
 	@Override
@@ -168,23 +170,37 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		_log.warn("Start Revert DocumentMaps for organization: " + organizationMap.getTitle() + " By desOrganizationId: " + organizationMap.getDesOrganizationId());
+		_log.warn(
+			"Start Revert DocumentMaps for organization: " +
+				organizationMap.getTitle() + " By desOrganizationId: " +
+					organizationMap.getDesOrganizationId());
 
-		List<DocumentMap> documentMapList = documentMapLocalService.getDocumentMapsBySG_T_S(organizationMap.getSrcGroupId(), DocumentMapConstants.TYPE_FILE, DocumentMapConstants.STATUS_CONVERTED);
+		List<DocumentMap> documentMapList =
+			documentMapLocalService.getDocumentMapsBySG_T_S(
+				organizationMap.getSrcGroupId(), DocumentMapConstants.TYPE_FILE,
+				DocumentMapConstants.STATUS_CONVERTED);
 
-		for (DocumentMap documentMap :
-				documentMapList) {
-			DLFileEntry dlFileEntry = DLFileEntryLocalServiceUtil.fetchDLFileEntry(documentMap.getDesFileEntryId());
+		for (DocumentMap documentMap : documentMapList) {
+			DLFileEntry dlFileEntry =
+				DLFileEntryLocalServiceUtil.fetchDLFileEntry(
+					documentMap.getDesFileEntryId());
 
 			if (dlFileEntry != null) {
-				DLAppLocalServiceUtil.deleteFileEntry(dlFileEntry.getFileEntryId());
+				DLAppLocalServiceUtil.deleteFileEntry(
+					dlFileEntry.getFileEntryId());
 
-				documentMapLocalService.deleteDocumentMap(documentMap.getDocumentMapId());
-
-				_log.info("Delete successfully documentMap by desFileEntryId: " + documentMap.getDesFileEntryId());
-			} else {
-				System.out.println("Not found dlFileEntry by " + documentMap.getDesFileEntryId());
+				_log.info(
+					"Delete successfully documentMap by desFileEntryId: " +
+						documentMap.getDesFileEntryId());
 			}
+			else {
+				_log.warn(
+					"Not found dlFileEntry by " +
+						documentMap.getDesFileEntryId());
+			}
+
+			documentMapLocalService.deleteDocumentMap(
+				documentMap.getDocumentMapId());
 		}
 
 		_log.error("Finished Revert DocumentMaps");
@@ -227,7 +243,8 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 	protected SBUFinderUtils sbuFinderUtils;
 
 	private void _convertAllFiles(
-			long sourceCompanyId, long desFolderId, ServiceContext serviceContext,
+			long sourceCompanyId, long desFolderId,
+			ServiceContext serviceContext,
 			ServiceContext dlFileEntryServiceContext)
 		throws ClassNotFoundException, IOException, PortalException,
 			   SQLException {

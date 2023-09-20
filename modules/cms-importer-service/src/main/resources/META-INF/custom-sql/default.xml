@@ -109,17 +109,6 @@
 		]]>
 	</sql>
 
-	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findUserGroupBy_C">
-		<![CDATA[
-			select group_.* from
-			group_ join dlfileentry on dlfileentry.groupid = group_.groupid
-			where
-				group_.companyid = [$COMPANY_ID$]
-				and group_.site = false
-				group by group_.groupid
-		]]>
-	</sql>
-
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findGroupBy_C_CP">
 		<![CDATA[
 			SELECT
@@ -261,6 +250,17 @@
 		 		AND classnameid = 2
 		]]>
 
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findUserGroupBy_C">
+		<![CDATA[
+			select group_.* from
+			group_ join dlfileentry on dlfileentry.groupid = group_.groupid
+			where
+				group_.companyid = [$COMPANY_ID$]
+				and group_.site = false
+				group by group_.groupid
+		]]>
 	</sql>
 
 	<!--	SBU finders -->

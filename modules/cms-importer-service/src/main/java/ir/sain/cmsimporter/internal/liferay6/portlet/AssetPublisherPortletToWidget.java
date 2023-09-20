@@ -21,6 +21,7 @@ import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalServiceUtil;
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.headless.delivery.dto.v1_0.PageWidgetInstanceDefinition;
 import com.liferay.headless.delivery.dto.v1_0.WidgetInstance;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -41,6 +42,7 @@ import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portlet.display.template.PortletDisplayTemplate;
 
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
@@ -53,9 +55,11 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
 import ir.sain.cmsimporter.service.LayoutMapLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil;
+import ir.sain.cmsimporter.util.CSVReportUtil;
 
 import java.io.IOException;
 
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
@@ -96,7 +100,13 @@ public class AssetPublisherPortletToWidget
 
 		WidgetInstance widgetInstance = new WidgetInstance();
 
+		Map<String, Object> widgetConfig = new HashMap<>();
+
+		widgetConfig.put("selectionStyle", "dynamic");
+
 		widgetInstance.setWidgetName(WIDGET_KEY);
+
+		widgetInstance.setWidgetConfig(widgetConfig);
 
 		widgetInstance.setWidgetInstanceId(getInstanceId(srcPortletId));
 
@@ -152,6 +162,7 @@ public class AssetPublisherPortletToWidget
 
 		String anyAssetType = liferay6Preferences.getValue(
 			"anyAssetType", "true");
+
 		String delta = liferay6Preferences.getValue("delta", "20");
 		String paginationType = liferay6Preferences.getValue(
 			"paginationType", "none");
@@ -164,7 +175,7 @@ public class AssetPublisherPortletToWidget
 						"classTypeIdsJournalArticleAssetRendererFactory", "");
 		*/
 		String[] classNameIds = liferay6Preferences.getValues(
-			"classNameIds", null);
+			"classNameIds", new String[0]);
 
 		String orderByColumn1 = liferay6Preferences.getValue(
 			"orderByColumn1", "modifiedDate");
@@ -176,15 +187,40 @@ public class AssetPublisherPortletToWidget
 		String orderByType2 = liferay6Preferences.getValue(
 			"orderByType2", "ASC");
 
-		String[] scopeIds = liferay6Preferences.getValues("scopeIds", null);
+		String[] scopeIds = liferay6Preferences.getValues(
+			"scopeIds", new String[0]);
 
 		DDMTemplate ddmTemplate = _addORGetDDMTemplate(
 			displayStyle, globalGroup);
 
+		if (ddmTemplate != null) {
+			Layout layout = _layoutLocalService.getLayout(
+				layoutMap.getDesLayoutId());
+
+			String destLayoutURL = getDestLayoutURL(
+				layout.getFriendlyURL(LocaleUtil.getDefault()),
+				"old.guilan.ac.ir", layout.getGroupId());
+
+			_log.info(
+				CSVReportUtil.createHyperLink(destLayoutURL) +
+					StringPool.COMMA_AND_SPACE +
+						layout.getName(LocaleUtil.getDefault()) +
+							StringPool.COMMA_AND_SPACE +
+								ddmTemplate.getTemplateKey());
+		}
+
 		String[] liferay7ClassNameIds = _liferay7ClassNameIds(
 			srcClassNameIdMap, classNameIds);
 
-		liferay7Preferences.setValue("anyAssetType", anyAssetType);
+		if (anyAssetType.equals("true")) {
+			liferay7Preferences.setValue("anyAssetType", "true");
+		}
+		else {
+			liferay7Preferences.setValue(
+				"anyAssetType",
+				_liferay7ClassNameId(
+					"com.liferay.journal.model.JournalArticle"));
+		}
 
 		liferay7Preferences.setValue("orderByColumn1", orderByColumn1);
 		liferay7Preferences.setValue("orderByType1", orderByType1);
@@ -197,7 +233,12 @@ public class AssetPublisherPortletToWidget
 			"displayStyle", "ddmTemplate_" + ddmTemplate.getTemplateKey());
 		liferay7Preferences.setValue(
 			"displayStyleGroupId", String.valueOf(globalGroup.getGroupId()));
-		liferay7Preferences.setValues("classNameIds", liferay7ClassNameIds);
+
+		if ((liferay7ClassNameIds != null) &&
+			(liferay7ClassNameIds.length > 0)) {
+
+			liferay7Preferences.setValues("classNameIds", liferay7ClassNameIds);
+		}
 
 		String[] liferay7ScopeIds = {};
 
@@ -355,10 +396,29 @@ public class AssetPublisherPortletToWidget
 		return categoryIds;
 	}
 
+	private String _liferay7ClassNameId(String liferay6ClassName) {
+		if (Validator.isNull(liferay6ClassName)) {
+			return StringPool.BLANK;
+		}
+
+		long liferay7ClassNameId = ClassNameLocalServiceUtil.getClassNameId(
+			liferay6ClassName);
+
+		if (liferay7ClassNameId > 0) {
+			return String.valueOf(liferay7ClassNameId);
+		}
+
+		return StringPool.BLANK;
+	}
+
 	private String[] _liferay7ClassNameIds(
 		Map<Long, String> srcClassNameIdMap, String[] classNameIds) {
 
-		String[] liferay7ClassNameIds = null;
+		if ((classNameIds == null) || (classNameIds.length == 0)) {
+			return new String[0];
+		}
+
+		String[] liferay7ClassNameIds = new String[0];
 
 		for (String classNameId : classNameIds) {
 			String liferay6ClassName = srcClassNameIdMap.get(
@@ -368,7 +428,7 @@ public class AssetPublisherPortletToWidget
 				liferay6ClassName);
 
 			liferay7ClassNameIds = ArrayUtil.append(
-				classNameIds, String.valueOf(liferay7ClassNameId));
+				liferay7ClassNameIds, String.valueOf(liferay7ClassNameId));
 		}
 
 		return liferay7ClassNameIds;

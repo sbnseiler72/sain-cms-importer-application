@@ -78,7 +78,11 @@ public class SiteMapPortletToWidget
 		String rootLayoutUuid = portletPreferences.getValue(
 			"rootLayoutUuid", "");
 
+		String showHiddenPages = portletPreferences.getValue(
+			"showHiddenPages", "false");
+
 		_log.info("Root Layout UUID: " + rootLayoutUuid);
+		_log.info("Show hidden pages: " + showHiddenPages);
 
 		HashMap<String, Object> srcLayout = liferay6Finder.findLayout(
 			sourceCompanyId, organizationMap.getSrcGroupId(), rootLayoutUuid);
@@ -97,11 +101,14 @@ public class SiteMapPortletToWidget
 
 		widgetConfig.put(
 			"displayDepth", portletPreferences.getValue("displayDepth", "0"));
+
+		widgetConfig.put("showHiddenPages", showHiddenPages);
+
 		widgetConfig.put(
 			"displayStyleGroupId",
 			String.valueOf(organizationMap.getDesGroupId()));
 
-		if (!srcLayout.isEmpty()) {
+		if (srcLayout != null) {
 			long srcLayoutGroupId = (long)srcLayout.get("groupid");
 
 			long plid = (long)srcLayout.get("plid");
@@ -119,6 +126,10 @@ public class SiteMapPortletToWidget
 				_log.error("Unable to find root layout UUID");
 				_log.error(exception.getMessage());
 			}
+		}
+		else {
+			_log.error(
+				"Layout was not found for layout uuid: " + rootLayoutUuid);
 		}
 
 		widgetInstance.setWidgetConfig(widgetConfig);
