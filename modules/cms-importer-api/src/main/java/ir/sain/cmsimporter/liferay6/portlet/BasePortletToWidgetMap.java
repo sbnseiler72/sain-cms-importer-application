@@ -59,6 +59,30 @@ import java.util.Map;
  */
 public class BasePortletToWidgetMap {
 
+	public static final String FRAGMENT_PATH =
+		"ir/sain/cmsimporter/internal/liferay6/dependencies/fragment";
+
+	public static JSONObject createBaseFragmentFieldJSONObject(
+		Map<String, Object> valueMap, String fieldName) {
+
+		JSONObject valueJSONObject = JSONFactoryUtil.createJSONObject();
+
+		if (valueMap.isEmpty()) {
+			return null;
+		}
+
+		for (Map.Entry<String, Object> entry : valueMap.entrySet()) {
+			valueJSONObject.put(entry.getKey(), entry.getValue());
+		}
+
+		return JSONUtil.put(
+			"id", fieldName
+		).put(
+			"value",
+			JSONUtil.put("text", JSONUtil.put("value_i18n", valueJSONObject))
+		);
+	}
+
 	public Map<String, Object> getPortletTitle(String portletPreferences) {
 		HashMap<String, Object> result = new HashMap<>();
 
@@ -209,33 +233,6 @@ public class BasePortletToWidgetMap {
 			PageElement.class);
 	}
 
-	private JSONObject _createBaseFragmentFieldJSONObject(
-		Map<String, Object> valueMap, String fieldName) {
-
-		JSONObject valueJSONObject = JSONFactoryUtil.createJSONObject();
-
-		if (valueMap.isEmpty()) {
-			return null;
-		}
-
-		for (Map.Entry<String, Object> entry : valueMap.entrySet()) {
-			valueJSONObject.put(entry.getKey(), entry.getValue());
-		}
-
-		//        return JSONUtil.put("value_i18n",
-		//                valueJSONObject
-		//        );
-
-		//        JSONArray jsonArray = JSONFactoryUtil.createJSONArray();
-
-		return JSONUtil.put(
-			"value",
-			JSONUtil.put("text", JSONUtil.put("value_i18n", valueJSONObject))
-		).put(
-			"id", fieldName
-		);
-	}
-
 	private String _getDestSiteURL(String desPortalDomain, long desGroupId)
 		throws PortalException {
 
@@ -251,10 +248,10 @@ public class BasePortletToWidgetMap {
 		Class<?> clazz = getClass();
 
 		String widgetElement = StringUtil.read(
-			clazz.getClassLoader(), _FRAGMENT_PATH + "/heading-fragment.json");
+			clazz.getClassLoader(), FRAGMENT_PATH + "/heading-fragment.json");
 
 		JSONObject baseFragmentFieldJSONObject =
-			_createBaseFragmentFieldJSONObject(portletTitleMap, "element-text");
+			createBaseFragmentFieldJSONObject(portletTitleMap, "element-text");
 
 		if (baseFragmentFieldJSONObject == null) {
 			return null;
@@ -301,9 +298,6 @@ public class BasePortletToWidgetMap {
 			}
 		};
 	}
-
-	private static final String _FRAGMENT_PATH =
-		"ir/sain/cmsimporter/internal/liferay6/dependencies/fragment";
 
 	private static final String _WIDGET_PATH =
 		"ir/sain/cmsimporter/internal/liferay6/dependencies/widget";

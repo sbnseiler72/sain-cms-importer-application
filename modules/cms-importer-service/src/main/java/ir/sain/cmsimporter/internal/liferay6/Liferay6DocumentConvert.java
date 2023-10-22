@@ -18,6 +18,7 @@ import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.kernel.service.DLFileEntryLocalServiceUtil;
+import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -43,6 +44,7 @@ import ir.sain.cmsimporter.util.impl.BaseConvertProcess;
 import java.io.File;
 import java.io.IOException;
 
+import java.sql.Blob;
 import java.sql.SQLException;
 
 import java.util.HashMap;
@@ -123,9 +125,6 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 		ServiceContext dlFileEntryServiceContext = _getServiceContext(
 			DLFileEntry.class.getName(), httpServletRequest);
 
-		ServiceContext dlFolderEntryServiceContext = _getServiceContext(
-			Folder.class.getName(), httpServletRequest);
-
 		long sourceCompanyId = liferay6Configuration.sourceCompanyId();
 
 		long desFolderId = 0;
@@ -133,6 +132,9 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 		//Check if this site is User Group Site ->
 
 		// Create Root folder in Global Site
+
+		ServiceContext dlFolderEntryServiceContext = _getServiceContext(
+			Folder.class.getName(), httpServletRequest);
 
 		if (organizationMap.getDesOrganizationId() == 0) {
 			DocumentMap documentMap =
@@ -269,6 +271,19 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			String srcExtension = (String)fileEntry.get("extension");
 			String srcVersion = (String)fileEntry.get("version");
 
+			String repositoryId = organizationMap.getSrcGroupId();
+
+			if (srcFolderId != 0) {
+				folderDocumentMap =
+					documentMapLocalService.fetchFolderDocumentMaps(
+						organizationMap.getSrcGroupId(),
+						String.valueOf(srcFolderId));
+
+				repositoryId = folderDocumentMap.getSrcFolderId();
+			}
+
+			byte[] fileInByte = null;
+
 			DocumentMap documentMap =
 				documentMapLocalService.fetchFileDocumentMaps(
 					organizationMap.getSrcGroupId(),
@@ -277,39 +292,55 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			String srcURL = _getFileSrcURL(
 				String.valueOf(srcFolderId), srcTitle);
 
-			if (srcFolderId == 0) {
-				file = _getFile(
-					String.valueOf(sourceCompanyId),
-					String.valueOf(organizationMap.getSrcGroupId()), srcName,
-					srcVersion);
+			if (liferay6DocumentConvertConfiguration.dbStore()) {
+				HashMap<String, Object> dlContent =
+					liferay6Finder.findDLContent(
+						repositoryId, srcName, srcVersion);
+
+				if (dlContent != null) {
+					Blob data = (Blob)dlContent.get("data_");
+
+					if ((data != null) && (data.length() > 0)) {
+						fileInByte = StreamUtil.toByteArray(
+							data.getBinaryStream());
+					}
+				}
 			}
 			else {
-				file = _getFile(
-					String.valueOf(sourceCompanyId),
-					String.valueOf(srcFolderId), srcName, srcVersion);
+				if (srcFolderId == 0) {
+					file = _getFile(
+						String.valueOf(sourceCompanyId),
+						String.valueOf(organizationMap.getSrcGroupId()),
+						srcName, srcVersion);
+				}
+				else {
+					file = _getFile(
+						String.valueOf(sourceCompanyId),
+						String.valueOf(srcFolderId), srcName, srcVersion);
+				}
 			}
 
-			if (srcFolderId != 0) {
-				folderDocumentMap =
-					documentMapLocalService.fetchFolderDocumentMaps(
-						organizationMap.getSrcGroupId(),
-						String.valueOf(srcFolderId));
-			}
+			if ((((file != null) && file.exists()) ||
+				 ((fileInByte != null) && (fileInByte.length > 0))) &&
+				(documentMap == null)) {
 
-			if ((file != null) && file.exists() && (documentMap == null)) {
 				String srcURLWithUUID = _getFileSrcURL(uuid);
 
-				documentMap = documentMapLocalService.addFileDocumentMap(
-					organizationMap.getDesGroupId(),
+				long parentFolderId =
 					(folderDocumentMap == null) ? desFolderId :
-						folderDocumentMap.getDesFolderId(),
+						folderDocumentMap.getDesFolderId();
+
+				documentMap = documentMapLocalService.addFileDocumentMap(
+					organizationMap.getDesGroupId(), parentFolderId,
 					organizationMap.getSrcGroupId(),
 					String.valueOf(srcFolderId), String.valueOf(srcFileEntryId),
 					srcName, srcTitle, srcMimetype, srcExtension,
-					srcDescription, srcURL, FileUtil.getBytes(file), 0,
-					serviceContext, dlFileEntryServiceContext);
+					srcDescription, srcURL,
+					((file != null) && file.exists()) ?
+						FileUtil.getBytes(file) : fileInByte,
+					0, serviceContext, dlFileEntryServiceContext);
 
-				//            Also add document map with UUID
+				// Also add document map with UUID
 
 				documentMapLocalService.addFileDocumentMap(
 					organizationMap.getDesGroupId(),
@@ -319,7 +350,9 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 					String.valueOf(srcFolderId),
 					String.valueOf(srcFileEntryId) + UUID_POSIX, srcName,
 					srcTitle, srcMimetype, srcExtension, srcDescription,
-					srcURLWithUUID, FileUtil.getBytes(file),
+					srcURLWithUUID,
+					((file != null) && file.exists()) ?
+						FileUtil.getBytes(file) : fileInByte,
 					documentMap.getDesFileEntryId(), serviceContext,
 					dlFileEntryServiceContext);
 			}

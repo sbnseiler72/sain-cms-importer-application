@@ -45,11 +45,17 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 	public static final String FIND_ASSET_ENTRIES_ASSET_TAGS_BY_C =
 		Liferay6Finder.class.getName() + ".findAssetEntriesAssetTagsByC";
 
+	public static final String FIND_ASSET_ENTRY_BY_CLASSUUID =
+		Liferay6Finder.class.getName() + ".findAssetEntryByClassUUID";
+
 	public static final String FIND_ASSET_VOCABULARY_BY_C_G =
 		Liferay6Finder.class.getName() + ".findAssetVocabularyByC_G";
 
 	public static final String FIND_CLASS_NAME_BY_VALUE =
 		Liferay6Finder.class.getName() + ".findClassNameByValue";
+
+	public static final String FIND_DL_CONTENT_BY_R_P_V =
+		Liferay6Finder.class.getName() + ".findDlContentByR_P_V";
 
 	public static final String FIND_DL_FILE_ENTRIES_BY_C_G_F =
 		Liferay6Finder.class.getName() + ".findDlFileEntriesByC_G";
@@ -151,6 +157,23 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		return executeQuery(sql);
 	}
 
+	public HashMap<String, Object> findAssetEntryByClassUUID(String classUUID)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_ASSET_ENTRY_BY_CLASSUUID);
+
+		sql = StringUtil.replace(sql, "[$CLASSUUID$]", classUUID);
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return (HashMap<String, Object>)results.get(0);
+		}
+
+		return null;
+	}
+
 	public List<HashMap<String, Object>> findAssetVocabulary(
 			long companyId, String groupId)
 		throws ClassNotFoundException, SQLException {
@@ -172,6 +195,26 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 			Liferay6Finder.class, FIND_CLASS_NAME_BY_VALUE);
 
 		sql = StringUtil.replace(sql, "[$VALUE$]", value);
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if (!results.isEmpty()) {
+			return (HashMap<String, Object>)results.get(0);
+		}
+
+		return null;
+	}
+
+	public HashMap<String, Object> findDLContent(
+			String groupId, String path, String version)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_DL_CONTENT_BY_R_P_V);
+
+		sql = StringUtil.replace(sql, "[$REPOSITORY_ID$]", groupId);
+		sql = StringUtil.replace(sql, "[$PATH_$]", path);
+		sql = StringUtil.replace(sql, "[$VERSION$]", String.valueOf(version));
 
 		List<HashMap<String, Object>> results = executeQuery(sql);
 
@@ -282,6 +325,13 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		sql = StringUtil.replace(
 			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
 		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+
+		if (Validator.isNull(structureId)) {
+			sql = StringUtil.replace(
+				sql, "structureid = '[$STRUCTURE_ID$]'",
+				"(structureid = '' OR structureid IS NULL)");
+		}
+
 		sql = StringUtil.replace(sql, "[$STRUCTURE_ID$]", structureId);
 
 		return executeQuery(sql);

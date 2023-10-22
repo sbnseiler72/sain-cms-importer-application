@@ -22,10 +22,14 @@ String currentDatabase = "";
 boolean persianSelected = false;
 boolean englishSelected = false;
 
+String databaseEngine = StringPool.BLANK;
+
 if (currentDatabaseSetting != null) {
 	UnicodeProperties unicodeProperties = currentDatabaseSetting.getSettingsProperties();
 
 	currentDatabase = unicodeProperties.getProperty(ConvertSettingConstants.CURRENT_DATABASE, "persian");
+
+	databaseEngine = unicodeProperties.getProperty(ConvertSettingConstants.DATABASE_ENGINE, "postgres");
 
 	if (currentDatabase.equals("persian")) {
 		persianSelected = true;
@@ -44,6 +48,19 @@ if (currentDatabaseSetting != null) {
 	<liferay-ui:error key="completeTheRequiredFields" message="complete-the-required-fields" />
 
 	<aui:fieldset-group markupView="lexicon">
+		<aui:fieldset label="database-engine">
+			<aui:row>
+				<aui:col width="50">
+					<aui:col width="50">
+						<aui:select label="database-engine" name="<%= ConvertSettingConstants.DATABASE_ENGINE %>">
+							<aui:option selected='<%= databaseEngine.equals("oracle") %>' value="oracle"><liferay-ui:message key="oracle" /></aui:option>
+							<aui:option selected='<%= databaseEngine.equals("postgres") %>' value="postgres"><liferay-ui:message key="postgres" /></aui:option>
+						</aui:select>
+					</aui:col>
+				</aui:col>
+			</aui:row>
+		</aui:fieldset>
+
 		<aui:fieldset label="database-setting">
 			<aui:row>
 				<aui:col width="50">

@@ -14,12 +14,17 @@
 
 package ir.sain.cmsimporter.finders.oy;
 
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.util.StringUtil;
 
 import ir.sain.cmsimporter.constants.ConvertSettingConstants;
 import ir.sain.cmsimporter.database.DatabaseConnector;
 import ir.sain.cmsimporter.database.FinderUtils;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
+import ir.sain.cmsimporter.util.database.OracleConnector;
 import ir.sain.cmsimporter.util.database.PostgresConnector;
 
 import org.osgi.service.component.annotations.Component;
@@ -37,27 +42,61 @@ public class Liferay6FinderUtils implements FinderUtils {
 
 		//        local
 
-		String userName = _convertSettingLocalService.getSetting(
-			ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
-			ConvertSettingConstants.PERSIAN_DATABASE_USER_NAME, null);
-		String password = _convertSettingLocalService.getSetting(
-			ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
-			ConvertSettingConstants.PERSIAN_DATABASE_PASSWORD, null);
 		String address = _convertSettingLocalService.getSetting(
 			ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
 			ConvertSettingConstants.PERSIAN_DATABASE_ADDRESS, null);
-		String name = _convertSettingLocalService.getSetting(
-			ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
-			ConvertSettingConstants.PERSIAN_DATABASE_NAME, null);
 
-		DatabaseConnector postgresConnector = new PostgresConnector(
-			userName, password, address, name, "5432");
+		String port = "5432";
+		String db_address = address;
 
-		//		DatabaseConnector postgresConnector = new OracleConnector(
-		//			"wportal", "wportal", "192.168.8.141", "devdb", "1521");
+		if (address.contains(StringPool.COLON)) {
+			String[] s = StringUtil.split(address, StringPool.COLON);
 
-		return new Liferay6Finder(postgresConnector, _customSQL);
+			db_address = s[0];
+
+			port = s[1];
+		}
+
+		if (_connector == null) {
+			String userName = _convertSettingLocalService.getSetting(
+				ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
+				ConvertSettingConstants.PERSIAN_DATABASE_USER_NAME, null);
+			String password = _convertSettingLocalService.getSetting(
+				ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
+				ConvertSettingConstants.PERSIAN_DATABASE_PASSWORD, null);
+			String name = _convertSettingLocalService.getSetting(
+				ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
+				ConvertSettingConstants.PERSIAN_DATABASE_NAME, null);
+
+			String databaseEngine = _convertSettingLocalService.getSetting(
+				ConvertSettingConstants.CURRENT_DATABASE_SETTING,
+				ConvertSettingConstants.DATABASE_ENGINE, "");
+
+			if (databaseEngine.equals("postgres")) {
+				_connector = new PostgresConnector(
+					userName, password, db_address, name, port);
+			}
+			else if (databaseEngine.equals("oracle")) {
+				_connector = new OracleConnector(
+					userName, password, db_address, name, port);
+			}
+			else {
+				_log.info("Database engine is not defined");
+			}
+
+			_log.warn("Create new connector");
+		}
+		else {
+			_log.debug("Return existing connector ");
+		}
+
+		return new Liferay6Finder(_connector, _customSQL);
 	}
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		Liferay6FinderUtils.class);
+
+	private DatabaseConnector _connector;
 
 	@Reference
 	private ConvertSettingLocalService _convertSettingLocalService;

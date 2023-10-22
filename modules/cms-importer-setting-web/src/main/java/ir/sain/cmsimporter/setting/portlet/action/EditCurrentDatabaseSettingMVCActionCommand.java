@@ -102,10 +102,16 @@ public class EditCurrentDatabaseSettingMVCActionCommand
 		String currentDatabase = ParamUtil.getString(
 			actionRequest, ConvertSettingConstants.CURRENT_DATABASE);
 
+		String databaseEngine = ParamUtil.getString(
+			actionRequest, ConvertSettingConstants.DATABASE_ENGINE);
+
 		UnicodeProperties unicodeProperties = new UnicodeProperties();
 
 		unicodeProperties.put(
 			ConvertSettingConstants.CURRENT_DATABASE, currentDatabase);
+
+		unicodeProperties.put(
+			ConvertSettingConstants.DATABASE_ENGINE, databaseEngine);
 
 		if (convertSettingId > 0) {
 			_convertSettingLocalService.updateConvertSetting(

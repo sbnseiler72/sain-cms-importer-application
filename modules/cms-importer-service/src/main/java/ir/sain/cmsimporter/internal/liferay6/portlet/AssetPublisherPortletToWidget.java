@@ -15,6 +15,7 @@
 package ir.sain.cmsimporter.internal.liferay6.portlet;
 
 import com.liferay.asset.kernel.model.AssetEntry;
+import com.liferay.asset.kernel.service.AssetEntryLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.constants.DDMTemplateConstants;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalServiceUtil;
@@ -43,16 +44,22 @@ import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.xml.Document;
+import com.liferay.portal.kernel.xml.Element;
+import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import com.liferay.portlet.display.template.PortletDisplayTemplate;
 
+import ir.sain.cmsimporter.constants.JournalMapConstants;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
 import ir.sain.cmsimporter.model.CategoryMap;
+import ir.sain.cmsimporter.model.JournalMap;
 import ir.sain.cmsimporter.model.LayoutMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
+import ir.sain.cmsimporter.service.JournalMapLocalService;
 import ir.sain.cmsimporter.service.LayoutMapLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil;
 import ir.sain.cmsimporter.util.CSVReportUtil;
@@ -60,6 +67,7 @@ import ir.sain.cmsimporter.util.CSVReportUtil;
 import java.io.IOException;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -163,6 +171,77 @@ public class AssetPublisherPortletToWidget
 		String anyAssetType = liferay6Preferences.getValue(
 			"anyAssetType", "true");
 
+		String selectionStyle = liferay6Preferences.getValue(
+			"selectionStyle", "dynamic");
+
+		if (selectionStyle.equals("manual")) {
+			String[] assetEntryXml = liferay6Preferences.getValues(
+				"assetEntryXml", new String[0]);
+
+			if ((assetEntryXml != null) && (assetEntryXml.length > 0)) {
+				String[] liferay7AssetEntryXML = new String[0];
+
+				for (String s : assetEntryXml) {
+					System.out.println("s = " + s);
+
+					Document document = SAXReaderUtil.read(s);
+
+					Element rootElement = document.getRootElement();
+
+					String assetEntryUuid = rootElement.elementText(
+						"asset-entry-uuid");
+
+					String assetEntryType = rootElement.elementText(
+						"asset-entry-type");
+
+					if (assetEntryType.equals(
+							"com.liferay.portlet.journal.model." +
+								"JournalArticle")) {
+
+						HashMap<String, Object> assetEntry =
+							liferay6Finder.findAssetEntryByClassUUID(
+								assetEntryUuid);
+
+						if ((assetEntry != null) && !assetEntry.isEmpty()) {
+							long classPK = (Long)assetEntry.get("classpk");
+
+							List<JournalMap> journalMapList =
+								_journalMapLocalService.getJournalMapBYSJ_S(
+									String.valueOf(classPK),
+									JournalMapConstants.STATUS_CONVERTED);
+
+							if ((journalMapList != null) &&
+								!journalMapList.isEmpty()) {
+
+								JournalMap journalMap = journalMapList.get(0);
+
+								AssetEntry assetEntry1 =
+									AssetEntryLocalServiceUtil.fetchEntry(
+										"com.liferay.journal.model." +
+											"JournalArticle",
+										journalMap.getDesJournalId());
+
+								if (assetEntry1 != null) {
+									String assetEntryXMLLiferay7 =
+										_getAssetEntryXml(
+											"com.liferay.journal.model." +
+												"JournalArticle",
+											assetEntry1.getClassUuid());
+
+									liferay7AssetEntryXML = ArrayUtil.append(
+										liferay7AssetEntryXML,
+										assetEntryXMLLiferay7);
+								}
+							}
+						}
+					}
+				}
+
+				liferay7Preferences.setValues(
+					"assetEntryXml", liferay7AssetEntryXML);
+			}
+		}
+
 		String delta = liferay6Preferences.getValue("delta", "20");
 		String paginationType = liferay6Preferences.getValue(
 			"paginationType", "none");
@@ -222,6 +301,7 @@ public class AssetPublisherPortletToWidget
 					"com.liferay.journal.model.JournalArticle"));
 		}
 
+		liferay7Preferences.setValue("selectionStyle", selectionStyle);
 		liferay7Preferences.setValue("orderByColumn1", orderByColumn1);
 		liferay7Preferences.setValue("orderByType1", orderByType1);
 		liferay7Preferences.setValue("orderByColumn2", orderByColumn2);
@@ -309,6 +389,13 @@ public class AssetPublisherPortletToWidget
 	}
 
 	@Reference(unbind = "-")
+	protected void setJournalMapLocalService(
+		JournalMapLocalService journalMapLocalService) {
+
+		_journalMapLocalService = journalMapLocalService;
+	}
+
+	@Reference(unbind = "-")
 	protected void setLiferay6FinderUtils(
 		Liferay6FinderUtils liferay6FinderUtils) {
 
@@ -377,6 +464,19 @@ public class AssetPublisherPortletToWidget
 		return serviceContext;
 	}
 
+	private String _getAssetEntryXml(String className, String uuid) {
+		StringBuilder sb = new StringBuilder(6);
+
+		sb.append("<?xml version=\"1.0\"?><asset-entry>");
+		sb.append("<asset-entry-type>");
+		sb.append(className);
+		sb.append("</asset-entry-type><asset-entry-uuid>");
+		sb.append(uuid);
+		sb.append("</asset-entry-uuid></asset-entry>");
+
+		return sb.toString();
+	}
+
 	private String[] _getLiferay7CategoryIds(String[] queryValues)
 		throws Exception {
 
@@ -442,6 +542,8 @@ public class AssetPublisherPortletToWidget
 
 	@Reference
 	private GroupLocalService _groupLocalService;
+
+	private JournalMapLocalService _journalMapLocalService;
 
 	@Reference
 	private LayoutLocalService _layoutLocalService;

@@ -68,11 +68,18 @@ public class OracleConnector extends DatabaseConnectorImpl {
 	public Connection getConnection() throws Exception {
 		if (_dataSource == null) {
 			_dataSource = DataSourceFactoryUtil.initDataSource(_props);
+			_log.info("Init New DataSource");
+		}
+		else {
+			_log.debug("Use Existing DataSource");
 		}
 
 		if ((_connection == null) || _connection.isClosed()) {
-			_log.debug("Create New Connection");
+			_log.info("Create New Connection");
 			_connection = _dataSource.getConnection();
+		}
+		else {
+			_log.debug("Return Existing Connection");
 		}
 
 		return _connection;

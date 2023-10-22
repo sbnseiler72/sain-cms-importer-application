@@ -28,6 +28,8 @@ public class ConvertSettingConstants {
 	public static final String CURRENT_DATABASE_SETTING =
 		"currentDatabaseSetting";
 
+	public static final String DATABASE_ENGINE = "databaseEngine";
+
 	public static final String DOCUMENT_FEATURE_IDS = "documentFeatureIds";
 
 	public static final String DOCUMENT_FILE_EXTENSIONS =

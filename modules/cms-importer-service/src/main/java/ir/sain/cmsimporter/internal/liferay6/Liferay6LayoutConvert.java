@@ -38,6 +38,7 @@ import com.liferay.portal.kernel.exception.LayoutFriendlyURLsException;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.json.JSONArray;
+import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.json.JSONSerializer;
@@ -81,6 +82,7 @@ import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMulti
 import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTabGridMap;
 import ir.sain.cmsimporter.liferay6.layout.template.LayoutTemplateGridMap;
 import ir.sain.cmsimporter.liferay6.layout.template.LayoutTemplateGridMapTracker;
+import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMapTracker;
 import ir.sain.cmsimporter.model.LayoutMap;
@@ -92,6 +94,7 @@ import ir.sain.cmsimporter.util.XMLLUtil;
 import ir.sain.cmsimporter.util.impl.BaseConvertProcess;
 
 import java.io.FileNotFoundException;
+import java.io.IOException;
 
 import java.sql.SQLException;
 
@@ -401,6 +404,26 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		return KEY;
 	}
 
+	public Map<String, Object> getPortletTitle(String portletPreferences) {
+		HashMap<String, Object> result = new HashMap<>();
+
+		for (Locale curLocale : LanguageUtil.getAvailableLocales()) {
+			String languageId = LocaleUtil.toLanguageId(curLocale);
+
+			javax.portlet.PortletPreferences preferences =
+				getPortletPreferences(portletPreferences);
+
+			Object value = preferences.getValue(
+				"portletSetupTitle_" + languageId, "");
+
+			if (Validator.isNotNull(value)) {
+				result.put(languageId, value);
+			}
+		}
+
+		return result;
+	}
+
 	@Override
 	public boolean isEnabled() {
 		return true;
@@ -414,6 +437,22 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		liferay6DocumentConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
 				Liferay6DocumentConvertConfiguration.class, properties);
+	}
+
+	protected PageElement[] addTitlePageElement(
+			String srcPortletPreferences, PageElement[] pageElements)
+		throws IOException, JSONException {
+
+		Map<String, Object> portletTitleMap = getPortletTitle(
+			srcPortletPreferences);
+
+		if (!portletTitleMap.isEmpty()) {
+			return ArrayUtil.append(
+				pageElements,
+				getPortletTitleElementDefinition(portletTitleMap));
+		}
+
+		return pageElements;
 	}
 
 	@Override
@@ -485,6 +524,21 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		return fragmentViewports.toArray(new FragmentViewport[0]);
 	}
 
+	protected javax.portlet.PortletPreferences getPortletPreferences(
+		String portletPreferences) {
+
+		return PortletPreferencesFactoryUtil.fromDefaultXML(portletPreferences);
+	}
+
+	protected PageElement getPortletTitleElementDefinition(
+			Map<String, Object> portletTitleMap)
+		throws IOException, JSONException {
+
+		return _objectMapper.readValue(
+			_getPortletTitleElementDefinition(portletTitleMap),
+			PageElement.class);
+	}
+
 	@Override
 	protected void revertConvert(
 			OrganizationMap organizationMap,
@@ -494,19 +548,24 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		List<LayoutMap> layoutMaps = _layoutMapLocalService.getLayoutMaps(
 			organizationMap.getSrcGroupId());
 
+		LayoutMap firstLayoutMap = null;
+
 		for (LayoutMap layoutMap : layoutMaps) {
-			try {
-				_log.info("Try to delete layout " + layoutMap.getDesLayoutId());
-				_layoutLocalService.deleteLayout(layoutMap.getDesLayoutId());
-			}
-			catch (NoSuchLayoutException noSuchLayoutException) {
-				_log.error(noSuchLayoutException.getMessage());
+			if (_isFirstLayout(layoutMap) && (firstLayoutMap == null)) {
+				_log.info("It is first layout");
+				firstLayoutMap = layoutMap;
+
+				continue;
 			}
 
-			_layoutMapLocalService.deleteLayoutMap(layoutMap.getLayoutMapId());
+			_deleteLayoutMap(layoutMap);
 		}
 
-		_log.error("Not implemented");
+		if (firstLayoutMap != null) {
+			_deleteLayoutMap(firstLayoutMap);
+		}
+
+		_log.error("Finish Revert layouts");
 	}
 
 	@Reference(unbind = "-")
@@ -531,11 +590,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	protected DocumentMapLocalService documentMapLocalService;
 
 	protected volatile Liferay6Configuration liferay6Configuration;
+
+	//  Todo: replace with configuration
+
 	protected volatile Liferay6DocumentConvertConfiguration
 		liferay6DocumentConvertConfiguration;
 	protected Liferay6Finder liferay6Finder;
-
-	//  Todo: replace with configuration
 
 	@Reference
 	protected Liferay6FinderUtils liferay6FinderUtils;
@@ -605,6 +665,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			layout.get("privatelayout"), false);
 
 		String defaultURLLocaleValue = _getDefaultLocaleValue(url, "Url");
+
+		defaultURLLocaleValue = Liferay6BaseJournalConvert.getLiferayFileLink(
+			defaultURLLocaleValue, true);
 
 		long layoutId = (long)layout.get("layoutid");
 
@@ -822,7 +885,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						CSVReportUtil.createHyperLink(
 							_getSrcLayoutURL(friendlyURL)),
 						layout.getName(LocaleUtil.getDefault()),
-						"This layout template must convert manually" +
+						"This layout template must convert manually " +
 							layoutTemplateId);
 					_log.error(
 						"There is no LayoutTemplateGridMap for " +
@@ -881,6 +944,18 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		serviceContext.setUserId(user.getUserId());
 
 		_serviceContext = serviceContext;
+	}
+
+	private void _deleteLayoutMap(LayoutMap layoutMap) throws Exception {
+		try {
+			_log.info("Try to delete layout " + layoutMap.getDesLayoutId());
+			_layoutLocalService.deleteLayout(layoutMap.getDesLayoutId());
+		}
+		catch (NoSuchLayoutException noSuchLayoutException) {
+			_log.error(noSuchLayoutException.getMessage());
+		}
+
+		_layoutMapLocalService.deleteLayoutMap(layoutMap.getLayoutMapId());
 	}
 
 	private CSVReportUtil _getCSVReportUtil(String type) {
@@ -1007,6 +1082,43 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			portletKey;
 	}
 
+	private String _getPortletTitleElementDefinition(
+			Map<String, Object> portletTitleMap)
+		throws IOException, JSONException {
+
+		Class<?> clazz = getClass();
+
+		String widgetElement = StringUtil.read(
+			clazz.getClassLoader(),
+			BasePortletToWidgetMap.FRAGMENT_PATH + "/heading-fragment.json");
+
+		JSONObject baseFragmentFieldJSONObject =
+			BasePortletToWidgetMap.createBaseFragmentFieldJSONObject(
+				portletTitleMap, "element-text");
+
+		if (baseFragmentFieldJSONObject == null) {
+			return null;
+		}
+
+		String content = StringUtil.replace(
+			widgetElement, "${", "}",
+			HashMapBuilder.put(
+				"HEADING_LEVEL", "h3"
+			).build());
+
+		JSONObject jsonObject = JSONFactoryUtil.createJSONObject(content);
+
+		jsonObject.getJSONObject(
+			"definition"
+		).getJSONArray(
+			"fragmentFields"
+		).put(
+			baseFragmentFieldJSONObject
+		);
+
+		return jsonObject.toString();
+	}
+
 	private PortletToWidgetMap _getPortletToWidgetMapTracker(String key) {
 		return _portletToWidgetMapTracker.getPortletToWidgetMap(key);
 	}
@@ -1113,6 +1225,34 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				draftLayout, layoutStructure, layoutStructure.getMainItemId(),
 				pageElementsJSONArray.getString(j), j);
 		}
+	}
+
+	private boolean _isFirstLayout(LayoutMap layoutMap) throws Exception {
+		try {
+			Layout layout = _layoutLocalService.getLayout(
+				layoutMap.getDesLayoutId());
+
+			List<Layout> layouts = _layoutLocalService.getLayouts(
+				layout.getGroupId(), layout.getPrivateLayout(),
+				layout.getParentLayoutId());
+
+			if (layouts.isEmpty()) {
+				return true;
+			}
+
+			Layout firstLayout = layouts.get(0);
+
+			long firstLayoutId = firstLayout.getLayoutId();
+
+			if (firstLayoutId == layout.getLayoutId()) {
+				return true;
+			}
+		}
+		catch (NoSuchLayoutException noSuchLayoutException) {
+			_log.error(noSuchLayoutException.getMessage());
+		}
+
+		return false;
 	}
 
 	private boolean _isValidLayoutToConvert(String friendlyURL, String type) {
@@ -1503,6 +1643,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 							layout.getName(LocaleUtil.getDefault()),
 							"This page contains Nested Portlet, Pleas check " +
 								"it carefully" + _getPortletName(portletKey));
+
+						PageElement[] titlePageElement = addTitlePageElement(
+							preferences, new PageElement[0]);
+
+						pageElements = ArrayUtil.append(
+							pageElements, titlePageElement);
 
 						nestedPortletPageElement = _renderPortlets(
 							nestedLayoutTemplateId, false,

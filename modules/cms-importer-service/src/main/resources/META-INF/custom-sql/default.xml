@@ -24,6 +24,7 @@
 				parentcategoryid ASC
 		]]>
 	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetEntriesAssetCategoriesByC">
 		<![CDATA[
 			SELECT
@@ -35,6 +36,7 @@
 		 		classpk = [$CLASSPK$]
 		]]>
 	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetEntriesAssetTagsByC">
 		<![CDATA[
 			SELECT
@@ -46,6 +48,16 @@
 				ON t1.tagid = t2.tagid
 		 	WHERE
 		 		classpk = [$CLASSPK$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetEntryByClassUUID">
+		<![CDATA[
+			SELECT
+				  *
+			FROM assetentry
+		 	WHERE
+		 		classuuid = '[$CLASSUUID$]'
 		]]>
 	</sql>
 
@@ -73,6 +85,18 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlContentByR_P_V">
+		<![CDATA[
+			SELECT
+				  *
+			FROM DLCONTENT
+		 	WHERE
+		 		REPOSITORYID = [$REPOSITORY_ID$]
+		 		AND PATH_ = [$PATH_$]
+		 		AND VERSION = [$VERSION$]
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlFileEntriesByC_G">
 		<![CDATA[
 			SELECT
@@ -83,6 +107,7 @@
 		 		AND groupid = [$GROUP_ID$]
 		]]>
 	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlFoldersByC_G_PF">
 		<![CDATA[
 			SELECT

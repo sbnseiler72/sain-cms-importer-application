@@ -38,4 +38,7 @@ public interface Liferay6DocumentConvertConfiguration {
 	@Meta.AD(name = "fake-file-entry-uuid", required = false)
 	public String fakeFileEntryUUID();
 
+	@Meta.AD(deflt = "false", name = "db-store", required = false)
+	public boolean dbStore();
+
 }

@@ -54,7 +54,7 @@ import org.osgi.service.component.annotations.Modified;
 		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
 		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
 	},
-	immediate = true,
+	enabled = true, immediate = true,
 	property = {
 		"cms.importer.source.organization.key=" + Liferay6BaseOrganizationService.JOURNAL_KEY,
 		"cms.importer.convert.resource.key=" + BasicJournalArticleConvert.KEY

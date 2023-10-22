@@ -54,6 +54,7 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.service.DocumentMapLocalService;
+import ir.sain.cmsimporter.service.DocumentMapLocalServiceUtil;
 import ir.sain.cmsimporter.service.JournalMapLocalService;
 import ir.sain.cmsimporter.source.SourceJournalArticle;
 import ir.sain.cmsimporter.util.JournalUtil;
@@ -109,6 +110,45 @@ import org.osgi.service.component.annotations.Reference;
 public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 	public static final String KEY = "liferay-6-journal";
+
+	public static DocumentMap getDocumentMap(String url) {
+		_log.warn("The Original URL :" + url);
+
+		boolean liferayResource = _isLiferayResource(url);
+
+		_log.warn("Is liferay resource : " + liferayResource);
+
+		if (!liferayResource) {
+			return null;
+		}
+
+		url = _getCleanResourceURL(url);
+		url = URLDecoder.decode(url);
+
+		_log.warn("The clean and decoded URL : " + url);
+
+		return DocumentMapLocalServiceUtil.getDocumentMapBySrcUrl(url);
+	}
+
+	public static String getLiferayFileLink(
+		String url, boolean returnOriginal) {
+
+		DocumentMap documentMap = getDocumentMap(url);
+
+		if ((documentMap == null) || (documentMap.getDesFileEntryId() == 0)) {
+			if (_isLiferayResource(url)) {
+				_log.error("We could not found file link: " + url);
+			}
+
+			if (returnOriginal) {
+				return url;
+			}
+
+			return StringPool.BLANK;
+		}
+
+		return documentMap.getDesUrl();
+	}
 
 	@Override
 	public String getConfigurationMVCRenderCommand() {
@@ -344,7 +384,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 				fakeFileEntryUUID, globalGroup.getGroupId());
 		}
 		catch (PortalException portalException) {
-			_log.error(portalException);
+			_log.error(portalException.getMessage());
 		}
 
 		return defaultFileEntry;
@@ -518,7 +558,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	}
 
 	protected FileEntry getLiferayFileEntry(String url) throws PortalException {
-		DocumentMap documentMap = _getDocumentMap(url);
+		DocumentMap documentMap = getDocumentMap(url);
 
 		if ((documentMap == null) || (documentMap.getDesFileEntryId() == 0)) {
 			if (_isLiferayResource(url)) {
@@ -549,24 +589,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		}
 
 		return fileEntryMap;
-	}
-
-	protected String getLiferayFileLink(String url, boolean returnOriginal) {
-		DocumentMap documentMap = _getDocumentMap(url);
-
-		if ((documentMap == null) || (documentMap.getDesFileEntryId() == 0)) {
-			if (_isLiferayResource(url)) {
-				_log.error("We could not found file link: " + url);
-			}
-
-			if (returnOriginal) {
-				return url;
-			}
-
-			return StringPool.BLANK;
-		}
-
-		return documentMap.getDesUrl();
 	}
 
 	protected ServiceContext getServiceContext(
@@ -634,12 +656,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return smallImageURL;
 	}
 
+	//    Todo: just for test purpose, remember to delete
+	//     and replace with correct configurations ...
+
 	protected long getSourceOrganizationCompanyId() {
 		return liferay6Configuration.sourceCompanyId();
 	}
-
-	//    Todo: just for test purpose, remember to delete
-	//     and replace with correct configurations ...
 
 	protected boolean isRemote() {
 		String userName = convertSettingLocalService.getSetting(
@@ -904,6 +926,42 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	protected volatile Liferay6JournalArticleConfiguration
 		liferay6JournalArticleConfiguration;
 
+	private static String _getCleanResourceURL(String url) {
+		System.out.println("url = " + url);
+
+		if (Validator.isNull(url)) {
+			return StringPool.BLANK;
+		}
+
+		int pos1 = url.indexOf(StringPool.QUESTION);
+		int pos2 = url.indexOf(
+			Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
+
+		if (pos1 >= 0) {
+			url = url.substring(0, pos1);
+		}
+
+		if (pos2 > 0) {
+			url = url.substring(pos2);
+		}
+
+		return url;
+	}
+
+	private static boolean _isLiferayResource(String url) {
+		if (Validator.isNull(url)) {
+			return false;
+		}
+
+		if (url.indexOf(Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX) >=
+				0) {
+
+			return true;
+		}
+
+		return false;
+	}
+
 	private long[] _getAssetCategoryIds(long resourcePrimaryKey)
 		throws ClassNotFoundException, SQLException {
 
@@ -948,26 +1006,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return tagNames;
 	}
 
-	private String _getCleanResourceURL(String url) {
-		if (Validator.isNull(url)) {
-			return StringPool.BLANK;
-		}
-
-		int pos1 = url.indexOf(StringPool.QUESTION);
-		int pos2 = url.indexOf(
-			Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
-
-		if (pos1 >= 0) {
-			url = url.substring(0, pos1);
-		}
-
-		if (pos2 > 0) {
-			url = url.substring(pos2);
-		}
-
-		return url;
-	}
-
 	private Map<String, ConvertProcess> _getConvertProcesses() {
 		Map<String, ConvertProcess> result = new HashMap<>();
 
@@ -981,39 +1019,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		result.putAll(convertProcessMap);
 
 		return result;
-	}
-
-	private DocumentMap _getDocumentMap(String url) {
-		_log.warn("The Original URL :" + url);
-
-		boolean liferayResource = _isLiferayResource(url);
-
-		_log.warn("Is liferay resource : " + liferayResource);
-
-		if (!liferayResource) {
-			return null;
-		}
-
-		url = _getCleanResourceURL(url);
-		url = URLDecoder.decode(url);
-
-		_log.warn("The clean and decoded URL : " + url);
-
-		return documentMapLocalService.getDocumentMapBySrcUrl(url);
-	}
-
-	private boolean _isLiferayResource(String url) {
-		if (Validator.isNull(url)) {
-			return false;
-		}
-
-		if (url.indexOf(Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX) >=
-				0) {
-
-			return true;
-		}
-
-		return false;
 	}
 
 	private static final String _ELEMENT_DESCRIPTION_NAME = "Description";
