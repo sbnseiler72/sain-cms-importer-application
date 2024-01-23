@@ -271,8 +271,6 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			String srcExtension = (String)fileEntry.get("extension");
 			String srcVersion = (String)fileEntry.get("version");
 
-			String repositoryId = organizationMap.getSrcGroupId();
-
 			if (srcFolderId != 0) {
 				folderDocumentMap =
 					documentMapLocalService.fetchFolderDocumentMaps(
@@ -291,6 +289,7 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 				String.valueOf(srcFolderId), srcTitle);
 
 			if (liferay6DocumentConvertConfiguration.dbStore()) {
+				String repositoryId = organizationMap.getSrcGroupId();
 
 				if (folderDocumentMap != null) {
 					repositoryId = folderDocumentMap.getSrcFolderId();

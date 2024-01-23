@@ -868,15 +868,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 				_log.info("Src Layout Template ID: " + layoutTemplateId);
 
-				LayoutTemplateGridMap layoutTemplateGridMap =
-					_getLayoutTemplateGridMap(layoutTemplateId);
+				if (friendlyURL.equals("/home")) {
+					continue;
+				}
 
 				Layout layout = _layoutLocalService.getLayout(
 					layoutMap.getDesLayoutId());
 
-				if (friendlyURL.equals("/home")) {
-					continue;
-				}
+				LayoutTemplateGridMap layoutTemplateGridMap =
+					_getLayoutTemplateGridMap(layoutTemplateId);
 
 				/*
 				if(!layout.getFriendlyURL(LocaleUtil.getSiteDefault()).
@@ -1623,10 +1623,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						layoutMap.getSrcLayoutId(), portletId);
 
 				if (portletPreferencesMap == null) {
-
 					_log.warn(
-							"Portlet preferences is null: " +
-									_getPortletName(portletKey));
+						"Portlet preferences is null: " +
+							_getPortletName(portletKey));
 
 					continue;
 				}

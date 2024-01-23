@@ -25,7 +25,6 @@ import com.liferay.portal.kernel.portlet.LiferayPortletResponse;
 import com.liferay.portal.kernel.portlet.PortalPreferences;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.service.OrganizationService;
-import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import ir.sain.cmsimporter.constants.ConvertSettingConstants;
@@ -33,7 +32,6 @@ import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.finders.SBUFinder;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
-import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseOrganizationService;
 import ir.sain.cmsimporter.model.DocumentMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
