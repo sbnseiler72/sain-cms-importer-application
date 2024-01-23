@@ -278,8 +278,6 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 					documentMapLocalService.fetchFolderDocumentMaps(
 						organizationMap.getSrcGroupId(),
 						String.valueOf(srcFolderId));
-
-				repositoryId = folderDocumentMap.getSrcFolderId();
 			}
 
 			byte[] fileInByte = null;
@@ -293,6 +291,11 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 				String.valueOf(srcFolderId), srcTitle);
 
 			if (liferay6DocumentConvertConfiguration.dbStore()) {
+
+				if (folderDocumentMap != null) {
+					repositoryId = folderDocumentMap.getSrcFolderId();
+				}
+
 				HashMap<String, Object> dlContent =
 					liferay6Finder.findDLContent(
 						repositoryId, srcName, srcVersion);

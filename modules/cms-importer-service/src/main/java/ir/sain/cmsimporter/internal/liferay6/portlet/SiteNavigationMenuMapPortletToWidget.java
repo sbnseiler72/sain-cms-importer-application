@@ -68,6 +68,9 @@ public class SiteNavigationMenuMapPortletToWidget
 		throws ClassNotFoundException, IOException, PortalException,
 			   SQLException {
 
+		//		PortletPreferences portletPreferences = getPortletPreferences(
+		//			srcPortletPreferences);
+
 		PageElement[] pageElements = addTitlePageElement(
 			srcPortletPreferences, new PageElement[0]);
 
@@ -87,6 +90,8 @@ public class SiteNavigationMenuMapPortletToWidget
 		Map<String, Object> widgetConfig = new HashMap<>();
 
 		widgetConfig.put("rootMenuItemType", "relative");
+
+		widgetConfig.put("rootMenuItemLevel", "1");
 
 		widgetConfig.put("displayStyle", "ddmTemplate_LIST-MENU-FTL");
 

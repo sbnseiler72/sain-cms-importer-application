@@ -32,7 +32,7 @@ import org.osgi.service.component.annotations.Component;
 public class LayoutTemplateOneColumn1GridMap
 	extends BaseLayoutTemplateGridMap implements LayoutTemplateGridMap {
 
-	public static final String[] COLUMN_IDS = {"column-1"};
+	public static final String[] COLUMN_IDS = {"one-column-1"};
 
 	public static final String KEY = "one_column_1";
 

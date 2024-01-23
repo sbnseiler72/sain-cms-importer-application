@@ -78,6 +78,7 @@ import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration;
+import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTab1GridMap;
 import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTabBootstrapGridMap;
 import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTabGridMap;
 import ir.sain.cmsimporter.liferay6.layout.template.LayoutTemplateGridMap;
@@ -648,16 +649,24 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 		themeSettingsUnicodeProperties.fastLoad(typesettings);
 
+		Locale locale = LocaleUtil.getSiteDefault();
+
+		String language_id = LanguageUtil.getLanguageId(locale);
+
 		boolean showInAllLanguages = GetterUtil.getBoolean(
 			themeSettingsUnicodeProperties.get("show-in-all-languages"), true);
 
+		boolean showInCurrentLanguage = GetterUtil.getBoolean(
+			themeSettingsUnicodeProperties.get("show-in-" + language_id));
+
 		_log.info("Show in all languages: " + showInAllLanguages);
+		_log.info("Show in " + language_id + ": " + showInCurrentLanguage);
 
 		String url = (String)layout.get("url");
 
 		boolean hidden = getBooleanValue(layout.get("hidden_"), false);
 
-		if (!showInAllLanguages) {
+		if (!showInAllLanguages && !showInCurrentLanguage) {
 			hidden = true;
 		}
 
@@ -828,6 +837,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			organizationMap.getSrcGroupId());
 
 		for (LayoutMap layoutMap : layoutMaps) {
+
+			//			if (layoutMap.getSrcLayoutId() != 97972) {
+			//				_log.warn("Skip " );
+			//				continue;
+			//			}
+
 			HashMap<String, Object> selLayout = liferay6Finder.findLayout(
 				sourceCompanyId, organizationMap.getSrcGroupId(),
 				layoutMap.getSrcLayoutId());
@@ -859,6 +874,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				Layout layout = _layoutLocalService.getLayout(
 					layoutMap.getDesLayoutId());
 
+				if (friendlyURL.equals("/home")) {
+					continue;
+				}
+
 				/*
 				if(!layout.getFriendlyURL(LocaleUtil.getSiteDefault()).
 				equals("/test-history")){
@@ -878,7 +897,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					layoutTemplateId.equals(
 						LayoutTemplateMultiTabBootstrapGridMap.KEY) ||
 					layoutTemplateId.equals(
-						LayoutTemplateMultiTabGridMap.KEY)) {
+						LayoutTemplateMultiTabGridMap.KEY) ||
+					layoutTemplateId.equals(
+						LayoutTemplateMultiTab1GridMap.KEY)) {
 
 					_portletConvertCSVReport.addRecord(
 						CSVReportUtil.createHyperLink(layoutURL),
@@ -1497,19 +1518,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		}
 	}
 
-	private void _processPageElement(
+	private int _processPageElement(
 		List<PageElement[]> layoutPageElements, PageElement pageElement,
-		int position) {
+		int position, String key) {
 
 		if (layoutPageElements == null) {
 			_log.info("Skip process page elements in position " + position);
 
-			return;
+			return 0;
 		}
-
-		_log.info(
-			"Start to process layoutPageElements with size " +
-				layoutPageElements.size());
 
 		String typeAsString = pageElement.getTypeAsString();
 
@@ -1527,26 +1544,21 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				_log.warn("No such Page Elements in position: " + position);
 			}
 
-			return;
+			position++;
+
+			return position;
 		}
 
 		if (pageElement.getPageElements() == null) {
 			_log.info("Skip process child page elements because is empty");
-
-			return;
 		}
 
 		for (PageElement childPageElement : pageElement.getPageElements()) {
-			_processPageElement(layoutPageElements, childPageElement, position);
-
-			if (typeAsString.equals("Row") &&
-				(position < layoutPageElements.size())) {
-
-				position++;
-
-				_log.info("It is ROW and Increase position to " + position);
-			}
+			position = _processPageElement(
+				layoutPageElements, childPageElement, position, key);
 		}
+
+		return position;
 	}
 
 	private PageElement _renderPortlets(
@@ -1610,6 +1622,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					liferay6Finder.findPortletPreferences(
 						layoutMap.getSrcLayoutId(), portletId);
 
+				if (portletPreferencesMap == null) {
+
+					_log.warn(
+							"Portlet preferences is null: " +
+									_getPortletName(portletKey));
+
+					continue;
+				}
+
 				String preferences = (String)portletPreferencesMap.get(
 					"preferences");
 
@@ -1626,9 +1647,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						"Converting Nested Portlet with layout: " +
 							nestedLayoutTemplateId);
 
-					if (nestedLayoutTemplateId.equals("multi-tab") ||
+					if (nestedLayoutTemplateId.equals(
+							LayoutTemplateMultiTabGridMap.KEY) ||
 						nestedLayoutTemplateId.equals(
-							LayoutTemplateMultiTabBootstrapGridMap.KEY)) {
+							LayoutTemplateMultiTabBootstrapGridMap.KEY) ||
+						nestedLayoutTemplateId.equals(
+							LayoutTemplateMultiTab1GridMap.KEY)) {
 
 						String[] tabNames = _getNestedPortletTabNames(
 							"farsi", portletPreferences);
@@ -1804,13 +1828,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 			JSONObject jsonObject = pageJSONObject.getJSONObject("pageElement");
 
-			JSONArray pageElementsJSONArray = jsonObject.getJSONArray(
-				"pageElements");
-
 			pageElement = _objectMapper.readValue(
-				pageElementsJSONArray.getString(0), PageElement.class);
+				jsonObject.toString(), PageElement.class);
 
-			_processPageElement(layoutPageElements, pageElement, 0);
+			_processPageElement(
+				layoutPageElements, pageElement, 0,
+				layoutTemplateGridMap.getKEY());
 		}
 		else {
 			_portletConvertCSVReport.addRecord(

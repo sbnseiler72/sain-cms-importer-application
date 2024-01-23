@@ -232,6 +232,7 @@
 		 		AND groupid = [$GROUP_ID$]
 		 		AND parentlayoutid = [$PARENT_LAYOUT_ID$]
 		 		AND type_ = '[$TYPE$]'
+		 		AND privatelayout = false
 			ORDER BY
 			 	parentlayoutid, priority ASC
 		]]>

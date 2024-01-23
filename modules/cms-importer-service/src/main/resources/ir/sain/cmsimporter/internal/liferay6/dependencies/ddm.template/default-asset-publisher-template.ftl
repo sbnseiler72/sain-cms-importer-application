@@ -42,14 +42,15 @@
 
 <div class="asset-content">
 
-<#--			<@getSocialBookmarks />-->
+			<#--			<@getSocialBookmarks />-->
 
 <div class="asset-summary">
 <@getMetadataField fieldName="author" />
 
-				${htmlUtil.escape(assetRenderer.getSummary(renderRequest, renderResponse))}
+<#--				${htmlUtil.escape(assetRenderer.getSummary(renderRequest, renderResponse))}-->
 
-				<a href="${viewURL}"><@liferay.language key="read-more" /><span class="hide-accessible"><@liferay.language key="about" />${entryTitle}</span> &raquo;</a>
+				<a href="${viewURL}"><@liferay.language key="read-more" /><span
+							class="hide-accessible"><@liferay.language key="about" />${entryTitle}</span> &raquo;</a>
 			</div>
 
 			<@getRatings />
@@ -63,7 +64,7 @@
 
 <#macro getDiscussion>
 	<#if getterUtil.getBoolean(enableComments) && assetRenderer.isCommentable()>
-		<br />
+		<br/>
 
 		<@liferay_comment["discussion"]
 			className=entry.getClassName()

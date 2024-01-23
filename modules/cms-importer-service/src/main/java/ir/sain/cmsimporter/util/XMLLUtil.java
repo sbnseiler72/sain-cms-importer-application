@@ -149,6 +149,10 @@ public class XMLLUtil {
 		Element rootElement = readRootElement(xmlDocument);
 		String fieldValue = null;
 
+		if (Validator.isNull(rootElement)) {
+			return StringPool.BLANK;
+		}
+
 		List<Element> elements = rootElement.elements();
 
 		for (Element element : elements) {

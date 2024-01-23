@@ -159,6 +159,8 @@ public class AssetPublisherPortletToWidget
 				PortletPreferencesLocalServiceUtil.getPortletPreferences(
 					portletPreferencesId);
 
+		_log.info("Source portlet preferences: " + srcPortletPreferences);
+
 		PortletPreferences liferay6Preferences = getPortletPreferences(
 			srcPortletPreferences);
 
@@ -182,7 +184,7 @@ public class AssetPublisherPortletToWidget
 				String[] liferay7AssetEntryXML = new String[0];
 
 				for (String s : assetEntryXml) {
-					System.out.println("s = " + s);
+					_log.info("entry EXM = " + s);
 
 					Document document = SAXReaderUtil.read(s);
 
