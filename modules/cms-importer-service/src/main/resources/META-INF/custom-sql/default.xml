@@ -61,6 +61,16 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetTagById">
+		<![CDATA[
+			SELECT
+				  *
+			FROM assettag
+		 	WHERE
+		 		tagid = [$TAG_ID$]
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetVocabularyByC_G">
 		<![CDATA[
 			SELECT
@@ -120,6 +130,18 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findEduTeacherById">
+		<![CDATA[
+			SELECT
+				  et.firstname,et.lastname,et.email,name,et.degree,et.imageid,u.screenname
+			FROM edumanagerportlet_teacher et
+			inner join edumanagerportlet_collegesubgroup ec on et.collegesubgroupid = ec.collegesubgroupid
+			inner join user_ u on et.teacheruserid = u.userid
+		 	WHERE
+		 		teacherid = [$TEACHER_ID$]
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findGlobalGroupBy_C">
 		<![CDATA[
 			SELECT
@@ -145,7 +167,7 @@
 		]]>
 	</sql>
 
-	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findImageByI">
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findImageById">
 		<![CDATA[
 			SELECT
 				  *

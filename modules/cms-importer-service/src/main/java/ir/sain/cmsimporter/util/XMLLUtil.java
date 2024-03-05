@@ -174,6 +174,29 @@ public class XMLLUtil {
 	}
 
 	public static Map<String, String> getElementValues(
+		String xmlDocument, String elementName) {
+
+		if (Validator.isNull(xmlDocument)) {
+			return new HashMap<>(0);
+		}
+
+		String[] languageIds = getAvailableLocals(xmlDocument);
+
+		Map<String, String> fieldValues = new HashMap<>(0);
+
+		for (String languageId : languageIds) {
+			String fieldValue = getElementValue(
+				xmlDocument, elementName, languageId);
+
+			if (Validator.isNotNull(fieldValue)) {
+				fieldValues.put(languageId, fieldValue);
+			}
+		}
+
+		return fieldValues;
+	}
+
+	public static Map<String, String> getElementValues(
 		String xmlDocument, String elementName, String[] languageIds) {
 
 		if (Validator.isNull(xmlDocument)) {

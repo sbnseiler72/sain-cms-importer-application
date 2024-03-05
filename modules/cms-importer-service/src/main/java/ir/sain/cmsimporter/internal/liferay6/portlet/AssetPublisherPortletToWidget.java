@@ -353,8 +353,12 @@ public class AssetPublisherPortletToWidget
 
 			String queryName = liferay6Preferences.getValue(
 				"queryName" + i, "");
+
+			_log.info("Query Name " + i + " " + queryName);
+
 			String queryAndOperator = liferay6Preferences.getValue(
 				"queryAndOperator" + i, "");
+
 			String queryContains = liferay6Preferences.getValue(
 				"queryContains" + i, "");
 
@@ -367,6 +371,9 @@ public class AssetPublisherPortletToWidget
 				String[] categoryIds = _getLiferay7CategoryIds(queryValues);
 
 				liferay7Preferences.setValues("queryValues" + i, categoryIds);
+			}
+			else {
+				liferay7Preferences.setValues("queryValues" + i, queryValues);
 			}
 		}
 
@@ -485,13 +492,21 @@ public class AssetPublisherPortletToWidget
 		String[] categoryIds = new String[0];
 
 		for (String queryValue : queryValues) {
+			_log.info("Source category Id: " + queryValue);
+
 			CategoryMap categoryMap = _categoryMapLocalService.getCategoryMap(
 				Long.valueOf(queryValue));
 
 			if (categoryMap != null) {
+				_log.info(
+					"Dest category Id: " + categoryMap.getDesCategoryId());
+
 				categoryIds = ArrayUtil.append(
 					categoryIds,
 					String.valueOf(categoryMap.getDesCategoryId()));
+			}
+			else {
+				_log.warn("Category does not found for " + queryValue);
 			}
 		}
 

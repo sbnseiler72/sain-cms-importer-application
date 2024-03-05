@@ -92,11 +92,14 @@ public class BasePortletToWidgetMap {
 			javax.portlet.PortletPreferences preferences =
 				getPortletPreferences(portletPreferences);
 
-			Object value = preferences.getValue(
+			String value = preferences.getValue(
 				"portletSetupTitle_" + languageId, "");
 
 			if (Validator.isNotNull(value)) {
 				result.put(languageId, value);
+			}
+			else {
+				result.put(languageId, StringPool.SPACE);
 			}
 		}
 

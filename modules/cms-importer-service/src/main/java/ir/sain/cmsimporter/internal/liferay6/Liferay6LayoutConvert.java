@@ -414,7 +414,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			javax.portlet.PortletPreferences preferences =
 				getPortletPreferences(portletPreferences);
 
-			Object value = preferences.getValue(
+			String value = preferences.getValue(
 				"portletSetupTitle_" + languageId, "");
 
 			if (Validator.isNotNull(value)) {
