@@ -485,6 +485,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 				title = title.substring(0, 399);
 			}
 
+			String templateId = (String)journalArticle.get("templateid");
 			String description = (String)journalArticle.get("description");
 			String content = (String)journalArticle.get("content");
 			String smallImageURL = (String)journalArticle.get("smallimageurl");
@@ -503,7 +504,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			sourceJournalArticle = new SourceJournalArticleImpl(
 				titleMap, articleId, String.valueOf(resourcePrimKey), content,
 				_LANGUAGE_ID_FA, smallImageURL, smallImageId, displayDate,
-				descriptionMap, categoryIds, tagNames);
+				descriptionMap, categoryIds, tagNames, templateId);
 		}
 
 		return sourceJournalArticle;

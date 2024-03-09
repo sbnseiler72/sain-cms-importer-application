@@ -42,6 +42,8 @@ public interface SourceJournalArticle {
 
 	public String[] getTagNames();
 
+	public String getTemplateId();
+
 	public Map<String, String> getTitleMap();
 
 }

@@ -46,7 +46,6 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
-import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
@@ -62,8 +61,6 @@ import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
 import ir.sain.cmsimporter.model.LayoutMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
-import ir.sain.cmsimporter.service.JournalMapLocalService;
-import ir.sain.cmsimporter.service.LayoutMapLocalService;
 import ir.sain.cmsimporter.util.XMLLUtil;
 
 import java.io.File;

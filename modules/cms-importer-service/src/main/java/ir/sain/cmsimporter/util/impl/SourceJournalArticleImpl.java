@@ -28,8 +28,8 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
 		Map<String, String> title, String articleId,
 		String externalReferenceCode, String content, String languageId,
 		String smallImageURL, long smallImageId, Date modifiedDate,
-		Map<String, String> description, long[] categoryIds,
-		String[] tagNames) {
+		Map<String, String> description, long[] categoryIds, String[] tagNames,
+		String templateId) {
 
 		_title = title;
 		_articleId = articleId;
@@ -42,6 +42,7 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
 		_description = description;
 		_categoryIds = categoryIds;
 		_tagNames = tagNames;
+		_templateId = templateId;
 	}
 
 	@Override
@@ -94,9 +95,17 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
 		return _tagNames;
 	}
 
+	public String getTemplateId() {
+		return _templateId;
+	}
+
 	@Override
 	public Map<String, String> getTitleMap() {
 		return _title;
+	}
+
+	public void setTemplateId(String _templateId) {
+		this._templateId = _templateId;
 	}
 
 	private String _articleId;
@@ -109,6 +118,7 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
 	private long _smallImageId;
 	private String _smallImageURL;
 	private String[] _tagNames;
+	private String _templateId;
 	private Map<String, String> _title;
 
 }
