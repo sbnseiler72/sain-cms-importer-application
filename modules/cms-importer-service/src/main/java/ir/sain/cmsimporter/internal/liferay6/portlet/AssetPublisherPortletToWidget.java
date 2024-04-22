@@ -81,6 +81,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	immediate = true,
+//	enabled = false,
 	property = "liferay6.portlet.key=" + AssetPublisherPortletToWidget.PORTLET_KEY,
 	service = PortletToWidgetMap.class
 )

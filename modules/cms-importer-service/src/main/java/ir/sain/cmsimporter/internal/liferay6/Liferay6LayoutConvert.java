@@ -78,6 +78,7 @@ import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration;
+import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateAccordionTabGridMap;
 import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTab1GridMap;
 import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTabBootstrapGridMap;
 import ir.sain.cmsimporter.internal.liferay6.layout.template.LayoutTemplateMultiTabGridMap;
@@ -836,6 +837,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		List<LayoutMap> layoutMaps = _layoutMapLocalService.getLayoutMaps(
 			organizationMap.getSrcGroupId());
 
+		int errorCounter = 0;
+
 		for (LayoutMap layoutMap : layoutMaps) {
 
 			//			if (layoutMap.getSrcLayoutId() != 97972) {
@@ -942,9 +945,24 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					"pageElements", JSONUtil.put(pageElementJSONObject)
 				);
 
-				_updatePageDefinition(pageJSONObject, layout);
+				try {
+					_updatePageDefinition(pageJSONObject, layout);
+				}
+				catch (Exception exception) {
+					errorCounter++;
+					_portletConvertCSVReport.addRecord(
+						CSVReportUtil.createHyperLink(layoutURL),
+						CSVReportUtil.createHyperLink(
+							_getSrcLayoutURL(friendlyURL)),
+						layout.getName(LocaleUtil.getDefault()),
+						"Error in convert portlets: " + exception.getMessage(),
+						layoutTemplateId);
+					_log.error(exception);
+				}
 			}
 		}
+
+		_log.info("Convert portlets with " + errorCounter + " Error");
 	}
 
 	private void _createServiceContext(long groupId) throws Exception {
@@ -1647,6 +1665,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 							nestedLayoutTemplateId);
 
 					if (nestedLayoutTemplateId.equals(
+							LayoutTemplateAccordionTabGridMap.KEY) ||
+						nestedLayoutTemplateId.equals(
 							LayoutTemplateMultiTabGridMap.KEY) ||
 						nestedLayoutTemplateId.equals(
 							LayoutTemplateMultiTabBootstrapGridMap.KEY) ||
@@ -1784,6 +1804,14 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						"This portlet does NOT supported yet: " +
 							_getPortletName(portletKey));
 
+					if (nestedLayout) {
+						PageElement[] titlePageElement = addTitlePageElement(
+							preferences, new PageElement[0]);
+
+						pageElements = ArrayUtil.append(
+							pageElements, titlePageElement);
+					}
+
 					continue;
 				}
 
@@ -1856,6 +1884,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			}
 
 			pageElement.setPageElements(rootPageElements);
+		}
+
+		if (nestedLayout & processLayoutElements) {
+			return pageElement.getPageElements()[0];
 		}
 
 		return pageElement;

@@ -104,8 +104,8 @@ public class SourceJournalArticleImpl implements SourceJournalArticle {
 		return _title;
 	}
 
-	public void setTemplateId(String _templateId) {
-		this._templateId = _templateId;
+	public void setTemplateId(String templateId) {
+		_templateId = templateId;
 	}
 
 	private String _articleId;

@@ -19,10 +19,13 @@ import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
 import com.liferay.journal.model.JournalFolder;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
+import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.Element;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
@@ -80,8 +83,8 @@ public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConver
 	@Modified
 	protected void activate(Map<String, Object> properties) {
 		_log.warn(
-			"UTSimpleLinkJournalArticleConvert has been " +
-				"Activated successfully");
+			"UTSimpleLinkJournalArticleConvert has been Activated " +
+				"successfully");
 		utSimpleLinkJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
 				UTSimpleLinkJournalArticleConvertConfiguration.class,
@@ -109,6 +112,8 @@ public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConver
 			_ddmTemplateId);
 
 		_ddmStructureKey = ddmStructure.getStructureKey();
+
+		FileEntry defaultFileEntry = getDefaultFileEntry(organizationMap);
 
 		//        Service contexts
 
@@ -145,12 +150,7 @@ public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConver
 					getSourceOrganizationCompanyId(),
 					organizationMap.getSrcGroupId(), journalArticleId);
 
-				String templateId = sourceJournalArticle.getTemplateId();
-
-				System.out.println(
-					"templateId = " + sourceJournalArticle.getTemplateId());
-
-				switch (templateId) {
+				switch (sourceJournalArticle.getTemplateId()) {
 					case "37465078":
 						ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
 							utSimpleLinkJournalArticleConvertConfiguration.
@@ -198,8 +198,6 @@ public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConver
 
 				String content = sourceJournalArticle.getContent();
 
-				System.out.println("content = " + content);
-
 				String[] availableLocals = XMLLUtil.getAvailableLocals(content);
 
 				Element rootElement = XMLLUtil.readRootElement(content);
@@ -211,6 +209,11 @@ public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConver
 
 				Element[] names = XMLLUtil.getElements(rootElement, "name");
 
+				String hasCAS = XMLLUtil.getFieldValue(rootElement, "has-cas");
+
+				String notIEMessage = XMLLUtil.getFieldValue(
+					rootElement, "not-ie-message");
+
 				for (Element nameElement : names) {
 					Map<String, String> linkNameMap =
 						XMLLUtil.getFieldDynamicContentMap(nameElement);
@@ -221,13 +224,27 @@ public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConver
 					Element linkElement = XMLLUtil.getElement(
 						nameElement, "link");
 
-					Element boldText = XMLLUtil.getElement(
+					String boldTxt = XMLLUtil.getFieldValue(
 						linkElement, "bold-txt");
 
-					if (boldText != null) {
-						System.out.println(
-							"boldText.getText() = " + boldText.getText());
-					}
+					String redBG = XMLLUtil.getFieldValue(
+						linkElement, "red-bg");
+
+					String onlyIE = XMLLUtil.getFieldValue(
+						linkElement, "only-ie");
+
+					String lockIcon = XMLLUtil.getFieldValue(
+						linkElement, "lock-icon");
+
+					String cas = XMLLUtil.getFieldValue(linkElement, "cas");
+
+					String limitedAccess = XMLLUtil.getFieldValue(
+						linkElement, "limited-access");
+
+					Element[] iconElements = XMLLUtil.getElements(
+						nameElement, "icon");
+
+					_log.warn("iconElements Elements " + iconElements.length);
 
 					Map<String, String> replacedLinkURLMap = new HashMap<>();
 
@@ -244,41 +261,88 @@ public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConver
 
 					_log.warn("replacedLinkURLMap = " + replacedLinkURLMap);
 
-					Element newInnerVideoElement = addDynamicElement(
-						newRootElement, "link_name",
-						JournalUtil.ELEMENT_TYPE_TEXT,
+					Element newNameElement = addDynamicElement(
+						newRootElement, "name", JournalUtil.ELEMENT_TYPE_TEXT,
 						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
 						linkNameMap);
 
-					addDynamicElement(
-						newInnerVideoElement, "link_url",
-						JournalUtil.ELEMENT_TYPE_TEXT,
+					Element newLinkElement = addDynamicElement(
+						newNameElement, "link", JournalUtil.ELEMENT_TYPE_TEXT,
 						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
 						replacedLinkURLMap);
+
+					addDynamicElement(
+						newLinkElement, "bold_txt",
+						JournalUtil.ELEMENT_TYPE_BOOLEAN,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						boldTxt);
+
+					addDynamicElement(
+						newLinkElement, "red_bg",
+						JournalUtil.ELEMENT_TYPE_BOOLEAN,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						redBG);
+
+					addDynamicElement(
+						newLinkElement, "only_ie",
+						JournalUtil.ELEMENT_TYPE_BOOLEAN,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						onlyIE);
+
+					addDynamicElement(
+						newLinkElement, "lock_icon",
+						JournalUtil.ELEMENT_TYPE_BOOLEAN,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						lockIcon);
+
+					addDynamicElement(
+						newLinkElement, "cas", JournalUtil.ELEMENT_TYPE_BOOLEAN,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						cas);
+
+					addDynamicElement(
+						newLinkElement, "limited_access",
+						JournalUtil.ELEMENT_TYPE_TEXT,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						limitedAccess);
+
+					addMultipleDocumentElements(
+						newNameElement, "icon", iconElements, defaultFileEntry);
 				}
+
+				addDynamicElement(
+					newRootElement, "has_cas", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					hasCAS);
+
+				addDynamicElement(
+					newRootElement, "not_ie_message",
+					JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					notIEMessage);
 
 				_log.warn("Final Content: " + document.asXML());
 
-				//				journalMapLocalService.addJournalMap(
-				//					organizationMap.getSrcGroupId(),
-				//					sourceJournalArticle.getExternalReferenceCode(), getKey(),
-				//					organizationMap.getDesGroupId(), StringPool.BLANK,
-				//					ddmStructure.getName(getDefaultLocale()),
-				//					getFieldMap(sourceJournalArticle.getTitleMap()),
-				//					getFieldMap(sourceJournalArticle.getDescriptionMap()),
-				//					document.asXML(), _ddmStructureKey, _ddmStructureId,
-				//					_ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
-				//					sourceJournalArticle.getModifiedDate(),
-				//					sourceJournalArticle.getModifiedDate(),
-				//					layoutPageTemplateEntry, true,
-				//					((smallImageFile != null) && smallImageFile.exists()) ||
-				//					Validator.isNotNull(smallImageURL),
-				//					smallImageURL, smallImageFile, journalFolderServiceContext,
-				//					journalServiceContext, assetDisplayPageEntryServiceContext);
-				//
-				//				_log.warn(
-				//					"Finished converting of Journal Article with Id: " +
-				//						journalArticleId);
+				journalMapLocalService.addJournalMap(
+					organizationMap.getSrcGroupId(),
+					sourceJournalArticle.getExternalReferenceCode(), getKey(),
+					organizationMap.getDesGroupId(), StringPool.BLANK,
+					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(sourceJournalArticle.getTitleMap()),
+					getFieldMap(sourceJournalArticle.getDescriptionMap()),
+					document.asXML(), _ddmStructureKey, _ddmStructureId,
+					_ddmTemplateKey, sourceJournalArticle.getModifiedDate(),
+					sourceJournalArticle.getModifiedDate(),
+					sourceJournalArticle.getModifiedDate(),
+					layoutPageTemplateEntry, true,
+					((smallImageFile != null) && smallImageFile.exists()) ||
+					Validator.isNotNull(smallImageURL),
+					smallImageURL, smallImageFile, journalFolderServiceContext,
+					journalServiceContext, assetDisplayPageEntryServiceContext);
+
+				_log.warn(
+					"Finished converting of Journal Article with Id: " +
+						journalArticleId);
 			}
 			catch (Exception exception) {
 				_log.error(exception);
