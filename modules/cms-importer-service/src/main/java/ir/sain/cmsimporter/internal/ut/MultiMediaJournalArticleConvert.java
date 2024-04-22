@@ -140,7 +140,6 @@ public class MultiMediaJournalArticleConvert
 
 		for (String journalArticleId : journalArticleIds) {
 			try {
-
 				_log.warn(
 					"START converting Journal Article Id: " + journalArticleId);
 
@@ -244,7 +243,6 @@ public class MultiMediaJournalArticleConvert
 
 				_log.debug("Final Content: " + document.asXML());
 
-
 				journalMapLocalService.addJournalMap(
 					organizationMap.getSrcGroupId(),
 					sourceJournalArticle.getExternalReferenceCode(), getKey(),
@@ -275,7 +273,6 @@ public class MultiMediaJournalArticleConvert
 			"Completed - Finished Converting Journal Articles with size: " +
 				journalArticleIds.length);
 	}
-
 
 	protected volatile UTMultiMediaJournalArticleConvertConfiguration
 		utMultiMediaJournalArticleConvertConfiguration;
