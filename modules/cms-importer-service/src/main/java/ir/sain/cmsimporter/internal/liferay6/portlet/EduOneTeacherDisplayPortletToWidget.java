@@ -141,62 +141,64 @@ public class EduOneTeacherDisplayPortletToWidget
 		String imageURL = "";
 
 		if (Validator.isNotNull(oneTeacherId)) {
-			String language_id = "fa_IR";
-
 			HashMap<String, Object> eduTeacher =
 				liferay6Finder.findEduTeacherById(Long.valueOf(oneTeacherId));
 
-			String degree = (String)eduTeacher.get("degree");
+			if (eduTeacher != null) {
+				String language_id = "fa_IR";
+				String degree = (String)eduTeacher.get("degree");
 
-			String firstname = (String)eduTeacher.get("firstname");
-			long imageid = (Long)eduTeacher.get("imageid");
-			String lastname = (String)eduTeacher.get("lastname");
-			String screenname = (String)eduTeacher.get("screenname");
-			String email = (String)eduTeacher.get("email");
-			String name = (String)eduTeacher.get("name");
+				String firstname = (String)eduTeacher.get("firstname");
+				long imageid = (Long)eduTeacher.get("imageid");
+				String lastname = (String)eduTeacher.get("lastname");
+				String screenname = (String)eduTeacher.get("screenname");
+				String email = (String)eduTeacher.get("email");
+				String name = (String)eduTeacher.get("name");
 
-			Map<String, String> firstNameMap = XMLLUtil.getElementValues(
-				firstname, "FirstName");
-			Map<String, String> lastNameMap = XMLLUtil.getElementValues(
-				lastname, "LastName");
-			Map<String, String> nameMap = XMLLUtil.getElementValues(
-				name, "Name");
+				Map<String, String> firstNameMap = XMLLUtil.getElementValues(
+					firstname, "FirstName");
+				Map<String, String> lastNameMap = XMLLUtil.getElementValues(
+					lastname, "LastName");
+				Map<String, String> nameMap = XMLLUtil.getElementValues(
+					name, "Name");
 
-			ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
-				"content.Language", LocaleUtil.fromLanguageId(language_id),
-				getClass());
+				ResourceBundle resourceBundle = ResourceBundleUtil.getBundle(
+					"content.Language", LocaleUtil.fromLanguageId(language_id),
+					getClass());
 
-			String degreeName = LanguageUtil.get(resourceBundle, degree);
-			String emailLabel = LanguageUtil.get(resourceBundle, "email");
+				String degreeName = LanguageUtil.get(resourceBundle, degree);
+				String emailLabel = LanguageUtil.get(resourceBundle, "email");
 
-			File file = getSmallImageFile(imageid);
+				File file = getSmallImageFile(imageid);
 
-			if ((file != null) && file.exists()) {
-				imageURL = _getImageURL(organizationMap, file);
-			}
+				if ((file != null) && file.exists()) {
+					imageURL = _getImageURL(organizationMap, file);
+				}
 
-			String fullName =
-				firstNameMap.get(language_id) + StringPool.SPACE +
-					lastNameMap.get(language_id);
+				String fullName =
+					firstNameMap.get(language_id) + StringPool.SPACE +
+						lastNameMap.get(language_id);
 
-			if (Validator.isNotNull(screenname)) {
+				if (Validator.isNotNull(screenname)) {
+					html =
+						"<a class=\"teacher-name\" href=/~" + screenname +
+							"> <h3>" + fullName + "</h3> </a>";
+				}
+				else {
+					html = "<h3>" + fullName + "</h3>";
+				}
+
 				html =
-					"<a class=\"teacher-name\" href=/~" + screenname +
-						"> <h3>" + fullName + "</h3> </a>";
-			}
-			else {
-				html = "<h3>" + fullName + "</h3>";
-			}
+					html + "<p class=\"degree-name\" >" + degreeName + "</p>";
+				html =
+					html + "<p class=\"group-name\">" +
+						nameMap.get(language_id) + "</p>";
+				html =
+					html + "<p class=\"teacher-email\"> " + emailLabel +
+						StringPool.COLON + StringPool.SPACE + email + "</p>";
 
-			html = html + "<p class=\"degree-name\" >" + degreeName + "</p>";
-			html =
-				html + "<p class=\"group-name\">" + nameMap.get(language_id) +
-					"</p>";
-			html =
-				html + "<p class=\"teacher-email\"> " + emailLabel +
-					StringPool.COLON + StringPool.SPACE + email + "</p>";
-
-			html = "<div class=\"edu6-teacher-info\">" + html + "</div>";
+				html = "<div class=\"edu6-teacher-info\">" + html + "</div>";
+			}
 		}
 
 		pageElement.setType(PageElement.Type.create("Fragment"));
