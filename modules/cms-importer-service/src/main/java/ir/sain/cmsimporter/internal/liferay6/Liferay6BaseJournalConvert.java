@@ -349,15 +349,19 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			"Start running all Journal Convert Processes for Organization " +
 				"map: " + organizationMap.getTitle());
 
-		for (String keyArray : keyArrays) {
-			_log.warn("Convert Process Key = " + keyArray);
+		for (String key : keyArrays) {
+			_log.warn("Convert Process Key = " + key);
 
-			ConvertProcess convertProcess = convertProcessMap.get(keyArray);
+			ConvertProcess convertProcess = convertProcessMap.get(key);
 
 			_log.warn("is Enable? " + convertProcess.isEnabled());
 
+			//			if (!key.equals(UTNewsJournalArticleConvert.KEY)) {
+			//				continue;
+			//			}
+
 			if (!convertProcess.isEnabled()) {
-				_log.error(keyArray + " is disable.");
+				_log.error(key + " is disable.");
 
 				continue;
 			}

@@ -364,7 +364,13 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 
 		sql = StringUtil.replace(
 			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
-		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+
+		if (Validator.isNotNull(groupId)) {
+			sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+		}
+		else {
+			sql = StringUtil.replace(sql, "AND groupid = [$GROUP_ID$]", "");
+		}
 
 		if (Validator.isNull(structureId)) {
 			sql = StringUtil.replace(
