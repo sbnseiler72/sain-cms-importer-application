@@ -47,7 +47,7 @@ public class OracleConnector extends DatabaseConnectorImpl {
 
 		_props.setProperty(
 			"url",
-			"jdbc:oracle:thin:@" + serverAddress + ":" + port + ":" +
+			"jdbc:oracle:thin:@//" + serverAddress + ":" + port + "/" +
 				databaseName);
 
 		_props.setProperty("username", userId);
