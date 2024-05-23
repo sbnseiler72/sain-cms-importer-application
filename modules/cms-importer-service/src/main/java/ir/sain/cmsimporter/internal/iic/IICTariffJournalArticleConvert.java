@@ -208,9 +208,6 @@ public class IICTariffJournalArticleConvert extends Liferay6BaseJournalConvert {
 				Map<String, String> bnSignature = XMLLUtil.getFieldValuesMap(
 					rootElement, "bn-signature");
 
-				Element[] filesElements = XMLLUtil.getElements(
-					rootElement, "bn-attachment");
-
 				Element[] bnAttachments = XMLLUtil.getElements(
 					rootElement, "bn-attachment");
 
@@ -294,10 +291,6 @@ public class IICTariffJournalArticleConvert extends Liferay6BaseJournalConvert {
 					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
 					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
 					bnSignature);
-
-				addMultipleDocumentElements(
-					newRootElement, "bn_attachment", filesElements,
-					defaultFileEntry);
 
 				addDynamicElement(
 					newRootElement, "bn_copy",
