@@ -254,7 +254,7 @@
 		 		AND groupid = [$GROUP_ID$]
 		 		AND parentlayoutid = [$PARENT_LAYOUT_ID$]
 		 		AND type_ = '[$TYPE$]'
-		 		AND privatelayout = false
+		 		AND privatelayout = [$FALSE$]
 			ORDER BY
 			 	parentlayoutid, priority ASC
 		]]>
@@ -302,12 +302,12 @@
 
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findUserGroupBy_C">
 		<![CDATA[
-			select group_.* from
+			select group_.groupid, group_.friendlyurl, group_.name from
 			group_ join dlfileentry on dlfileentry.groupid = group_.groupid
 			where
 				group_.companyid = [$COMPANY_ID$]
-				and group_.site = false
-				group by group_.groupid
+				and group_.site = [$FALSE$]
+				group by group_.groupid, group_.friendlyurl, group_.name
 		]]>
 	</sql>
 

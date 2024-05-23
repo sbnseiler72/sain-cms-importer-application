@@ -75,7 +75,7 @@ public class OracleConnector extends DatabaseConnectorImpl {
 		}
 
 		if ((_connection == null) || _connection.isClosed()) {
-			_log.info("Create New Connection");
+			_log.debug("Create New Connection");
 			_connection = _dataSource.getConnection();
 		}
 		else {

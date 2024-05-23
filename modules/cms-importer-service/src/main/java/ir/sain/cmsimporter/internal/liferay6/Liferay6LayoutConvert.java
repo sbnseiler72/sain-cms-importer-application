@@ -49,9 +49,11 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
+import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.model.VirtualHost;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
@@ -61,6 +63,7 @@ import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.VirtualHostLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -71,6 +74,8 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
+import com.liferay.redirect.exception.DuplicateRedirectEntrySourceURLException;
+import com.liferay.redirect.service.RedirectEntryLocalServiceUtil;
 
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
@@ -966,21 +971,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	}
 
 	private void _createServiceContext(long groupId) throws Exception {
-		ServiceContext serviceContext = new ServiceContext();
-
-		serviceContext.setAddGroupPermissions(true);
-		serviceContext.setAddGuestPermissions(true);
-
-		Locale locale = LocaleUtil.getSiteDefault();
-
-		serviceContext.setLanguageId(LanguageUtil.getLanguageId(locale));
-
-		serviceContext.setScopeGroupId(groupId);
-
-		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
-
-		serviceContext.setTimeZone(user.getTimeZone());
-		serviceContext.setUserId(user.getUserId());
+		ServiceContext serviceContext = _getServiceContext(groupId);
 
 		_serviceContext = serviceContext;
 	}
@@ -1160,6 +1151,29 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 	private PortletToWidgetMap _getPortletToWidgetMapTracker(String key) {
 		return _portletToWidgetMapTracker.getPortletToWidgetMap(key);
+	}
+
+	private ServiceContext _getServiceContext(long groupId)
+		throws PortalException {
+
+		ServiceContext serviceContext = new ServiceContext();
+
+		serviceContext.setAddGroupPermissions(true);
+		serviceContext.setAddGuestPermissions(true);
+
+		Locale locale = LocaleUtil.getSiteDefault();
+
+		serviceContext.setLanguageId(LanguageUtil.getLanguageId(locale));
+
+		serviceContext.setCompanyId(organizationMap.getCompanyId());
+		serviceContext.setScopeGroupId(groupId);
+
+		User user = _userLocalService.getUser(PrincipalThreadLocal.getUserId());
+
+		serviceContext.setTimeZone(user.getTimeZone());
+		serviceContext.setUserId(user.getUserId());
+
+		return serviceContext;
 	}
 
 	private String _getSrcLayoutURL(String friendlyURL) throws PortalException {
@@ -1455,59 +1469,99 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					"Link to layout for " +
 						_getLayoutLog(friendlyURL, name, path));
 
+				String typesettings = (String)layout.get("typesettings");
+
+				String groupId = _getTypeSettingValue(typesettings, "groupId");
+
+				String srcLinkToLayoutId = _getTypeSettingValue(
+					typesettings, "linkToLayoutId");
+
+				HashMap<String, Object> srcLayout =
+					liferay6Finder.findLayoutByLayoutId(
+						sourceCompanyId, groupId,
+						Long.valueOf(srcLinkToLayoutId));
+
+				long srcLinkToLayoutPlid = (long)srcLayout.get("plid");
+
+				LayoutMap selLayoutMap = _layoutMapLocalService.fetchLayoutMap(
+					groupId, srcLinkToLayoutPlid);
+
+				UnicodeProperties typeSettingsUnicodeProperties =
+					destLayout.getTypeSettingsProperties();
+
+				destLayout = _layoutLocalService.updateLayout(
+					_serviceContext.getScopeGroupId(),
+					destLayout.isPrivateLayout(), destLayout.getLayoutId(),
+					typeSettingsUnicodeProperties.toString());
+
 				if (childLayouts.isEmpty()) {
-					String typesettings = (String)layout.get("typesettings");
+					if ((srcLayout != null) && (selLayoutMap != null)) {
+						Layout linkToLayout = _layoutLocalService.getLayout(
+							selLayoutMap.getDesLayoutId());
 
-					String groupId = _getTypeSettingValue(
-						typesettings, "groupId");
+						typeSettingsUnicodeProperties.setProperty(
+							"linkToLayoutId",
+							String.valueOf(linkToLayout.getLayoutId()));
 
-					String srcLinkToLayoutId = _getTypeSettingValue(
-						typesettings, "linkToLayoutId");
-
-					HashMap<String, Object> srcLayout =
-						liferay6Finder.findLayoutByLayoutId(
-							sourceCompanyId, groupId,
-							Long.valueOf(srcLinkToLayoutId));
-
-					if (srcLayout != null) {
-						long srcLinkToLayoutPlid = (long)srcLayout.get("plid");
-
-						LayoutMap selLayoutMap =
-							_layoutMapLocalService.fetchLayoutMap(
-								groupId, srcLinkToLayoutPlid);
-
-						if (selLayoutMap != null) {
-							UnicodeProperties typeSettingsUnicodeProperties =
-								destLayout.getTypeSettingsProperties();
-
-							Layout linkToLayout = _layoutLocalService.getLayout(
-								selLayoutMap.getDesLayoutId());
-
-							typeSettingsUnicodeProperties.setProperty(
-								"linkToLayoutId",
-								String.valueOf(linkToLayout.getLayoutId()));
-
-							typeSettingsUnicodeProperties.setProperty(
-								"groupId",
-								String.valueOf(
-									organizationMap.getDesGroupId()));
-
-							destLayout = _layoutLocalService.updateLayout(
-								_serviceContext.getScopeGroupId(),
-								destLayout.isPrivateLayout(),
-								destLayout.getLayoutId(),
-								typeSettingsUnicodeProperties.toString());
-						}
+						typeSettingsUnicodeProperties.setProperty(
+							"groupId",
+							String.valueOf(organizationMap.getDesGroupId()));
 					}
 					//					}
 				}
 				else {
-					String message =
-						"No need to change layout settings because of child " +
-							"size is";
+					if ((srcLayout != null) && (selLayoutMap != null)) {
+						Layout linkToLayout = _layoutLocalService.getLayout(
+							selLayoutMap.getDesLayoutId());
+
+						LayoutSet layoutSet = linkToLayout.getLayoutSet();
+
+						List<VirtualHost> virtualHosts =
+							VirtualHostLocalServiceUtil.getVirtualHosts(
+								linkToLayout.getCompanyId(),
+								layoutSet.getLayoutSetId());
+
+						if ((virtualHosts == null) || virtualHosts.isEmpty()) {
+							_log.warn("No domain found for current site");
+
+							continue;
+						}
+
+						VirtualHost virtualHost = virtualHosts.get(0);
+
+						String domain = virtualHost.getHostname();
+
+						String baseURL = "https://" + domain;
+
+						String destFriendlyURL = destLayout.getFriendlyURL(
+							LocaleUtil.getDefault());
+
+						String baseFriendlyURL = destFriendlyURL.replaceFirst(
+							StringPool.SLASH, "");
+
+						try {
+							String friendlyURLBase =
+								linkToLayout.getFriendlyURL(
+									LocaleUtil.getDefault());
+
+							RedirectEntryLocalServiceUtil.addRedirectEntry(
+								organizationMap.getDesGroupId(),
+								baseURL + friendlyURLBase, null, true,
+								baseFriendlyURL,
+								_getServiceContext(
+									organizationMap.getDesGroupId()));
+						}
+						catch (DuplicateRedirectEntrySourceURLException
+									duplicateRedirectEntrySourceURLException) {
+
+							_log.warn(
+								"Redirect entry already exist for " +
+									baseFriendlyURL);
+						}
+					}
 
 					_log.info(
-						message + childLayouts.size() + " for " +
+						"Create redirect entry for this layout for " +
 							_getLayoutLog(friendlyURL, name, path));
 				}
 

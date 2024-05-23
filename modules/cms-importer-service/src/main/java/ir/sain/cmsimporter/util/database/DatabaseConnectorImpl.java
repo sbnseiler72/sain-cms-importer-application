@@ -26,6 +26,7 @@ import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.sql.Statement;
 
 import java.util.ArrayList;
@@ -65,12 +66,8 @@ public abstract class DatabaseConnectorImpl implements DatabaseConnector {
 
 		try (Connection connection = getConnection();
 			Statement statement = connection.createStatement();
-			ResultSet resultSet = statement.executeQuery(sql)) {
-
-			if (connection instanceof OracleConnector) {
-				sql = sql.replace("[$TRUE$]", "1");
-				sql = sql.replace("[$FALSE$]", "0");
-			}
+			ResultSet resultSet = statement.executeQuery(
+				_normalizeQuery(sql, connection))) {
 
 			ResultSetMetaData md = resultSet.getMetaData();
 
@@ -192,6 +189,28 @@ public abstract class DatabaseConnectorImpl implements DatabaseConnector {
 
 	public String getUserId() {
 		return _userId;
+	}
+
+	private String _normalizeQuery(String sql, Connection connection) {
+		DatabaseMetaData metaData = null;
+
+		try {
+			metaData = connection.getMetaData();
+
+			String driverName = metaData.getDriverName();
+
+			if (driverName.contains("Oracle")) {
+				sql = sql.replace("[$TRUE$]", "1");
+				sql = sql.replace("[$FALSE$]", "0");
+				sql = sql.replace("true", "1");
+				sql = sql.replace("false", "0");
+			}
+		}
+		catch (SQLException sqlException) {
+			throw new RuntimeException(sqlException);
+		}
+
+		return sql;
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
