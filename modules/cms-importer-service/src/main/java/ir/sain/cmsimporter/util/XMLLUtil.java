@@ -217,6 +217,12 @@ public class XMLLUtil {
 		return fieldValues;
 	}
 
+	public static String getFieldDynamicContent(Element element) {
+		Element dynamicContentElement = element.element("dynamic-content");
+
+		return dynamicContentElement.getText();
+	}
+
 	public static Map<String, String> getFieldDynamicContentMap(
 		Element element) {
 
