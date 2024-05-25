@@ -23,7 +23,6 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
@@ -137,8 +136,6 @@ public class IICTariffJournalArticleConvert extends Liferay6BaseJournalConvert {
 				organizationMap.getDesGroupId(),
 				layoutPageTemplateEntryServiceContext);
 
-		FileEntry defaultFileEntry = getDefaultFileEntry(organizationMap);
-
 		String[] journalArticleIds = getJournalArticleIds(
 			getSourceOrganizationCompanyId(), organizationMap.getSrcGroupId(),
 			_SRC_STRUCTURE_ID);
@@ -240,6 +237,14 @@ public class IICTariffJournalArticleConvert extends Liferay6BaseJournalConvert {
 
 				if (contentField != null) {
 					contentField = replaceOldLinks(contentField);
+				}
+
+				if (bnSignature != null) {
+					bnSignature = replaceOldLinks(bnSignature);
+				}
+
+				if (bnCopy != null) {
+					bnCopy = replaceOldLinks(bnCopy);
 				}
 
 				addDynamicElement(

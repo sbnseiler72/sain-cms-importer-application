@@ -339,6 +339,174 @@ public class IICInsuranceJournalArticleConvert extends Liferay6BaseJournalConver
 				Map<String, String> insTozihat = XMLLUtil.getFieldValuesMap(
 					rootElement, "ins-tozihat");
 
+				if (insTozihatMokhtasar != null) {
+					insTozihatMokhtasar = replaceOldLinks(insTozihatMokhtasar);
+				}
+
+				if (insAhdaf != null) {
+					insAhdaf = replaceOldLinks(insAhdaf);
+				}
+
+				if (insMoshtarian != null) {
+					insMoshtarian = replaceOldLinks(insMoshtarian);
+				}
+
+				if (insEstelahat != null) {
+					insEstelahat = replaceOldLinks(insEstelahat);
+				}
+
+				if (insElzamGhanooni != null) {
+					insElzamGhanooni = replaceOldLinks(insElzamGhanooni);
+				}
+
+				if (insKhataratKhesarat != null) {
+					insKhataratKhesarat = replaceOldLinks(insKhataratKhesarat);
+				}
+
+				if (insSharayetOmoomi != null) {
+					insSharayetOmoomi = replaceOldLinks(insSharayetOmoomi);
+				}
+
+				if (insSharayetEkhtesasi != null) {
+					insSharayetEkhtesasi = replaceOldLinks(
+						insSharayetEkhtesasi);
+				}
+
+				if (insTosiye != null) {
+					insTosiye = replaceOldLinks(insTosiye);
+				}
+
+				if (insKhesaratPardakhti != null) {
+					insKhesaratPardakhti = replaceOldLinks(
+						insKhesaratPardakhti);
+				}
+
+				if (insFaskh != null) {
+					insFaskh = replaceOldLinks(insFaskh);
+				}
+
+				if (insMadarekSodoor != null) {
+					insMadarekSodoor = replaceOldLinks(insMadarekSodoor);
+				}
+
+				if (insMarahelSodoor != null) {
+					insMarahelSodoor = replaceOldLinks(insMarahelSodoor);
+				}
+
+				if (insHadeaghalTaahodat != null) {
+					insHadeaghalTaahodat = replaceOldLinks(
+						insHadeaghalTaahodat);
+				}
+
+				if (insJadvalMohasebe != null) {
+					insJadvalMohasebe = replaceOldLinks(insJadvalMohasebe);
+				}
+
+				if (insSharayetTashilat != null) {
+					insSharayetTashilat = replaceOldLinks(insSharayetTashilat);
+				}
+
+				if (insTakhfifatJaraem != null) {
+					insTakhfifatJaraem = replaceOldLinks(insTakhfifatJaraem);
+				}
+
+				if (insMarakezKharid != null) {
+					insMarakezKharid = replaceOldLinks(insMarakezKharid);
+				}
+
+				if (insFormDasti != null) {
+					insFormDasti = replaceOldLinks(insFormDasti);
+				}
+
+				if (insLinkKharid != null) {
+					insLinkKharid = replaceOldLinks(insLinkKharid);
+				}
+
+				if (insMadarekKhesarat != null) {
+					insMadarekKhesarat = replaceOldLinks(insMadarekKhesarat);
+				}
+
+				if (insDaryaftKhesarat != null) {
+					insDaryaftKhesarat = replaceOldLinks(insDaryaftKhesarat);
+				}
+
+				if (insSaghfPardakht != null) {
+					insSaghfPardakht = replaceOldLinks(insSaghfPardakht);
+				}
+
+				if (insMahdoodeShomool != null) {
+					insMahdoodeShomool = replaceOldLinks(insMahdoodeShomool);
+				}
+
+				if (insMohasebeKhesarat != null) {
+					insMohasebeKhesarat = replaceOldLinks(insMohasebeKhesarat);
+				}
+
+				if (insFarayandDakheli != null) {
+					insFarayandDakheli = replaceOldLinks(insFarayandDakheli);
+				}
+
+				if (insMohasebeBime != null) {
+					insMohasebeBime = replaceOldLinks(insMohasebeBime);
+				}
+
+				if (insNarmafzarSodoor != null) {
+					insNarmafzarSodoor = replaceOldLinks(insNarmafzarSodoor);
+				}
+
+				if (insFarayandKhesarat != null) {
+					insFarayandKhesarat = replaceOldLinks(insFarayandKhesarat);
+				}
+
+				if (insKarshenasiHadese != null) {
+					insKarshenasiHadese = replaceOldLinks(insKarshenasiHadese);
+				}
+
+				if (insSodorElhaghi != null) {
+					insSodorElhaghi = replaceOldLinks(insSodorElhaghi);
+				}
+
+				if (insTamdid != null) {
+					insTamdid = replaceOldLinks(insTamdid);
+				}
+
+				if (insPorseshPasokh != null) {
+					insPorseshPasokh = replaceOldLinks(insPorseshPasokh);
+				}
+
+				if (insEshkaldar != null) {
+					insEshkaldar = replaceOldLinks(insEshkaldar);
+				}
+
+				if (insAmozeshiFani != null) {
+					insAmozeshiFani = replaceOldLinks(insAmozeshiFani);
+				}
+
+				if (insKhesaratMotedavel != null) {
+					insKhesaratMotedavel = replaceOldLinks(
+						insKhesaratMotedavel);
+				}
+
+				if (insForsatTejari != null) {
+					insForsatTejari = replaceOldLinks(insForsatTejari);
+				}
+
+				if (insRiskForsat != null) {
+					insRiskForsat = replaceOldLinks(insRiskForsat);
+				}
+
+				if (insModiriatRisk != null) {
+					insModiriatRisk = replaceOldLinks(insModiriatRisk);
+				}
+
+				if (insHiteKarshenasan != null) {
+					insHiteKarshenasan = replaceOldLinks(insHiteKarshenasan);
+				}
+
+				if (insTozihat != null) {
+					insTozihat = replaceOldLinks(insTozihat);
+				}
+
 				addDynamicElement(
 					newRootElement, "ins_tozihat_mokhtasar",
 					JournalUtil.ELEMENT_TYPE_TEXT_AREA,

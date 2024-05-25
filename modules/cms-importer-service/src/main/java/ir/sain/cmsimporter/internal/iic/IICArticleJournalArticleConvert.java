@@ -208,6 +208,10 @@ public class IICArticleJournalArticleConvert extends Liferay6BaseJournalConvert 
 				String imageArt = XMLLUtil.getFieldValue(
 					rootElement, "image_art");
 
+				if (chekideh != null) {
+					chekideh = replaceOldLinks(chekideh);
+				}
+
 				if (contentField != null) {
 					contentField = replaceOldLinks(contentField);
 				}
