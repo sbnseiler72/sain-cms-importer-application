@@ -40,6 +40,8 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.portlet.PortletPreferences;
+
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -68,8 +70,8 @@ public class SiteNavigationMenuMapPortletToWidget
 		throws ClassNotFoundException, IOException, PortalException,
 			   SQLException {
 
-		//		PortletPreferences portletPreferences = getPortletPreferences(
-		//			srcPortletPreferences);
+		PortletPreferences portletPreferences = getPortletPreferences(
+			srcPortletPreferences);
 
 		PageElement[] pageElements = addTitlePageElement(
 			srcPortletPreferences, new PageElement[0]);
@@ -81,6 +83,33 @@ public class SiteNavigationMenuMapPortletToWidget
 
 		pageElement.setType(PageElement.Type.create("Widget"));
 
+		String liferay6DisplayStyle = portletPreferences.getValue(
+			"displayStyle", "");
+
+		String rootMenuItemType = "relative";
+		String rootMenuItemLevel = "1";
+		String displayDepth = "1";
+
+		if (liferay6DisplayStyle.equals("from-level-1") ||
+			liferay6DisplayStyle.equals("from-level-1-with-title") ||
+			liferay6DisplayStyle.equals("from-level-1-to-all-sublevels")) {
+
+			rootMenuItemType = "absolute";
+			rootMenuItemLevel = "1";
+		}
+		else if (liferay6DisplayStyle.equals("from-level-2-with-title")) {
+			rootMenuItemType = "absolute";
+			rootMenuItemLevel = "2";
+		}
+		else if (liferay6DisplayStyle.equals("from-level-0")) {
+			rootMenuItemType = "absolute";
+			rootMenuItemLevel = "0";
+		}
+
+		if (liferay6DisplayStyle.equals("from-level-1-to-all-sublevels")) {
+			displayDepth = "0";
+		}
+
 		WidgetInstance widgetInstance = new WidgetInstance();
 
 		widgetInstance.setWidgetName(WIDGET_KEY);
@@ -89,9 +118,11 @@ public class SiteNavigationMenuMapPortletToWidget
 
 		Map<String, Object> widgetConfig = new HashMap<>();
 
-		widgetConfig.put("rootMenuItemType", "relative");
+		widgetConfig.put("rootMenuItemType", rootMenuItemType);
 
-		widgetConfig.put("rootMenuItemLevel", "1");
+		widgetConfig.put("rootMenuItemLevel", rootMenuItemLevel);
+
+		widgetConfig.put("displayDepth", displayDepth);
 
 		widgetConfig.put("displayStyle", "ddmTemplate_LIST-MENU-FTL");
 

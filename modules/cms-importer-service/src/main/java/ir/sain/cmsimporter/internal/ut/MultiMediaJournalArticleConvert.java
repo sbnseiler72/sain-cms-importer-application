@@ -147,6 +147,9 @@ public class MultiMediaJournalArticleConvert
 					getSourceOrganizationCompanyId(),
 					organizationMap.getSrcGroupId(), journalArticleId);
 
+				validateSourceJournalArticle(
+					sourceJournalArticle, _SRC_STRUCTURE_ID);
+
 				if (journalMapLocalService.alreadyConverted(
 						sourceJournalArticle.getExternalReferenceCode())) {
 

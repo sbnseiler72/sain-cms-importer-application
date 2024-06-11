@@ -53,19 +53,20 @@ import org.osgi.service.component.annotations.Modified;
  * @author Nader Jafari
  */
 @Component(
-        immediate = true,
-//        enabled = false,
-        configurationPid = {"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.ut.configuration.UTSimpleLinkJournalArticleConvertConfiguration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
-        },
-        property = {
-                "cms.importer.source.organization.key=" + UTOrganizationService.JOURNAL_KEY,
-                "cms.importer.convert.resource.key=" + UTSimpleLinkJournalArticleConvert.KEY
-        },
-        service = ConvertProcess.class
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.ut.configuration.UTSimpleLinkJournalArticleConvertConfiguration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
+	},
+	enabled = true, immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + UTOrganizationService.JOURNAL_KEY,
+		"cms.importer.convert.resource.key=" + UTSimpleLinkJournalArticleConvert.KEY
+	},
+	service = ConvertProcess.class
 )
-public class UTSimpleLinkJournalArticleConvert extends Liferay6BaseJournalConvert {
+public class UTSimpleLinkJournalArticleConvert
+	extends Liferay6BaseJournalConvert {
 
 	public static final String KEY = "ut-simple-link";
 

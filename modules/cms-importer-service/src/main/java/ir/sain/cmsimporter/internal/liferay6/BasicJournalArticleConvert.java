@@ -137,6 +137,9 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
 					continue;
 				}
 
+				validateSourceJournalArticle(
+					sourceJournalArticle, _SRC_STRUCTURE_ID);
+
 				ServiceContext journalServiceContext =
 					getJournalArticleServiceContext(
 						sourceJournalArticle, httpServletRequest);

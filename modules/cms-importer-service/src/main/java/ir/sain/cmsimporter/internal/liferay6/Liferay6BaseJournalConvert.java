@@ -489,6 +489,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 				title = title.substring(0, 399);
 			}
 
+			String structureId = (String)journalArticle.get("structureid");
 			String templateId = (String)journalArticle.get("templateid");
 			String description = (String)journalArticle.get("description");
 			String content = (String)journalArticle.get("content");
@@ -508,7 +509,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			sourceJournalArticle = new SourceJournalArticleImpl(
 				titleMap, articleId, String.valueOf(resourcePrimKey), content,
 				_LANGUAGE_ID_FA, smallImageURL, smallImageId, displayDate,
-				descriptionMap, categoryIds, tagNames, templateId);
+				descriptionMap, categoryIds, tagNames, templateId, structureId);
 		}
 
 		return sourceJournalArticle;
@@ -661,12 +662,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return smallImageURL;
 	}
 
-	//    Todo: just for test purpose, remember to delete
-	//     and replace with correct configurations ...
-
 	protected long getSourceOrganizationCompanyId() {
 		return liferay6Configuration.sourceCompanyId();
 	}
+
+	//    Todo: just for test purpose, remember to delete
+	//     and replace with correct configurations ...
 
 	protected boolean isRemote() {
 		String userName = convertSettingLocalService.getSetting(
@@ -886,6 +887,17 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 		this.liferay6FinderUtils = liferay6FinderUtils;
 		_liferay6Finder = liferay6FinderUtils.getFinder();
+	}
+
+	protected void validateSourceJournalArticle(
+			SourceJournalArticle sourceJournalArticle, String structureId)
+		throws PortalException {
+
+		String srcArticleStructureId = sourceJournalArticle.getStructureId();
+
+		if (!srcArticleStructureId.equals(structureId)) {
+			throw new PortalException("Structure id does not match");
+		}
 	}
 
 	@Reference

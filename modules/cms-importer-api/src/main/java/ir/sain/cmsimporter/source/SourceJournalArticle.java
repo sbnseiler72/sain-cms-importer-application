@@ -40,6 +40,8 @@ public interface SourceJournalArticle {
 
 	public String getSmallImageURL();
 
+	public String getStructureId();
+
 	public String[] getTagNames();
 
 	public String getTemplateId();
