@@ -16,7 +16,10 @@ package ir.sain.cmsimporter.internal.liferay6;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import com.liferay.counter.kernel.service.CounterLocalService;
 import com.liferay.document.library.kernel.service.DLAppLocalService;
+import com.liferay.fragment.model.FragmentEntryLink;
+import com.liferay.fragment.service.FragmentEntryLinkLocalService;
 import com.liferay.headless.delivery.dto.v1_0.Fragment;
 import com.liferay.headless.delivery.dto.v1_0.FragmentField;
 import com.liferay.headless.delivery.dto.v1_0.FragmentImage;
@@ -25,12 +28,16 @@ import com.liferay.headless.delivery.dto.v1_0.FragmentViewport;
 import com.liferay.headless.delivery.dto.v1_0.FragmentViewportStyle;
 import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.headless.delivery.dto.v1_0.PageFragmentInstanceDefinition;
+import com.liferay.layout.model.LayoutClassedModelUsage;
 import com.liferay.layout.page.template.importer.LayoutPageTemplatesImporter;
 import com.liferay.layout.page.template.model.LayoutPageTemplateStructure;
 import com.liferay.layout.page.template.service.LayoutPageTemplateStructureLocalService;
 import com.liferay.layout.responsive.ViewportSize;
+import com.liferay.layout.service.LayoutClassedModelUsageLocalService;
 import com.liferay.layout.util.LayoutCopyHelper;
+import com.liferay.layout.util.structure.FragmentStyledLayoutStructureItem;
 import com.liferay.layout.util.structure.LayoutStructure;
+import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.template.LayoutTypeSettingsInspectorUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -57,6 +64,7 @@ import com.liferay.portal.kernel.model.VirtualHost;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
+import com.liferay.portal.kernel.service.ClassNameLocalService;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
@@ -76,6 +84,10 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.redirect.exception.DuplicateRedirectEntrySourceURLException;
 import com.liferay.redirect.service.RedirectEntryLocalServiceUtil;
+import com.liferay.segments.model.SegmentsEntry;
+import com.liferay.segments.model.SegmentsExperience;
+import com.liferay.segments.service.SegmentsEntryLocalService;
+import com.liferay.segments.service.SegmentsExperienceLocalService;
 
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.finders.SBUFinderUtils;
@@ -108,12 +120,15 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -824,6 +839,78 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		return destLayout;
 	}
 
+	private void _addNewSegmentExperience(
+			Layout tempLayout, Layout targetLayout)
+		throws Exception {
+
+		_segmentsExperienceLocalService.deleteSegmentsExperiences(
+			targetLayout.getGroupId(),
+			_classNameLocalService.getClassNameId(Layout.class.getName()),
+			targetLayout.getPlid());
+
+		SegmentsEntry segmentsEntry =
+			_segmentsEntryLocalService.getSegmentsEntry(80822);
+
+		SegmentsExperience segmentsExperience =
+			_segmentsExperienceLocalService.addSegmentsExperience(
+				segmentsEntry.getSegmentsEntryId(),
+				_classNameLocalService.getClassNameId(Layout.class.getName()),
+				targetLayout.getPlid(),
+				Collections.singletonMap(
+					LocaleUtil.getSiteDefault(), "Experience EN"),
+				true, _getServiceContext(targetLayout.getGroupId()));
+
+		LayoutPageTemplateStructure layoutPageTemplateStructure1 =
+			_layoutPageTemplateStructureLocalService.
+				fetchLayoutPageTemplateStructure(
+					tempLayout.getGroupId(), tempLayout.getPlid(), true);
+
+		List<FragmentEntryLink> fragmentEntryLinks =
+			_fragmentEntryLinkLocalService.getFragmentEntryLinksByPlid(
+				tempLayout.getGroupId(), tempLayout.getPlid());
+
+		Stream<FragmentEntryLink> stream = fragmentEntryLinks.stream();
+
+		Map<Long, FragmentEntryLink> fragmentEntryLinkMap = stream.collect(
+			Collectors.toMap(
+				FragmentEntryLink::getFragmentEntryLinkId,
+				fragmentEntryLink -> fragmentEntryLink));
+
+		_copyLayoutPageTemplateStructureExperience(
+			layoutPageTemplateStructure1, 0, targetLayout, fragmentEntryLinkMap,
+			segmentsExperience.getSegmentsExperienceId(),
+			_getServiceContext(targetLayout.getGroupId()));
+
+		List<LayoutClassedModelUsage> sourceLayoutLayoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.
+				getLayoutClassedModelUsagesByPlid(targetLayout.getPlid());
+
+		_deleteLayoutClassedModelUsages(
+			sourceLayoutLayoutClassedModelUsages, targetLayout);
+
+		List<LayoutClassedModelUsage> targetLayoutLayoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.
+				getLayoutClassedModelUsagesByPlid(targetLayout.getPlid());
+
+		for (LayoutClassedModelUsage sourceLayoutLayoutClassedModelUsage :
+				sourceLayoutLayoutClassedModelUsages) {
+
+			if (!_hasLayoutClassedModelUsage(
+					targetLayoutLayoutClassedModelUsages,
+					sourceLayoutLayoutClassedModelUsage)) {
+
+				_layoutClassedModelUsageLocalService.addLayoutClassedModelUsage(
+					sourceLayoutLayoutClassedModelUsage.getGroupId(),
+					sourceLayoutLayoutClassedModelUsage.getClassNameId(),
+					sourceLayoutLayoutClassedModelUsage.getClassPK(),
+					sourceLayoutLayoutClassedModelUsage.getContainerKey(),
+					sourceLayoutLayoutClassedModelUsage.getContainerType(),
+					targetLayout.getPlid(),
+					_getServiceContext(targetLayout.getGroupId()));
+			}
+		}
+	}
+
 	private void _convertLayouts(long sourceCompanyId) throws Exception {
 		_importLayouts(sourceCompanyId, 0, null, 0, "");
 		_postLayoutsImport(sourceCompanyId, 0, 0, "");
@@ -880,6 +967,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					continue;
 				}
 
+				_log.info("Src Layout Template ID: " + layoutTemplateId);
+
 				Layout layout = _layoutLocalService.getLayout(
 					layoutMap.getDesLayoutId());
 
@@ -926,6 +1015,14 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				JSONObject pageJSONObject = JSONFactoryUtil.createJSONObject(
 					layoutTemplateGridMap.getPageDefinition());
 
+				JSONObject pageJSONObjectEN = JSONFactoryUtil.createJSONObject(
+					layoutTemplateGridMap.getPageDefinition());
+
+				HashMap<String, JSONObject> pageJSONMap = new HashMap<>();
+
+				pageJSONMap.put("en_US", pageJSONObjectEN);
+				pageJSONMap.put("fa_IR", pageJSONObject);
+
 				PageElement pageElement = _renderPortlets(
 					layoutTemplateId, true, themeSettingsUnicodeProperties,
 					false, layoutMap, null, sourceCompanyId, friendlyURL);
@@ -951,7 +1048,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				);
 
 				try {
-					_updatePageDefinition(pageJSONObject, layout);
+					_updatePageDefinition(pageJSONMap, layout);
 				}
 				catch (Exception exception) {
 					errorCounter++;
@@ -970,10 +1067,57 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		_log.info("Convert portlets with " + errorCounter + " Error");
 	}
 
+	private void _copyLayoutPageTemplateStructureExperience(
+			LayoutPageTemplateStructure layoutPageTemplateStructure,
+			long segmentsExperienceId, Layout targetLayout,
+			Map<Long, FragmentEntryLink> fragmentEntryLinkMap,
+			long targetSegmentsExperienceId, ServiceContext serviceContext)
+		throws Exception {
+
+		String data = layoutPageTemplateStructure.getData(segmentsExperienceId);
+
+		System.out.println("data = " + data);
+
+		if (Validator.isNull(data)) {
+			return;
+		}
+
+		JSONObject dataJSONObject = _processDataJSONObject(
+			data, targetLayout, fragmentEntryLinkMap,
+			targetSegmentsExperienceId, serviceContext);
+
+		_layoutPageTemplateStructureLocalService.
+			updateLayoutPageTemplateStructureData(
+				targetLayout.getGroupId(), targetLayout.getPlid(),
+				targetSegmentsExperienceId, dataJSONObject.toString());
+	}
+
 	private void _createServiceContext(long groupId) throws Exception {
 		ServiceContext serviceContext = _getServiceContext(groupId);
 
 		_serviceContext = serviceContext;
+	}
+
+	private void _deleteLayoutClassedModelUsages(
+		List<LayoutClassedModelUsage> sourceLayoutLayoutClassedModelUsages,
+		Layout targetLayout) {
+
+		List<LayoutClassedModelUsage> targetLayoutClassedModelUsages =
+			_layoutClassedModelUsageLocalService.
+				getLayoutClassedModelUsagesByPlid(targetLayout.getPlid());
+
+		for (LayoutClassedModelUsage targetLayoutClassedModelUsage :
+				targetLayoutClassedModelUsages) {
+
+			if (!_hasLayoutClassedModelUsage(
+					sourceLayoutLayoutClassedModelUsages,
+					targetLayoutClassedModelUsage)) {
+
+				_layoutClassedModelUsageLocalService.
+					deleteLayoutClassedModelUsage(
+						targetLayoutClassedModelUsage);
+			}
+		}
 	}
 
 	private void _deleteLayoutMap(LayoutMap layoutMap) throws Exception {
@@ -1192,6 +1336,30 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		themeSettingsUnicodeProperties.fastLoad(typeSettings);
 
 		return themeSettingsUnicodeProperties.get(fieldName);
+	}
+
+	private boolean _hasLayoutClassedModelUsage(
+		List<LayoutClassedModelUsage> layoutClassedModelUsages,
+		LayoutClassedModelUsage targetLayoutClassedModelUsage) {
+
+		for (LayoutClassedModelUsage layoutClassedModelUsage :
+				layoutClassedModelUsages) {
+
+			if ((layoutClassedModelUsage.getClassNameId() ==
+					targetLayoutClassedModelUsage.getClassNameId()) &&
+				(layoutClassedModelUsage.getClassPK() ==
+					targetLayoutClassedModelUsage.getClassPK()) &&
+				Objects.equals(
+					layoutClassedModelUsage.getContainerKey(),
+					targetLayoutClassedModelUsage.getContainerKey()) &&
+				(layoutClassedModelUsage.getContainerType() ==
+					targetLayoutClassedModelUsage.getContainerType())) {
+
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	private void _importLayouts(
@@ -1590,6 +1758,74 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		}
 	}
 
+	private JSONObject _processDataJSONObject(
+			String data, Layout targetLayout,
+			Map<Long, FragmentEntryLink> fragmentEntryLinkMap,
+			long targetSegmentsExperienceId, ServiceContext serviceContext)
+		throws Exception {
+
+		LayoutStructure layoutStructure = LayoutStructure.of(data);
+
+		for (LayoutStructureItem layoutStructureItem :
+				layoutStructure.getLayoutStructureItems()) {
+
+			System.out.println(
+				"layoutStructureItem.getItemConfigJSONObject() = " +
+					layoutStructureItem.getItemConfigJSONObject());
+
+			if (!(layoutStructureItem instanceof
+					FragmentStyledLayoutStructureItem)) {
+
+				continue;
+			}
+
+			//			if (true) {
+			//				continue;
+			//			}
+
+			FragmentStyledLayoutStructureItem
+				fragmentStyledLayoutStructureItem =
+					(FragmentStyledLayoutStructureItem)layoutStructureItem;
+
+			FragmentEntryLink fragmentEntryLink = fragmentEntryLinkMap.get(
+				fragmentStyledLayoutStructureItem.getFragmentEntryLinkId());
+
+			if (fragmentEntryLink == null) {
+				continue;
+			}
+
+			FragmentEntryLink newFragmentEntryLink =
+				(FragmentEntryLink)fragmentEntryLink.clone();
+
+			newFragmentEntryLink.setUuid(serviceContext.getUuid());
+			newFragmentEntryLink.setFragmentEntryLinkId(
+				_counterLocalService.increment());
+			newFragmentEntryLink.setUserId(targetLayout.getUserId());
+			newFragmentEntryLink.setUserName(targetLayout.getUserName());
+			newFragmentEntryLink.setCreateDate(
+				serviceContext.getCreateDate(new Date()));
+			newFragmentEntryLink.setModifiedDate(
+				serviceContext.getModifiedDate(new Date()));
+			newFragmentEntryLink.setSegmentsExperienceId(
+				targetSegmentsExperienceId);
+			newFragmentEntryLink.setClassNameId(
+				_classNameLocalService.getClassNameId(Layout.class));
+			newFragmentEntryLink.setClassPK(targetLayout.getPlid());
+			newFragmentEntryLink.setPlid(targetLayout.getPlid());
+			newFragmentEntryLink.setLastPropagationDate(
+				serviceContext.getCreateDate(new Date()));
+
+			newFragmentEntryLink =
+				_fragmentEntryLinkLocalService.addFragmentEntryLink(
+					newFragmentEntryLink);
+
+			fragmentStyledLayoutStructureItem.setFragmentEntryLinkId(
+				newFragmentEntryLink.getFragmentEntryLinkId());
+		}
+
+		return layoutStructure.toJSONObject();
+	}
+
 	private int _processPageElement(
 		List<PageElement[]> layoutPageElements, PageElement pageElement,
 		int position, String key) {
@@ -1970,7 +2206,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		};
 	}
 
-	private void _updatePageDefinition(JSONObject pageJSONObject, Layout layout)
+	private void _updatePageDefinition(
+			HashMap<String, JSONObject> pageJSONMap, Layout layout)
 		throws Exception {
 
 		Layout draftLayout = layout.fetchDraftLayout();
@@ -1984,7 +2221,14 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			return;
 		}
 
-		_importPageDefinition(draftLayout, pageJSONObject);
+		Layout tempLayout = _layoutLocalService.getLayoutByFriendlyURL(
+			draftLayout.getGroupId(), false, "/contact-us");
+
+		_importPageDefinition(draftLayout, pageJSONMap.get("fa_IR"));
+
+		_importPageDefinition(tempLayout, pageJSONMap.get("en_US"));
+
+		_addNewSegmentExperience(tempLayout, draftLayout);
 
 		layout = _layoutCopyHelper.copyLayout(draftLayout, layout);
 
@@ -2005,6 +2249,19 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	private static final SimpleDateFormat _csvReportNameDateFormat =
 		new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss");
 	private static final ObjectMapper _objectMapper = new ObjectMapper();
+
+	@Reference
+	private ClassNameLocalService _classNameLocalService;
+
+	@Reference
+	private CounterLocalService _counterLocalService;
+
+	@Reference
+	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
+
+	@Reference
+	private LayoutClassedModelUsageLocalService
+		_layoutClassedModelUsageLocalService;
 
 	private CSVReportUtil _layoutConvertErrorCSVReport;
 	private CSVReportUtil _layoutConvertSuccessCSVReport;
@@ -2038,6 +2295,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 	@Reference
 	private PortletToWidgetMapTracker _portletToWidgetMapTracker;
+
+	@Reference
+	private SegmentsEntryLocalService _segmentsEntryLocalService;
+
+	@Reference
+	private SegmentsExperienceLocalService _segmentsExperienceLocalService;
 
 	private ServiceContext _serviceContext;
 
