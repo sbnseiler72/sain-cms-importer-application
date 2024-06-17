@@ -65,6 +65,7 @@ import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletLocalService;
@@ -84,6 +85,9 @@ import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
 import com.liferay.redirect.exception.DuplicateRedirectEntrySourceURLException;
 import com.liferay.redirect.service.RedirectEntryLocalServiceUtil;
+import com.liferay.segments.constants.SegmentsEntryConstants;
+import com.liferay.segments.criteria.Criteria;
+import com.liferay.segments.criteria.CriteriaSerializer;
 import com.liferay.segments.model.SegmentsEntry;
 import com.liferay.segments.model.SegmentsExperience;
 import com.liferay.segments.service.SegmentsEntryLocalService;
@@ -127,6 +131,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -670,26 +675,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 		themeSettingsUnicodeProperties.fastLoad(typesettings);
 
-		Locale locale = LocaleUtil.getSiteDefault();
-
-		String language_id = LanguageUtil.getLanguageId(locale);
-
-		boolean showInAllLanguages = GetterUtil.getBoolean(
-			themeSettingsUnicodeProperties.get("show-in-all-languages"), true);
-
-		boolean showInCurrentLanguage = GetterUtil.getBoolean(
-			themeSettingsUnicodeProperties.get("show-in-" + language_id));
-
-		_log.info("Show in all languages: " + showInAllLanguages);
-		_log.info("Show in " + language_id + ": " + showInCurrentLanguage);
-
 		String url = (String)layout.get("url");
 
 		boolean hidden = getBooleanValue(layout.get("hidden_"), false);
-
-		if (!showInAllLanguages && !showInCurrentLanguage) {
-			hidden = true;
-		}
 
 		boolean privateLayout = getBooleanValue(
 			layout.get("privatelayout"), false);
@@ -840,16 +828,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	}
 
 	private void _addNewSegmentExperience(
-			Layout tempLayout, Layout targetLayout)
+			Layout tempLayout, Layout targetLayout, Locale locale, int priority)
 		throws Exception {
 
-		_segmentsExperienceLocalService.deleteSegmentsExperiences(
-			targetLayout.getGroupId(),
-			_classNameLocalService.getClassNameId(Layout.class.getName()),
-			targetLayout.getPlid());
-
-		SegmentsEntry segmentsEntry =
-			_segmentsEntryLocalService.getSegmentsEntry(80822);
+		SegmentsEntry segmentsEntry = _addOrGetSegmentsEntry(locale);
 
 		SegmentsExperience segmentsExperience =
 			_segmentsExperienceLocalService.addSegmentsExperience(
@@ -857,10 +839,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				_classNameLocalService.getClassNameId(Layout.class.getName()),
 				targetLayout.getPlid(),
 				Collections.singletonMap(
-					LocaleUtil.getSiteDefault(), "Experience EN"),
-				true, _getServiceContext(targetLayout.getGroupId()));
+					LocaleUtil.getSiteDefault(), locale.getDisplayName()),
+				priority, true, _getServiceContext(targetLayout.getGroupId()));
 
-		LayoutPageTemplateStructure layoutPageTemplateStructure1 =
+		LayoutPageTemplateStructure layoutPageTemplateStructure =
 			_layoutPageTemplateStructureLocalService.
 				fetchLayoutPageTemplateStructure(
 					tempLayout.getGroupId(), tempLayout.getPlid(), true);
@@ -877,7 +859,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				fragmentEntryLink -> fragmentEntryLink));
 
 		_copyLayoutPageTemplateStructureExperience(
-			layoutPageTemplateStructure1, 0, targetLayout, fragmentEntryLinkMap,
+			layoutPageTemplateStructure, 0, targetLayout, fragmentEntryLinkMap,
 			segmentsExperience.getSegmentsExperienceId(),
 			_getServiceContext(targetLayout.getGroupId()));
 
@@ -909,6 +891,114 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					_getServiceContext(targetLayout.getGroupId()));
 			}
 		}
+	}
+
+	private SegmentsEntry _addOrGetSegmentsEntry(Locale locale)
+		throws Exception {
+
+		String segmentEntryName = locale.getDisplayName() + " Convert";
+
+		Group globalGroup = _groupLocalService.getCompanyGroup(
+			organizationMap.getCompanyId());
+
+		List<SegmentsEntry> segmentsEntries =
+			_segmentsEntryLocalService.getSegmentsEntries(
+				globalGroup.getGroupId(), true, -1, -1, null);
+
+		for (SegmentsEntry segmentsEntry : segmentsEntries) {
+			String name = segmentsEntry.getName(LocaleUtil.getDefault(), true);
+
+			if (name.equals(segmentEntryName)) {
+				return segmentsEntry;
+			}
+		}
+
+		String filterString =
+			"(languageId eq '" + LanguageUtil.getLanguageId(locale) + "')";
+
+		Criteria criteria = new Criteria();
+
+		criteria.addCriterion(
+			"user", Criteria.Type.CONTEXT, filterString,
+			Criteria.Conjunction.AND);
+
+		return _segmentsEntryLocalService.addSegmentsEntry(
+			StringUtil.randomString(), _getFieldLanguageMap(segmentEntryName),
+			_getFieldLanguageMap(segmentEntryName), true,
+			CriteriaSerializer.serialize(criteria),
+			SegmentsEntryConstants.SOURCE_DEFAULT, User.class.getName(),
+			_getServiceContext(globalGroup.getGroupId()));
+	}
+
+	private Layout _addOrGetTempLayout(long groupId, long userId)
+		throws Exception {
+
+		String layoutName = "CONVERT_TEMP_LAYOUT";
+
+		String friendlyURL = "/" + layoutName;
+
+		Layout tempLayout = _layoutLocalService.fetchLayoutByFriendlyURL(
+			groupId, false, friendlyURL);
+
+		if (tempLayout != null) {
+			return tempLayout;
+		}
+
+		return _layoutLocalService.addLayout(
+			userId, groupId, false, 0, _getFieldLanguageMap(layoutName),
+			_getFieldLanguageMap(layoutName), _getFieldLanguageMap(layoutName),
+			null, null, LayoutConstants.TYPE_CONTENT, null, true, false,
+			_getFieldLanguageMap(friendlyURL), _getServiceContext(groupId));
+	}
+
+	private HashMap<String, JSONObject> _buildPageJSONMap(
+			LayoutTemplateGridMap layoutTemplateGridMap,
+			String layoutTemplateId,
+			UnicodeProperties themeSettingsUnicodeProperties,
+			LayoutMap layoutMap, long sourceCompanyId,
+			String srcLayoutFriendlyURL)
+		throws Exception {
+
+		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales();
+
+		HashMap<String, JSONObject> pageJSONMap = new HashMap<>();
+
+		for (Locale locale : availableLocales) {
+			String languageId = LanguageUtil.getLanguageId(locale);
+
+			_log.info("Generate page json for: " + languageId);
+
+			JSONObject pageJSONObject = JSONFactoryUtil.createJSONObject(
+				layoutTemplateGridMap.getPageDefinition());
+
+			PageElement pageElement = _renderPortlets(
+				layoutTemplateId, true, themeSettingsUnicodeProperties, false,
+				layoutMap, null, sourceCompanyId, srcLayoutFriendlyURL, locale);
+
+			JSONSerializer jsonSerializer =
+				JSONFactoryUtil.createJSONSerializer();
+
+			jsonSerializer.exclude("*.type", "*.xClassName");
+
+			String pageElementString = jsonSerializer.serializeDeep(
+				pageElement);
+
+			pageElementString = StringUtil.replace(
+				pageElementString, "typeAsString", "type");
+
+			JSONObject pageElementJSONObject = JSONFactoryUtil.createJSONObject(
+				pageElementString);
+
+			pageJSONObject.getJSONObject(
+				"pageElement"
+			).put(
+				"pageElements", JSONUtil.put(pageElementJSONObject)
+			);
+
+			pageJSONMap.put(languageId, pageJSONObject);
+		}
+
+		return pageJSONMap;
 	}
 
 	private void _convertLayouts(long sourceCompanyId) throws Exception {
@@ -961,8 +1051,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				String layoutTemplateId = themeSettingsUnicodeProperties.get(
 					"layout-template-id");
 
-				_log.info("Src Layout Template ID: " + layoutTemplateId);
-
 				if (friendlyURL.equals("/home")) {
 					continue;
 				}
@@ -1012,40 +1100,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					continue;
 				}
 
-				JSONObject pageJSONObject = JSONFactoryUtil.createJSONObject(
-					layoutTemplateGridMap.getPageDefinition());
-
-				JSONObject pageJSONObjectEN = JSONFactoryUtil.createJSONObject(
-					layoutTemplateGridMap.getPageDefinition());
-
-				HashMap<String, JSONObject> pageJSONMap = new HashMap<>();
-
-				pageJSONMap.put("en_US", pageJSONObjectEN);
-				pageJSONMap.put("fa_IR", pageJSONObject);
-
-				PageElement pageElement = _renderPortlets(
-					layoutTemplateId, true, themeSettingsUnicodeProperties,
-					false, layoutMap, null, sourceCompanyId, friendlyURL);
-
-				JSONSerializer jsonSerializer =
-					JSONFactoryUtil.createJSONSerializer();
-
-				jsonSerializer.exclude("*.type", "*.xClassName");
-
-				String pageElementString = jsonSerializer.serializeDeep(
-					pageElement);
-
-				pageElementString = StringUtil.replace(
-					pageElementString, "typeAsString", "type");
-
-				JSONObject pageElementJSONObject =
-					JSONFactoryUtil.createJSONObject(pageElementString);
-
-				pageJSONObject.getJSONObject(
-					"pageElement"
-				).put(
-					"pageElements", JSONUtil.put(pageElementJSONObject)
-				);
+				HashMap<String, JSONObject> pageJSONMap = _buildPageJSONMap(
+					layoutTemplateGridMap, layoutTemplateId,
+					themeSettingsUnicodeProperties, layoutMap, sourceCompanyId,
+					friendlyURL);
 
 				try {
 					_updatePageDefinition(pageJSONMap, layout);
@@ -1075,8 +1133,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		throws Exception {
 
 		String data = layoutPageTemplateStructure.getData(segmentsExperienceId);
-
-		System.out.println("data = " + data);
 
 		if (Validator.isNull(data)) {
 			return;
@@ -1174,6 +1230,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 		return "http://" + liferay6Configuration.destPortalDomain() + "/web" +
 			group.getFriendlyURL();
+	}
+
+	private Map<Locale, String> _getFieldLanguageMap(String value) {
+		return HashMapBuilder.put(
+			LocaleUtil.getSiteDefault(), () -> value
+		).build();
 	}
 
 	private String _getLayoutLog(String friendlyURL, String name, String path) {
@@ -1641,6 +1703,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 				String groupId = _getTypeSettingValue(typesettings, "groupId");
 
+				boolean showInAllLanguages = GetterUtil.getBoolean(
+					_getTypeSettingValue(typesettings, "show-in-all-languages"),
+					true);
+
+				_log.info("Show in all languages: " + showInAllLanguages);
+
+				Set<Locale> availableLocales =
+					LanguageUtil.getAvailableLocales();
+
 				String srcLinkToLayoutId = _getTypeSettingValue(
 					typesettings, "linkToLayoutId");
 
@@ -1656,6 +1727,25 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 				UnicodeProperties typeSettingsUnicodeProperties =
 					destLayout.getTypeSettingsProperties();
+
+				typeSettingsUnicodeProperties.setProperty(
+					"show-in-all-languages",
+					String.valueOf(showInAllLanguages));
+
+				for (Locale locale : availableLocales) {
+					String languageId = LanguageUtil.getLanguageId(locale);
+
+					boolean showInCurrentLanguage = GetterUtil.getBoolean(
+						_getTypeSettingValue(
+							typesettings, "show-in-" + languageId));
+
+					_log.info(
+						"Show in " + languageId + ": " + showInCurrentLanguage);
+
+					typeSettingsUnicodeProperties.setProperty(
+						"show-in-" + languageId,
+						String.valueOf(showInCurrentLanguage));
+				}
 
 				destLayout = _layoutLocalService.updateLayout(
 					_serviceContext.getScopeGroupId(),
@@ -1769,10 +1859,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		for (LayoutStructureItem layoutStructureItem :
 				layoutStructure.getLayoutStructureItems()) {
 
-			System.out.println(
-				"layoutStructureItem.getItemConfigJSONObject() = " +
-					layoutStructureItem.getItemConfigJSONObject());
-
 			if (!(layoutStructureItem instanceof
 					FragmentStyledLayoutStructureItem)) {
 
@@ -1873,7 +1959,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			String layoutTemplateId, boolean processLayoutElements,
 			UnicodeProperties themeSettingsUnicodeProperties,
 			boolean nestedLayout, LayoutMap layoutMap, String nestedPortletId,
-			long sourceCompanyId, String srcLayoutFriendlyURL)
+			long sourceCompanyId, String srcLayoutFriendlyURL, Locale locale)
 		throws Exception {
 
 		LayoutTemplateGridMap layoutTemplateGridMap = _getLayoutTemplateGridMap(
@@ -1986,7 +2072,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						nestedPortletPageElement = _renderPortlets(
 							nestedLayoutTemplateId, false,
 							themeSettingsUnicodeProperties, true, layoutMap,
-							portletId, sourceCompanyId, srcLayoutFriendlyURL);
+							portletId, sourceCompanyId, srcLayoutFriendlyURL,
+							locale);
 
 						PageElement pageElement = new PageElement();
 
@@ -2072,7 +2159,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						nestedPortletPageElement = _renderPortlets(
 							nestedLayoutTemplateId, true,
 							themeSettingsUnicodeProperties, true, layoutMap,
-							portletId, sourceCompanyId, srcLayoutFriendlyURL);
+							portletId, sourceCompanyId, srcLayoutFriendlyURL,
+							locale);
 
 						pageElements = ArrayUtil.append(
 							pageElements, nestedPortletPageElement);
@@ -2123,13 +2211,21 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					_log.info("Liferay 7 portlet does not found");
 				}
 
-				pageElements = ArrayUtil.append(
-					pageElements,
+				PageElement[] elementDefinition =
 					portletToWidgetMap1.getElementDefinition(
 						portletId, preferences, sourceCompanyId, layoutMap,
-						organizationMap));
+						organizationMap, locale);
 
-				_log.info("Page Element Size: " + pageElements.length);
+				if (elementDefinition != null) {
+					pageElements = ArrayUtil.append(
+						pageElements, elementDefinition);
+
+					_log.info("Page Element Size: " + pageElements.length);
+				}
+				else {
+					_log.info(
+						"No Page Elements for " + locale.getDisplayName());
+				}
 			}
 
 			layoutPageElements.add(index, pageElements);
@@ -2221,14 +2317,38 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			return;
 		}
 
-		Layout tempLayout = _layoutLocalService.getLayoutByFriendlyURL(
-			draftLayout.getGroupId(), false, "/contact-us");
+		_segmentsExperienceLocalService.deleteSegmentsExperiences(
+			layout.getGroupId(),
+			_classNameLocalService.getClassNameId(Layout.class.getName()),
+			layout.getPlid());
 
-		_importPageDefinition(draftLayout, pageJSONMap.get("fa_IR"));
+		Layout tempLayout = _addOrGetTempLayout(
+			draftLayout.getGroupId(), draftLayout.getUserId());
 
-		_importPageDefinition(tempLayout, pageJSONMap.get("en_US"));
+		_importPageDefinition(
+			draftLayout,
+			pageJSONMap.get(
+				LanguageUtil.getLanguageId(LocaleUtil.getSiteDefault())));
 
-		_addNewSegmentExperience(tempLayout, draftLayout);
+		int priority = 1;
+
+		for (Map.Entry<String, JSONObject> pageJsonObjectEntry :
+				pageJSONMap.entrySet()) {
+
+			String key = pageJsonObjectEntry.getKey();
+
+			_log.info("Import page json for: " + key);
+
+			Locale locale = LocaleUtil.fromLanguageId(key);
+
+			_importPageDefinition(
+				tempLayout.fetchDraftLayout(), pageJSONMap.get(key));
+
+			_addNewSegmentExperience(
+				tempLayout.fetchDraftLayout(), draftLayout, locale, priority);
+
+			priority++;
+		}
 
 		layout = _layoutCopyHelper.copyLayout(draftLayout, layout);
 
@@ -2258,6 +2378,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 	@Reference
 	private FragmentEntryLinkLocalService _fragmentEntryLinkLocalService;
+
+	@Reference
+	private GroupLocalService _groupLocalService;
 
 	@Reference
 	private LayoutClassedModelUsageLocalService

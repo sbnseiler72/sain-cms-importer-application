@@ -36,6 +36,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.portlet.PortletPreferences;
@@ -64,12 +65,12 @@ public class DepartmentInformationPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap)
+			OrganizationMap organizationMap, Locale locale)
 		throws ClassNotFoundException, IOException, JSONException,
 			   SQLException {
 
 		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0]);
+			srcPortletPreferences, new PageElement[0], locale);
 
 		PortletPreferences portletPreferences = getPortletPreferences(
 			srcPortletPreferences);

@@ -38,6 +38,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.portlet.PortletPreferences;
@@ -66,7 +67,7 @@ public class SiteNavigationMenuMapPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap)
+			OrganizationMap organizationMap, Locale locale)
 		throws ClassNotFoundException, IOException, PortalException,
 			   SQLException {
 
@@ -74,7 +75,7 @@ public class SiteNavigationMenuMapPortletToWidget
 			srcPortletPreferences);
 
 		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0]);
+			srcPortletPreferences, new PageElement[0], locale);
 
 		Group globalGroup = _groupLocalService.getCompanyGroup(
 			organizationMap.getCompanyId());
@@ -90,20 +91,25 @@ public class SiteNavigationMenuMapPortletToWidget
 		String rootMenuItemLevel = "1";
 		String displayDepth = "1";
 
-		if (liferay6DisplayStyle.equals("from-level-1") ||
-			liferay6DisplayStyle.equals("from-level-1-with-title") ||
-			liferay6DisplayStyle.equals("from-level-1-to-all-sublevels")) {
+		switch (liferay6DisplayStyle) {
+			case "from-level-1":
+			case "from-level-1-with-title":
+			case "from-level-1-to-all-sublevels":
 
-			rootMenuItemType = "absolute";
-			rootMenuItemLevel = "1";
-		}
-		else if (liferay6DisplayStyle.equals("from-level-2-with-title")) {
-			rootMenuItemType = "absolute";
-			rootMenuItemLevel = "2";
-		}
-		else if (liferay6DisplayStyle.equals("from-level-0")) {
-			rootMenuItemType = "absolute";
-			rootMenuItemLevel = "0";
+				rootMenuItemType = "absolute";
+				rootMenuItemLevel = "1";
+
+				break;
+			case "from-level-2-with-title":
+				rootMenuItemType = "absolute";
+				rootMenuItemLevel = "2";
+
+				break;
+			case "from-level-0":
+				rootMenuItemType = "absolute";
+				rootMenuItemLevel = "0";
+
+				break;
 		}
 
 		if (liferay6DisplayStyle.equals("from-level-1-to-all-sublevels")) {

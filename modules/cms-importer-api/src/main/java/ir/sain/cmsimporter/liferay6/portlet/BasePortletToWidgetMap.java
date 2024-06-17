@@ -83,7 +83,9 @@ public class BasePortletToWidgetMap {
 		);
 	}
 
-	public Map<String, Object> getPortletTitle(String portletPreferences) {
+	public Map<String, Object> getPortletTitle(
+		String portletPreferences, Locale locale) {
+
 		HashMap<String, Object> result = new HashMap<>();
 
 		for (Locale curLocale : LanguageUtil.getAvailableLocales()) {
@@ -107,11 +109,12 @@ public class BasePortletToWidgetMap {
 	}
 
 	protected PageElement[] addTitlePageElement(
-			String srcPortletPreferences, PageElement[] pageElements)
+			String srcPortletPreferences, PageElement[] pageElements,
+			Locale locale)
 		throws IOException, JSONException {
 
 		Map<String, Object> portletTitleMap = getPortletTitle(
-			srcPortletPreferences);
+			srcPortletPreferences, locale);
 
 		if (!portletTitleMap.isEmpty()) {
 			return ArrayUtil.append(

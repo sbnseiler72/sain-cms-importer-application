@@ -69,6 +69,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 
@@ -120,7 +121,7 @@ public class EduOneTeacherDisplayPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap)
+			OrganizationMap organizationMap, Locale locale)
 		throws ClassNotFoundException, IOException, JSONException,
 			   SQLException {
 
@@ -128,7 +129,7 @@ public class EduOneTeacherDisplayPortletToWidget
 			srcPortletPreferences);
 
 		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0]);
+			srcPortletPreferences, new PageElement[0], locale);
 
 		String oneTeacherId = portletPreferences.getValue("oneTeacherId", "");
 
