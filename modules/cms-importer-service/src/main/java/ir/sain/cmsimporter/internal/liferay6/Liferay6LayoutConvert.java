@@ -1048,12 +1048,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 				themeSettingsUnicodeProperties.fastLoad(typesettings);
 
-				String layoutTemplateId = themeSettingsUnicodeProperties.get(
-					"layout-template-id");
-
 				if (friendlyURL.equals("/home")) {
 					continue;
 				}
+
+				String layoutTemplateId = themeSettingsUnicodeProperties.get(
+					"layout-template-id");
 
 				_log.info("Src Layout Template ID: " + layoutTemplateId);
 
@@ -2336,6 +2336,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				pageJSONMap.entrySet()) {
 
 			String key = pageJsonObjectEntry.getKey();
+
+			if (key.equals(
+					LanguageUtil.getLanguageId(LocaleUtil.getSiteDefault()))) {
+
+				_log.info("Skip site default language to create a segment!");
+			}
 
 			_log.info("Import page json for: " + key);
 

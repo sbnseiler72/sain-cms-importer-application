@@ -151,6 +151,9 @@ public class UTSimpleLinkJournalArticleConvert
 					getSourceOrganizationCompanyId(),
 					organizationMap.getSrcGroupId(), journalArticleId);
 
+				validateSourceJournalArticle(
+					sourceJournalArticle, _SRC_STRUCTURE_ID);
+
 				switch (sourceJournalArticle.getTemplateId()) {
 					case "37465078":
 						ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
