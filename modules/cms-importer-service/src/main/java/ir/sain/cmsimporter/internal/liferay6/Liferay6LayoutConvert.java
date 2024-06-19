@@ -2341,6 +2341,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					LanguageUtil.getLanguageId(LocaleUtil.getSiteDefault()))) {
 
 				_log.info("Skip site default language to create a segment!");
+				continue;
 			}
 
 			_log.info("Import page json for: " + key);
