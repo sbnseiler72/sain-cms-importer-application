@@ -959,7 +959,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			String srcLayoutFriendlyURL)
 		throws Exception {
 
-		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales();
+		Set<Locale> availableLocales = LanguageUtil.getAvailableLocales(
+			organizationMap.getDesGroupId());
 
 		HashMap<String, JSONObject> pageJSONMap = new HashMap<>();
 
@@ -2341,6 +2342,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					LanguageUtil.getLanguageId(LocaleUtil.getSiteDefault()))) {
 
 				_log.info("Skip site default language to create a segment!");
+
 				continue;
 			}
 
