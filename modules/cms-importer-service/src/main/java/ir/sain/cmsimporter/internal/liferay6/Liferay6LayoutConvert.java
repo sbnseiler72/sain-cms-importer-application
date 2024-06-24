@@ -434,7 +434,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	public Map<String, Object> getPortletTitle(String portletPreferences) {
 		HashMap<String, Object> result = new HashMap<>();
 
-		for (Locale curLocale : LanguageUtil.getAvailableLocales()) {
+		for (Locale curLocale :
+				LanguageUtil.getAvailableLocales(
+					organizationMap.getDesGroupId())) {
+
 			String languageId = LocaleUtil.toLanguageId(curLocale);
 
 			javax.portlet.PortletPreferences preferences =
@@ -1681,37 +1684,76 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 			long plid = (long)layout.get("plid");
 
+			LayoutMap layoutMap = _layoutMapLocalService.fetchLayoutMap(
+				organizationMap.getSrcGroupId(), plid);
+
+			if (layoutMap == null) {
+				continue;
+			}
+
+			String friendlyURL = (String)layout.get("friendlyurl");
+
+			String selType = (String)layout.get("type_");
+
+			String typesettings = (String)layout.get("typesettings");
+
 			List<HashMap<String, Object>> childLayouts =
 				liferay6Finder.findLayouts(
 					sourceCompanyId, organizationMap.getSrcGroupId(), null,
 					layoutId);
 
-			String friendlyURL = (String)layout.get("friendlyurl");
-			String selType = (String)layout.get("type_");
+			Layout destLayout = _layoutLocalService.getLayout(
+				layoutMap.getDesLayoutId());
+
+			boolean showInAllLanguages = GetterUtil.getBoolean(
+				_getTypeSettingValue(typesettings, "show-in-all-languages"),
+				true);
+
+			_log.info("Show in all languages: " + showInAllLanguages);
+
+			Set<Locale> availableLocales = LanguageUtil.getAvailableLocales(
+				organizationMap.getDesGroupId());
+
+			UnicodeProperties typeSettingsUnicodeProperties =
+				destLayout.getTypeSettingsProperties();
+
+			for (Locale locale : availableLocales) {
+				String languageId = LanguageUtil.getLanguageId(locale);
+
+				boolean showInCurrentLanguage = GetterUtil.getBoolean(
+					_getTypeSettingValue(
+						typesettings, "show-in-" + languageId));
+
+				String layoutName = XMLLUtil.getElementValue(
+					name, "Name", LanguageUtil.getLanguageId(locale));
+
+				if (showInCurrentLanguage &&
+					(!ArrayUtil.contains(
+						XMLLUtil.getAvailableLocals(name),
+						LanguageUtil.getLanguageId(locale)) ||
+					 Validator.isNull(layoutName))) {
+
+					showInCurrentLanguage = false;
+					showInAllLanguages = false;
+				}
+
+				_log.info(
+					"Show in " + languageId + ": " + showInCurrentLanguage);
+
+				typeSettingsUnicodeProperties.setProperty(
+					"show-in-" + languageId,
+					String.valueOf(showInCurrentLanguage));
+			}
+
+			typeSettingsUnicodeProperties.setProperty(
+				"show-in-all-languages", String.valueOf(showInAllLanguages));
 
 			if (selType.equals(LayoutConstants.TYPE_LINK_TO_LAYOUT)) {
-				LayoutMap layoutMap = _layoutMapLocalService.fetchLayoutMap(
-					organizationMap.getSrcGroupId(), plid);
-
-				Layout destLayout = _layoutLocalService.getLayout(
-					layoutMap.getDesLayoutId());
-
 				_log.info(
 					"Link to layout for " +
 						_getLayoutLog(friendlyURL, name, path));
 
-				String typesettings = (String)layout.get("typesettings");
-
 				String groupId = _getTypeSettingValue(typesettings, "groupId");
-
-				boolean showInAllLanguages = GetterUtil.getBoolean(
-					_getTypeSettingValue(typesettings, "show-in-all-languages"),
-					true);
-
-				_log.info("Show in all languages: " + showInAllLanguages);
-
-				Set<Locale> availableLocales =
-					LanguageUtil.getAvailableLocales();
 
 				String srcLinkToLayoutId = _getTypeSettingValue(
 					typesettings, "linkToLayoutId");
@@ -1725,33 +1767,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 				LayoutMap selLayoutMap = _layoutMapLocalService.fetchLayoutMap(
 					groupId, srcLinkToLayoutPlid);
-
-				UnicodeProperties typeSettingsUnicodeProperties =
-					destLayout.getTypeSettingsProperties();
-
-				typeSettingsUnicodeProperties.setProperty(
-					"show-in-all-languages",
-					String.valueOf(showInAllLanguages));
-
-				for (Locale locale : availableLocales) {
-					String languageId = LanguageUtil.getLanguageId(locale);
-
-					boolean showInCurrentLanguage = GetterUtil.getBoolean(
-						_getTypeSettingValue(
-							typesettings, "show-in-" + languageId));
-
-					_log.info(
-						"Show in " + languageId + ": " + showInCurrentLanguage);
-
-					typeSettingsUnicodeProperties.setProperty(
-						"show-in-" + languageId,
-						String.valueOf(showInCurrentLanguage));
-				}
-
-				destLayout = _layoutLocalService.updateLayout(
-					_serviceContext.getScopeGroupId(),
-					destLayout.isPrivateLayout(), destLayout.getLayoutId(),
-					typeSettingsUnicodeProperties.toString());
 
 				if (childLayouts.isEmpty()) {
 					if ((srcLayout != null) && (selLayoutMap != null)) {
@@ -1823,6 +1838,11 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						"Create redirect entry for this layout for " +
 							_getLayoutLog(friendlyURL, name, path));
 				}
+
+				destLayout = _layoutLocalService.updateLayout(
+					_serviceContext.getScopeGroupId(),
+					destLayout.isPrivateLayout(), destLayout.getLayoutId(),
+					typeSettingsUnicodeProperties.toString());
 
 				Layout draftLayout = destLayout.fetchDraftLayout();
 
