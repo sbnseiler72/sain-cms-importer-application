@@ -49,6 +49,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.portlet.PortletPreferences;
@@ -77,11 +78,11 @@ public class SearchPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap)
+			OrganizationMap organizationMap, Locale locale)
 		throws IOException, PortalException {
 
 		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0]);
+			srcPortletPreferences, new PageElement[0], locale);
 
 		PortletPreferences portletPreferences = getPortletPreferences(
 			srcPortletPreferences);

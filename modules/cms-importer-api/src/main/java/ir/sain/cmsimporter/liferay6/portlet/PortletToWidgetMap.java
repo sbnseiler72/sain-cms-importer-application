@@ -24,6 +24,7 @@ import java.io.IOException;
 
 import java.sql.SQLException;
 
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -34,7 +35,7 @@ public interface PortletToWidgetMap {
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap)
+			OrganizationMap organizationMap, Locale locale)
 		throws ClassNotFoundException, IOException, PortalException,
 			   SQLException;
 

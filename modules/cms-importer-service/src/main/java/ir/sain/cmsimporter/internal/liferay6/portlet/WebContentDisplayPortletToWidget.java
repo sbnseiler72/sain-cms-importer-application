@@ -26,6 +26,7 @@ import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -44,6 +45,7 @@ import ir.sain.cmsimporter.model.LayoutMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.JournalMapLocalService;
 import ir.sain.cmsimporter.service.LayoutMapLocalService;
+import ir.sain.cmsimporter.util.XMLLUtil;
 
 import java.io.IOException;
 
@@ -51,6 +53,7 @@ import java.sql.SQLException;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import javax.portlet.PortletPreferences;
@@ -97,7 +100,7 @@ public class WebContentDisplayPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap)
+			OrganizationMap organizationMap, Locale locale)
 		throws ClassNotFoundException, IOException, JSONException,
 			   SQLException {
 
@@ -105,7 +108,7 @@ public class WebContentDisplayPortletToWidget
 			srcPortletPreferences);
 
 		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0]);
+			srcPortletPreferences, new PageElement[0], locale);
 
 		String articleId = portletPreferences.getValue("articleId", "");
 		String groupId = portletPreferences.getValue("groupId", "");
@@ -124,6 +127,15 @@ public class WebContentDisplayPortletToWidget
 
 				long resourcePrimaryKey = (long)journalArticle.get(
 					"resourceprimkey");
+
+				String content = (String)journalArticle.get("content");
+
+				if (!ArrayUtil.contains(
+						XMLLUtil.getAvailableLocals(content),
+						LanguageUtil.getLanguageId(locale))) {
+
+					return null;
+				}
 
 				_log.info(
 					"Journal Article found with resourceprimkey: " +
