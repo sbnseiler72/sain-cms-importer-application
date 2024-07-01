@@ -1006,10 +1006,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	}
 
 	private void _convertLayouts(long sourceCompanyId) throws Exception {
-		_importLayouts(sourceCompanyId, 0, null, 0, "");
+				_importLayouts(sourceCompanyId, 0, null, 0, "");
 		_postLayoutsImport(sourceCompanyId, 0, 0, "");
-		_convertPortlets(sourceCompanyId);
-		_postConvertPortlets(sourceCompanyId);
+				_convertPortlets(sourceCompanyId);
+				_postConvertPortlets(sourceCompanyId);
 	}
 
 	private void _convertPortlets(long sourceCompanyId) throws Exception {
@@ -1721,16 +1721,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				String languageId = LanguageUtil.getLanguageId(locale);
 
 				boolean showInCurrentLanguage = GetterUtil.getBoolean(
-					_getTypeSettingValue(
-						typesettings, "show-in-" + languageId));
+					_getTypeSettingValue(typesettings, "show-in-" + languageId),
+					true);
 
 				String layoutName = XMLLUtil.getElementValue(
 					name, "Name", LanguageUtil.getLanguageId(locale));
 
 				if (showInCurrentLanguage &&
 					(!ArrayUtil.contains(
-						XMLLUtil.getAvailableLocals(name),
-						LanguageUtil.getLanguageId(locale)) ||
+						XMLLUtil.getAvailableLocals(name), languageId) ||
 					 Validator.isNull(layoutName))) {
 
 					showInCurrentLanguage = false;
