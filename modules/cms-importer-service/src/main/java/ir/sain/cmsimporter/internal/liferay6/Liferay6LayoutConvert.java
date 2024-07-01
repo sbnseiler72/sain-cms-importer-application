@@ -1781,7 +1781,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 							"groupId",
 							String.valueOf(organizationMap.getDesGroupId()));
 					}
-					//					}
 				}
 				else {
 					if ((srcLayout != null) && (selLayoutMap != null)) {
@@ -1838,30 +1837,35 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						"Create redirect entry for this layout for " +
 							_getLayoutLog(friendlyURL, name, path));
 				}
+			}
 
-				destLayout = _layoutLocalService.updateLayout(
+			destLayout = _layoutLocalService.updateLayout(
+				_serviceContext.getScopeGroupId(), destLayout.isPrivateLayout(),
+				destLayout.getLayoutId(),
+				typeSettingsUnicodeProperties.toString());
+
+			Layout draftLayout = destLayout.fetchDraftLayout();
+
+			if (draftLayout != null) {
+				draftLayout = _layoutLocalService.updateLayout(
 					_serviceContext.getScopeGroupId(),
-					destLayout.isPrivateLayout(), destLayout.getLayoutId(),
+					draftLayout.isPrivateLayout(), draftLayout.getLayoutId(),
 					typeSettingsUnicodeProperties.toString());
 
-				Layout draftLayout = destLayout.fetchDraftLayout();
-
-				if (draftLayout != null) {
-					destLayout = _layoutCopyHelper.copyLayout(
-						draftLayout, destLayout);
-
-					_layoutLocalService.updateStatus(
-						destLayout.getUserId(), draftLayout.getPlid(),
-						WorkflowConstants.STATUS_APPROVED, _serviceContext);
-				}
-				else {
-					_log.warn("Draft layout is null");
-				}
+				destLayout = _layoutCopyHelper.copyLayout(
+					draftLayout, destLayout);
 
 				_layoutLocalService.updateStatus(
-					destLayout.getUserId(), destLayout.getPlid(),
+					draftLayout.getUserId(), draftLayout.getPlid(),
 					WorkflowConstants.STATUS_APPROVED, _serviceContext);
 			}
+			else {
+				_log.warn("Draft layout is null");
+			}
+
+			_layoutLocalService.updateStatus(
+				destLayout.getUserId(), destLayout.getPlid(),
+				WorkflowConstants.STATUS_APPROVED, _serviceContext);
 
 			_postLayoutsImport(
 				sourceCompanyId, layoutId, depth++,
