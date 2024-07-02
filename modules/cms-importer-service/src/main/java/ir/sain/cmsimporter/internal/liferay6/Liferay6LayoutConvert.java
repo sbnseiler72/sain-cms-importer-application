@@ -56,11 +56,9 @@ import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutConstants;
-import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.model.User;
-import com.liferay.portal.kernel.model.VirtualHost;
 import com.liferay.portal.kernel.portlet.PortletIdCodec;
 import com.liferay.portal.kernel.portlet.PortletPreferencesFactoryUtil;
 import com.liferay.portal.kernel.security.auth.PrincipalThreadLocal;
@@ -72,7 +70,6 @@ import com.liferay.portal.kernel.service.PortletLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.UserLocalService;
-import com.liferay.portal.kernel.service.VirtualHostLocalServiceUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
@@ -83,8 +80,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.UnicodeProperties;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.workflow.WorkflowConstants;
-import com.liferay.redirect.exception.DuplicateRedirectEntrySourceURLException;
-import com.liferay.redirect.service.RedirectEntryLocalServiceUtil;
 import com.liferay.segments.constants.SegmentsEntryConstants;
 import com.liferay.segments.criteria.Criteria;
 import com.liferay.segments.criteria.CriteriaSerializer;
@@ -708,7 +703,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		}
 
 		if (!childLayouts.isEmpty() && linkLayout) {
-			desType = LayoutConstants.TYPE_CONTENT;
+			desType = "node";
 		}
 
 		if (desType.equals(LayoutConstants.TYPE_PORTLET)) {
@@ -1363,9 +1358,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		return _portletToWidgetMapTracker.getPortletToWidgetMap(key);
 	}
 
-	private ServiceContext _getServiceContext(long groupId)
-		throws PortalException {
-
+	private ServiceContext _getServiceContext(long groupId) throws Exception {
 		ServiceContext serviceContext = new ServiceContext();
 
 		serviceContext.setAddGroupPermissions(true);
@@ -1767,75 +1760,73 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				LayoutMap selLayoutMap = _layoutMapLocalService.fetchLayoutMap(
 					groupId, srcLinkToLayoutPlid);
 
-				if (childLayouts.isEmpty()) {
-					if ((srcLayout != null) && (selLayoutMap != null)) {
-						Layout linkToLayout = _layoutLocalService.getLayout(
-							selLayoutMap.getDesLayoutId());
+				if (childLayouts.isEmpty() && (srcLayout != null) &&
+					(selLayoutMap != null)) {
 
-						typeSettingsUnicodeProperties.setProperty(
-							"linkToLayoutId",
-							String.valueOf(linkToLayout.getLayoutId()));
+					Layout linkToLayout = _layoutLocalService.getLayout(
+						selLayoutMap.getDesLayoutId());
 
-						typeSettingsUnicodeProperties.setProperty(
-							"groupId",
-							String.valueOf(organizationMap.getDesGroupId()));
-					}
+					typeSettingsUnicodeProperties.setProperty(
+						"linkToLayoutId",
+						String.valueOf(linkToLayout.getLayoutId()));
+
+					typeSettingsUnicodeProperties.setProperty(
+						"groupId",
+						String.valueOf(organizationMap.getDesGroupId()));
 				}
-				else {
-					if ((srcLayout != null) && (selLayoutMap != null)) {
-						Layout linkToLayout = _layoutLocalService.getLayout(
-							selLayoutMap.getDesLayoutId());
 
-						LayoutSet layoutSet = linkToLayout.getLayoutSet();
+				/*else if ((srcLayout != null) && (selLayoutMap != null)) {
+					Layout linkToLayout = _layoutLocalService.getLayout(
+						selLayoutMap.getDesLayoutId());
 
-						List<VirtualHost> virtualHosts =
-							VirtualHostLocalServiceUtil.getVirtualHosts(
-								linkToLayout.getCompanyId(),
-								layoutSet.getLayoutSetId());
+					LayoutSet layoutSet = linkToLayout.getLayoutSet();
 
-						if ((virtualHosts == null) || virtualHosts.isEmpty()) {
-							_log.warn("No domain found for current site");
+					List<VirtualHost> virtualHosts =
+						VirtualHostLocalServiceUtil.getVirtualHosts(
+							linkToLayout.getCompanyId(),
+							layoutSet.getLayoutSetId());
 
-							continue;
-						}
+					if ((virtualHosts == null) || virtualHosts.isEmpty()) {
+						_log.warn("No domain found for current site");
 
-						VirtualHost virtualHost = virtualHosts.get(0);
+						continue;
+					}
 
-						String domain = virtualHost.getHostname();
+					VirtualHost virtualHost = virtualHosts.get(0);
 
-						String baseURL = "https://" + domain;
+					String domain = virtualHost.getHostname();
 
-						String destFriendlyURL = destLayout.getFriendlyURL(
+					String baseURL = "https://" + domain;
+
+					String destFriendlyURL = destLayout.getFriendlyURL(
+						LocaleUtil.getDefault());
+
+					String baseFriendlyURL = destFriendlyURL.replaceFirst(
+						StringPool.SLASH, "");
+
+					try {
+						String friendlyURLBase = linkToLayout.getFriendlyURL(
 							LocaleUtil.getDefault());
 
-						String baseFriendlyURL = destFriendlyURL.replaceFirst(
-							StringPool.SLASH, "");
+						RedirectEntryLocalServiceUtil.addRedirectEntry(
+							organizationMap.getDesGroupId(),
+							baseURL + friendlyURLBase, null, true,
+							baseFriendlyURL,
+							_getServiceContext(
+								organizationMap.getDesGroupId()));
+					}
+					catch (DuplicateRedirectEntrySourceURLException
+								duplicateRedirectEntrySourceURLException) {
 
-						try {
-							String friendlyURLBase =
-								linkToLayout.getFriendlyURL(
-									LocaleUtil.getDefault());
-
-							RedirectEntryLocalServiceUtil.addRedirectEntry(
-								organizationMap.getDesGroupId(),
-								baseURL + friendlyURLBase, null, true,
-								baseFriendlyURL,
-								_getServiceContext(
-									organizationMap.getDesGroupId()));
-						}
-						catch (DuplicateRedirectEntrySourceURLException
-									duplicateRedirectEntrySourceURLException) {
-
-							_log.warn(
-								"Redirect entry already exist for " +
-									baseFriendlyURL);
-						}
+						_log.warn(
+							"Redirect entry already exist for " +
+								baseFriendlyURL);
 					}
 
 					_log.info(
 						"Create redirect entry for this layout for " +
 							_getLayoutLog(friendlyURL, name, path));
-				}
+				}*/
 			}
 
 			destLayout = _layoutLocalService.updateLayout(
