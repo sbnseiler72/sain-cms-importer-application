@@ -2008,10 +2008,14 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					themeSettingsUnicodeProperties, columnId);
 			}
 			else {
+				String separator =
+					columnId.startsWith("multitab") ?
+						StringPool.DOUBLE_UNDERLINE : StringPool.UNDERLINE;
+
 				String portletIdsString =
 					themeSettingsUnicodeProperties.getProperty(
-						StringPool.UNDERLINE + nestedPortletId +
-							StringPool.DOUBLE_UNDERLINE + columnId,
+						StringPool.UNDERLINE + nestedPortletId + separator +
+							columnId,
 						"");
 
 				portletIds = ListUtil.fromArray(

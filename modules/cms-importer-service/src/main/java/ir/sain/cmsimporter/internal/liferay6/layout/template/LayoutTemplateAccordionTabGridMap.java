@@ -33,8 +33,8 @@ public class LayoutTemplateAccordionTabGridMap
 	extends BaseLayoutTemplateGridMap implements LayoutTemplateGridMap {
 
 	public static final String[] COLUMN_IDS = {
-		"multitab-1", "multitab-2", "multitab-3", "multitab-4", "multitab-5",
-		"multitab-6", "multitab-7", "multitab-8", "multitab-9", "multitab-10"
+		"column-1", "column-2", "column-3", "column-4", "column-5", "column-6",
+		"column-7", "column-8", "column-9", "column-10"
 	};
 
 	public static final String KEY = "accordion_tabs";
