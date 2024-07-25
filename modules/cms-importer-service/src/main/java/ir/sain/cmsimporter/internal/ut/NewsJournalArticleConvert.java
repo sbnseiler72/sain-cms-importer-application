@@ -40,6 +40,7 @@ import ir.sain.cmsimporter.util.XMLLUtil;
 import java.io.File;
 
 import java.util.Map;
+import java.util.Objects;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -175,6 +176,10 @@ public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
 				Map<String, String> listField6566S = XMLLUtil.getFieldValuesMap(
 					rootElement, "ListField6566S");
 
+				if (!Objects.equals(textAreaField3717S, null)) {
+					textAreaField3717S = replaceOldLinks(textAreaField3717S);
+				}
+
 				addDynamicElement(
 					newRootElement, "TextAreaField3717S",
 					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
@@ -184,7 +189,7 @@ public class NewsJournalArticleConvert extends Liferay6BaseJournalConvert {
 				addDynamicElement(
 					newRootElement, "ListField6566S",
 					JournalUtil.ELEMENT_TYPE_TEXT,
-					JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+					JournalUtil.ELEMENT_INDEX_TYPE_KEYWORD, getInstanceId(),
 					listField6566S);
 
 				_log.debug("Final Content: " + document.asXML());
