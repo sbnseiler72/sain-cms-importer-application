@@ -35,4 +35,10 @@ public interface Liferay6JournalArticleConfiguration {
 	@Meta.AD(deflt = "-1", name = "max-items", required = false)
 	public int maxItems();
 
+	@Meta.AD(
+		deflt = "3456@4343", description = "structure-ids-6-to-7",
+		name = "structure-ids-6-to-7", required = false
+	)
+	public String[] structureIds6To7();
+
 }

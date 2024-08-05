@@ -489,7 +489,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		_log.info("Do Convert Layout");
 
 		this.organizationMap = organizationMap;
-		liferay6Finder = liferay6FinderUtils.getFinder();
 
 		_layoutConvertErrorCSVReport = _getCSVReportUtil("layouts-error");
 		_layoutConvertSuccessCSVReport = _getCSVReportUtil("layouts-success");
@@ -605,7 +604,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		Liferay6FinderUtils liferay6FinderUtils) {
 
 		this.liferay6FinderUtils = liferay6FinderUtils;
-		liferay6Finder = liferay6FinderUtils.getFinder();
 	}
 
 	@Reference
@@ -620,7 +618,6 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 	protected volatile Liferay6DocumentConvertConfiguration
 		liferay6DocumentConvertConfiguration;
-	protected Liferay6Finder liferay6Finder;
 
 	@Reference
 	protected Liferay6FinderUtils liferay6FinderUtils;
@@ -661,6 +658,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			HashMap<String, Object> layout, String friendlyURL, long plid,
 			String srcType, String name)
 		throws ClassNotFoundException, PortalException, SQLException {
+
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
 
 		Layout destLayout = null;
 		String title = (String)layout.get("title");
@@ -917,8 +916,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		Criteria criteria = new Criteria();
 
 		criteria.addCriterion(
-			"user", Criteria.Type.CONTEXT, filterString,
-			Criteria.Conjunction.AND);
+			Criteria.Type.CONTEXT.getValue(), Criteria.Type.CONTEXT,
+			filterString, Criteria.Conjunction.AND);
 
 		return _segmentsEntryLocalService.addSegmentsEntry(
 			StringUtil.randomString(), _getFieldLanguageMap(segmentEntryName),
@@ -1014,6 +1013,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		//
 		//		LayoutMap layoutMap = _layoutMapLocalService.getLayoutMap(
 		//			organizationMap.getDesGroupId(), layout.getPlid());
+
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
 
 		List<LayoutMap> layoutMaps = _layoutMapLocalService.getLayoutMaps(
 			organizationMap.getSrcGroupId());
@@ -1251,8 +1252,11 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	}
 
 	private Map<Long, String> _getLiferay6CalssNamesMap() throws Exception {
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
 		List<HashMap<String, Object>> classNames =
 			liferay6Finder.findAllClassNames();
+
 		Map<Long, String> classNamesMap = new HashMap<>();
 
 		for (HashMap<String, Object> className : classNames) {
@@ -1426,6 +1430,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			int depth, String path)
 		throws Exception {
 
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
 		List<HashMap<String, Object>> layouts = liferay6Finder.findLayouts(
 			sourceCompanyId, organizationMap.getSrcGroupId(), null,
 			parentLayoutId);
@@ -1561,6 +1567,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		List<LayoutMap> layoutMaps = _layoutMapLocalService.getLayoutMaps(
 			organizationMap.getSrcGroupId());
 
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
 		for (LayoutMap layoutMap : layoutMaps) {
 			HashMap<String, Object> selLayout = liferay6Finder.findLayout(
 				sourceCompanyId, organizationMap.getSrcGroupId(),
@@ -1568,6 +1576,12 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 			Layout layout = _layoutLocalService.getLayout(
 				layoutMap.getDesLayoutId());
+
+			/*String friendlyURL = (String)selLayout.get("friendlyurl");
+
+			if (!friendlyURL.equals("/گالری-چند-رسانه-ای")) {
+				continue;
+			}*/
 
 			_log.info(
 				"Post Portlet Convert for portlets in layout  " +
@@ -1660,11 +1674,15 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 							layout.getFriendlyURL(LocaleUtil.getSiteDefault()));
 			}
 		}
+
+		_log.info("Finish post convert layouts");
 	}
 
 	private void _postLayoutsImport(
 			long sourceCompanyId, long parentLayoutId, int depth, String path)
 		throws Exception {
+
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
 
 		List<HashMap<String, Object>> layouts = liferay6Finder.findLayouts(
 			sourceCompanyId, organizationMap.getSrcGroupId(), null,
@@ -1976,6 +1994,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			boolean nestedLayout, LayoutMap layoutMap, String nestedPortletId,
 			long sourceCompanyId, String srcLayoutFriendlyURL, Locale locale)
 		throws Exception {
+
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
 
 		LayoutTemplateGridMap layoutTemplateGridMap = _getLayoutTemplateGridMap(
 			layoutTemplateId);

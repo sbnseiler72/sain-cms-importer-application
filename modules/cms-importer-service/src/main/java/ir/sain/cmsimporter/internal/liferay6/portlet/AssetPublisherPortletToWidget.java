@@ -23,6 +23,7 @@ import com.liferay.headless.delivery.dto.v1_0.PageElement;
 import com.liferay.headless.delivery.dto.v1_0.PageWidgetInstanceDefinition;
 import com.liferay.headless.delivery.dto.v1_0.WidgetInstance;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
@@ -52,6 +53,7 @@ import com.liferay.portlet.display.template.PortletDisplayTemplate;
 import ir.sain.cmsimporter.constants.JournalMapConstants;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration;
 import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
 import ir.sain.cmsimporter.model.CategoryMap;
@@ -60,7 +62,6 @@ import ir.sain.cmsimporter.model.LayoutMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
 import ir.sain.cmsimporter.service.JournalMapLocalService;
-import ir.sain.cmsimporter.service.LayoutMapLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil;
 import ir.sain.cmsimporter.util.CSVReportUtil;
 
@@ -73,7 +74,9 @@ import java.util.Map;
 
 import javax.portlet.PortletPreferences;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
@@ -81,6 +84,7 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	immediate = true,
+	configurationPid = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
 //	enabled = false,
 	property = "liferay6.portlet.key=" + AssetPublisherPortletToWidget.PORTLET_KEY,
 	service = PortletToWidgetMap.class
@@ -174,6 +178,10 @@ public class AssetPublisherPortletToWidget
 		String anyAssetType = liferay6Preferences.getValue(
 			"anyAssetType", "true");
 
+		String anyClassTypeJournalArticleAssetRendererFactory =
+			liferay6Preferences.getValue(
+				"anyClassTypeJournalArticleAssetRendererFactory", "true");
+
 		String selectionStyle = liferay6Preferences.getValue(
 			"selectionStyle", "dynamic");
 
@@ -183,6 +191,8 @@ public class AssetPublisherPortletToWidget
 
 			if ((assetEntryXml != null) && (assetEntryXml.length > 0)) {
 				String[] liferay7AssetEntryXML = new String[0];
+
+				Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
 
 				for (String s : assetEntryXml) {
 					_log.info("entry EXM = " + s);
@@ -250,12 +260,11 @@ public class AssetPublisherPortletToWidget
 			"paginationType", "none");
 		String displayStyle = liferay6Preferences.getValue(
 			"displayStyle", "title-list");
-		//TODO: implement class type ids map and store in preferences
-		/*
-				String classTypeIdsJournalArticleAssetRendererFactory =
-					liferay6Preferences.getValue(
-						"classTypeIdsJournalArticleAssetRendererFactory", "");
-		*/
+
+		String classTypeIdsJournalArticleAssetRendererFactory =
+			liferay6Preferences.getValue(
+				"classTypeIdsJournalArticleAssetRendererFactory", "");
+
 		String[] classNameIds = liferay6Preferences.getValues(
 			"classNameIds", new String[0]);
 
@@ -378,6 +387,27 @@ public class AssetPublisherPortletToWidget
 			}
 		}
 
+		String[] liferay7ClassTypeIds = _getClassTypeIds(
+			classTypeIdsJournalArticleAssetRendererFactory);
+
+		if ((liferay7ClassTypeIds != null) &&
+			(liferay7ClassTypeIds.length > 0)) {
+
+			for (String liferay7ClassTypeId : liferay7ClassTypeIds) {
+				System.out.println(
+					"liferay7ClassTypeId = " + liferay7ClassTypeId);
+			}
+
+			liferay7Preferences.setValue(
+				"classTypeIdsJournalArticleAssetRendererFactory",
+				StringUtil.merge(liferay7ClassTypeIds));
+			liferay7Preferences.setValues("classTypeIds", liferay7ClassTypeIds);
+		}
+
+		liferay7Preferences.setValue(
+			"anyClassTypeJournalArticleAssetRendererFactory",
+			anyClassTypeJournalArticleAssetRendererFactory);
+
 		Layout layout = _layoutLocalService.getLayout(
 			liferay7PortletPreferences.getPlid());
 
@@ -398,6 +428,14 @@ public class AssetPublisherPortletToWidget
 		}
 	}
 
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		_liferay6JournalArticleConfiguration =
+			ConfigurableUtil.createConfigurable(
+				Liferay6JournalArticleConfiguration.class, properties);
+	}
+
 	@Reference(unbind = "-")
 	protected void setJournalMapLocalService(
 		JournalMapLocalService journalMapLocalService) {
@@ -410,10 +448,7 @@ public class AssetPublisherPortletToWidget
 		Liferay6FinderUtils liferay6FinderUtils) {
 
 		this.liferay6FinderUtils = liferay6FinderUtils;
-		liferay6Finder = liferay6FinderUtils.getFinder();
 	}
-
-	protected Liferay6Finder liferay6Finder;
 
 	@Reference
 	protected Liferay6FinderUtils liferay6FinderUtils;
@@ -485,6 +520,33 @@ public class AssetPublisherPortletToWidget
 		sb.append("</asset-entry-uuid></asset-entry>");
 
 		return sb.toString();
+	}
+
+	private String[] _getClassTypeIds(String liferay6ClassTypeIds) {
+		if (Validator.isNull(liferay6ClassTypeIds)) {
+			return new String[0];
+		}
+
+		String[] liferay6ClassTypeIdsArray = StringUtil.split(
+			liferay6ClassTypeIds);
+		String[] liferay7ClassTypeIdsArray = {};
+
+		String[] structureIds6To7 =
+			_liferay6JournalArticleConfiguration.structureIds6To7();
+
+		for (String liferay6ClassType : liferay6ClassTypeIdsArray) {
+			for (String structureId6To7 : structureIds6To7) {
+				String[] split = StringUtil.split(
+					structureId6To7, StringPool.AT);
+
+				if ((split.length == 2) && split[0].equals(liferay6ClassType)) {
+					liferay7ClassTypeIdsArray = ArrayUtil.append(
+						liferay7ClassTypeIdsArray, split[1]);
+				}
+			}
+		}
+
+		return liferay7ClassTypeIdsArray;
 	}
 
 	private String[] _getLiferay7CategoryIds(String[] queryValues)
@@ -566,8 +628,8 @@ public class AssetPublisherPortletToWidget
 	@Reference
 	private LayoutLocalService _layoutLocalService;
 
-	@Reference
-	private LayoutMapLocalService _layoutMapLocalService;
+	private volatile Liferay6JournalArticleConfiguration
+		_liferay6JournalArticleConfiguration;
 
 	@Reference
 	private Portal _portal;

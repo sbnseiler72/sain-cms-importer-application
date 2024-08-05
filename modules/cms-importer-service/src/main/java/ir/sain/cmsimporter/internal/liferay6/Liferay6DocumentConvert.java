@@ -220,7 +220,6 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 		Liferay6FinderUtils liferay6FinderUtils) {
 
 		this.liferay6FinderUtils = liferay6FinderUtils;
-		liferay6Finder = liferay6FinderUtils.getFinder();
 	}
 
 	@Reference
