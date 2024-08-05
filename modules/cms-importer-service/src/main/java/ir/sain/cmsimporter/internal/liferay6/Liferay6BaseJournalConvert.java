@@ -475,8 +475,10 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 		SourceJournalArticle sourceJournalArticle = null;
 
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
 		List<HashMap<String, Object>> journalArticles =
-			_liferay6Finder.findJournalArticle(companyId, groupId, articleId);
+			liferay6Finder.findJournalArticle(companyId, groupId, articleId);
 
 		if ((journalArticles != null) && !journalArticles.isEmpty()) {
 			HashMap<String, Object> journalArticle = journalArticles.get(0);
@@ -521,9 +523,10 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 		String[] journalArticleIds = new String[0];
 
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
 		List<HashMap<String, Object>> journalArticleHashMap =
-			_liferay6Finder.findJournalArticles(
-				companyId, groupId, structureId);
+			liferay6Finder.findJournalArticles(companyId, groupId, structureId);
 
 		if ((journalArticleHashMap != null) &&
 			!journalArticleHashMap.isEmpty()) {
@@ -613,7 +616,9 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	protected File getSmallImageFile(long smallImageId)
 		throws ClassNotFoundException, SQLException {
 
-		HashMap<String, Object> smallImage = _liferay6Finder.findImageBy(
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
+		HashMap<String, Object> smallImage = liferay6Finder.findImageBy(
 			smallImageId);
 
 		if (smallImage != null) {
@@ -886,7 +891,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		Liferay6FinderUtils liferay6FinderUtils) {
 
 		this.liferay6FinderUtils = liferay6FinderUtils;
-		_liferay6Finder = liferay6FinderUtils.getFinder();
 	}
 
 	protected void validateSourceJournalArticle(
@@ -894,6 +898,10 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		throws PortalException {
 
 		String srcArticleStructureId = sourceJournalArticle.getStructureId();
+
+		if (Validator.isNull(srcArticleStructureId)) {
+			srcArticleStructureId = StringPool.BLANK;
+		}
 
 		if (!srcArticleStructureId.equals(structureId)) {
 			throw new PortalException("Structure id does not match");
@@ -982,8 +990,11 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	private long[] _getAssetCategoryIds(long resourcePrimaryKey)
 		throws ClassNotFoundException, SQLException {
 
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
 		List<HashMap<String, Object>> assetCategories =
-			_liferay6Finder.findAssetEntriesAssetCategories(resourcePrimaryKey);
+			liferay6Finder.findAssetEntriesAssetCategories(resourcePrimaryKey);
+
 		long[] categoryIds = new long[0];
 
 		for (HashMap<String, Object> assetCategory : assetCategories) {
@@ -1002,8 +1013,10 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	private String[] _getAssetTagNames(long resourcePrimaryKey)
 		throws ClassNotFoundException, SQLException {
 
+		Liferay6Finder liferay6Finder = liferay6FinderUtils.getFinder();
+
 		List<HashMap<String, Object>> assetTags =
-			_liferay6Finder.findAssetEntriesAssetTagsByC(resourcePrimaryKey);
+			liferay6Finder.findAssetEntriesAssetTagsByC(resourcePrimaryKey);
 
 		String[] tagNames = new String[0];
 
@@ -1046,7 +1059,5 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		Liferay6BaseJournalConvert.class);
-
-	private Liferay6Finder _liferay6Finder;
 
 }

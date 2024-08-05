@@ -71,15 +71,15 @@ public class OracleConnector extends DatabaseConnectorImpl {
 			_log.info("Init New DataSource");
 		}
 		else {
-			_log.debug("Use Existing DataSource");
+			_log.info("Use Existing DataSource");
 		}
 
 		if ((_connection == null) || _connection.isClosed()) {
-			_log.debug("Create New Connection");
+			_log.info("Create New Connection");
 			_connection = _dataSource.getConnection();
 		}
 		else {
-			_log.debug("Return Existing Connection");
+			_log.info("Return Existing Connection");
 		}
 
 		return _connection;

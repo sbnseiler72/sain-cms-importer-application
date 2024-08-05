@@ -35,7 +35,6 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
-import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
 import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
@@ -130,10 +129,7 @@ public class SearchPortletToWidget
 		Liferay6FinderUtils liferay6FinderUtils) {
 
 		this.liferay6FinderUtils = liferay6FinderUtils;
-		liferay6Finder = liferay6FinderUtils.getFinder();
 	}
-
-	protected Liferay6Finder liferay6Finder;
 
 	@Reference
 	protected Liferay6FinderUtils liferay6FinderUtils;
