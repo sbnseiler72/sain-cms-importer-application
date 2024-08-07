@@ -2028,15 +2028,24 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					themeSettingsUnicodeProperties, columnId);
 			}
 			else {
-				String separator =
-					columnId.startsWith("multitab") ?
-						StringPool.DOUBLE_UNDERLINE : StringPool.UNDERLINE;
+				String key1 =
+					StringPool.UNDERLINE + nestedPortletId +
+						StringPool.DOUBLE_UNDERLINE + columnId;
+
+				String key2 =
+					StringPool.UNDERLINE + nestedPortletId +
+						StringPool.UNDERLINE + columnId;
+
+				_log.info("Nested Portlet layout key type 1: " + key1);
+				_log.info("Nested Portlet layout key type 2: " + key2);
 
 				String portletIdsString =
-					themeSettingsUnicodeProperties.getProperty(
-						StringPool.UNDERLINE + nestedPortletId + separator +
-							columnId,
-						"");
+					themeSettingsUnicodeProperties.getProperty(key1, "");
+
+				if (Validator.isNull(portletIdsString)) {
+					portletIdsString =
+						themeSettingsUnicodeProperties.getProperty(key2, "");
+				}
 
 				portletIds = ListUtil.fromArray(
 					StringUtil.split(portletIdsString));

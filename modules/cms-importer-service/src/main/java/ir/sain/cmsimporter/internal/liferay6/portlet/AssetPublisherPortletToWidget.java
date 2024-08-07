@@ -393,11 +393,6 @@ public class AssetPublisherPortletToWidget
 		if ((liferay7ClassTypeIds != null) &&
 			(liferay7ClassTypeIds.length > 0)) {
 
-			for (String liferay7ClassTypeId : liferay7ClassTypeIds) {
-				System.out.println(
-					"liferay7ClassTypeId = " + liferay7ClassTypeId);
-			}
-
 			liferay7Preferences.setValue(
 				"classTypeIdsJournalArticleAssetRendererFactory",
 				StringUtil.merge(liferay7ClassTypeIds));
