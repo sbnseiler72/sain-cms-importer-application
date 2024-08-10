@@ -35,7 +35,8 @@ public interface PortletToWidgetMap {
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap, Locale locale)
+			OrganizationMap organizationMap, Locale locale,
+			StringBuffer logBuffer)
 		throws ClassNotFoundException, IOException, PortalException,
 			   SQLException;
 
@@ -47,7 +48,8 @@ public interface PortletToWidgetMap {
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
 			OrganizationMap organizationMap,
-			Map<Long, String> srcClassNameIdMap, long portletPreferencesId)
+			Map<Long, String> srcClassNameIdMap, long portletPreferencesId,
+			StringBuffer logBuffer)
 		throws Exception;
 
 }

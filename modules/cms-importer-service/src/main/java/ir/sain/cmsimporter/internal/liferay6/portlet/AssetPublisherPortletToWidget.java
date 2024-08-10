@@ -63,7 +63,6 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.CategoryMapLocalService;
 import ir.sain.cmsimporter.service.JournalMapLocalService;
 import ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil;
-import ir.sain.cmsimporter.util.CSVReportUtil;
 
 import java.io.IOException;
 
@@ -101,7 +100,8 @@ public class AssetPublisherPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap, Locale locale)
+			OrganizationMap organizationMap, Locale locale,
+			StringBuffer logBuffer)
 		throws IOException, JSONException {
 
 		PageElement[] pageElements = addTitlePageElement(
@@ -154,7 +154,8 @@ public class AssetPublisherPortletToWidget
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
 			OrganizationMap organizationMap,
-			Map<Long, String> srcClassNameIdMap, long portletPreferencesId)
+			Map<Long, String> srcClassNameIdMap, long portletPreferencesId,
+			StringBuffer logBuffer)
 		throws Exception {
 
 		_log.info("Post Convert " + WIDGET_KEY);
@@ -285,19 +286,9 @@ public class AssetPublisherPortletToWidget
 			displayStyle, globalGroup);
 
 		if (ddmTemplate != null) {
-			Layout layout = _layoutLocalService.getLayout(
-				layoutMap.getDesLayoutId());
-
-			String destLayoutURL = getDestLayoutURL(
-				layout.getFriendlyURL(LocaleUtil.getDefault()),
-				"old.guilan.ac.ir", layout.getGroupId());
-
-			_log.info(
-				CSVReportUtil.createHyperLink(destLayoutURL) +
-					StringPool.COMMA_AND_SPACE +
-						layout.getName(LocaleUtil.getDefault()) +
-							StringPool.COMMA_AND_SPACE +
-								ddmTemplate.getTemplateKey());
+			logBuffer.append(
+				"Asset publisher display template used with key: " +
+					ddmTemplate.getTemplateKey() + " in this page.");
 		}
 
 		String[] liferay7ClassNameIds = _liferay7ClassNameIds(

@@ -100,7 +100,8 @@ public class WebContentDisplayPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap, Locale locale)
+			OrganizationMap organizationMap, Locale locale,
+			StringBuffer logBuffer)
 		throws ClassNotFoundException, IOException, JSONException,
 			   SQLException {
 
@@ -148,6 +149,12 @@ public class WebContentDisplayPortletToWidget
 
 				if (journalMapList.isEmpty()) {
 					_log.warn("Journal map does not found");
+					logBuffer.append(
+						"The Journal Article has not been converted with " +
+							"articleId: ");
+					logBuffer.append(articleId);
+					logBuffer.append(" and groupId: ");
+					logBuffer.append(groupId);
 				}
 				else {
 					if (journalMapList.size() > 1) {
@@ -246,7 +253,8 @@ public class WebContentDisplayPortletToWidget
 	public void postConvert(
 		String srcPortletId, String srcPortletPreferences, long sourceCompanyId,
 		LayoutMap layoutMap, OrganizationMap organizationMap,
-		Map<Long, String> srcClassNameIdMap, long portletPreferencesId) {
+		Map<Long, String> srcClassNameIdMap, long portletPreferencesId,
+		StringBuffer logBuffer) {
 	}
 
 	@Reference(unbind = "-")

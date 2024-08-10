@@ -492,7 +492,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 		_layoutConvertErrorCSVReport = _getCSVReportUtil("layouts-error");
 		_layoutConvertSuccessCSVReport = _getCSVReportUtil("layouts-success");
-		_portletConvertCSVReport = _getCSVReportUtil("portlets");
+		_portletConvertCSVReport = _getCSVReportUtil("pre-portlets");
+		_portletPostConvertCSVReport = _getCSVReportUtil("post-portlets");
 
 		_log.warn(
 			"organizationMap.getSrcURL() = " + organizationMap.getSrcURL());
@@ -513,6 +514,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		finally {
 			_layoutConvertErrorCSVReport.close();
 			_portletConvertCSVReport.close();
+			_portletPostConvertCSVReport.close();
 			_layoutConvertSuccessCSVReport.close();
 		}
 	}
@@ -1661,10 +1663,28 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						_log.info("Liferay 7 portlet does not found");
 					}
 
+					StringBuffer logBuffer = new StringBuffer();
+
 					portletToWidgetMap.postConvert(
 						liferay6PortletId, preferences, sourceCompanyId,
 						layoutMap, organizationMap, _getLiferay6CalssNamesMap(),
-						portletPreferences.getPortletPreferencesId());
+						portletPreferences.getPortletPreferencesId(),
+						logBuffer);
+
+					if (Validator.isNotNull(logBuffer.toString())) {
+						String friendlyURL = (String)selLayout.get(
+							"friendlyurl");
+
+						_portletPostConvertCSVReport.addRecord(
+							CSVReportUtil.createHyperLink(
+								_getDestLayoutURL(
+									layout.getFriendlyURL(
+										LocaleUtil.getDefault()))),
+							CSVReportUtil.createHyperLink(
+								_getSrcLayoutURL(friendlyURL)),
+							layout.getName(LocaleUtil.getDefault()),
+							logBuffer.toString());
+					}
 				}
 			}
 			else {
@@ -2108,7 +2128,7 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 							CSVReportUtil.createHyperLink(
 								_getSrcLayoutURL(srcLayoutFriendlyURL)),
 							layout.getName(LocaleUtil.getDefault()),
-							"This page contains Nested Portlet, Pleas check " +
+							"This page contains Nested Portlet, Please check " +
 								"it carefully" + _getPortletName(portletKey));
 
 						PageElement[] titlePageElement = addTitlePageElement(
@@ -2216,19 +2236,21 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				}
 
 				if (portletToWidgetMap1 == null) {
-					_portletConvertCSVReport.addRecord(
-						CSVReportUtil.createHyperLink(
-							_getDestLayoutURL(
-								layout.getFriendlyURL(
-									LocaleUtil.getDefault()))),
-						CSVReportUtil.createHyperLink(
-							_getSrcLayoutURL(srcLayoutFriendlyURL)),
-						layout.getName(LocaleUtil.getDefault()),
-						"This portlet does NOT supported yet",
-						_getPortletName(portletKey));
-					_log.warn(
-						"This portlet does NOT supported yet: " +
+					if (!portletKey.equals("118")) {
+						_portletConvertCSVReport.addRecord(
+							CSVReportUtil.createHyperLink(
+								_getDestLayoutURL(
+									layout.getFriendlyURL(
+										LocaleUtil.getDefault()))),
+							CSVReportUtil.createHyperLink(
+								_getSrcLayoutURL(srcLayoutFriendlyURL)),
+							layout.getName(LocaleUtil.getDefault()),
+							"This portlet does NOT supported yet",
 							_getPortletName(portletKey));
+						_log.warn(
+							"This portlet does NOT supported yet: " +
+								_getPortletName(portletKey));
+					}
 
 					if (nestedLayout) {
 						PageElement[] titlePageElement = addTitlePageElement(
@@ -2259,10 +2281,24 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					_log.info("Liferay 7 portlet does not found");
 				}
 
+				StringBuffer logBuffer = new StringBuffer();
+
 				PageElement[] elementDefinition =
 					portletToWidgetMap1.getElementDefinition(
 						portletId, preferences, sourceCompanyId, layoutMap,
-						organizationMap, locale);
+						organizationMap, locale, logBuffer);
+
+				if (Validator.isNotNull(logBuffer.toString())) {
+					_portletConvertCSVReport.addRecord(
+						CSVReportUtil.createHyperLink(
+							_getDestLayoutURL(
+								layout.getFriendlyURL(
+									LocaleUtil.getDefault()))),
+						CSVReportUtil.createHyperLink(
+							_getSrcLayoutURL(srcLayoutFriendlyURL)),
+						layout.getName(LocaleUtil.getDefault()),
+						logBuffer.toString());
+				}
 
 				if (elementDefinition != null) {
 					pageElements = ArrayUtil.append(
@@ -2297,14 +2333,16 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				layoutTemplateGridMap.getKEY());
 		}
 		else {
-			_portletConvertCSVReport.addRecord(
-				CSVReportUtil.createHyperLink(
-					_getDestLayoutURL(
-						layout.getFriendlyURL(LocaleUtil.getDefault()))),
-				CSVReportUtil.createHyperLink(
-					_getSrcLayoutURL(srcLayoutFriendlyURL)),
-				layout.getName(LocaleUtil.getDefault()),
-				"There is no portlet in this page");
+			if (processLayoutElements) {
+				_portletConvertCSVReport.addRecord(
+					CSVReportUtil.createHyperLink(
+						_getDestLayoutURL(
+							layout.getFriendlyURL(LocaleUtil.getDefault()))),
+					CSVReportUtil.createHyperLink(
+						_getSrcLayoutURL(srcLayoutFriendlyURL)),
+					layout.getName(LocaleUtil.getDefault()),
+					"There is no portlet in this page");
+			}
 
 			PageElement[] rootPageElements = new PageElement[0];
 
@@ -2468,6 +2506,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 	@Reference
 	private PortletLocalService _portletLocalService;
+
+	private CSVReportUtil _portletPostConvertCSVReport;
 
 	@Reference
 	private PortletPreferencesLocalService _portletPreferencesLocalService;

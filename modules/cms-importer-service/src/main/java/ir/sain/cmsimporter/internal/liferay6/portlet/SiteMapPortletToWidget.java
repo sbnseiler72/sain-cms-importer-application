@@ -66,7 +66,8 @@ public class SiteMapPortletToWidget
 	public PageElement[] getElementDefinition(
 			String srcPortletId, String srcPortletPreferences,
 			long sourceCompanyId, LayoutMap layoutMap,
-			OrganizationMap organizationMap, Locale locale)
+			OrganizationMap organizationMap, Locale locale,
+			StringBuffer logBuffer)
 		throws ClassNotFoundException, IOException, JSONException,
 			   SQLException {
 
@@ -165,7 +166,8 @@ public class SiteMapPortletToWidget
 	public void postConvert(
 		String srcPortletId, String srcPortletPreferences, long sourceCompanyId,
 		LayoutMap layoutMap, OrganizationMap organizationMap,
-		Map<Long, String> srcClassNameIdMap, long portletPreferencesId) {
+		Map<Long, String> srcClassNameIdMap, long portletPreferencesId,
+		StringBuffer logBuffer) {
 	}
 
 	@Reference(unbind = "-")

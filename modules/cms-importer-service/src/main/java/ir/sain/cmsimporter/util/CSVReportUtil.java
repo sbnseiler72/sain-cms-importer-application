@@ -31,7 +31,9 @@ import java.io.Writer;
 public class CSVReportUtil implements AutoCloseable {
 
 	public static String createHyperLink(String link) {
-		return "=HYPERLINK(\"" + link + "\")";
+		//		return "=HYPERLINK(\"" + link + "\")";
+
+		return link;
 	}
 
 	public CSVReportUtil(String csvFileName) throws FileNotFoundException {
