@@ -129,6 +129,8 @@ public class WebContentDisplayPortletToWidget
 				long resourcePrimaryKey = (long)journalArticle.get(
 					"resourceprimkey");
 
+				String structureId = (String)journalArticle.get("structureid");
+
 				String content = (String)journalArticle.get("content");
 
 				if (!ArrayUtil.contains(
@@ -153,8 +155,9 @@ public class WebContentDisplayPortletToWidget
 						"The Journal Article has not been converted with " +
 							"articleId: ");
 					logBuffer.append(articleId);
-					logBuffer.append(" and groupId: ");
+					logBuffer.append(" And groupId: ");
 					logBuffer.append(groupId);
+					logBuffer.append(" And structureId: " + structureId);
 				}
 				else {
 					if (journalMapList.size() > 1) {
