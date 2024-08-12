@@ -1082,6 +1082,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 				if ((layoutTemplateGridMap == null) ||
 					layoutTemplateId.equals(
+						LayoutTemplateAccordionTabGridMap.KEY) ||
+					layoutTemplateId.equals(
 						LayoutTemplateMultiTabBootstrapGridMap.KEY) ||
 					layoutTemplateId.equals(
 						LayoutTemplateMultiTabGridMap.KEY) ||
@@ -1788,29 +1790,34 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				String srcLinkToLayoutId = _getTypeSettingValue(
 					typesettings, "linkToLayoutId");
 
-				HashMap<String, Object> srcLayout =
-					liferay6Finder.findLayoutByLayoutId(
-						sourceCompanyId, groupId,
-						Long.valueOf(srcLinkToLayoutId));
+				_log.info("Link to layout ID: " + srcLinkToLayoutId);
 
-				long srcLinkToLayoutPlid = (long)srcLayout.get("plid");
+				if (Validator.isNotNull(srcLinkToLayoutId)) {
+					HashMap<String, Object> srcLayout =
+						liferay6Finder.findLayoutByLayoutId(
+							sourceCompanyId, groupId,
+							Long.valueOf(srcLinkToLayoutId));
 
-				LayoutMap selLayoutMap = _layoutMapLocalService.fetchLayoutMap(
-					groupId, srcLinkToLayoutPlid);
+					long srcLinkToLayoutPlid = (long)srcLayout.get("plid");
 
-				if (childLayouts.isEmpty() && (srcLayout != null) &&
-					(selLayoutMap != null)) {
+					LayoutMap selLayoutMap =
+						_layoutMapLocalService.fetchLayoutMap(
+							groupId, srcLinkToLayoutPlid);
 
-					Layout linkToLayout = _layoutLocalService.getLayout(
-						selLayoutMap.getDesLayoutId());
+					if (childLayouts.isEmpty() && (srcLayout != null) &&
+						(selLayoutMap != null)) {
 
-					typeSettingsUnicodeProperties.setProperty(
-						"linkToLayoutId",
-						String.valueOf(linkToLayout.getLayoutId()));
+						Layout linkToLayout = _layoutLocalService.getLayout(
+							selLayoutMap.getDesLayoutId());
 
-					typeSettingsUnicodeProperties.setProperty(
-						"groupId",
-						String.valueOf(organizationMap.getDesGroupId()));
+						typeSettingsUnicodeProperties.setProperty(
+							"linkToLayoutId",
+							String.valueOf(linkToLayout.getLayoutId()));
+
+						typeSettingsUnicodeProperties.setProperty(
+							"groupId",
+							String.valueOf(organizationMap.getDesGroupId()));
+					}
 				}
 
 				/*else if ((srcLayout != null) && (selLayoutMap != null)) {
