@@ -16,7 +16,6 @@ package ir.sain.cmsimporter.internal.scu;
 
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
-import ir.sain.cmsimporter.internal.ut.UTOrganizationService;
 import ir.sain.cmsimporter.model.OrganizationMap;
 
 import javax.servlet.http.HttpServletRequest;
@@ -51,7 +50,7 @@ public class SCUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 	@Override
 	protected String getJournalKey() {
-		return UTOrganizationService.JOURNAL_KEY;
+		return SCUOrganizationService.JOURNAL_KEY;
 	}
 
 }
