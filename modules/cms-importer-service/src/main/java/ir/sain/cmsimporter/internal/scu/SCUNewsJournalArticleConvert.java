@@ -241,10 +241,6 @@ public class SCUNewsJournalArticleConvert extends Liferay6BaseJournalConvert {
 
 				_log.info("Final Content: " + document.asXML());
 
-				if (true) {
-					continue;
-				}
-
 				journalMapLocalService.addJournalMap(
 					organizationMap.getSrcGroupId(),
 					sourceJournalArticle.getExternalReferenceCode(), getKey(),
