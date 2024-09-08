@@ -57,10 +57,11 @@ import org.osgi.service.component.annotations.Modified;
 		"ir.sain.cmsimporter.internal.ut.configuration.NewsJournalArticleConvertConfiguration",
 		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
 	},
-	enabled = true, immediate = true,
+//	enabled = true,
+    immediate = true,
 	property = {
 		"cms.importer.source.organization.key=" + UTOrganizationService.JOURNAL_KEY,
-		"cms.importer.convert.resource.key=" + UTLinkListJournalArticleConvert.KEY
+		"cms.importer.convert.resource.key=" + NewsJournalArticleConvert.KEY
 	},
 	service = ConvertProcess.class
 )

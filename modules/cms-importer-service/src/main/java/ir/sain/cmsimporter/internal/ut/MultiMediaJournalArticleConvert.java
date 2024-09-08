@@ -59,7 +59,7 @@ import org.osgi.service.component.annotations.Modified;
 	immediate = true,
 	property = {
 		"cms.importer.source.organization.key=" + UTOrganizationService.JOURNAL_KEY,
-		"cms.importer.convert.resource.key=" + UTLinkListJournalArticleConvert.KEY
+		"cms.importer.convert.resource.key=" + MultiMediaJournalArticleConvert.KEY
 	},
 	service = ConvertProcess.class
 )
