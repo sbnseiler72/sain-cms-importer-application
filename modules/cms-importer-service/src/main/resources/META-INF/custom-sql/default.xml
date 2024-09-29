@@ -311,6 +311,32 @@
 		]]>
 	</sql>
 
+	<!-- KNTU Finders -->
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findAllSubSite">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				SubSite
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				NewS
+			INNER JOIN newsG
+				on newsG.codeg = newS.codeg
+			WHERE
+				newsG.sub = [$SUB_ID$]
+			AND
+				newsG.active = 1
+		]]>
+	</sql>
+
 	<!--	SBU finders -->
 
 	<sql id="ir.sain.cmsimporter.finders.SBUFinder.countAllDocsByL_P_D_T">
