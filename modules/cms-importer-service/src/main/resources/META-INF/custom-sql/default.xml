@@ -328,14 +328,29 @@
 				*
 			FROM
 				NewS
-			INNER JOIN newsG
+			LEFT JOIN newsG
 				on newsG.codeg = newS.codeg
 			WHERE
 				newsG.sub = [$SUB_ID$]
 			AND
-				newsG.active = 1
+				NewS.active = 1
 		]]>
 	</sql>
+
+    <sql id="ir.sain.cmsimporter.finders.KNTUFinder.findDorsaNewsBySubId">
+        <![CDATA[
+			SELECT
+				*
+			FROM
+				dorsaetoolsenews
+			LEFT JOIN dorsaetoolsenewsG
+				on dorsaetoolsenews.codeg = dorsaetoolsenewsG.codeg
+			WHERE
+				dorsaetoolsenews.sub = [$SUB_ID$]
+			AND
+				dorsaetoolsenews.active = 1
+		]]>
+    </sql>
 
 	<!--	SBU finders -->
 

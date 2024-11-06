@@ -49,6 +49,9 @@ public class KNTUFinder extends FinderImpl implements Finder {
 	public static String FIND_NEWS_BY_SUB_ID =
 		KNTUFinder.class.getName() + ".findNewsBySubId";
 
+    public static String FIND_DORSA_NEWS_BY_SUB_ID =
+		KNTUFinder.class.getName() + ".findDorsaNewsBySubId";
+
 	public KNTUFinder(
 		DatabaseConnector databaseConnector, CustomSQL customSQL) {
 
@@ -71,6 +74,19 @@ public class KNTUFinder extends FinderImpl implements Finder {
 		throws ClassNotFoundException, SQLException {
 
 		String sql = _customSQL.get(KNTUFinder.class, FIND_NEWS_BY_SUB_ID);
+
+		sql = StringUtil.replace(sql, "[$SUB_ID$]", subId);
+
+		System.out.println("sql = " + sql);
+
+		return executeQuery(sql);
+	}
+
+
+	public List<HashMap> findDorsaNewsBySubId(String subId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(KNTUFinder.class, FIND_DORSA_NEWS_BY_SUB_ID);
 
 		sql = StringUtil.replace(sql, "[$SUB_ID$]", subId);
 
