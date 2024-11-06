@@ -39,9 +39,8 @@ import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.finders.KNTUFinder;
 import ir.sain.cmsimporter.finders.KNTUFinderUtils;
-import ir.sain.cmsimporter.internal.kntu.configuration.KNTUJournalArticleConvertConfiguration;
+import ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
-import ir.sain.cmsimporter.internal.ut.configuration.UTLinkListJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
@@ -71,8 +70,8 @@ import org.osgi.service.component.annotations.Reference;
 @Component(
         configurationPid = {
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+                "ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration",
                 "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
-                "ir.sain.cmsimporter.internal.kntu.configuration.KNTUJournalArticleConvertConfiguration",
         },
         immediate = true,
         property = {
@@ -96,20 +95,23 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
                         this.getClass(
                         ).getName());
 
+
+        System.out.println("dorsaJourfdfdfdnalArticleConvertConfiguration = " + dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
+        System.out.println("dorsaJournalArticleConvertConfiguration = " + dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+
         KNTUFinder finder = kntuFinderUtils.getFinder();
 
         _dlFolderServiceContext = _getServiceContext(
                 Folder.class.getName(), httpServletRequest);
-
 
         _dlFileServiceContext = _getServiceContext(
                 DLFileEntry.class.getName(), httpServletRequest);
 
         _organizationMap = organizationMap;
 
-        _convertNews(finder, organizationMap);
+//        _convertNews(finder, organizationMap);
+        _convertDorsaNews(finder, organizationMap);
 
-        //		super.doConvert(organizationMap, httpServletRequest);
     }
 
     @Override
@@ -123,9 +125,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
         _log.warn(
                 this.getClass().getName()+ " has been Activated " +
                         "successfully");
-        kntuJournalArticleConvertConfiguration =
+        dorsaJournalArticleConvertConfiguration =
                 ConfigurableUtil.createConfigurable(
-                        KNTUJournalArticleConvertConfiguration.class, properties);
+                        DorsaJournalArticleConvertConfiguration.class, properties);
 
         super.activate(properties);
     }
@@ -162,9 +164,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 
         DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
-                kntuJournalArticleConvertConfiguration.newsStructureId());
+                dorsaJournalArticleConvertConfiguration.newsStructureId());
         DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
-                kntuJournalArticleConvertConfiguration.newsTemplateId());
+                dorsaJournalArticleConvertConfiguration.newsTemplateId());
 
 
         Document document = SAXReaderUtil.createDocument();
@@ -183,7 +185,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
             String titr = (String) hashMap.get("titr");
             String comment = (String) hashMap.get("comment");
             String summery = (String) hashMap.get("summery");
-            String file1 = (String) hashMap.get("file1");
+            String etoolsfile = (String) hashMap.get("etoolsfile");
+            String etoolsfile1 = (String) hashMap.get("etoolsfile1");
+            String etoolsfile2 = (String) hashMap.get("etoolsfile2");
             String secondTitr = (String) hashMap.get("secondtitr");
             String newsGroupName = (String) hashMap.get("name");
             String date1 = (String) hashMap.get("date1");
@@ -196,7 +200,72 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 
 
+
+
             break;
+
+
+
+
+
+
+
+        }
+
+
+        _log.info("Finish "+ this.getClass().getName());
+
+    }
+
+
+    private void _convertDorsaNews(
+            KNTUFinder finder, OrganizationMap organizationMap)
+            throws ClassNotFoundException, SQLException, PortalException {
+
+
+        System.out.println("kntuJournalArticleConvertConfiguration.newsStructureId() = " + dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+
+        DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
+                dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+        DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
+                dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
+
+
+        Document document = SAXReaderUtil.createDocument();
+
+        com.liferay.portal.kernel.xml.Element newRootElement = JournalUtil.getRootElement(
+                document, XMLLUtil.getAvailableLocals(LanguageUtil.getAvailableLocales().toArray(new Locale[0])));
+
+
+        System.out.println("newRootElement.getStringValue() = " + newRootElement.asXML());
+
+
+        List<HashMap> news = finder.findDorsaNewsBySubId(
+                organizationMap.getSrcOrganizationId());
+
+        for (HashMap hashMap : news) {
+            String titr = (String) hashMap.get("titr");
+            String comment = (String) hashMap.get("comment");
+            String summery = (String) hashMap.get("summery");
+            String etoolsfile = (String) hashMap.get("etoolsfile");
+            String etoolsfile1 = (String) hashMap.get("etoolsfile1");
+            String etoolsfile2 = (String) hashMap.get("etoolsfile2");
+            String secondTitr = (String) hashMap.get("secondtitr");
+            String newsGroupName = (String) hashMap.get("name");
+            String date1 = (String) hashMap.get("dateentry");
+            String date2 = (String) hashMap.get("date2");
+
+//            comment = _replaceOldLinks(comment);
+
+            Date createDate = _parseJalaliDate(date1, new Date());
+            Date modifiedDate = _parseJalaliDate(date2, createDate);
+
+
+            System.out.println("titr = " + titr);
+            System.out.println("comment = " + comment);
+
+
+//            break;
 
 
 
@@ -507,8 +576,8 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
     @Reference
     private CustomSQL _customSQL;
 
-    protected volatile KNTUJournalArticleConvertConfiguration
-            kntuJournalArticleConvertConfiguration;
+    protected volatile DorsaJournalArticleConvertConfiguration
+            dorsaJournalArticleConvertConfiguration;
 
 
     private static final String[] _ROOT_FILE_PATH =new String[]{

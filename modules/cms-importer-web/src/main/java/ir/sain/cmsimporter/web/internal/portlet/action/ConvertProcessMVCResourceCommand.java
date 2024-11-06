@@ -54,7 +54,7 @@ import org.osgi.service.component.annotations.Reference;
 	},
 	service = MVCResourceCommand.class
 )
-public class ConvertProccessMVCResourceCommand extends BaseMVCResourceCommand {
+public class ConvertProcessMVCResourceCommand extends BaseMVCResourceCommand {
 
 	@Override
 	protected void doServeResource(

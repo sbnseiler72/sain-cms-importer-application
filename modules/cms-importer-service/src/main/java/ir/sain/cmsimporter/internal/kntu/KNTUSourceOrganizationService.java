@@ -67,6 +67,8 @@ public class KNTUSourceOrganizationService
 				String.valueOf(hashMap.get("sub")), (String)hashMap.get("name"),
 				(String)hashMap.get("domain"), "", languageId);
 
+            sourceOrganization.setGroupId(String.valueOf(hashMap.get("sub")));
+
 			sourceOrganizationList.add(sourceOrganization);
 		}
 

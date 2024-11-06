@@ -25,16 +25,22 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 	scope = ExtendedObjectClassDefinition.Scope.COMPANY
 )
 @Meta.OCD(
-	id = "ir.sain.cmsimporter.internal.kntu.configuration.KNTUJournalArticleConvertConfiguration",
+	id = "ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration",
 	localization = "content/Language",
-	name = "kntu-journal-article-configuration-name"
+	name = "dorsa-journal-article-configuration-name"
 )
-public interface KNTUJournalArticleConvertConfiguration {
+public interface DorsaJournalArticleConvertConfiguration {
 
 	@Meta.AD(name = "news-structure-id", required = false)
 	public long newsStructureId();
 
 	@Meta.AD(name = "news-template-id", required = false)
 	public long newsTemplateId();
+
+    @Meta.AD(name = "dorsa-news-structure-id", required = false)
+    public long dorsaNewsStructureId();
+
+    @Meta.AD(name = "dorsa-news-template-id", required = false)
+    public long dorsaNewsTemplateId();
 
 }
