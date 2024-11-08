@@ -96,8 +96,8 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
                         ).getName());
 
 
-        System.out.println("dorsaJourfdfdfdnalArticleConvertConfiguration = " + dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
-        System.out.println("dorsaJournalArticleConvertConfiguration = " + dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+        System.out.println("dorsaJourfdfdfdnalArticleConvertConfiguration = " + _dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
+        System.out.println("dorsaJournalArticleConvertConfiguration = " + _dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
 
         KNTUFinder finder = kntuFinderUtils.getFinder();
 
@@ -108,6 +108,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
                 DLFileEntry.class.getName(), httpServletRequest);
 
         _organizationMap = organizationMap;
+
+        _rootFilePaths = ArrayUtil.append(_rootFilePaths, _dorsaJournalArticleConvertConfiguration.dorsaDataPath());
+        _rootFilePaths = ArrayUtil.append(_rootFilePaths, _dorsaJournalArticleConvertConfiguration.dorsaUserProfilePath());
 
 //        _convertNews(finder, organizationMap);
         _convertDorsaNews(finder, organizationMap);
@@ -125,7 +128,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
         _log.warn(
                 this.getClass().getName()+ " has been Activated " +
                         "successfully");
-        dorsaJournalArticleConvertConfiguration =
+        _dorsaJournalArticleConvertConfiguration =
                 ConfigurableUtil.createConfigurable(
                         DorsaJournalArticleConvertConfiguration.class, properties);
 
@@ -164,9 +167,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 
         DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
-                dorsaJournalArticleConvertConfiguration.newsStructureId());
+                _dorsaJournalArticleConvertConfiguration.newsStructureId());
         DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
-                dorsaJournalArticleConvertConfiguration.newsTemplateId());
+                _dorsaJournalArticleConvertConfiguration.newsTemplateId());
 
 
         Document document = SAXReaderUtil.createDocument();
@@ -220,15 +223,15 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
     private void _convertDorsaNews(
             KNTUFinder finder, OrganizationMap organizationMap)
-            throws ClassNotFoundException, SQLException, PortalException {
+            throws ClassNotFoundException, SQLException, PortalException, IOException {
 
 
-        System.out.println("kntuJournalArticleConvertConfiguration.newsStructureId() = " + dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+        System.out.println("kntuJournalArticleConvertConfiguration.newsStructureId() = " + _dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
 
         DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
-                dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+                _dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
         DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
-                dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
+                _dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
 
 
         Document document = SAXReaderUtil.createDocument();
@@ -245,6 +248,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
         for (HashMap hashMap : news) {
             String titr = (String) hashMap.get("titr");
+            int code = (Integer) hashMap.get("code");
             String comment = (String) hashMap.get("comment");
             String summery = (String) hashMap.get("summery");
             String etoolsfile = (String) hashMap.get("etoolsfile");
@@ -261,8 +265,15 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
             Date modifiedDate = _parseJalaliDate(date2, createDate);
 
 
+            System.out.println("codef = " + code);
             System.out.println("titr = " + titr);
-            System.out.println("comment = " + comment);
+//            System.out.println("comment = " + comment);
+
+            if (Validator.isNotNull(etoolsfile)) {
+                FileEntry fileEntry = _getFileEntry(etoolsfile);
+            }
+
+
 
 
 //            break;
@@ -439,9 +450,21 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
         Folder folder = null;
 
+        _log.info("Add folders for "+ filePath);
+
+        if (filePath.startsWith(StringPool.DOUBLE_PERIOD)) {
+            filePath = StringUtil.replaceFirst(filePath, StringPool.DOUBLE_PERIOD, StringPool.BLANK);
+        }
+
+        if (filePath.startsWith(StringPool.PERIOD)) {
+            filePath = StringUtil.replaceFirst(filePath, StringPool.PERIOD, StringPool.BLANK);
+        }
+
         if (filePath.startsWith(StringPool.SLASH)) {
             filePath = StringUtil.replaceFirst(filePath, StringPool.SLASH, StringPool.BLANK);
         }
+
+
 
         String[] filePathParts = filePath.split(StringPool.SLASH);
 
@@ -465,30 +488,19 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
         String previewURL = fileName;
 
+        FileEntry fileEntry = _getFileEntry(fileName);
+
         if (StringUtil.indexOfAny(fileName, _DORSA_FILE_PREFIXES) >= 0) {
             _log.info("Is dorsa file present");
-            Folder folder = _storeAndGetFolder(0, fileName, _organizationMap);
-            String title = FileUtil.getShortFileName(fileName);
-            String mimeType = MimeTypesUtil.getContentType(fileName);
 
-            File file = _getFile(fileName);
-
-            if (file != null &&
-                    file.exists()) {
-
-                _log.info("File exist with path " + file.getAbsolutePath());
-
-                FileEntry fileEntry = _addFileEntry(
-                        _organizationMap.getDesGroupId(), folder.getFolderId(), mimeType, title,
-                        FileUtil.getBytes(file), _dlFileServiceContext);
-
+            if (fileEntry != null) {
 
                 previewURL = DLURLHelperUtil.getDownloadURL(
                         fileEntry, fileEntry.getLatestFileVersion(), null,
                         StringPool.BLANK, false, false);
 
             }else{
-                _log.warn("File does not exist: " + fileName);
+                _log.warn("File Entry does not found: " + fileName);
             }
 
             _log.info("Final previewURL = " + previewURL);
@@ -496,6 +508,34 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
         }
 
         return previewURL;
+    }
+
+
+    private FileEntry _getFileEntry(String fileName) throws PortalException, IOException {
+        Folder folder = _storeAndGetFolder(0, fileName, _organizationMap);
+        String title = FileUtil.getShortFileName(fileName);
+        String mimeType = MimeTypesUtil.getContentType(fileName);
+
+        File file = _getFile(fileName);
+
+        FileEntry fileEntry = null;
+
+        if (file != null &&
+                file.exists()) {
+
+            _log.info("File exist with path " + file.getAbsolutePath());
+
+            fileEntry = _addFileEntry(
+                    _organizationMap.getDesGroupId(), folder.getFolderId(), mimeType, title,
+                    FileUtil.getBytes(file), _dlFileServiceContext);
+
+
+        }else{
+            _log.warn("Actual File does not exist: " + fileName);
+        }
+
+        return fileEntry;
+
     }
 
 
@@ -552,8 +592,8 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
         File file = null;
 
-        for (int i = 0; i < _ROOT_FILE_PATH.length; i++) {
-            String rootFilePath = _ROOT_FILE_PATH[i];
+        for (int i = 0; i < _rootFilePaths.length; i++) {
+            String rootFilePath = _rootFilePaths[i];
             file = new File(rootFilePath, fileName);
             if (file.exists()) {
                 return file;
@@ -576,13 +616,11 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
     @Reference
     private CustomSQL _customSQL;
 
-    protected volatile DorsaJournalArticleConvertConfiguration
-            dorsaJournalArticleConvertConfiguration;
+    private volatile DorsaJournalArticleConvertConfiguration
+            _dorsaJournalArticleConvertConfiguration;
 
 
-    private static final String[] _ROOT_FILE_PATH =new String[]{
-            "G:\\KNTU",
-            "E:\\KNTU",
+    private  String[] _rootFilePaths =new String[]{
     };
 
 

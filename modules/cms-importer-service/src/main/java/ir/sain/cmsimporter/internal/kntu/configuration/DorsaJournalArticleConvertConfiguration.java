@@ -14,8 +14,9 @@
 
 package ir.sain.cmsimporter.internal.kntu.configuration;
 
-import aQute.bnd.annotation.metatype.Meta;
 import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClassDefinition;
+import aQute.bnd.annotation.metatype.Meta;
+import org.osgi.service.component.annotations.ConfigurationPolicy;
 
 /**
  * @author Alessio Antonio Rendina
@@ -31,16 +32,21 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface DorsaJournalArticleConvertConfiguration {
 
-	@Meta.AD(name = "news-structure-id", required = false)
+	@Meta.AD(name = "news-structure-id", required = false, deflt = "0")
 	public long newsStructureId();
 
-	@Meta.AD(name = "news-template-id", required = false)
+	@Meta.AD(name = "news-template-id", required = false, deflt = "0")
 	public long newsTemplateId();
 
-    @Meta.AD(name = "dorsa-news-structure-id", required = false)
+    @Meta.AD(name = "dorsa-news-structure-id", required = false, deflt = "0")
     public long dorsaNewsStructureId();
 
-    @Meta.AD(name = "dorsa-news-template-id", required = false)
+    @Meta.AD(name = "dorsa-news-template-id", required = false, deflt = "0")
     public long dorsaNewsTemplateId();
 
+	@Meta.AD(name = "dorsa-data-path", required = false, deflt = "")
+	public String dorsaDataPath();
+
+	@Meta.AD(name = "dorsa-user-profile-path", required = false, deflt = "")
+	public String dorsaUserProfilePath();
 }
