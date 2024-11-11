@@ -63,7 +63,7 @@ public class OrganizationMapLocalServiceImpl
 		OrganizationMap organizationMapExist =
 			organizationMapPersistence.fetchByC_SG(companyId, srcGroupId);
 
-		if (organizationMapExist != null ) {
+		if (organizationMapExist != null) {
 			throw new NoSuchOrganizationMapException(
 				"There is exist another organization map by srcGroupId: " +
 					srcGroupId);

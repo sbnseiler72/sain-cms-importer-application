@@ -34,11 +34,22 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * @author Nader Jafari
  */
 public class XMLLUtil {
+
+	public static String[] getAvailableLocals(Locale[] locales) {
+		Stream<Locale> stream = Arrays.stream(locales);
+
+		return stream.map(
+			LanguageUtil::getLanguageId
+		).toArray(
+			String[]::new
+		);
+	}
 
 	public static String[] getAvailableLocals(String xmlDocument) {
 		if (Validator.isNull(xmlDocument)) {
@@ -60,12 +71,6 @@ public class XMLLUtil {
 
 		return StringUtil.split(availableLocales);
 	}
-
-
-    public static String[] getAvailableLocals(Locale[] locales) {
-        return Arrays.stream(locales).map(LanguageUtil::getLanguageId).toArray(String[]::new);
-
-    }
 
 	public static String getContent(Element element)
 		throws DocumentException, IOException {

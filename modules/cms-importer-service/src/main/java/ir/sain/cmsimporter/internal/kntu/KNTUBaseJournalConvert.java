@@ -14,13 +14,21 @@
 
 package ir.sain.cmsimporter.internal.kntu;
 
+import com.liferay.asset.display.page.model.AssetDisplayPageEntry;
+import com.liferay.asset.kernel.model.AssetCategory;
+import com.liferay.asset.kernel.model.AssetVocabulary;
+import com.liferay.asset.kernel.service.AssetVocabularyLocalService;
 import com.liferay.document.library.kernel.exception.DuplicateFileEntryException;
 import com.liferay.document.library.kernel.exception.NoSuchFolderException;
 import com.liferay.document.library.kernel.model.DLFileEntry;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppLocalServiceUtil;
 import com.liferay.document.library.util.DLURLHelperUtil;
 import com.liferay.dynamic.data.mapping.model.DDMStructure;
 import com.liferay.dynamic.data.mapping.model.DDMTemplate;
+import com.liferay.journal.model.JournalArticle;
+import com.liferay.journal.model.JournalFolder;
+import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
@@ -32,32 +40,54 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.util.*;
-
+import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.FileUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.MimeTypesUtil;
+import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
+import ir.sain.cmsimporter.exception.NoSuchCategoryMapException;
 import ir.sain.cmsimporter.finders.KNTUFinder;
 import ir.sain.cmsimporter.finders.KNTUFinderUtils;
 import ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
+import ir.sain.cmsimporter.model.CategoryMap;
 import ir.sain.cmsimporter.model.OrganizationMap;
+import ir.sain.cmsimporter.service.CategoryMapLocalService;
 import ir.sain.cmsimporter.util.JournalUtil;
 import ir.sain.cmsimporter.util.XMLLUtil;
 import ir.sain.cmsimporter.util.jalaliCalendar.DateConverter;
 
 import java.io.File;
 import java.io.IOException;
-import java.sql.SQLException;
+
+import java.net.URLDecoder;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 import javax.servlet.http.HttpServletRequest;
 
-import net.htmlparser.jericho.*;
+import net.htmlparser.jericho.Attribute;
+import net.htmlparser.jericho.Attributes;
+import net.htmlparser.jericho.Element;
+import net.htmlparser.jericho.HTMLElementName;
+import net.htmlparser.jericho.OutputDocument;
+import net.htmlparser.jericho.Source;
+import net.htmlparser.jericho.StartTag;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -68,560 +98,876 @@ import org.osgi.service.component.annotations.Reference;
  * @author Nader Jafari
  */
 @Component(
-        configurationPid = {
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
-                "ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration",
-                "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
-        },
-        immediate = true,
-        property = {
-                "cms.importer.source.organization.key=" + KNTUSourceOrganizationService.KEY,
-                "cms.importer.convert.resource.key=" + KNTUBaseJournalConvert.KEY
-        },
-        service = ConvertProcess.class
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+	},
+	immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + KNTUSourceOrganizationService.KEY,
+		"cms.importer.convert.resource.key=" + KNTUBaseJournalConvert.KEY
+	},
+	service = ConvertProcess.class
 )
 public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
-    public static final String KEY = "kntu-journal";
+	public static final String KEY = "kntu-journal";
 
-    @Override
-    protected void doConvert(
-            OrganizationMap organizationMap,
-            HttpServletRequest httpServletRequest)
-            throws Exception {
+	public AssetVocabulary addOrFetchVocabulary(
+			long groupId, String name, ServiceContext serviceContext)
+		throws PortalException {
 
-        System.out.println(
-                "Run " +
-                        this.getClass(
-                        ).getName());
+		name = StringUtil.toLowerCase(name);
 
+		AssetVocabulary assetVocabulary =
+			_assetVocabularyLocalService.fetchGroupVocabulary(groupId, name);
 
-        System.out.println("dorsaJourfdfdfdnalArticleConvertConfiguration = " + _dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
-        System.out.println("dorsaJournalArticleConvertConfiguration = " + _dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+		if (assetVocabulary == null) {
+			assetVocabulary = _assetVocabularyLocalService.addVocabulary(
+				serviceContext.getUserId(), groupId, name, serviceContext);
+		}
 
-        KNTUFinder finder = kntuFinderUtils.getFinder();
+		return assetVocabulary;
+	}
 
-        _dlFolderServiceContext = _getServiceContext(
-                Folder.class.getName(), httpServletRequest);
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		Class<? extends KNTUBaseJournalConvert> aClass = getClass();
 
-        _dlFileServiceContext = _getServiceContext(
-                DLFileEntry.class.getName(), httpServletRequest);
+		_log.warn(aClass.getName() + " has been Activated successfully");
 
-        _organizationMap = organizationMap;
+		_dorsaJournalArticleConvertConfiguration =
+			ConfigurableUtil.createConfigurable(
+				DorsaJournalArticleConvertConfiguration.class, properties);
 
-        _rootFilePaths = ArrayUtil.append(_rootFilePaths, _dorsaJournalArticleConvertConfiguration.dorsaDataPath());
-        _rootFilePaths = ArrayUtil.append(_rootFilePaths, _dorsaJournalArticleConvertConfiguration.dorsaUserProfilePath());
+		super.activate(properties);
+	}
 
-//        _convertNews(finder, organizationMap);
-        _convertDorsaNews(finder, organizationMap);
+	@Override
+	protected void doConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
-    }
+		Class<? extends KNTUBaseJournalConvert> aClass = getClass();
 
-    @Override
-    protected String getJournalKey() {
-        return KNTUSourceOrganizationService.JOURNAL_KEY;
-    }
+		_log.info("Run " + aClass.getName());
 
-    @Activate
-    @Modified
-    protected void activate(Map<String, Object> properties) {
-        _log.warn(
-                this.getClass().getName()+ " has been Activated " +
-                        "successfully");
-        _dorsaJournalArticleConvertConfiguration =
-                ConfigurableUtil.createConfigurable(
-                        DorsaJournalArticleConvertConfiguration.class, properties);
+		ServiceContext assetCategoryServiceContext = _getServiceContext(
+			AssetCategory.class.getName(), organizationMap.getDesGroupId(),
+			httpServletRequest);
+
+		ServiceContext assetVocabularyServiceContext = _getServiceContext(
+			AssetVocabulary.class.getName(), organizationMap.getDesGroupId(),
+			httpServletRequest);
+
+		KNTUFinder finder = kntuFinderUtils.getFinder();
 
-        super.activate(properties);
-    }
+		_dlFolderServiceContext = _getServiceContext(
+			Folder.class.getName(), organizationMap.getDesGroupId(),
+			httpServletRequest);
 
+		_dlFileServiceContext = _getServiceContext(
+			DLFileEntry.class.getName(), organizationMap.getDesGroupId(),
+			httpServletRequest);
 
-    @Reference
-    protected com.liferay.document.library.kernel.service.DLAppLocalService
-            dlAppLocalService;
+		_organizationMap = organizationMap;
+
+		_rootFilePaths = ArrayUtil.append(
+			_rootFilePaths,
+			_dorsaJournalArticleConvertConfiguration.dorsaDataPath());
+		_rootFilePaths = ArrayUtil.append(
+			_rootFilePaths,
+			_dorsaJournalArticleConvertConfiguration.dorsaUserProfilePath());
+
+		AssetVocabulary assetVocabulary = addOrFetchVocabulary(
+			organizationMap.getDesGroupId(), "Dorsa " + _getDorsaLangID(),
+			assetVocabularyServiceContext);
+
+		_log.warn("Asset Vocabulary Name: " + assetVocabulary.getName());
+
+		_convertDorsaEToolsGroup(
+			finder, assetVocabulary.getVocabularyId(), 0, 0, _getDorsaLangID(),
+			assetCategoryServiceContext, organizationMap);
+
+		//        _convertNews(finder, organizationMap);
+
+		_convertDorsaNews(finder, organizationMap, httpServletRequest);
+	}
+
+	@Override
+	protected String getJournalKey() {
+		return KNTUSourceOrganizationService.JOURNAL_KEY;
+	}
+
+	@Reference
+	protected DLAppLocalService dlAppLocalService;
+
+	@Reference
+	protected KNTUFinderUtils kntuFinderUtils;
+
+	private FileEntry _addFileEntry(
+			long groupId, long parentFolderId, String mimeType, String fileName,
+			byte[] byteArray, ServiceContext serviceContext)
+		throws PortalException {
+
+		FileEntry fileEntry = null;
+
+		try {
+			fileEntry = dlAppLocalService.addFileEntry(
+				serviceContext.getUserId(), groupId, parentFolderId, fileName,
+				mimeType, byteArray, serviceContext);
+		}
+		catch (DuplicateFileEntryException duplicateFileEntryException) {
+			try {
+				fileEntry = DLAppLocalServiceUtil.getFileEntry(
+					groupId, parentFolderId, fileName);
+			}
+			catch (PortalException portalException) {
+				throw new RuntimeException(portalException);
+			}
+		}
+
+		return fileEntry;
+	}
+
+	private Folder _addOrGetFolder(
+			long groupId, long parentFolderId, String name, String description,
+			ServiceContext serviceContext)
+		throws PortalException {
+
+		Folder folder = null;
+
+		try {
+			folder = dlAppLocalService.getFolder(groupId, parentFolderId, name);
+		}
+		catch (NoSuchFolderException noSuchFolderException) {
+			folder = dlAppLocalService.addFolder(
+				serviceContext.getUserId(), groupId, parentFolderId, name,
+				description, serviceContext);
+		}
+
+		return folder;
+	}
+
+	private void _convertDorsaEToolsGroup(
+			KNTUFinder finder, long desAssetVocabularyId,
+			long desParentCategoryId, long srcParentCategoryId, int langID,
+			ServiceContext assetCategoryServiceContext,
+			OrganizationMap organizationMap)
+		throws Exception {
 
-    @Reference
-    protected KNTUFinderUtils kntuFinderUtils;
+		List<HashMap<String, Object>> eToolsGroups =
+			finder.findDorsaEToolsBy_S_L_P(
+				organizationMap.getSrcOrganizationId(), langID,
+				srcParentCategoryId);
 
-    private Folder _addOrGetFolder(
-            long groupId, long parentFolderId, String name, String description,
-            ServiceContext serviceContext)
-            throws PortalException {
+		for (HashMap<String, Object> eToolsGroup : eToolsGroups) {
+			int categoryId = (Integer)eToolsGroup.get("id");
 
-        Folder folder = null;
+			CategoryMap categoryMap = null;
 
-        try {
-            folder = dlAppLocalService.getFolder(groupId, parentFolderId, name);
-        } catch (NoSuchFolderException noSuchFolderException) {
-            folder = dlAppLocalService.addFolder(
-                    serviceContext.getUserId(), groupId, parentFolderId, name,
-                    description, serviceContext);
-        }
+			try {
+				categoryMap = _categoryMapLocalService.getCategoryMap(
+					categoryId);
+			}
+			catch (NoSuchCategoryMapException noSuchCategoryMapException) {
+			}
 
-        return folder;
-    }
+			if (categoryMap == null) {
+				String name = (String)eToolsGroup.get("name");
 
-    private void _convertNews(
-            KNTUFinder finder, OrganizationMap organizationMap)
-            throws ClassNotFoundException, SQLException, PortalException {
+				categoryMap = _categoryMapLocalService.addCategoryMap(
+					organizationMap.getSrcGroupId(),
+					organizationMap.getDesGroupId(), desParentCategoryId,
+					categoryId, name, desAssetVocabularyId,
+					assetCategoryServiceContext);
 
+				_log.warn("Asset Category created Name: " + name);
+			}
 
-        DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
-                _dorsaJournalArticleConvertConfiguration.newsStructureId());
-        DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
-                _dorsaJournalArticleConvertConfiguration.newsTemplateId());
+			_convertDorsaEToolsGroup(
+				finder, desAssetVocabularyId, categoryMap.getDesCategoryId(),
+				categoryId, langID, assetCategoryServiceContext,
+				organizationMap);
+		}
+	}
 
+	private void _convertDorsaNews(
+			KNTUFinder finder, OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
-        Document document = SAXReaderUtil.createDocument();
+		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
+			_dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+		DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
+			_dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
 
-        com.liferay.portal.kernel.xml.Element newRootElement = JournalUtil.getRootElement(
-                document, XMLLUtil.getAvailableLocals(LanguageUtil.getAvailableLocales().toArray(new Locale[0])));
+		ServiceContext layoutPageTemplateEntryServiceContext =
+			getServiceContext(
+				LayoutPageTemplateEntry.class.getName(), httpServletRequest);
 
+		ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
+			AssetDisplayPageEntry.class.getName(), httpServletRequest);
 
-        System.out.println("newRootElement.getStringValue() = " + newRootElement.asXML());
+		ServiceContext journalFolderServiceContext = getServiceContext(
+			JournalFolder.class.getName(), httpServletRequest);
 
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			addOrFetchLayoutPageTemplateEntry(
+				ddmStructure.getStructureId(),
+				ddmStructure.getName(getDefaultLocale()),
+				organizationMap.getDesGroupId(),
+				layoutPageTemplateEntryServiceContext);
 
-        List<HashMap> news = finder.findNewsBySubId(
-                organizationMap.getSrcOrganizationId());
+		List<HashMap<String, Object>> news = finder.findDorsaNewsBySubid(
+			organizationMap.getSrcOrganizationId(), _getDorsaLangID());
 
-        for (HashMap hashMap : news) {
-            String titr = (String) hashMap.get("titr");
-            String comment = (String) hashMap.get("comment");
-            String summery = (String) hashMap.get("summery");
-            String etoolsfile = (String) hashMap.get("etoolsfile");
-            String etoolsfile1 = (String) hashMap.get("etoolsfile1");
-            String etoolsfile2 = (String) hashMap.get("etoolsfile2");
-            String secondTitr = (String) hashMap.get("secondtitr");
-            String newsGroupName = (String) hashMap.get("name");
-            String date1 = (String) hashMap.get("date1");
-            String date2 = (String) hashMap.get("date2");
+		for (HashMap<String, Object> hashMap : news) {
+			try {
+				Document document = SAXReaderUtil.createDocument();
 
-            comment = _replaceOldLinks(comment);
+				Set<Locale> availableLocales =
+					LanguageUtil.getAvailableLocales();
 
-            Date createDate = _parseJalaliDate(date1, new Date());
-            Date modifiedDate = _parseJalaliDate(date2, createDate);
+				com.liferay.portal.kernel.xml.Element newRootElement =
+					JournalUtil.getRootElement(
+						document,
+						XMLLUtil.getAvailableLocals(
+							availableLocales.toArray(new Locale[0])));
 
+				String eToolsTitle = (String)hashMap.get("etoolstitle");
 
+				String secondtitr = (String)hashMap.get("secondtitr");
 
+				int code = (Integer)hashMap.get("code");
 
+				String comment = (String)hashMap.get("comment");
+
+				String summery = (String)hashMap.get("summery");
 
-            break;
+				String eToolsTile = (String)hashMap.get("etoolsfile");
+
+				String eToolsFile1 = (String)hashMap.get("etoolsfile1");
+
+				String eToolsFile2 = (String)hashMap.get("etoolsfile2");
+
+				String eToolsFile200 = (String)hashMap.get("etoolsfile200");
+
+				String eToolsFile201 = (String)hashMap.get("etoolsfile201");
+
+				String createDateJalali = (String)hashMap.get("dateentry");
+
+				String modifiedDateJalali = (String)hashMap.get(
+					"lastmodifieddate");
+
+				Date createDate = _parseJalaliDate(
+					createDateJalali, new Date());
+
+				Date modifiedDate = _parseJalaliDate(
+					modifiedDateJalali, createDate);
+
+				List<HashMap<String, Object>> eToolsGroupItems =
+					finder.findEToolsGroup_Item_By_I(code);
+
+				List<HashMap<String, Object>> eToolsRelatedFiles =
+					finder.findEToolsRelatedFiles_BY_I(code);
+
+				long[] categoryIds = {};
+
+				for (HashMap<String, Object> eToolsGroupItem :
+						eToolsGroupItems) {
+
+					int eToolsGroupId = (Integer)eToolsGroupItem.get(
+						"etools_group_id");
+
+					CategoryMap categoryMap =
+						_categoryMapLocalService.getCategoryMap(eToolsGroupId);
+
+					if (categoryMap != null) {
+						categoryIds = ArrayUtil.append(
+							categoryIds, categoryMap.getDesCategoryId());
+					}
+				}
+
+				ServiceContext journalServiceContext =
+					_getJournalArticleServiceContext(
+						categoryIds, httpServletRequest);
+
+				for (HashMap<String, Object> map : eToolsRelatedFiles) {
+					String filename = (String)map.get("filename");
+					int eToolsPropertyId = (Integer)map.get(
+						"etools_property_id");
+
+					String filePath = _generateEToolsRelatedFilePath(
+						eToolsPropertyId, code, filename,
+						organizationMap.getSrcGroupId());
+
+					_log.info("ETools Related File: " + filePath);
+
+					addDynamicDocumentElement(
+						newRootElement, "other_images",
+						JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						_getFileEntry(filePath));
+				}
+
+				_log.info("Category Ids = " + Arrays.toString(categoryIds));
+
+				File smallImageFile = null;
+
+				if (Validator.isNotNull(eToolsTile)) {
+					File etoolsFile = _getFile(eToolsTile);
+
+					if (etoolsFile.exists()) {
+						smallImageFile = etoolsFile;
+					}
+				}
+
+				if (Validator.isNotNull(eToolsFile1)) {
+					_log.info("ETools File 1" + eToolsFile1);
+					addDynamicDocumentElement(
+						newRootElement, "audio",
+						JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						_getFileEntry(eToolsFile1));
+				}
+
+				if (Validator.isNotNull(eToolsFile2)) {
+					_log.info("ETools File 2: " + eToolsFile2);
+					addDynamicDocumentElement(
+						newRootElement, "video1",
+						JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						_getFileEntry(eToolsFile2));
+				}
+
+				if (Validator.isNotNull(eToolsFile200)) {
+					_log.info("ETools File 200: " + eToolsFile200);
+					addDynamicDocumentElement(
+						newRootElement, "video2",
+						JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						_getFileEntry(eToolsFile200));
+				}
+
+				if (Validator.isNotNull(eToolsFile201)) {
+					_log.info("ETools File 201: " + eToolsFile201);
+					addDynamicDocumentElement(
+						newRootElement, "video3",
+						JournalUtil.DOCUMENT_TYPE_DOCUMENT,
+						JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						_getFileEntry(eToolsFile201));
+				}
+
+				if (comment != null) {
+					comment = _replaceOldLinks(comment);
+
+					addDynamicElement(
+						newRootElement, "content",
+						JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						comment);
+				}
+
+				if (Validator.isNotNull(secondtitr)) {
+					addDynamicElement(
+						newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						secondtitr);
+				}
+
+				_log.info("Final Content: " + document.asXML());
+
+				journalMapLocalService.addJournalMap(
+					organizationMap.getSrcGroupId(), String.valueOf(code),
+					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
+					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(
+						getFieldValues(
+							_getLiferayLanguageId(_getDorsaLangID()),
+							eToolsTitle)),
+					getFieldMap(
+						getFieldValues(
+							_getLiferayLanguageId(_getDorsaLangID()), summery)),
+					document.asXML(), ddmStructure.getStructureKey(),
+					ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
+					modifiedDate, modifiedDate, modifiedDate,
+					layoutPageTemplateEntry, true,
+					(smallImageFile != null) && smallImageFile.exists(), "",
+					smallImageFile, journalFolderServiceContext,
+					journalServiceContext, assetDisplayPageEntryServiceContext);
+
+				_log.warn("Finished converting of ENews with Id: " + code);
+			}
+			catch (Exception exception) {
+				_log.error(exception);
+			}
+
+			_log.warn(
+				"Completed - Finished Converting Journal Articles with size: " +
+					news.size());
+		}
+
+		Class<? extends KNTUBaseJournalConvert> aClass = getClass();
+
+		_log.info("Finish " + aClass.getName());
+	}
+
+	private String _generateEToolsRelatedFilePath(
+		int eToolsPropertyId, int itemId, String fileName, String sub) {
+
+		return "/Data/Sub_" + sub + "/File/ETools/" + eToolsPropertyId + "/" +
+			itemId + "/" + fileName;
+	}
+
+	/*	private void _convertNews(
+				KNTUFinder finder, OrganizationMap organizationMap)
+			throws ClassNotFoundException, PortalException, SQLException {
+			DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
+				_dorsaJournalArticleConvertConfiguration.newsStructureId());
+			DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
+				_dorsaJournalArticleConvertConfiguration.newsTemplateId());
+			Document document = SAXReaderUtil.createDocument();
+
+			com.liferay.portal.kernel.xml.Element newRootElement =
+				JournalUtil.getRootElement(
+					document,
+					XMLLUtil.getAvailableLocals(
+						LanguageUtil.getAvailableLocales(
+						).toArray(
+							new Locale[0]
+						)));
+			List<HashMap<String, Object>> news = finder.findNewsBySubId(
+				organizationMap.getSrcOrganizationId());
+
+			for (HashMap hashMap : news) {
+				String titr = (String)hashMap.get("titr");
+				String comment = (String)hashMap.get("comment");
+				String summery = (String)hashMap.get("summery");
+				String etoolsfile = (String)hashMap.get("etoolsfile");
+				String etoolsfile1 = (String)hashMap.get("etoolsfile1");
+				String etoolsfile2 = (String)hashMap.get("etoolsfile2");
+				String secondTitr = (String)hashMap.get("secondtitr");
+				String newsGroupName = (String)hashMap.get("name");
+				String date1 = (String)hashMap.get("date1");
+				String date2 = (String)hashMap.get("date2");
+				comment = _replaceOldLinks(comment);
+				Date createDate = _parseJalaliDate(date1, new Date());
+
+				Date modifiedDate = _parseJalaliDate(date2, createDate);
+
+				break;
+			}
+
+			_log.info(
+				"Finish " +
+					this.getClass(
+					).getName());
+		}*/
+
+	private int _getDorsaLangID() {
+		return 1;
+	}
+
+	private File _getFile(String fileName) {
+		if (Validator.isNull(fileName)) {
+			return null;
+		}
+
+		fileName = StringUtil.replaceFirst(fileName, _DORSA_FILE_PREFIXE1, "");
+		fileName = StringUtil.replaceFirst(fileName, _DORSA_FILE_PREFIXE2, "");
+
+		if (!fileName.startsWith(StringPool.SLASH)) {
+			fileName = StringPool.SLASH + fileName;
+		}
+
+		File file = null;
+
+		for (String rootFilePath : _rootFilePaths) {
+			String pathName = rootFilePath + fileName;
+
+			file = new File(pathName);
+
+			if (file.exists()) {
+				return file;
+			}
+
+			_log.error("File with path " + pathName + "does not exist");
+		}
+
+		return file;
+	}
+
+	private FileEntry _getFileEntry(String fileName)
+		throws IOException, PortalException {
+
+		fileName = _removeProtocolAndDomain(fileName);
+
+		Folder folder = _storeAndGetFolder(0, fileName, _organizationMap);
+
+		String title = FileUtil.getShortFileName(fileName);
+		String mimeType = MimeTypesUtil.getContentType(fileName);
+
+		File file = _getFile(fileName);
+
+		FileEntry fileEntry = null;
+
+		if ((file != null) && file.exists()) {
+			_log.info("File exist with path " + file.getAbsolutePath());
+
+			fileEntry = _addFileEntry(
+				_organizationMap.getDesGroupId(), folder.getFolderId(),
+				mimeType, title, FileUtil.getBytes(file),
+				_dlFileServiceContext);
+		}
+		else {
+			_log.warn("Actual File does not exist: " + fileName);
+		}
+
+		return fileEntry;
+	}
+
+	private ServiceContext _getJournalArticleServiceContext(
+			long[] categoryIds, HttpServletRequest httpServletRequest)
+		throws PortalException {
+
+		ServiceContext journalServiceContext = getServiceContext(
+			JournalArticle.class.getName(), httpServletRequest);
+
+		journalServiceContext.setAssetCategoryIds(categoryIds);
+
+		//        journalServiceContext.setAssetTagNames(
+		//                sourceJournalArticle.getTagNames());
+
+		return journalServiceContext;
+	}
+
+	private String _getLiferayLanguageId(int dorsaLangId) {
+		String languageId = LanguageUtil.getLanguageId(
+			LocaleUtil.getSiteDefault());
+
+		if (dorsaLangId == 1) {
+			languageId = "fa_IR";
+		}
+		else if (dorsaLangId == 2) {
+			languageId = "ar_SA";
+		}
+		else if (dorsaLangId == 3) {
+			languageId = "en_US";
+		}
+
+		return languageId;
+	}
+
+	private ServiceContext _getServiceContext(
+			String className, long groupId,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
 
+		ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			className, httpServletRequest);
+
+		serviceContext.setAddGroupPermissions(true);
+		serviceContext.setAddGuestPermissions(true);
+		serviceContext.setScopeGroupId(groupId);
 
+		return serviceContext;
+	}
+
+	private Date _parseJalaliDate(String date, Date defaultDate) {
+		if (Validator.isNull(date)) {
+			return defaultDate;
+		}
+
+		date = date.trim();
+
+		try {
+			DateConverter dateConverter = new DateConverter();
+
+			String[] dateParts = date.split(StringPool.SLASH);
+
+			int year = Integer.parseInt(dateParts[0]);
+
+			int month = Integer.parseInt(dateParts[1]);
+
+			int day = Integer.parseInt(dateParts[2]);
+
+			LocalDate localDate = dateConverter.jalaliToGregorian(
+				year, month, day);
+
+			ZonedDateTime zonedDateTime = localDate.atStartOfDay(
+				ZoneId.systemDefault());
+
+			return Date.from(zonedDateTime.toInstant());
+		}
+		catch (Exception exception) {
+			_log.error("Error in parse date string: " + exception.getMessage());
+
+			return defaultDate;
+		}
+	}
 
+	private String _removeProtocolAndDomain(String url) {
+		String trim = url.trim();
 
+		if ((url == null) || trim.isEmpty()) {
+			return "";
+		}
 
+		// First remove the protocol if it exists
 
+		String withoutProtocol = url;
 
-        }
+		if (url.contains("://")) {
+			withoutProtocol = url.substring(url.indexOf("://") + 3);
+		}
 
+		// Then remove the domain
 
-        _log.info("Finish "+ this.getClass().getName());
+		int pathStart = withoutProtocol.indexOf("/");
 
-    }
+		if (pathStart == -1) {
+			return ""; // No path component found
+		}
 
+		return withoutProtocol.substring(pathStart);
+	}
 
-    private void _convertDorsaNews(
-            KNTUFinder finder, OrganizationMap organizationMap)
-            throws ClassNotFoundException, SQLException, PortalException, IOException {
+	private String _replaceOldLinks(String xml) {
+		if (xml == null) {
+			return null;
+		}
 
+		Source source = new Source(xml);
 
-        System.out.println("kntuJournalArticleConvertConfiguration.newsStructureId() = " + _dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
+		OutputDocument outputDocument = new OutputDocument(source);
+		List<Element> elements = source.getAllElements();
 
-        DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
-                _dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
-        DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
-                _dorsaJournalArticleConvertConfiguration.dorsaNewsTemplateId());
+		try {
+			for (Element element : elements) {
+				String name1 = element.getName();
 
+				if (name1.equals(HTMLElementName.IMG)) {
+					StartTag startTag = element.getStartTag();
 
-        Document document = SAXReaderUtil.createDocument();
+					Attributes attributes = startTag.getAttributes();
 
-        com.liferay.portal.kernel.xml.Element newRootElement = JournalUtil.getRootElement(
-                document, XMLLUtil.getAvailableLocals(LanguageUtil.getAvailableLocales().toArray(new Locale[0])));
+					Attribute srcAttribute = attributes.get("src");
 
+					String src = srcAttribute.getValue();
 
-        System.out.println("newRootElement.getStringValue() = " + newRootElement.asXML());
+					_log.warn("HTML img Tage found: " + src);
 
+					src = getCleanResourceURL(src);
+					src = URLDecoder.decode(src);
 
-        List<HashMap> news = finder.findDorsaNewsBySubId(
-                organizationMap.getSrcOrganizationId());
+					String desUrl = _storeFileAndGetURL(src);
+
+					if (src.equals(desUrl)) {
+						continue;
+					}
 
-        for (HashMap hashMap : news) {
-            String titr = (String) hashMap.get("titr");
-            int code = (Integer) hashMap.get("code");
-            String comment = (String) hashMap.get("comment");
-            String summery = (String) hashMap.get("summery");
-            String etoolsfile = (String) hashMap.get("etoolsfile");
-            String etoolsfile1 = (String) hashMap.get("etoolsfile1");
-            String etoolsfile2 = (String) hashMap.get("etoolsfile2");
-            String secondTitr = (String) hashMap.get("secondtitr");
-            String newsGroupName = (String) hashMap.get("name");
-            String date1 = (String) hashMap.get("dateentry");
-            String date2 = (String) hashMap.get("date2");
+					StringBuilder builder = new StringBuilder();
 
-//            comment = _replaceOldLinks(comment);
+					builder.append(
+						"<img"
+					).append(
+						" "
+					).append(
+						"src=\""
+					).append(
+						desUrl
+					).append(
+						"\""
+					);
 
-            Date createDate = _parseJalaliDate(date1, new Date());
-            Date modifiedDate = _parseJalaliDate(date2, createDate);
+					for (Attribute attribute : attributes) {
+						String name = attribute.getName();
 
+						if (name.equals("src")) {
+							continue;
+						}
 
-            System.out.println("codef = " + code);
-            System.out.println("titr = " + titr);
-//            System.out.println("comment = " + comment);
+						builder.append(" ");
+						builder.append(attribute);
+					}
 
-            if (Validator.isNotNull(etoolsfile)) {
-                FileEntry fileEntry = _getFileEntry(etoolsfile);
-            }
+					builder.append("/>");
 
+					outputDocument.replace(startTag, builder);
+				}
+				else {
+					String elementName = element.getName();
 
+					if (elementName.equals(HTMLElementName.A)) {
+						StartTag startTag = element.getStartTag();
 
+						Attributes attributes = startTag.getAttributes();
 
-//            break;
+						Attribute srcAttribute = attributes.get("href");
 
+						if ((srcAttribute != null) &&
+							(srcAttribute.getValue() != null)) {
 
+							String src = srcAttribute.getValue();
 
+							_log.warn("HTML a Tage found: " + src);
 
+							src = getCleanResourceURL(src);
 
+							src = URLDecoder.decode(src);
 
+							String desUrl = _storeFileAndGetURL(src);
 
-        }
+							if (src.equals(desUrl)) {
+								continue;
+							}
 
+							StringBuilder builder = new StringBuilder();
 
-        _log.info("Finish "+ this.getClass().getName());
+							builder.append(
+								"<a"
+							).append(
+								" "
+							).append(
+								"href=\""
+							).append(
+								desUrl
+							).append(
+								"\""
+							);
 
-    }
+							for (Attribute attribute : attributes) {
+								String name = attribute.getName();
 
-    private Date _parseJalaliDate(String date,Date defaultDate) {
+								if (name.equals("href")) {
+									continue;
+								}
 
-        if (Validator.isNull(date)) {
-            return defaultDate;
-        }
+								builder.append(" ");
+								builder.append(attribute);
+							}
 
-        date = date.trim();
+							builder.append(">");
 
-        try {
-            DateConverter dateConverter = new DateConverter();
+							outputDocument.replace(startTag, builder);
+						}
+						else {
+							_log.error("Invalid A tag ");
+						}
+					}
+				}
+			}
+		}
+		catch (Exception exception) {
+			_log.error(exception);
+		}
 
-            String[] dateParts = date.split(StringPool.SLASH);
-            int year = Integer.parseInt(dateParts[0]);
-            int month = Integer.parseInt(dateParts[1]);
-            int day = Integer.parseInt(dateParts[2]);
+		return outputDocument.toString();
+	}
 
-            LocalDate localDate = dateConverter.jalaliToGregorian(year, month, day);
+	private Folder _storeAndGetFolder(
+			long desParentFolderId, String filePath,
+			OrganizationMap organizationMap)
+		throws PortalException {
 
-            return Date.from(
-                    localDate.atStartOfDay(
-                            ZoneId.systemDefault()
-                    ).toInstant());
-        } catch (Exception exception) {
-            _log.error("Error in parse date string: "+ exception.getMessage());
-            return defaultDate;
-        }
-    }
+		Folder folder = null;
 
-    private String _replaceOldLinks(String xml) {
-        if (xml == null) {
-            return null;
-        }
+		filePath = StringUtil.replaceFirst(
+			filePath, _rootFilePaths, new String[] {"", ""});
 
+		_log.info("Add folders for " + filePath);
 
-        Source source = new Source(xml);
+		if (filePath.startsWith(StringPool.DOUBLE_PERIOD)) {
+			filePath = StringUtil.replaceFirst(
+				filePath, StringPool.DOUBLE_PERIOD, StringPool.BLANK);
+		}
 
-        OutputDocument outputDocument = new OutputDocument(source);
-        List<Element> elements = source.getAllElements();
+		if (filePath.startsWith(StringPool.PERIOD)) {
+			filePath = StringUtil.replaceFirst(
+				filePath, StringPool.PERIOD, StringPool.BLANK);
+		}
 
-        try {
-            for (Element element : elements) {
-                String name1 = element.getName();
+		if (filePath.startsWith(StringPool.SLASH)) {
+			filePath = StringUtil.replaceFirst(
+				filePath, StringPool.SLASH, StringPool.BLANK);
+		}
 
-                if (name1.equals(HTMLElementName.IMG)) {
-                    StartTag startTag = element.getStartTag();
+		String[] filePathParts = filePath.split(StringPool.SLASH);
 
-                    Attributes attributes = startTag.getAttributes();
+		for (int i = 0; i < (filePathParts.length - 1); i++) {
+			String filePathPart = filePathParts[i];
 
-                    Attribute srcAttribute = attributes.get("src");
+			folder = _addOrGetFolder(
+				organizationMap.getDesGroupId(), desParentFolderId,
+				filePathPart, filePathPart, _dlFolderServiceContext);
 
-                    String src = srcAttribute.getValue();
+			desParentFolderId = folder.getFolderId();
+		}
 
-                    _log.warn("HTML img Tage found: " + src);
+		return folder;
+	}
 
-                    String desUrl = _storeFileAndGetURL(src);
+	private String _storeFileAndGetURL(String fileName)
+		throws IOException, PortalException {
 
-                    if (src.equals(desUrl)) {
-                        continue;
-                    }
+		if (Validator.isNull(fileName)) {
+			return null;
+		}
 
-                    StringBuilder builder = new StringBuilder();
+		String previewURL = fileName;
 
-                    builder.append(
-                            "<img"
-                    ).append(
-                            " "
-                    ).append(
-                            "src=\""
-                    ).append(
-                            desUrl
-                    ).append(
-                            "\""
-                    );
+		String[] prefixes = {_DORSA_FILE_PREFIXE1, _DORSA_FILE_PREFIXE2};
 
-                    for (Attribute attribute : attributes) {
-                        String name = attribute.getName();
+		if (StringUtil.indexOfAny(fileName, prefixes) > 0) {
+			_log.info("Is dorsa file present");
 
-                        if (name.equals("src")) {
-                            continue;
-                        }
+			FileEntry fileEntry = _getFileEntry(fileName);
 
-                        builder.append(" ");
-                        builder.append(attribute);
-                    }
+			if (fileEntry != null) {
+				previewURL = DLURLHelperUtil.getDownloadURL(
+					fileEntry, fileEntry.getLatestFileVersion(), null,
+					StringPool.BLANK, false, false);
+			}
+			else {
+				_log.warn("File Entry does not found: " + fileName);
+			}
 
-                    builder.append("/>");
+			_log.info("Final previewURL = " + previewURL);
+		}
 
-                    outputDocument.replace(startTag, builder);
-                } else {
-                    String elementName = element.getName();
+		return previewURL;
+	}
 
-                    if (elementName.equals(HTMLElementName.A)) {
-                        StartTag startTag = element.getStartTag();
+	private static final String _DORSA_FILE_PREFIXE1 = "/DorsaPax/";
 
-                        Attributes attributes = startTag.getAttributes();
+	private static final String _DORSA_FILE_PREFIXE2 = "/Dorsapax/";
 
-                        Attribute srcAttribute = attributes.get("href");
+	private static final Log _log = LogFactoryUtil.getLog(
+		KNTUBaseJournalConvert.class);
 
-                        if ((srcAttribute != null) &&
-                                (srcAttribute.getValue() != null)) {
+	@Reference
+	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
-                            String src = srcAttribute.getValue();
+	@Reference
+	private CategoryMapLocalService _categoryMapLocalService;
 
-                            _log.warn("HTML a Tage found: " + src);
+	@Reference
+	private CustomSQL _customSQL;
 
-                            String desUrl = _storeFileAndGetURL(src);
-
-                            if (src.equals(desUrl)) {
-                                continue;
-                            }
-
-                            StringBuilder builder = new StringBuilder();
-
-                            builder.append(
-                                    "<a"
-                            ).append(
-                                    " "
-                            ).append(
-                                    "href=\""
-                            ).append(
-                                    desUrl
-                            ).append(
-                                    "\""
-                            );
-
-                            for (Attribute attribute : attributes) {
-                                String name = attribute.getName();
-
-                                if (name.equals("href")) {
-                                    continue;
-                                }
-
-                                builder.append(" ");
-                                builder.append(attribute);
-                            }
-
-                            builder.append(">");
-
-                            outputDocument.replace(startTag, builder);
-                        } else {
-                            _log.error("Invalid A tag ");
-                        }
-                    }
-                }
-            }
-        } catch (Exception exception) {
-            _log.error(exception);
-        }
-
-        return outputDocument.toString();
-    }
-
-    private Folder _storeAndGetFolder(
-            long desParentFolderId, String filePath,
-            OrganizationMap organizationMap)
-            throws PortalException {
-
-        Folder folder = null;
-
-        _log.info("Add folders for "+ filePath);
-
-        if (filePath.startsWith(StringPool.DOUBLE_PERIOD)) {
-            filePath = StringUtil.replaceFirst(filePath, StringPool.DOUBLE_PERIOD, StringPool.BLANK);
-        }
-
-        if (filePath.startsWith(StringPool.PERIOD)) {
-            filePath = StringUtil.replaceFirst(filePath, StringPool.PERIOD, StringPool.BLANK);
-        }
-
-        if (filePath.startsWith(StringPool.SLASH)) {
-            filePath = StringUtil.replaceFirst(filePath, StringPool.SLASH, StringPool.BLANK);
-        }
-
-
-
-        String[] filePathParts = filePath.split(StringPool.SLASH);
-
-        for (int i = 0; i < (filePathParts.length - 1); i++) {
-            String filePathPart = filePathParts[i];
-
-            folder = _addOrGetFolder(
-                    organizationMap.getDesGroupId(), desParentFolderId,
-                    filePathPart, filePathPart, _dlFolderServiceContext);
-
-            desParentFolderId = folder.getFolderId();
-        }
-
-        return folder;
-    }
-
-    private String _storeFileAndGetURL(String fileName) throws PortalException, IOException {
-        if (Validator.isNull(fileName)) {
-            return null;
-        }
-
-        String previewURL = fileName;
-
-        FileEntry fileEntry = _getFileEntry(fileName);
-
-        if (StringUtil.indexOfAny(fileName, _DORSA_FILE_PREFIXES) >= 0) {
-            _log.info("Is dorsa file present");
-
-            if (fileEntry != null) {
-
-                previewURL = DLURLHelperUtil.getDownloadURL(
-                        fileEntry, fileEntry.getLatestFileVersion(), null,
-                        StringPool.BLANK, false, false);
-
-            }else{
-                _log.warn("File Entry does not found: " + fileName);
-            }
-
-            _log.info("Final previewURL = " + previewURL);
-
-        }
-
-        return previewURL;
-    }
-
-
-    private FileEntry _getFileEntry(String fileName) throws PortalException, IOException {
-        Folder folder = _storeAndGetFolder(0, fileName, _organizationMap);
-        String title = FileUtil.getShortFileName(fileName);
-        String mimeType = MimeTypesUtil.getContentType(fileName);
-
-        File file = _getFile(fileName);
-
-        FileEntry fileEntry = null;
-
-        if (file != null &&
-                file.exists()) {
-
-            _log.info("File exist with path " + file.getAbsolutePath());
-
-            fileEntry = _addFileEntry(
-                    _organizationMap.getDesGroupId(), folder.getFolderId(), mimeType, title,
-                    FileUtil.getBytes(file), _dlFileServiceContext);
-
-
-        }else{
-            _log.warn("Actual File does not exist: " + fileName);
-        }
-
-        return fileEntry;
-
-    }
-
-
-    private FileEntry _addFileEntry(
-            long groupId, long parentFolderId, String mimeType,
-            String fileName,
-            byte[] byteArray, ServiceContext serviceContext)
-            throws PortalException {
-
-        FileEntry fileEntry = null;
-
-        try {
-            fileEntry = dlAppLocalService.addFileEntry(
-                    serviceContext.getUserId(), groupId, parentFolderId,
-                    fileName, mimeType,
-                    byteArray, serviceContext);
-
-        } catch (DuplicateFileEntryException duplicateFileEntryException) {
-            try {
-                fileEntry = DLAppLocalServiceUtil.getFileEntry(
-                        groupId, parentFolderId,
-                        fileName);
-            } catch (PortalException portalException) {
-                throw new RuntimeException(portalException);
-            }
-        }
-
-        return fileEntry;
-    }
-
-
-    private ServiceContext _getServiceContext(
-            String className, HttpServletRequest httpServletRequest)
-            throws PortalException {
-
-        ServiceContext serviceContext = ServiceContextFactory.getInstance(
-                className, httpServletRequest);
-
-        serviceContext.setAddGroupPermissions(true);
-        serviceContext.setAddGuestPermissions(true);
-
-        return serviceContext;
-    }
-
-    private File _getFile(String fileName) {
-
-        if (Validator.isNull(fileName)) {
-            return null;
-        }
-
-        if (!fileName.startsWith(StringPool.SLASH)) {
-            fileName = StringPool.SLASH + fileName;
-        }
-
-        File file = null;
-
-        for (int i = 0; i < _rootFilePaths.length; i++) {
-            String rootFilePath = _rootFilePaths[i];
-            file = new File(rootFilePath, fileName);
-            if (file.exists()) {
-                return file;
-            }
-        }
-
-        return file;
-    }
-
-    private static final String[] _DORSA_FILE_PREFIXES = {"/DorsaPax/"};
-
-    private static final Log _log = LogFactoryUtil.getLog(
-            KNTUBaseJournalConvert.class);
-
-
-    private ServiceContext _dlFolderServiceContext;
-    private ServiceContext _dlFileServiceContext;
-    private OrganizationMap _organizationMap;
-
-    @Reference
-    private CustomSQL _customSQL;
-
-    private volatile DorsaJournalArticleConvertConfiguration
-            _dorsaJournalArticleConvertConfiguration;
-
-
-    private  String[] _rootFilePaths =new String[]{
-    };
-
+	private ServiceContext _dlFileServiceContext;
+	private ServiceContext _dlFolderServiceContext;
+	private volatile DorsaJournalArticleConvertConfiguration
+		_dorsaJournalArticleConvertConfiguration;
+	private OrganizationMap _organizationMap;
+	private String[] _rootFilePaths = {};
 
 }

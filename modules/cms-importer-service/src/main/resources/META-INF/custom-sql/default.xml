@@ -322,6 +322,59 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findDorsaNewsByS_L">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				enews
+			WHERE
+				enews.sub = [$SUB_ID$]
+			AND
+				enews.active = 1
+			AND
+				enews.lang = [$LANG_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findEToolsGroup_BY_S_L_P">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				ETools_Group
+			WHERE
+				ETools_Group.sub = [$SUB_ID$]
+			AND
+				ETools_Group.lang = [$LANG$]
+			AND
+				ETools_Group.parent = [$PARENT$]
+			ORDER by (CASE WHEN [Parent] IS NULL THEN 0 ELSE 1 END),Parent
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findEToolsGroup_Item_By_I">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				ETools_Item_Group
+			WHERE
+				ETools_Item_Group.ETools_Item_ID = [$ITEM_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findEToolsRelatedFiles_BY_I">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				ETools_Item_RelatedFile
+			WHERE
+				ETools_Item_RelatedFile.Etools_Item_Id = [$ITEM_ID$]
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
 		<![CDATA[
 			SELECT
@@ -336,21 +389,6 @@
 				NewS.active = 1
 		]]>
 	</sql>
-
-    <sql id="ir.sain.cmsimporter.finders.KNTUFinder.findDorsaNewsBySubId">
-        <![CDATA[
-			SELECT
-				*
-			FROM
-				dorsaetoolsenews
-			LEFT JOIN dorsaetoolsenewsG
-				on dorsaetoolsenews.codeg = dorsaetoolsenewsG.codeg
-			WHERE
-				dorsaetoolsenews.sub = [$SUB_ID$]
-			AND
-				dorsaetoolsenews.active = 1
-		]]>
-    </sql>
 
 	<!--	SBU finders -->
 

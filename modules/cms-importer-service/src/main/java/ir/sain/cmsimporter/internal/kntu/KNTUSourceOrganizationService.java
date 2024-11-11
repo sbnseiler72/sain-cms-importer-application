@@ -55,19 +55,19 @@ public class KNTUSourceOrganizationService
 
 		KNTUFinder finder = kntuFinderUtils.getFinder();
 
-		List<HashMap> myList = finder.findAllSubSites();
+		List<HashMap<String, Object>> myList = finder.findAllSubsites();
 
 		List<SourceOrganization> sourceOrganizationList = new ArrayList<>(
 			myList.size());
 
 		String languageId = LanguageUtil.getLanguageId(LocaleUtil.getDefault());
 
-		for (HashMap hashMap : myList) {
+		for (HashMap<String, Object> hashMap : myList) {
 			SourceOrganization sourceOrganization = new SourceOrganizationImpl(
 				String.valueOf(hashMap.get("sub")), (String)hashMap.get("name"),
 				(String)hashMap.get("domain"), "", languageId);
 
-            sourceOrganization.setGroupId(String.valueOf(hashMap.get("sub")));
+			sourceOrganization.setGroupId(String.valueOf(hashMap.get("sub")));
 
 			sourceOrganizationList.add(sourceOrganization);
 		}

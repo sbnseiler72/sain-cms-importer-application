@@ -122,7 +122,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			return null;
 		}
 
-		url = _getCleanResourceURL(url);
+		url = getCleanResourceURL(url);
+
 		url = URLDecoder.decode(url);
 
 		_log.warn("The clean and decoded URL : " + url);
@@ -162,6 +163,28 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	@Override
 	public boolean isEnabled() {
 		return true;
+	}
+
+	protected static String getCleanResourceURL(String url) {
+		System.out.println("url = " + url);
+
+		if (Validator.isNull(url)) {
+			return StringPool.BLANK;
+		}
+
+		int pos1 = url.indexOf(StringPool.QUESTION);
+		int pos2 = url.indexOf(
+			Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
+
+		if (pos1 >= 0) {
+			url = url.substring(0, pos1);
+		}
+
+		if (pos2 > 0) {
+			url = url.substring(pos2);
+		}
+
+		return url;
 	}
 
 	@Activate
@@ -667,12 +690,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return smallImageURL;
 	}
 
+	//    Todo: just for test purpose, remember to delete
+	//     and replace with correct configurations ...
+
 	protected long getSourceOrganizationCompanyId() {
 		return liferay6Configuration.sourceCompanyId();
 	}
-
-	//    Todo: just for test purpose, remember to delete
-	//     and replace with correct configurations ...
 
 	protected boolean isRemote() {
 		String userName = convertSettingLocalService.getSetting(
@@ -950,28 +973,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 	protected volatile Liferay6JournalArticleConfiguration
 		liferay6JournalArticleConfiguration;
-
-	private static String _getCleanResourceURL(String url) {
-		System.out.println("url = " + url);
-
-		if (Validator.isNull(url)) {
-			return StringPool.BLANK;
-		}
-
-		int pos1 = url.indexOf(StringPool.QUESTION);
-		int pos2 = url.indexOf(
-			Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
-
-		if (pos1 >= 0) {
-			url = url.substring(0, pos1);
-		}
-
-		if (pos2 > 0) {
-			url = url.substring(pos2);
-		}
-
-		return url;
-	}
 
 	private static boolean _isLiferayResource(String url) {
 		if (Validator.isNull(url)) {

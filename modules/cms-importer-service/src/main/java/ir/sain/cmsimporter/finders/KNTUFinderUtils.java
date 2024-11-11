@@ -44,13 +44,13 @@ public class KNTUFinderUtils implements FinderUtils {
 				"sa", "Pass!@#$", "192.168.233.20", "WSS_Content_NewPortal");
 		}
 		else {
-			String username;
+			String userName;
 			String password;
 			String address;
 			String name;
 
 			if (currentDatabase.equals("persian")) {
-				username = _convertSettingLocalService.getSetting(
+				userName = _convertSettingLocalService.getSetting(
 					ConvertSettingConstants.PERSIAN_DATABASE_SETTING,
 					ConvertSettingConstants.PERSIAN_DATABASE_USER_NAME, null);
 				password = _convertSettingLocalService.getSetting(
@@ -64,7 +64,7 @@ public class KNTUFinderUtils implements FinderUtils {
 					ConvertSettingConstants.PERSIAN_DATABASE_NAME, null);
 			}
 			else {
-				username = _convertSettingLocalService.getSetting(
+				userName = _convertSettingLocalService.getSetting(
 					ConvertSettingConstants.ENGLISH_DATABASE_SETTING,
 					ConvertSettingConstants.ENGLISH_DATABASE_USER_NAME, null);
 				password = _convertSettingLocalService.getSetting(
@@ -78,13 +78,8 @@ public class KNTUFinderUtils implements FinderUtils {
 					ConvertSettingConstants.ENGLISH_DATABASE_NAME, null);
 			}
 
-			//        DatabaseConnector sqlServerConnector = new SQLServerConnector("sa", "102030", "192.168.10.150", "WSS_Content_PR");
-			//        DatabaseConnector sqlServerConnector = new SQLServerConnector("sa", "102030", "192.168.10.150", "WSS_Content_enSite");
-			//        DatabaseConnector sqlServerConnector = new SQLServerConnector("sa", "102030", "localhost:1433", "WSS_Content_PR");
-			//        DatabaseConnector sqlServerConnector = new SQLServerConnector("sa", "Pass!@#$", "192.168.233.20", "WSS_Content_NewPortal");
-
 			sqlServerConnector = new SQLServerConnector(
-				username, password, address, name);
+				userName, password, address, name);
 		}
 
 		return new KNTUFinder(sqlServerConnector, _customSQL);
