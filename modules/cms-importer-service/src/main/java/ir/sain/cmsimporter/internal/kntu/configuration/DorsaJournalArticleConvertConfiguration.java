@@ -44,6 +44,12 @@ public interface DorsaJournalArticleConvertConfiguration {
 	@Meta.AD(deflt = "0", name = "dorsa-news-template-id", required = false)
 	public long dorsaNewsTemplateId();
 
+	@Meta.AD(deflt = "0", name = "dorsa-html-structure-id", required = false)
+	public long dorsaHTMLStructureId();
+
+	@Meta.AD(deflt = "0", name = "dorsa-html-template-id", required = false)
+	public long dorsaHTMLTemplateId();
+
 	@Meta.AD(deflt = "", name = "dorsa-data-path", required = false)
 	public String dorsaDataPath();
 

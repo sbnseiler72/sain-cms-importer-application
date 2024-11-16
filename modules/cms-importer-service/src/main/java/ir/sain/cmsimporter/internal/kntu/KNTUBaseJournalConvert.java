@@ -91,6 +91,7 @@ import net.htmlparser.jericho.StartTag;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
@@ -99,11 +100,12 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	configurationPid = {
-		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
 		"ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration",
-		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration"
 	},
-	immediate = true,
+	configurationPolicy = ConfigurationPolicy.OPTIONAL, immediate = true,
 	property = {
 		"cms.importer.source.organization.key=" + KNTUSourceOrganizationService.KEY,
 		"cms.importer.convert.resource.key=" + KNTUBaseJournalConvert.KEY
@@ -136,7 +138,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 	protected void activate(Map<String, Object> properties) {
 		Class<? extends KNTUBaseJournalConvert> aClass = getClass();
 
-		_log.warn(aClass.getName() + " has been Activated successfully");
+		_log.warn(aClass.getName() + " has  been Activated successfully");
 
 		_dorsaJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
@@ -195,6 +197,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 		//        _convertNews(finder, organizationMap);
 
 		_convertDorsaNews(finder, organizationMap, httpServletRequest);
+		_convertDorsaHtmlPages(finder, organizationMap, httpServletRequest);
 	}
 
 	@Override
@@ -293,6 +296,112 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				categoryId, langID, assetCategoryServiceContext,
 				organizationMap);
 		}
+	}
+
+	private void _convertDorsaHtmlPages(
+			KNTUFinder finder, OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
+			_dorsaJournalArticleConvertConfiguration.dorsaHTMLStructureId());
+		DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
+			_dorsaJournalArticleConvertConfiguration.dorsaHTMLTemplateId());
+
+		ServiceContext layoutPageTemplateEntryServiceContext =
+			getServiceContext(
+				LayoutPageTemplateEntry.class.getName(), httpServletRequest);
+
+		ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
+			AssetDisplayPageEntry.class.getName(), httpServletRequest);
+
+		ServiceContext journalFolderServiceContext = getServiceContext(
+			JournalFolder.class.getName(), httpServletRequest);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			addOrFetchLayoutPageTemplateEntry(
+				ddmStructure.getStructureId(),
+				ddmStructure.getName(getDefaultLocale()),
+				organizationMap.getDesGroupId(),
+				layoutPageTemplateEntryServiceContext);
+
+		List<HashMap<String, Object>> news = finder.findHTMLCodeBySubid(
+			organizationMap.getSrcOrganizationId(), _getDorsaLangID());
+
+		for (HashMap<String, Object> hashMap : news) {
+			try {
+				Document document = SAXReaderUtil.createDocument();
+
+				Set<Locale> availableLocales =
+					LanguageUtil.getAvailableLocales();
+
+				com.liferay.portal.kernel.xml.Element newRootElement =
+					JournalUtil.getRootElement(
+						document,
+						XMLLUtil.getAvailableLocals(
+							availableLocales.toArray(new Locale[0])));
+
+				String name = (String)hashMap.get("name");
+
+				int code = (Integer)hashMap.get("code");
+
+				String htmlcode = (String)hashMap.get("htmlcode");
+
+				System.out.println("htmlcode = " + htmlcode);
+
+				String tooltip = (String)hashMap.get("tooltip");
+
+				String createDateJalali = (String)hashMap.get("htmlcode");
+
+				Date createDate = _parseJalaliDate(
+					createDateJalali, new Date());
+
+				ServiceContext journalServiceContext =
+					_getJournalArticleServiceContext(null, httpServletRequest);
+
+				if (Validator.isNotNull(htmlcode)) {
+					htmlcode = _replaceOldLinks(htmlcode);
+
+					addDynamicElement(
+						newRootElement, "content",
+						JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						htmlcode);
+				}
+
+				_log.info("Final Content: " + document.asXML());
+
+				journalMapLocalService.addJournalMap(
+					organizationMap.getSrcGroupId(), String.valueOf(code),
+					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
+					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(
+						getFieldValues(
+							_getLiferayLanguageId(_getDorsaLangID()), name)),
+					getFieldMap(
+						getFieldValues(
+							_getLiferayLanguageId(_getDorsaLangID()), tooltip)),
+					document.asXML(), ddmStructure.getStructureKey(),
+					ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
+					createDate, createDate, createDate, layoutPageTemplateEntry,
+					true, false, "", null, journalFolderServiceContext,
+					journalServiceContext, assetDisplayPageEntryServiceContext);
+
+				_log.warn(
+					"Finished converting of Dorsa HTAML Page with Id: " + code);
+			}
+			catch (Exception exception) {
+				_log.error(exception);
+			}
+
+			_log.warn(
+				"Completed - Finished Converting Journal Articles with size: " +
+					news.size());
+		}
+
+		Class<? extends KNTUBaseJournalConvert> aClass = getClass();
+
+		_log.info("Finish " + aClass.getName());
 	}
 
 	private void _convertDorsaNews(
@@ -467,7 +576,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 						_getFileEntry(eToolsFile201));
 				}
 
-				if (comment != null) {
+				if (Validator.isNotNull(comment)) {
 					comment = _replaceOldLinks(comment);
 
 					addDynamicElement(
@@ -600,7 +709,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				return file;
 			}
 
-			_log.error("File with path " + pathName + "does not exist");
+			_log.error("File with path " + pathName + " does not exist");
 		}
 
 		return file;
@@ -642,7 +751,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 		ServiceContext journalServiceContext = getServiceContext(
 			JournalArticle.class.getName(), httpServletRequest);
 
-		journalServiceContext.setAssetCategoryIds(categoryIds);
+		if (categoryIds != null) {
+			journalServiceContext.setAssetCategoryIds(categoryIds);
+		}
 
 		//        journalServiceContext.setAssetTagNames(
 		//                sourceJournalArticle.getTagNames());
@@ -767,6 +878,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 					_log.warn("HTML img Tage found: " + src);
 
 					src = getCleanResourceURL(src);
+
 					src = URLDecoder.decode(src);
 
 					String desUrl = _storeFileAndGetURL(src);
@@ -927,7 +1039,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 		String[] prefixes = {_DORSA_FILE_PREFIXE1, _DORSA_FILE_PREFIXE2};
 
-		if (StringUtil.indexOfAny(fileName, prefixes) > 0) {
+		if (StringUtil.indexOfAny(fileName, prefixes) >= 0) {
 			_log.info("Is dorsa file present");
 
 			FileEntry fileEntry = _getFileEntry(fileName);

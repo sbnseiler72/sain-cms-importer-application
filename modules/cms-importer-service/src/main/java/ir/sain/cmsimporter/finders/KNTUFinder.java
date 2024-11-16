@@ -58,6 +58,9 @@ public class KNTUFinder extends FinderImpl implements Finder {
 	public static final String FIND_E_TOOLS_RELATED_FILES_BY_I =
 		KNTUFinder.class.getName() + ".findEToolsRelatedFiles_BY_I";
 
+	public static final String FIND_HTML_CODE_BY_SUBID =
+		KNTUFinder.class.getName() + ".findHTMLCodeBySubId";
+
 	public static final String FIND_NEWS_BY_SUBID =
 		KNTUFinder.class.getName() + ".findNewsBySubId";
 
@@ -131,6 +134,20 @@ public class KNTUFinder extends FinderImpl implements Finder {
 			KNTUFinder.class, FIND_E_TOOLS_RELATED_FILES_BY_I);
 
 		sql = StringUtil.replace(sql, "[$ITEM_ID$]", String.valueOf(itemId));
+
+		return executeQuery(sql);
+	}
+
+	public List<HashMap<String, Object>> findHTMLCodeBySubid(
+			String subid, int langId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(KNTUFinder.class, FIND_HTML_CODE_BY_SUBID);
+
+		sql = StringUtil.replace(sql, "[$SUB_ID$]", subid);
+		sql = StringUtil.replace(sql, "[$LANG_ID$]", String.valueOf(langId));
+
+		System.out.println("sql = " + sql);
 
 		return executeQuery(sql);
 	}

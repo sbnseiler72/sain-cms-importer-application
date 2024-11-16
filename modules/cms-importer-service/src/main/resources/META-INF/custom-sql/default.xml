@@ -375,6 +375,24 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findHTMLCodeBySubId">
+		<![CDATA[
+			SELECT
+				htmlcode.code,htmlcode,name,codep,date,tooltip
+			FROM
+				htmlcode
+			LEFT JOIN
+				Epage
+			ON
+				EPage.menu = htmlcode.code
+			WHERE
+				htmlcode.active = 1 AND
+				htmlcode.sub = [$SUB_ID$] AND
+				htmlcode.lang = [$LANG_ID$]
+			ORDER BY EPage.codep ASC
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
 		<![CDATA[
 			SELECT
