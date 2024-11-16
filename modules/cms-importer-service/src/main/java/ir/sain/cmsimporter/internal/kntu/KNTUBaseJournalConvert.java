@@ -347,11 +347,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 				String htmlcode = (String)hashMap.get("htmlcode");
 
-				System.out.println("htmlcode = " + htmlcode);
-
 				String tooltip = (String)hashMap.get("tooltip");
 
-				String createDateJalali = (String)hashMap.get("htmlcode");
+				String createDateJalali = (String)hashMap.get("date");
 
 				Date createDate = _parseJalaliDate(
 					createDateJalali, new Date());
