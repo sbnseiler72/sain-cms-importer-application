@@ -190,13 +190,18 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 		_log.warn("Asset Vocabulary Name: " + assetVocabulary.getName());
 
-		_convertDorsaEToolsGroup(
-			finder, assetVocabulary.getVocabularyId(), 0, 0, _getDorsaLangID(),
-			assetCategoryServiceContext, organizationMap);
 
-		//        _convertNews(finder, organizationMap);
+        if (_dorsaJournalArticleConvertConfiguration.enableDorsaNewsConvert()) {
+            _convertDorsaEToolsGroup(
+                    finder, assetVocabulary.getVocabularyId(), 0, 0, _getDorsaLangID(),
+                    assetCategoryServiceContext, organizationMap);
 
-		_convertDorsaNews(finder, organizationMap, httpServletRequest);
+            _convertDorsaNews(finder, organizationMap, httpServletRequest);
+        }
+
+
+        _convertNews(finder, organizationMap, httpServletRequest);
+
 		_convertDorsaHtmlPages(finder, organizationMap, httpServletRequest);
 	}
 
@@ -635,50 +640,128 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			itemId + "/" + fileName;
 	}
 
-	/*	private void _convertNews(
-				KNTUFinder finder, OrganizationMap organizationMap)
-			throws ClassNotFoundException, PortalException, SQLException {
+		private void _convertNews(
+				KNTUFinder finder, OrganizationMap organizationMap,HttpServletRequest httpServletRequest)
+			throws Exception {
 			DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 				_dorsaJournalArticleConvertConfiguration.newsStructureId());
 			DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
 				_dorsaJournalArticleConvertConfiguration.newsTemplateId());
-			Document document = SAXReaderUtil.createDocument();
 
-			com.liferay.portal.kernel.xml.Element newRootElement =
-				JournalUtil.getRootElement(
-					document,
-					XMLLUtil.getAvailableLocals(
-						LanguageUtil.getAvailableLocales(
-						).toArray(
-							new Locale[0]
-						)));
-			List<HashMap<String, Object>> news = finder.findNewsBySubId(
+
+            ServiceContext layoutPageTemplateEntryServiceContext =
+                    getServiceContext(
+                            LayoutPageTemplateEntry.class.getName(), httpServletRequest);
+
+            ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
+                    AssetDisplayPageEntry.class.getName(), httpServletRequest);
+
+            ServiceContext journalFolderServiceContext = getServiceContext(
+                    JournalFolder.class.getName(), httpServletRequest);
+
+            LayoutPageTemplateEntry layoutPageTemplateEntry =
+                    addOrFetchLayoutPageTemplateEntry(
+                            ddmStructure.getStructureId(),
+                            ddmStructure.getName(getDefaultLocale()),
+                            organizationMap.getDesGroupId(),
+                            layoutPageTemplateEntryServiceContext);
+
+
+			List<HashMap<String, Object>> news = finder.findNewsBySubid(
 				organizationMap.getSrcOrganizationId());
 
 			for (HashMap hashMap : news) {
+
+                Document document = SAXReaderUtil.createDocument();
+
+                Set<Locale> availableLocales =
+                        LanguageUtil.getAvailableLocales();
+
+                com.liferay.portal.kernel.xml.Element newRootElement =
+                        JournalUtil.getRootElement(
+                                document,
+                                XMLLUtil.getAvailableLocals(
+                                        availableLocales.toArray(new Locale[0])));
+
 				String titr = (String)hashMap.get("titr");
+                int code = (Integer)hashMap.get("code");
 				String comment = (String)hashMap.get("comment");
 				String summery = (String)hashMap.get("summery");
-				String etoolsfile = (String)hashMap.get("etoolsfile");
-				String etoolsfile1 = (String)hashMap.get("etoolsfile1");
-				String etoolsfile2 = (String)hashMap.get("etoolsfile2");
+				String file1 = (String)hashMap.get("file1");
 				String secondTitr = (String)hashMap.get("secondtitr");
 				String newsGroupName = (String)hashMap.get("name");
 				String date1 = (String)hashMap.get("date1");
 				String date2 = (String)hashMap.get("date2");
-				comment = _replaceOldLinks(comment);
+
 				Date createDate = _parseJalaliDate(date1, new Date());
 
 				Date modifiedDate = _parseJalaliDate(date2, createDate);
 
-				break;
+
+
+                ServiceContext journalServiceContext =
+                        _getJournalArticleServiceContext(null, httpServletRequest);
+
+
+                File smallImageFile = null;
+
+                if (Validator.isNotNull(file1)) {
+                    smallImageFile = _getFile(file1);
+                }
+
+                if (Validator.isNotNull(comment)) {
+                    comment = _replaceOldLinks(comment);
+
+                    addDynamicElement(
+                            newRootElement, "content",
+                            JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+                            JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+                            comment);
+                }
+
+                if (Validator.isNotNull(secondTitr)) {
+                    addDynamicElement(
+                            newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+                            JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+                            secondTitr);
+                }
+
+                if (Validator.isNotNull(newsGroupName)) {
+                    journalServiceContext.setAssetTagNames(new String[]{newsGroupName});
+                }
+
+                _log.info("Final Content: " + document.asXML());
+
+                journalMapLocalService.addJournalMap(
+                        organizationMap.getSrcGroupId(), String.valueOf(code),
+                        getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
+                        ddmStructure.getName(getDefaultLocale()),
+                        getFieldMap(
+                                getFieldValues(
+                                        _getLiferayLanguageId(_getDorsaLangID()), titr)),
+                        getFieldMap(
+                                getFieldValues(
+                                        _getLiferayLanguageId(_getDorsaLangID()), summery)),
+                        document.asXML(), ddmStructure.getStructureKey(),
+                        ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
+                        createDate, modifiedDate, modifiedDate, layoutPageTemplateEntry,
+                        true, smallImageFile != null && smallImageFile.exists(), "", smallImageFile, journalFolderServiceContext,
+                        journalServiceContext, assetDisplayPageEntryServiceContext);
+
+                _log.warn(
+                        "Finished converting of Dorsa HTAML Page with Id: " + code);
+
+
+                System.out.println("titr = " + titr);
+                System.out.println("secondTitr = " + secondTitr);
+
 			}
 
 			_log.info(
 				"Finish " +
 					this.getClass(
 					).getName());
-		}*/
+		}
 
 	private int _getDorsaLangID() {
 		return 1;

@@ -32,11 +32,17 @@ import com.liferay.portal.configuration.metatype.annotations.ExtendedObjectClass
 )
 public interface DorsaJournalArticleConvertConfiguration {
 
+
+
 	@Meta.AD(deflt = "0", name = "news-structure-id", required = false)
 	public long newsStructureId();
 
 	@Meta.AD(deflt = "0", name = "news-template-id", required = false)
 	public long newsTemplateId();
+
+
+    @Meta.AD(deflt = "false", name = "enable-dorsa-news-convert", required = false)
+    public boolean enableDorsaNewsConvert();
 
 	@Meta.AD(deflt = "0", name = "dorsa-news-structure-id", required = false)
 	public long dorsaNewsStructureId();
