@@ -83,3 +83,18 @@ create table CI_OrganizationMap (
 	desDomain VARCHAR(75) null,
 	title VARCHAR(75) null
 );
+
+create table CI_StructureMap (
+	uuid_ VARCHAR(75) null,
+	structureMapId LONG not null primary key,
+	companyId LONG,
+	userId LONG,
+	userName VARCHAR(75) null,
+	createDate DATE null,
+	modifiedDate DATE null,
+	srcStructureId VARCHAR(75) null,
+	srcGroupId VARCHAR(75) null,
+	desStructureId LONG,
+	desGroupId LONG,
+	title STRING null
+);

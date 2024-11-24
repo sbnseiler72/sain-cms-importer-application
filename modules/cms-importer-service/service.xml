@@ -342,6 +342,46 @@
 
 	</entity>
 
+	<entity local-service="true" name="StructureMap" remote-service="false" uuid="true">
+
+		<column name="structureMapId" primary="true" type="long" />
+
+		<!-- Audit fields -->
+
+		<column name="companyId" type="long" />
+		<column name="userId" type="long" />
+		<column name="userName" type="String" />
+		<column name="createDate" type="Date" />
+		<column name="modifiedDate" type="Date" />
+
+		<!-- Other fields -->
+
+		<column name="srcStructureId" type="String" />
+		<column name="srcGroupId" type="String" />
+		<column name="desStructureId" type="long" />
+		<column name="desGroupId" type="long" />
+		<column localized="true" name="title" type="String" />
+
+		<!-- Order -->
+
+		<order by="desc">
+			<order-column name="companyId" />
+			<order-column name="modifiedDate" />
+		</order>
+
+		<!-- Finder methods -->
+		<finder name="SG_SS" return-type="StructureMap" unique="true">
+			<finder-column name="srcStructureId" />
+			<finder-column name="srcGroupId" />
+		</finder>
+
+		<finder name="DG_DS" return-type="StructureMap" unique="true">
+			<finder-column name="desStructureId" />
+			<finder-column name="desGroupId" />
+		</finder>
+
+	</entity>
+
 	<exceptions>
 		<exception>DuplicateSrcFile</exception>
 		<exception>DuplicateSrcFolder</exception>
