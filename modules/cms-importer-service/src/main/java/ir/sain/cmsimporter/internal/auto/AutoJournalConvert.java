@@ -340,36 +340,26 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 		DDMStructure ddmStructure;
 
 		try {
-			StructureMap structureMap =
-				_structureMapLocalService.getStructureMapBySG_SS(
-					organizationMap.getSrcGroupId(),
-					String.valueOf(srcStructureId));
+			ddmStructure = DDMStructureLocalServiceUtil.addStructure(
+				serviceContext.getUserId(), organizationMap.getDesGroupId(),
+				DDMStructureConstants.DEFAULT_PARENT_STRUCTURE_ID,
+				structureClassId, null, structureName, structureDescription,
+				ddmForm, ddmFormLayout, "json",
+				DDMStructureConstants.TYPE_DEFAULT, serviceContext);
 
-			if (structureMap == null) {
-				ddmStructure = DDMStructureLocalServiceUtil.addStructure(
-					serviceContext.getUserId(), organizationMap.getDesGroupId(),
-					DDMStructureConstants.DEFAULT_PARENT_STRUCTURE_ID,
-					structureClassId, null, structureName, structureDescription,
-					ddmForm, ddmFormLayout, "json",
-					DDMStructureConstants.TYPE_DEFAULT, serviceContext);
+			_structureMapLocalService.addStructureMap(
+				String.valueOf(srcStructureId), organizationMap.getSrcGroupId(),
+				ddmStructure.getStructureId(), organizationMap.getDesGroupId(),
+				structureName.get(LocaleUtil.getDefault()), serviceContext);
 
-				_structureMapLocalService.addStructureMap(
-					String.valueOf(srcStructureId),
-					organizationMap.getSrcGroupId(),
-					ddmStructure.getStructureId(),
-					organizationMap.getDesGroupId(),
-					structureName.get(LocaleUtil.getDefault()), serviceContext);
+			_log.info(
+				_getSuccessMessage(
+					"DDMStructure", ddmStructure.getStructureId(),
+					structureName, serviceContext.getLocale()));
 
-				_log.info(
-					_getSuccessMessage(
-						"DDMStructure", ddmStructure.getStructureId(),
-						structureName, serviceContext.getLocale()));
-
-				_processTemplates(
-					srcStructureId, ddmStructure, structureClassId,
-					serviceContext, organizationMap, liferay6Finder,
-					httpServletRequest);
-			}
+			_processTemplates(
+				srcStructureId, ddmStructure, structureClassId, serviceContext,
+				organizationMap, liferay6Finder, httpServletRequest);
 		}
 		catch (Exception exception) {
 			_log.error(

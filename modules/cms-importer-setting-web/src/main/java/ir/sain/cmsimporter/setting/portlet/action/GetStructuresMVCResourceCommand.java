@@ -85,7 +85,7 @@ public class GetStructuresMVCResourceCommand implements MVCResourceCommand {
 					ConvertSettingConstants.STRUCTURE_SETTING, "");
 
 				if (!exceptionStructure.isEmpty()) {
-					Set<String> exceptionStructures = Collections.emptySet();
+					Set<String> exceptionStructures = new java.util.HashSet<>(Collections.emptySet());
 
 					Collections.addAll(
 						exceptionStructures, exceptionStructure.split(","));
