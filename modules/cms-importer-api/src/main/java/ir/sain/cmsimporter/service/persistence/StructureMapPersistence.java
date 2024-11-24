@@ -340,104 +340,104 @@ public interface StructureMapPersistence extends BasePersistence<StructureMap> {
 	public int countByUuid_C(String uuid, long companyId);
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the matching structure map
 	 * @throws NoSuchStructureMapException if a matching structure map could not be found
 	 */
-	public StructureMap findBySG_SS(String srcGroupId, String srcStructureId)
+	public StructureMap findBySG_SS(String srcStructureId, String srcGroupId)
 		throws NoSuchStructureMapException;
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
-	public StructureMap fetchBySG_SS(String srcGroupId, String srcStructureId);
+	public StructureMap fetchBySG_SS(String srcStructureId, String srcGroupId);
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	public StructureMap fetchBySG_SS(
-		String srcGroupId, String srcStructureId, boolean useFinderCache);
+		String srcStructureId, String srcGroupId, boolean useFinderCache);
 
 	/**
-	 * Removes the structure map where srcGroupId = &#63; and srcStructureId = &#63; from the database.
+	 * Removes the structure map where srcStructureId = &#63; and srcGroupId = &#63; from the database.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the structure map that was removed
 	 */
-	public StructureMap removeBySG_SS(String srcGroupId, String srcStructureId)
+	public StructureMap removeBySG_SS(String srcStructureId, String srcGroupId)
 		throws NoSuchStructureMapException;
 
 	/**
-	 * Returns the number of structure maps where srcGroupId = &#63; and srcStructureId = &#63;.
+	 * Returns the number of structure maps where srcStructureId = &#63; and srcGroupId = &#63;.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the number of matching structure maps
 	 */
-	public int countBySG_SS(String srcGroupId, String srcStructureId);
+	public int countBySG_SS(String srcStructureId, String srcGroupId);
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the matching structure map
 	 * @throws NoSuchStructureMapException if a matching structure map could not be found
 	 */
-	public StructureMap findByDG_DS(long desGroupId, long desStructureId)
+	public StructureMap findByDG_DS(long desStructureId, long desGroupId)
 		throws NoSuchStructureMapException;
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
-	public StructureMap fetchByDG_DS(long desGroupId, long desStructureId);
+	public StructureMap fetchByDG_DS(long desStructureId, long desGroupId);
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	public StructureMap fetchByDG_DS(
-		long desGroupId, long desStructureId, boolean useFinderCache);
+		long desStructureId, long desGroupId, boolean useFinderCache);
 
 	/**
-	 * Removes the structure map where desGroupId = &#63; and desStructureId = &#63; from the database.
+	 * Removes the structure map where desStructureId = &#63; and desGroupId = &#63; from the database.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the structure map that was removed
 	 */
-	public StructureMap removeByDG_DS(long desGroupId, long desStructureId)
+	public StructureMap removeByDG_DS(long desStructureId, long desGroupId)
 		throws NoSuchStructureMapException;
 
 	/**
-	 * Returns the number of structure maps where desGroupId = &#63; and desStructureId = &#63;.
+	 * Returns the number of structure maps where desStructureId = &#63; and desGroupId = &#63;.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the number of matching structure maps
 	 */
-	public int countByDG_DS(long desGroupId, long desStructureId);
+	public int countByDG_DS(long desStructureId, long desGroupId);
 
 	/**
 	 * Caches the structure map in the entity cache if it is enabled.

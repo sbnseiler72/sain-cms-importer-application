@@ -1213,29 +1213,29 @@ public class StructureMapPersistenceImpl
 	private FinderPath _finderPathCountBySG_SS;
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the matching structure map
 	 * @throws NoSuchStructureMapException if a matching structure map could not be found
 	 */
 	@Override
-	public StructureMap findBySG_SS(String srcGroupId, String srcStructureId)
+	public StructureMap findBySG_SS(String srcStructureId, String srcGroupId)
 		throws NoSuchStructureMapException {
 
-		StructureMap structureMap = fetchBySG_SS(srcGroupId, srcStructureId);
+		StructureMap structureMap = fetchBySG_SS(srcStructureId, srcGroupId);
 
 		if (structureMap == null) {
 			StringBundler sb = new StringBundler(6);
 
 			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
-			sb.append("srcGroupId=");
-			sb.append(srcGroupId);
-
-			sb.append(", srcStructureId=");
+			sb.append("srcStructureId=");
 			sb.append(srcStructureId);
+
+			sb.append(", srcGroupId=");
+			sb.append(srcGroupId);
 
 			sb.append("}");
 
@@ -1250,36 +1250,36 @@ public class StructureMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	@Override
-	public StructureMap fetchBySG_SS(String srcGroupId, String srcStructureId) {
-		return fetchBySG_SS(srcGroupId, srcStructureId, true);
+	public StructureMap fetchBySG_SS(String srcStructureId, String srcGroupId) {
+		return fetchBySG_SS(srcStructureId, srcGroupId, true);
 	}
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	@Override
 	public StructureMap fetchBySG_SS(
-		String srcGroupId, String srcStructureId, boolean useFinderCache) {
+		String srcStructureId, String srcGroupId, boolean useFinderCache) {
 
-		srcGroupId = Objects.toString(srcGroupId, "");
 		srcStructureId = Objects.toString(srcStructureId, "");
+		srcGroupId = Objects.toString(srcGroupId, "");
 
 		Object[] finderArgs = null;
 
 		if (useFinderCache) {
-			finderArgs = new Object[] {srcGroupId, srcStructureId};
+			finderArgs = new Object[] {srcStructureId, srcGroupId};
 		}
 
 		Object result = null;
@@ -1292,9 +1292,9 @@ public class StructureMapPersistenceImpl
 		if (result instanceof StructureMap) {
 			StructureMap structureMap = (StructureMap)result;
 
-			if (!Objects.equals(srcGroupId, structureMap.getSrcGroupId()) ||
-				!Objects.equals(
-					srcStructureId, structureMap.getSrcStructureId())) {
+			if (!Objects.equals(
+					srcStructureId, structureMap.getSrcStructureId()) ||
+				!Objects.equals(srcGroupId, structureMap.getSrcGroupId())) {
 
 				result = null;
 			}
@@ -1305,17 +1305,6 @@ public class StructureMapPersistenceImpl
 
 			sb.append(_SQL_SELECT_STRUCTUREMAP_WHERE);
 
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_2);
-			}
-
 			boolean bindSrcStructureId = false;
 
 			if (srcStructureId.isEmpty()) {
@@ -1325,6 +1314,17 @@ public class StructureMapPersistenceImpl
 				bindSrcStructureId = true;
 
 				sb.append(_FINDER_COLUMN_SG_SS_SRCSTRUCTUREID_2);
+			}
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_2);
 			}
 
 			String sql = sb.toString();
@@ -1338,12 +1338,12 @@ public class StructureMapPersistenceImpl
 
 				QueryPos queryPos = QueryPos.getInstance(query);
 
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
 				if (bindSrcStructureId) {
 					queryPos.add(srcStructureId);
+				}
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
 				}
 
 				List<StructureMap> list = query.list();
@@ -1379,36 +1379,36 @@ public class StructureMapPersistenceImpl
 	}
 
 	/**
-	 * Removes the structure map where srcGroupId = &#63; and srcStructureId = &#63; from the database.
+	 * Removes the structure map where srcStructureId = &#63; and srcGroupId = &#63; from the database.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the structure map that was removed
 	 */
 	@Override
-	public StructureMap removeBySG_SS(String srcGroupId, String srcStructureId)
+	public StructureMap removeBySG_SS(String srcStructureId, String srcGroupId)
 		throws NoSuchStructureMapException {
 
-		StructureMap structureMap = findBySG_SS(srcGroupId, srcStructureId);
+		StructureMap structureMap = findBySG_SS(srcStructureId, srcGroupId);
 
 		return remove(structureMap);
 	}
 
 	/**
-	 * Returns the number of structure maps where srcGroupId = &#63; and srcStructureId = &#63;.
+	 * Returns the number of structure maps where srcStructureId = &#63; and srcGroupId = &#63;.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the number of matching structure maps
 	 */
 	@Override
-	public int countBySG_SS(String srcGroupId, String srcStructureId) {
-		srcGroupId = Objects.toString(srcGroupId, "");
+	public int countBySG_SS(String srcStructureId, String srcGroupId) {
 		srcStructureId = Objects.toString(srcStructureId, "");
+		srcGroupId = Objects.toString(srcGroupId, "");
 
 		FinderPath finderPath = _finderPathCountBySG_SS;
 
-		Object[] finderArgs = new Object[] {srcGroupId, srcStructureId};
+		Object[] finderArgs = new Object[] {srcStructureId, srcGroupId};
 
 		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
 
@@ -1416,17 +1416,6 @@ public class StructureMapPersistenceImpl
 			StringBundler sb = new StringBundler(3);
 
 			sb.append(_SQL_COUNT_STRUCTUREMAP_WHERE);
-
-			boolean bindSrcGroupId = false;
-
-			if (srcGroupId.isEmpty()) {
-				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_3);
-			}
-			else {
-				bindSrcGroupId = true;
-
-				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_2);
-			}
 
 			boolean bindSrcStructureId = false;
 
@@ -1437,6 +1426,17 @@ public class StructureMapPersistenceImpl
 				bindSrcStructureId = true;
 
 				sb.append(_FINDER_COLUMN_SG_SS_SRCSTRUCTUREID_2);
+			}
+
+			boolean bindSrcGroupId = false;
+
+			if (srcGroupId.isEmpty()) {
+				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_3);
+			}
+			else {
+				bindSrcGroupId = true;
+
+				sb.append(_FINDER_COLUMN_SG_SS_SRCGROUPID_2);
 			}
 
 			String sql = sb.toString();
@@ -1450,12 +1450,12 @@ public class StructureMapPersistenceImpl
 
 				QueryPos queryPos = QueryPos.getInstance(query);
 
-				if (bindSrcGroupId) {
-					queryPos.add(srcGroupId);
-				}
-
 				if (bindSrcStructureId) {
 					queryPos.add(srcStructureId);
+				}
+
+				if (bindSrcGroupId) {
+					queryPos.add(srcGroupId);
 				}
 
 				count = (Long)query.uniqueResult();
@@ -1473,45 +1473,45 @@ public class StructureMapPersistenceImpl
 		return count.intValue();
 	}
 
-	private static final String _FINDER_COLUMN_SG_SS_SRCGROUPID_2 =
-		"structureMap.srcGroupId = ? AND ";
-
-	private static final String _FINDER_COLUMN_SG_SS_SRCGROUPID_3 =
-		"(structureMap.srcGroupId IS NULL OR structureMap.srcGroupId = '') AND ";
-
 	private static final String _FINDER_COLUMN_SG_SS_SRCSTRUCTUREID_2 =
-		"structureMap.srcStructureId = ?";
+		"structureMap.srcStructureId = ? AND ";
 
 	private static final String _FINDER_COLUMN_SG_SS_SRCSTRUCTUREID_3 =
-		"(structureMap.srcStructureId IS NULL OR structureMap.srcStructureId = '')";
+		"(structureMap.srcStructureId IS NULL OR structureMap.srcStructureId = '') AND ";
+
+	private static final String _FINDER_COLUMN_SG_SS_SRCGROUPID_2 =
+		"structureMap.srcGroupId = ?";
+
+	private static final String _FINDER_COLUMN_SG_SS_SRCGROUPID_3 =
+		"(structureMap.srcGroupId IS NULL OR structureMap.srcGroupId = '')";
 
 	private FinderPath _finderPathFetchByDG_DS;
 	private FinderPath _finderPathCountByDG_DS;
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the matching structure map
 	 * @throws NoSuchStructureMapException if a matching structure map could not be found
 	 */
 	@Override
-	public StructureMap findByDG_DS(long desGroupId, long desStructureId)
+	public StructureMap findByDG_DS(long desStructureId, long desGroupId)
 		throws NoSuchStructureMapException {
 
-		StructureMap structureMap = fetchByDG_DS(desGroupId, desStructureId);
+		StructureMap structureMap = fetchByDG_DS(desStructureId, desGroupId);
 
 		if (structureMap == null) {
 			StringBundler sb = new StringBundler(6);
 
 			sb.append(_NO_SUCH_ENTITY_WITH_KEY);
 
-			sb.append("desGroupId=");
-			sb.append(desGroupId);
-
-			sb.append(", desStructureId=");
+			sb.append("desStructureId=");
 			sb.append(desStructureId);
+
+			sb.append(", desGroupId=");
+			sb.append(desGroupId);
 
 			sb.append("}");
 
@@ -1526,33 +1526,33 @@ public class StructureMapPersistenceImpl
 	}
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	@Override
-	public StructureMap fetchByDG_DS(long desGroupId, long desStructureId) {
-		return fetchByDG_DS(desGroupId, desStructureId, true);
+	public StructureMap fetchByDG_DS(long desStructureId, long desGroupId) {
+		return fetchByDG_DS(desStructureId, desGroupId, true);
 	}
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	@Override
 	public StructureMap fetchByDG_DS(
-		long desGroupId, long desStructureId, boolean useFinderCache) {
+		long desStructureId, long desGroupId, boolean useFinderCache) {
 
 		Object[] finderArgs = null;
 
 		if (useFinderCache) {
-			finderArgs = new Object[] {desGroupId, desStructureId};
+			finderArgs = new Object[] {desStructureId, desGroupId};
 		}
 
 		Object result = null;
@@ -1565,8 +1565,8 @@ public class StructureMapPersistenceImpl
 		if (result instanceof StructureMap) {
 			StructureMap structureMap = (StructureMap)result;
 
-			if ((desGroupId != structureMap.getDesGroupId()) ||
-				(desStructureId != structureMap.getDesStructureId())) {
+			if ((desStructureId != structureMap.getDesStructureId()) ||
+				(desGroupId != structureMap.getDesGroupId())) {
 
 				result = null;
 			}
@@ -1577,9 +1577,9 @@ public class StructureMapPersistenceImpl
 
 			sb.append(_SQL_SELECT_STRUCTUREMAP_WHERE);
 
-			sb.append(_FINDER_COLUMN_DG_DS_DESGROUPID_2);
-
 			sb.append(_FINDER_COLUMN_DG_DS_DESSTRUCTUREID_2);
+
+			sb.append(_FINDER_COLUMN_DG_DS_DESGROUPID_2);
 
 			String sql = sb.toString();
 
@@ -1592,9 +1592,9 @@ public class StructureMapPersistenceImpl
 
 				QueryPos queryPos = QueryPos.getInstance(query);
 
-				queryPos.add(desGroupId);
-
 				queryPos.add(desStructureId);
+
+				queryPos.add(desGroupId);
 
 				List<StructureMap> list = query.list();
 
@@ -1629,33 +1629,33 @@ public class StructureMapPersistenceImpl
 	}
 
 	/**
-	 * Removes the structure map where desGroupId = &#63; and desStructureId = &#63; from the database.
+	 * Removes the structure map where desStructureId = &#63; and desGroupId = &#63; from the database.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the structure map that was removed
 	 */
 	@Override
-	public StructureMap removeByDG_DS(long desGroupId, long desStructureId)
+	public StructureMap removeByDG_DS(long desStructureId, long desGroupId)
 		throws NoSuchStructureMapException {
 
-		StructureMap structureMap = findByDG_DS(desGroupId, desStructureId);
+		StructureMap structureMap = findByDG_DS(desStructureId, desGroupId);
 
 		return remove(structureMap);
 	}
 
 	/**
-	 * Returns the number of structure maps where desGroupId = &#63; and desStructureId = &#63;.
+	 * Returns the number of structure maps where desStructureId = &#63; and desGroupId = &#63;.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the number of matching structure maps
 	 */
 	@Override
-	public int countByDG_DS(long desGroupId, long desStructureId) {
+	public int countByDG_DS(long desStructureId, long desGroupId) {
 		FinderPath finderPath = _finderPathCountByDG_DS;
 
-		Object[] finderArgs = new Object[] {desGroupId, desStructureId};
+		Object[] finderArgs = new Object[] {desStructureId, desGroupId};
 
 		Long count = (Long)finderCache.getResult(finderPath, finderArgs, this);
 
@@ -1664,9 +1664,9 @@ public class StructureMapPersistenceImpl
 
 			sb.append(_SQL_COUNT_STRUCTUREMAP_WHERE);
 
-			sb.append(_FINDER_COLUMN_DG_DS_DESGROUPID_2);
-
 			sb.append(_FINDER_COLUMN_DG_DS_DESSTRUCTUREID_2);
+
+			sb.append(_FINDER_COLUMN_DG_DS_DESGROUPID_2);
 
 			String sql = sb.toString();
 
@@ -1679,9 +1679,9 @@ public class StructureMapPersistenceImpl
 
 				QueryPos queryPos = QueryPos.getInstance(query);
 
-				queryPos.add(desGroupId);
-
 				queryPos.add(desStructureId);
+
+				queryPos.add(desGroupId);
 
 				count = (Long)query.uniqueResult();
 
@@ -1698,11 +1698,11 @@ public class StructureMapPersistenceImpl
 		return count.intValue();
 	}
 
-	private static final String _FINDER_COLUMN_DG_DS_DESGROUPID_2 =
-		"structureMap.desGroupId = ? AND ";
-
 	private static final String _FINDER_COLUMN_DG_DS_DESSTRUCTUREID_2 =
-		"structureMap.desStructureId = ?";
+		"structureMap.desStructureId = ? AND ";
+
+	private static final String _FINDER_COLUMN_DG_DS_DESGROUPID_2 =
+		"structureMap.desGroupId = ?";
 
 	public StructureMapPersistenceImpl() {
 		Map<String, String> dbColumnNames = new HashMap<String, String>();
@@ -1730,14 +1730,14 @@ public class StructureMapPersistenceImpl
 		finderCache.putResult(
 			_finderPathFetchBySG_SS,
 			new Object[] {
-				structureMap.getSrcGroupId(), structureMap.getSrcStructureId()
+				structureMap.getSrcStructureId(), structureMap.getSrcGroupId()
 			},
 			structureMap);
 
 		finderCache.putResult(
 			_finderPathFetchByDG_DS,
 			new Object[] {
-				structureMap.getDesGroupId(), structureMap.getDesStructureId()
+				structureMap.getDesStructureId(), structureMap.getDesGroupId()
 			},
 			structureMap);
 	}
@@ -1809,8 +1809,8 @@ public class StructureMapPersistenceImpl
 		StructureMapModelImpl structureMapModelImpl) {
 
 		Object[] args = new Object[] {
-			structureMapModelImpl.getSrcGroupId(),
-			structureMapModelImpl.getSrcStructureId()
+			structureMapModelImpl.getSrcStructureId(),
+			structureMapModelImpl.getSrcGroupId()
 		};
 
 		finderCache.putResult(
@@ -1819,8 +1819,8 @@ public class StructureMapPersistenceImpl
 			_finderPathFetchBySG_SS, args, structureMapModelImpl, false);
 
 		args = new Object[] {
-			structureMapModelImpl.getDesGroupId(),
-			structureMapModelImpl.getDesStructureId()
+			structureMapModelImpl.getDesStructureId(),
+			structureMapModelImpl.getDesGroupId()
 		};
 
 		finderCache.putResult(
@@ -2341,22 +2341,22 @@ public class StructureMapPersistenceImpl
 		_finderPathFetchBySG_SS = _createFinderPath(
 			FINDER_CLASS_NAME_ENTITY, "fetchBySG_SS",
 			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcStructureId"}, true);
+			new String[] {"srcStructureId", "srcGroupId"}, true);
 
 		_finderPathCountBySG_SS = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countBySG_SS",
 			new String[] {String.class.getName(), String.class.getName()},
-			new String[] {"srcGroupId", "srcStructureId"}, false);
+			new String[] {"srcStructureId", "srcGroupId"}, false);
 
 		_finderPathFetchByDG_DS = _createFinderPath(
 			FINDER_CLASS_NAME_ENTITY, "fetchByDG_DS",
 			new String[] {Long.class.getName(), Long.class.getName()},
-			new String[] {"desGroupId", "desStructureId"}, true);
+			new String[] {"desStructureId", "desGroupId"}, true);
 
 		_finderPathCountByDG_DS = _createFinderPath(
 			FINDER_CLASS_NAME_LIST_WITHOUT_PAGINATION, "countByDG_DS",
 			new String[] {Long.class.getName(), Long.class.getName()},
-			new String[] {"desGroupId", "desStructureId"}, false);
+			new String[] {"desStructureId", "desGroupId"}, false);
 	}
 
 	@Deactivate

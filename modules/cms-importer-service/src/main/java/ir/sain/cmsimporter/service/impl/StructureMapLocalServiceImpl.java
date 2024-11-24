@@ -74,14 +74,18 @@ public class StructureMapLocalServiceImpl
 			long desGroupId, long desStructureId)
 		throws NoSuchStructureMapException {
 
-		return structureMapPersistence.findByDG_DS(desGroupId, desStructureId);
+		return structureMapPersistence.findByDG_DS(desStructureId, desGroupId);
 	}
+
+    public void removeAll() {
+        structureMapPersistence.removeAll();
+    }
 
 	public StructureMap getStructureMapBySG_SS(
 			String srcGroupId, String srcStructureId)
 		throws NoSuchStructureMapException {
 
-		return structureMapPersistence.findBySG_SS(srcGroupId, srcStructureId);
+		return structureMapPersistence.findBySG_SS(srcStructureId, srcGroupId);
 	}
 
 }

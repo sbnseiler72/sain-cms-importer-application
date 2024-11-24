@@ -473,138 +473,138 @@ public class StructureMapUtil {
 	}
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the matching structure map
 	 * @throws NoSuchStructureMapException if a matching structure map could not be found
 	 */
 	public static StructureMap findBySG_SS(
-			String srcGroupId, String srcStructureId)
+			String srcStructureId, String srcGroupId)
 		throws ir.sain.cmsimporter.exception.NoSuchStructureMapException {
 
-		return getPersistence().findBySG_SS(srcGroupId, srcStructureId);
+		return getPersistence().findBySG_SS(srcStructureId, srcGroupId);
 	}
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	public static StructureMap fetchBySG_SS(
-		String srcGroupId, String srcStructureId) {
+		String srcStructureId, String srcGroupId) {
 
-		return getPersistence().fetchBySG_SS(srcGroupId, srcStructureId);
+		return getPersistence().fetchBySG_SS(srcStructureId, srcGroupId);
 	}
 
 	/**
-	 * Returns the structure map where srcGroupId = &#63; and srcStructureId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the structure map where srcStructureId = &#63; and srcGroupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	public static StructureMap fetchBySG_SS(
-		String srcGroupId, String srcStructureId, boolean useFinderCache) {
+		String srcStructureId, String srcGroupId, boolean useFinderCache) {
 
 		return getPersistence().fetchBySG_SS(
-			srcGroupId, srcStructureId, useFinderCache);
+			srcStructureId, srcGroupId, useFinderCache);
 	}
 
 	/**
-	 * Removes the structure map where srcGroupId = &#63; and srcStructureId = &#63; from the database.
+	 * Removes the structure map where srcStructureId = &#63; and srcGroupId = &#63; from the database.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the structure map that was removed
 	 */
 	public static StructureMap removeBySG_SS(
-			String srcGroupId, String srcStructureId)
+			String srcStructureId, String srcGroupId)
 		throws ir.sain.cmsimporter.exception.NoSuchStructureMapException {
 
-		return getPersistence().removeBySG_SS(srcGroupId, srcStructureId);
+		return getPersistence().removeBySG_SS(srcStructureId, srcGroupId);
 	}
 
 	/**
-	 * Returns the number of structure maps where srcGroupId = &#63; and srcStructureId = &#63;.
+	 * Returns the number of structure maps where srcStructureId = &#63; and srcGroupId = &#63;.
 	 *
-	 * @param srcGroupId the src group ID
 	 * @param srcStructureId the src structure ID
+	 * @param srcGroupId the src group ID
 	 * @return the number of matching structure maps
 	 */
-	public static int countBySG_SS(String srcGroupId, String srcStructureId) {
-		return getPersistence().countBySG_SS(srcGroupId, srcStructureId);
+	public static int countBySG_SS(String srcStructureId, String srcGroupId) {
+		return getPersistence().countBySG_SS(srcStructureId, srcGroupId);
 	}
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or throws a <code>NoSuchStructureMapException</code> if it could not be found.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the matching structure map
 	 * @throws NoSuchStructureMapException if a matching structure map could not be found
 	 */
-	public static StructureMap findByDG_DS(long desGroupId, long desStructureId)
+	public static StructureMap findByDG_DS(long desStructureId, long desGroupId)
 		throws ir.sain.cmsimporter.exception.NoSuchStructureMapException {
 
-		return getPersistence().findByDG_DS(desGroupId, desStructureId);
+		return getPersistence().findByDG_DS(desStructureId, desGroupId);
 	}
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or returns <code>null</code> if it could not be found. Uses the finder cache.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	public static StructureMap fetchByDG_DS(
-		long desGroupId, long desStructureId) {
+		long desStructureId, long desGroupId) {
 
-		return getPersistence().fetchByDG_DS(desGroupId, desStructureId);
+		return getPersistence().fetchByDG_DS(desStructureId, desGroupId);
 	}
 
 	/**
-	 * Returns the structure map where desGroupId = &#63; and desStructureId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
+	 * Returns the structure map where desStructureId = &#63; and desGroupId = &#63; or returns <code>null</code> if it could not be found, optionally using the finder cache.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @param useFinderCache whether to use the finder cache
 	 * @return the matching structure map, or <code>null</code> if a matching structure map could not be found
 	 */
 	public static StructureMap fetchByDG_DS(
-		long desGroupId, long desStructureId, boolean useFinderCache) {
+		long desStructureId, long desGroupId, boolean useFinderCache) {
 
 		return getPersistence().fetchByDG_DS(
-			desGroupId, desStructureId, useFinderCache);
+			desStructureId, desGroupId, useFinderCache);
 	}
 
 	/**
-	 * Removes the structure map where desGroupId = &#63; and desStructureId = &#63; from the database.
+	 * Removes the structure map where desStructureId = &#63; and desGroupId = &#63; from the database.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the structure map that was removed
 	 */
 	public static StructureMap removeByDG_DS(
-			long desGroupId, long desStructureId)
+			long desStructureId, long desGroupId)
 		throws ir.sain.cmsimporter.exception.NoSuchStructureMapException {
 
-		return getPersistence().removeByDG_DS(desGroupId, desStructureId);
+		return getPersistence().removeByDG_DS(desStructureId, desGroupId);
 	}
 
 	/**
-	 * Returns the number of structure maps where desGroupId = &#63; and desStructureId = &#63;.
+	 * Returns the number of structure maps where desStructureId = &#63; and desGroupId = &#63;.
 	 *
-	 * @param desGroupId the des group ID
 	 * @param desStructureId the des structure ID
+	 * @param desGroupId the des group ID
 	 * @return the number of matching structure maps
 	 */
-	public static int countByDG_DS(long desGroupId, long desStructureId) {
-		return getPersistence().countByDG_DS(desGroupId, desStructureId);
+	public static int countByDG_DS(long desStructureId, long desGroupId) {
+		return getPersistence().countByDG_DS(desStructureId, desGroupId);
 	}
 
 	/**

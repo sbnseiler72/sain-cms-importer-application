@@ -227,7 +227,7 @@
 			JournalTemplate
 		WHERE
 			groupId = [$GROUP_ID$]
-			AND structureId = [$STRUCTURE_ID$]
+			AND structureId = '[$STRUCTURE_ID$]'
 	]]>
 	</sql>
 

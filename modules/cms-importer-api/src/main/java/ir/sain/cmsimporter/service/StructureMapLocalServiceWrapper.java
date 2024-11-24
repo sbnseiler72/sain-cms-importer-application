@@ -368,6 +368,11 @@ public class StructureMapLocalServiceWrapper
 		return _structureMapLocalService.getStructureMapsCount();
 	}
 
+	@Override
+	public void removeAll() {
+		_structureMapLocalService.removeAll();
+	}
+
 	/**
 	 * Updates the structure map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
 	 *

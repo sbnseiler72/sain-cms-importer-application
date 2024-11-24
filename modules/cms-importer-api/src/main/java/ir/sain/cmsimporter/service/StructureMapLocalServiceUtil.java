@@ -330,6 +330,10 @@ public class StructureMapLocalServiceUtil {
 		return getService().getStructureMapsCount();
 	}
 
+	public static void removeAll() {
+		getService().removeAll();
+	}
+
 	/**
 	 * Updates the structure map in the database or adds it if it does not yet exist. Also notifies the appropriate model listeners.
 	 *
