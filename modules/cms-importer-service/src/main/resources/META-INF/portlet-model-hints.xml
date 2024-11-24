@@ -93,4 +93,18 @@
 		<field name="desDomain" type="String" />
 		<field name="title" type="String" />
 	</model>
+	<model name="ir.sain.cmsimporter.model.StructureMap">
+		<field name="uuid" type="String" />
+		<field name="structureMapId" type="long" />
+		<field name="companyId" type="long" />
+		<field name="userId" type="long" />
+		<field name="userName" type="String" />
+		<field name="createDate" type="Date" />
+		<field name="modifiedDate" type="Date" />
+		<field name="srcStructureId" type="String" />
+		<field name="srcGroupId" type="String" />
+		<field name="desStructureId" type="long" />
+		<field name="desGroupId" type="long" />
+		<field localized="true" name="title" type="String" />
+	</model>
 </model-hints>

@@ -36,3 +36,7 @@ create index IX_AE5F295E on CI_OrganizationMap (companyId, desOrganizationId);
 create unique index IX_13DCBCDC on CI_OrganizationMap (companyId, srcGroupId[$COLUMN_LENGTH:75$]);
 create unique index IX_AC257F30 on CI_OrganizationMap (companyId, srcOrganizationId[$COLUMN_LENGTH:75$]);
 create index IX_CC91C16A on CI_OrganizationMap (uuid_[$COLUMN_LENGTH:75$], companyId);
+
+create unique index IX_9C5E9E74 on CI_StructureMap (desGroupId, desStructureId);
+create unique index IX_2DFA8050 on CI_StructureMap (srcGroupId[$COLUMN_LENGTH:75$], srcStructureId[$COLUMN_LENGTH:75$]);
+create index IX_F54CDD7C on CI_StructureMap (uuid_[$COLUMN_LENGTH:75$], companyId);

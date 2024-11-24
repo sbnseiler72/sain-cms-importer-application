@@ -47,6 +47,7 @@ import ir.sain.cmsimporter.service.persistence.DocumentMapPersistence;
 import ir.sain.cmsimporter.service.persistence.JournalMapPersistence;
 import ir.sain.cmsimporter.service.persistence.LayoutMapPersistence;
 import ir.sain.cmsimporter.service.persistence.OrganizationMapPersistence;
+import ir.sain.cmsimporter.service.persistence.StructureMapPersistence;
 
 import java.io.Serializable;
 
@@ -461,6 +462,9 @@ public abstract class LayoutMapLocalServiceBaseImpl
 
 	@Reference
 	protected OrganizationMapPersistence organizationMapPersistence;
+
+	@Reference
+	protected StructureMapPersistence structureMapPersistence;
 
 	@Reference
 	protected com.liferay.counter.kernel.service.CounterLocalService

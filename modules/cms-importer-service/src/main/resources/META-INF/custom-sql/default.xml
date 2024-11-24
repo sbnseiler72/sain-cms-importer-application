@@ -12,6 +12,17 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAllJournalStructureByGroupId">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				JournalStructure
+			WHERE
+				groupId = [$GROUP_ID$]
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAssetCategoryByV_PC">
 		<![CDATA[
 			SELECT
@@ -206,6 +217,18 @@
 			ORDER By
 				articleid DESC
 		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findJournalTemplateByGroupIdAndStructureId">
+		<![CDATA[
+		SELECT
+			*
+		FROM
+			JournalTemplate
+		WHERE
+			groupId = [$GROUP_ID$]
+			AND structureId = [$STRUCTURE_ID$]
+	]]>
 	</sql>
 
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findLayoutBy_UUID">

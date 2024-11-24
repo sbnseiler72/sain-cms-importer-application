@@ -124,6 +124,8 @@ public class ConvertSettingConstants {
 	public static final String PERSIAN_DATABASE_USER_NAME =
 		"persianDatabaseUsername";
 
+	public static final String STRUCTURE_SETTING = "structure-setting";
+
 	public static final String WEB_PART_ENGLISH_BASE_URL =
 		"webPartEnglishBaseURL";
 

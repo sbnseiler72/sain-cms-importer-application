@@ -79,6 +79,7 @@ public class SettingDisplayContext {
 		boolean documentActive = false;
 		boolean currentDatabaseActive = false;
 		boolean organizations = false;
+		boolean selectStructure = false;
 
 		switch (_currentNav) {
 			case "main":
@@ -111,6 +112,10 @@ public class SettingDisplayContext {
 				break;
 			case "organizations":
 				organizations = true;
+
+				break;
+			case "select-structure":
+				selectStructure = true;
 
 				break;
 			default:
@@ -201,6 +206,16 @@ public class SettingDisplayContext {
 			persianDatabaseActive, portletURL8.toString(), "persian-database");
 
 		_navigationItems.add(navigationItemPersianDatabase);
+
+		PortletURL portletURL9 = _renderResponse.createRenderURL();
+
+		portletURL9.setParameter(
+			"mvcRenderCommandName", "editSelectStructureSetting");
+
+		NavigationItem navigationItemSelectStructure = _buildNavigationItem(
+			selectStructure, portletURL9.toString(), "select-structure");
+
+		_navigationItems.add(navigationItemSelectStructure);
 
 		return _navigationItems;
 	}
