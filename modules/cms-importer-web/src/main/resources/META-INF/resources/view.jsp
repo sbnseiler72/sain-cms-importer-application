@@ -64,7 +64,7 @@ SearchContainer<OrganizationMap> commerceWishListSearchContainer = cmsImporterDi
 			<portlet:param name="redirect" value="<%= currentURL %>" />
 		</liferay-portlet:actionURL>
 
-        <liferay-portlet:actionURL name="editLiferay6AutomatedConverter" var="automatedConverter">
+		<liferay-portlet:actionURL name="editLiferay6AutomatedConverter" var="automatedConverter">
 			<portlet:param name="redirect" value="<%= currentURL %>" />
 		</liferay-portlet:actionURL>
 

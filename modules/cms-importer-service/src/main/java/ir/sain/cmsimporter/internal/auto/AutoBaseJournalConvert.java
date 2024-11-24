@@ -1,0 +1,59 @@
+/**
+ * Copyright (c) 2000-present Liferay, Inc. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under
+ * the terms of the GNU Lesser General Public License as published by the Free
+ * Software Foundation; either version 2.1 of the License, or (at your option)
+ * any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+ * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+ * details.
+ */
+
+package ir.sain.cmsimporter.internal.auto;
+
+import ir.sain.cmsimporter.convert.ConvertProcess;
+import ir.sain.cmsimporter.internal.liferay6.Liferay6BaseJournalConvert;
+import ir.sain.cmsimporter.model.OrganizationMap;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.osgi.service.component.annotations.Component;
+
+/**
+ * @author S.Abolfazl Eftekhari
+ */
+@Component(
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+	},
+	immediate = true,
+	property = {
+		"cms.importer.source.organization.key=" + AutoOrganizationService.KEY,
+		"cms.importer.convert.resource.key=" + AutoBaseJournalConvert.KEY
+	},
+	service = ConvertProcess.class
+)
+public class AutoBaseJournalConvert extends Liferay6BaseJournalConvert {
+
+	public static final String KEY = "auto-journal";
+
+	@Override
+	protected void doConvert(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		System.out.println("AutoBaseJournalConvert.doConvert");
+		super.doConvert(organizationMap, httpServletRequest);
+	}
+
+	@Override
+	protected String getJournalKey() {
+		return AutoOrganizationService.JOURNAL_KEY;
+	}
+
+}

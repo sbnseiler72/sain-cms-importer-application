@@ -19,19 +19,25 @@ import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
 
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
+
 import java.net.URLDecoder;
+
 import java.nio.charset.StandardCharsets;
+
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
+import org.xml.sax.InputSource;
 
 /**
  * @author S.Abolfazl Eftekhari
@@ -58,10 +64,11 @@ public class XSDToDDMFormConverter {
 		for (int i = 0; i < dynamicElements.getLength(); i++) {
 			Element element = (Element)dynamicElements.item(i);
 
-            String name = _decodeFieldName(element.getAttribute("name"));
+			String name = _decodeFieldName(element.getAttribute("name"));
 
-            if (_fieldNameMap.containsKey(name))
-                continue;
+			if (_fieldNameMap.containsKey(name))
+
+				continue;
 
 			ddmForm.addDDMFormField(_convertElementToDDMFormField(element, ""));
 		}
@@ -132,7 +139,7 @@ public class XSDToDDMFormConverter {
 
 	private static String _generateUniqueName(String name, String parentName) {
 		String uniqueName =
-                (parentName.isEmpty()) ? name : parentName + "_" + name;
+			parentName.isEmpty() ? name : parentName + "_" + name;
 
 		uniqueName = uniqueName.replace('-', '_');
 

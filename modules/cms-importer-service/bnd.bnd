@@ -4,9 +4,10 @@ Bundle-Version: 1.0.0
 Export-Package:\
 	ir.sain.cmsimporter.util.database,\
 	ir.sain.cmsimporter.util.impl,\
+	ir.sain.cmsimporter.util.*,\
 	ir.sain.cmsimporter.finders,\
 	ir.sain.cmsimporter.finders.oy,\
-	ir.sain.cmsimporter.internal.liferay6.configuration.*,\
+	ir.sain.cmsimporter.internal.liferay6.*,\
 	ir.sain.cmsimporter.internal.sbu.*
 Import-Package:\
 	!afu.org.checkerframework.*,\

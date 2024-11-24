@@ -36,6 +36,9 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 	public static final String FIND_ALL_CLASS_NAMES =
 		Liferay6Finder.class.getName() + ".findAllClassNames";
 
+	public static final String FIND_ALL_JOURNAL_STRUCTURE_BY_GROUP_ID =
+		Liferay6Finder.class.getName() + ".findAllJournalStructureByGroupId";
+
 	public static final String FIND_ASSET_CATEGORY_BY_V_PC =
 		Liferay6Finder.class.getName() + ".findAssetCategoryByV_PC";
 
@@ -83,6 +86,10 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 
 	public static final String FIND_JOURNAL_ARTICLES_BY_C_G_S =
 		Liferay6Finder.class.getName() + ".findJournalArticlesByC_G_S";
+
+	public static final String FIND_JOURNAL_TEMPLATE_BY_G_S =
+		Liferay6Finder.class.getName() +
+			".findJournalTemplateByGroupIdAndStructureId";
 
 	public static final String FIND_LAYOUT_BY_C_G_L =
 		Liferay6Finder.class.getName() + ".findLayoutBy_C_G_L";
@@ -379,6 +386,33 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		}
 
 		sql = StringUtil.replace(sql, "[$STRUCTURE_ID$]", structureId);
+
+		return executeQuery(sql);
+	}
+
+	public List<HashMap<String, Object>> findJournalStructureByGroupId(
+			String groupId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_ALL_JOURNAL_STRUCTURE_BY_GROUP_ID);
+
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+
+		return executeQuery(sql);
+	}
+
+	public List<HashMap<String, Object>>
+			findJournalTemplateByGroupIdAndStructureId(
+				String groupId, long structureId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_JOURNAL_TEMPLATE_BY_G_S);
+
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+		sql = StringUtil.replace(
+			sql, "[$STRUCTURE_ID$]", String.valueOf(structureId));
 
 		return executeQuery(sql);
 	}

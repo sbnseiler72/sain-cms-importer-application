@@ -127,6 +127,28 @@ public class JournalUtil {
 		return dynamicElementElement;
 	}
 
+	public static String generateDocumentJSONOString(
+		FileEntry fileEntry, String type) {
+
+		return JSONUtil.put(
+			"alt", GetterUtil.getString(fileEntry.getTitle())
+		).put(
+			"classPK", GetterUtil.getString(fileEntry.getFileEntryId())
+		).put(
+			"fileEntryId", fileEntry.getFileEntryId()
+		).put(
+			"groupId", fileEntry.getGroupId()
+		).put(
+			"name", fileEntry.getFileName()
+		).put(
+			"title", fileEntry.getTitle()
+		).put(
+			"type", type
+		).put(
+			"uuid", fileEntry.getUuid()
+		).toString();
+	}
+
 	public static Element getRootElement(
 		Document document, String[] availableLocales) {
 
@@ -155,7 +177,7 @@ public class JournalUtil {
 		Element dynamicElementElement, FileEntry fileEntry, String type,
 		String languageId) {
 
-		String json = _generateDocumentJSONOString(fileEntry, type);
+		String json = generateDocumentJSONOString(fileEntry, type);
 
 		Element dynamicContentElement = dynamicElementElement.addElement(
 			"dynamic-content");
@@ -179,28 +201,6 @@ public class JournalUtil {
 		dynamicElementElement.addAttribute("instance-id", instanceId);
 
 		return dynamicElementElement;
-	}
-
-	private static String _generateDocumentJSONOString(
-		FileEntry fileEntry, String type) {
-
-		return JSONUtil.put(
-			"alt", GetterUtil.getString(fileEntry.getTitle())
-		).put(
-			"classPK", GetterUtil.getString(fileEntry.getFileEntryId())
-		).put(
-			"fileEntryId", fileEntry.getFileEntryId()
-		).put(
-			"groupId", fileEntry.getGroupId()
-		).put(
-			"name", fileEntry.getFileName()
-		).put(
-			"title", fileEntry.getTitle()
-		).put(
-			"type", type
-		).put(
-			"uuid", fileEntry.getUuid()
-		).toString();
 	}
 
 	private static String _getLanguageId(Locale locale) {

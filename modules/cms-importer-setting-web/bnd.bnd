@@ -32,6 +32,7 @@ Import-Package:\
 	!org.zeromq.*,\
 	!com.fasterxml.jackson.dataformat.xml.*,\
 	!org.apache.commons.codec.binary,\
+	ir.sain.cmsimporter.util.*,\
 	*
 -includeresource:\
 	@jericho-html-*.jar,\
