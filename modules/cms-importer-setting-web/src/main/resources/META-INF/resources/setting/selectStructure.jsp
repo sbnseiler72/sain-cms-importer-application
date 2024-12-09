@@ -22,7 +22,7 @@ page import="ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil" %>
 <%@ page import="java.util.ArrayList" %><%@
 page import="java.util.List" %>
 
-<%@ include file="/init.jsp" %>
+<%@ include file="../init.jsp" %>
 
 <%
 ConvertSetting structureConvertSetting = ConvertSettingLocalServiceUtil.getConvertSettingByType(ConvertSettingConstants.STRUCTURE_SETTING);
@@ -39,7 +39,16 @@ if (structureConvertSetting != null) {
 	exceptionStructure = unicodeProperties.getProperty(ConvertSettingConstants.STRUCTURE_SETTING, "");
 
 	exceptionStructures = exceptionStructure.split(",");
+
+    // Pre-populate the rightList with saved exception structures
+    for (String structureKey : exceptionStructures) {
+        if (Validator.isNotNull(structureKey)) {
+            rightList.add(new KeyValuePair(structureKey, structureKey));
+        }
+    }
 }
+
+    System.out.println("exceptionStructure = " + exceptionStructure);
 
 List<OrganizationMap> organizations = OrganizationMapLocalServiceUtil.getOrganizationMaps(-1, -1);
 
@@ -157,17 +166,28 @@ for (OrganizationMap organizationMap : organizations) {
 	var leftSelect = document.getElementsByName('<portlet:namespace />currentStructureColumns')[0];
 	var rightSelect = document.getElementsByName('<portlet:namespace />exceptionStructuresColumns')[0];
 
-	leftSelect.innerHTML = '';
+    // Get current selections before clearing
+    var currentExceptions = Array.from(rightSelect.options).map(opt => opt.value);
+
+
+    leftSelect.innerHTML = '';
 	rightSelect.innerHTML = '';
 
 	response.regular.forEach(function(structure) {
-	var option = new Option(structure.label, structure.value);
-	leftSelect.add(option);
+    if (currentExceptions.includes(structure.value)) {
+    var option = new Option(structure.label, structure.value);
+    rightSelect.add(option);
+    } else {
+    var option = new Option(structure.label, structure.value);
+    leftSelect.add(option);
+    }
 	});
 
 	response.exceptions.forEach(function(structure) {
-	var option = new Option(structure.label, structure.value);
-	rightSelect.add(option);
+	if (!currentExceptions.includes(structure.value)) {
+                            var option = new Option(structure.label, structure.value);
+                            rightSelect.add(option);
+                        }
 	});
 	},
 	error: function(event, id, obj) {
