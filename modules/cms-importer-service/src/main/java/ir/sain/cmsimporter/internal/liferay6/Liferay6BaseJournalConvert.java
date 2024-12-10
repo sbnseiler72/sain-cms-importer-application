@@ -911,7 +911,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			}
 		}
 
-		_log.error("Finished Revert JournalArticles");
+		_log.info("Finished Revert JournalArticles");
 	}
 
 	@Reference(unbind = "-")
@@ -1077,7 +1077,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		Map<String, ConvertProcess> convertProcessMap =
 			convertProcessUtils.getConvertProcesses(getJournalKey());
 
-		result.putAll(generalConvertProcessMap);
+//		result.putAll(generalConvertProcessMap);
 		result.putAll(convertProcessMap);
 
 		return result;

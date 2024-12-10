@@ -48,6 +48,7 @@ public class AutoBaseJournalConvert extends Liferay6BaseJournalConvert {
 		throws Exception {
 
 		System.out.println("AutoBaseJournalConvert.doConvert");
+		// TODO: Skip now
 		super.doConvert(organizationMap, httpServletRequest);
 	}
 
