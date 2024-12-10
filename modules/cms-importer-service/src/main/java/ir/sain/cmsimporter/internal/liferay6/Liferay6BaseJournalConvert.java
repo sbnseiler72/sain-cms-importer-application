@@ -166,8 +166,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	}
 
 	protected static String getCleanResourceURL(String url) {
-		System.out.println("url = " + url);
-
 		if (Validator.isNull(url)) {
 			return StringPool.BLANK;
 		}

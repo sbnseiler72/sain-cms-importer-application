@@ -41,6 +41,7 @@ import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.DateUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.MimeTypesUtil;
@@ -190,17 +191,16 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 		_log.warn("Asset Vocabulary Name: " + assetVocabulary.getName());
 
+		if (_dorsaJournalArticleConvertConfiguration.enableDorsaNewsConvert()) {
+			_convertDorsaEToolsGroup(
+				finder, assetVocabulary.getVocabularyId(), 0, 0,
+				_getDorsaLangID(), assetCategoryServiceContext,
+				organizationMap);
 
-        if (_dorsaJournalArticleConvertConfiguration.enableDorsaNewsConvert()) {
-            _convertDorsaEToolsGroup(
-                    finder, assetVocabulary.getVocabularyId(), 0, 0, _getDorsaLangID(),
-                    assetCategoryServiceContext, organizationMap);
+			_convertDorsaNews(finder, organizationMap, httpServletRequest);
+		}
 
-            _convertDorsaNews(finder, organizationMap, httpServletRequest);
-        }
-
-
-        _convertNews(finder, organizationMap, httpServletRequest);
+		_convertNews(finder, organizationMap, httpServletRequest);
 
 		_convertDorsaHtmlPages(finder, organizationMap, httpServletRequest);
 	}
@@ -227,8 +227,12 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			fileEntry = dlAppLocalService.addFileEntry(
 				serviceContext.getUserId(), groupId, parentFolderId, fileName,
 				mimeType, byteArray, serviceContext);
+
+			_log.info("File Entry has been added successfully! " + fileName);
 		}
 		catch (DuplicateFileEntryException duplicateFileEntryException) {
+			_log.info("File Entry already added " + fileName);
+
 			try {
 				fileEntry = DLAppLocalServiceUtil.getFileEntry(
 					groupId, parentFolderId, fileName);
@@ -352,16 +356,6 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 				String htmlcode = (String)hashMap.get("htmlcode");
 
-				String tooltip = (String)hashMap.get("tooltip");
-
-				String createDateJalali = (String)hashMap.get("date");
-
-				Date createDate = _parseJalaliDate(
-					createDateJalali, new Date());
-
-				ServiceContext journalServiceContext =
-					_getJournalArticleServiceContext(null, httpServletRequest);
-
 				if (Validator.isNotNull(htmlcode)) {
 					htmlcode = _replaceOldLinks(htmlcode);
 
@@ -372,7 +366,25 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 						htmlcode);
 				}
 
-				_log.info("Final Content: " + document.asXML());
+				//				_log.info("Final Content: " + document.asXML());
+
+				if (_dorsaJournalArticleConvertConfiguration.enableDebug())
+
+					continue;
+
+				String tooltip = (String)hashMap.get("tooltip");
+
+				ServiceContext journalServiceContext =
+					_getJournalArticleServiceContext(null, httpServletRequest);
+
+				String createDateJalali = (String)hashMap.get("date");
+
+				Date createDate = _parseJalaliDate(
+					createDateJalali, new Date());
+
+				if (DateUtil.compareTo(createDate, new Date()) > 0) {
+					createDate = new Date();
+				}
 
 				journalMapLocalService.addJournalMap(
 					organizationMap.getSrcGroupId(), String.valueOf(code),
@@ -469,17 +481,6 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				String eToolsFile200 = (String)hashMap.get("etoolsfile200");
 
 				String eToolsFile201 = (String)hashMap.get("etoolsfile201");
-
-				String createDateJalali = (String)hashMap.get("dateentry");
-
-				String modifiedDateJalali = (String)hashMap.get(
-					"lastmodifieddate");
-
-				Date createDate = _parseJalaliDate(
-					createDateJalali, new Date());
-
-				Date modifiedDate = _parseJalaliDate(
-					modifiedDateJalali, createDate);
 
 				List<HashMap<String, Object>> eToolsGroupItems =
 					finder.findEToolsGroup_Item_By_I(code);
@@ -596,7 +597,30 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 						secondtitr);
 				}
 
-				_log.info("Final Content: " + document.asXML());
+				//				_log.info("Final Content: " + document.asXML());
+
+				if (_dorsaJournalArticleConvertConfiguration.enableDebug())
+
+					continue;
+
+				String createDateJalali = (String)hashMap.get("dateentry");
+
+				String modifiedDateJalali = (String)hashMap.get(
+					"lastmodifieddate");
+
+				Date createDate = _parseJalaliDate(
+					createDateJalali, new Date());
+
+				if (DateUtil.compareTo(createDate, new Date()) > 0) {
+					createDate = new Date();
+				}
+
+				Date modifiedDate = _parseJalaliDate(
+					modifiedDateJalali, createDate);
+
+				if (DateUtil.compareTo(modifiedDate, new Date()) > 0) {
+					modifiedDate = createDate;
+				}
 
 				journalMapLocalService.addJournalMap(
 					organizationMap.getSrcGroupId(), String.valueOf(code),
@@ -633,135 +657,137 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 		_log.info("Finish " + aClass.getName());
 	}
 
+	private void _convertNews(
+			KNTUFinder finder, OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest)
+		throws Exception {
+
+		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
+			_dorsaJournalArticleConvertConfiguration.newsStructureId());
+		DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
+			_dorsaJournalArticleConvertConfiguration.newsTemplateId());
+
+		ServiceContext layoutPageTemplateEntryServiceContext =
+			getServiceContext(
+				LayoutPageTemplateEntry.class.getName(), httpServletRequest);
+
+		ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
+			AssetDisplayPageEntry.class.getName(), httpServletRequest);
+
+		ServiceContext journalFolderServiceContext = getServiceContext(
+			JournalFolder.class.getName(), httpServletRequest);
+
+		LayoutPageTemplateEntry layoutPageTemplateEntry =
+			addOrFetchLayoutPageTemplateEntry(
+				ddmStructure.getStructureId(),
+				ddmStructure.getName(getDefaultLocale()),
+				organizationMap.getDesGroupId(),
+				layoutPageTemplateEntryServiceContext);
+
+		List<HashMap<String, Object>> news = finder.findNewsBySubid(
+			organizationMap.getSrcOrganizationId());
+
+		for (HashMap<String, Object> hashMap : news) {
+			Document document = SAXReaderUtil.createDocument();
+
+			Set<Locale> availableLocales = LanguageUtil.getAvailableLocales();
+
+			com.liferay.portal.kernel.xml.Element newRootElement =
+				JournalUtil.getRootElement(
+					document,
+					XMLLUtil.getAvailableLocals(
+						availableLocales.toArray(new Locale[0])));
+
+			String titr = (String)hashMap.get("titr");
+			int code = (Integer)hashMap.get("code");
+			String comment = (String)hashMap.get("comment");
+			String summery = (String)hashMap.get("summery");
+			String file1 = (String)hashMap.get("file1");
+			String secondTitr = (String)hashMap.get("secondtitr");
+			String newsGroupName = (String)hashMap.get("name");
+
+			ServiceContext journalServiceContext =
+				_getJournalArticleServiceContext(null, httpServletRequest);
+
+			File smallImageFile = null;
+
+			if (Validator.isNotNull(file1)) {
+				smallImageFile = _getFile(file1);
+			}
+
+			if (Validator.isNotNull(comment)) {
+				comment = _replaceOldLinks(comment);
+
+				addDynamicElement(
+					newRootElement, "content",
+					JournalUtil.ELEMENT_TYPE_TEXT_AREA,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					comment);
+			}
+
+			if (Validator.isNotNull(secondTitr)) {
+				addDynamicElement(
+					newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
+					JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+					secondTitr);
+			}
+
+			if (Validator.isNotNull(newsGroupName)) {
+				journalServiceContext.setAssetTagNames(
+					new String[] {newsGroupName});
+			}
+
+			//			_log.info("Final Content: " + document.asXML());
+
+			if (_dorsaJournalArticleConvertConfiguration.enableDebug())
+
+				continue;
+
+			String date1 = (String)hashMap.get("date1");
+			String date2 = (String)hashMap.get("date2");
+
+			Date createDate = _parseJalaliDate(date1, new Date());
+
+			if (DateUtil.compareTo(createDate, new Date()) > 0) {
+				createDate = new Date();
+			}
+
+			Date modifiedDate = _parseJalaliDate(date2, createDate);
+
+			if (DateUtil.compareTo(modifiedDate, new Date()) > 0) {
+				modifiedDate = createDate;
+			}
+
+			journalMapLocalService.addJournalMap(
+				organizationMap.getSrcGroupId(), String.valueOf(code), getKey(),
+				organizationMap.getDesGroupId(), StringPool.BLANK,
+				ddmStructure.getName(getDefaultLocale()),
+				getFieldMap(
+					getFieldValues(
+						_getLiferayLanguageId(_getDorsaLangID()), titr)),
+				getFieldMap(
+					getFieldValues(
+						_getLiferayLanguageId(_getDorsaLangID()), summery)),
+				document.asXML(), ddmStructure.getStructureKey(),
+				ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
+				createDate, modifiedDate, modifiedDate, layoutPageTemplateEntry,
+				true, (smallImageFile != null) && smallImageFile.exists(), "",
+				smallImageFile, journalFolderServiceContext,
+				journalServiceContext, assetDisplayPageEntryServiceContext);
+
+			_log.warn(
+				"Finished converting of Dorsa HTAML Page with Id: " + code);
+		}
+
+		_log.info("Finish " + getClass().getName());
+	}
+
 	private String _generateEToolsRelatedFilePath(
 		int eToolsPropertyId, int itemId, String fileName, String sub) {
 
 		return "/Data/Sub_" + sub + "/File/ETools/" + eToolsPropertyId + "/" +
 			itemId + "/" + fileName;
 	}
-
-		private void _convertNews(
-				KNTUFinder finder, OrganizationMap organizationMap,HttpServletRequest httpServletRequest)
-			throws Exception {
-			DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
-				_dorsaJournalArticleConvertConfiguration.newsStructureId());
-			DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
-				_dorsaJournalArticleConvertConfiguration.newsTemplateId());
-
-
-            ServiceContext layoutPageTemplateEntryServiceContext =
-                    getServiceContext(
-                            LayoutPageTemplateEntry.class.getName(), httpServletRequest);
-
-            ServiceContext assetDisplayPageEntryServiceContext = getServiceContext(
-                    AssetDisplayPageEntry.class.getName(), httpServletRequest);
-
-            ServiceContext journalFolderServiceContext = getServiceContext(
-                    JournalFolder.class.getName(), httpServletRequest);
-
-            LayoutPageTemplateEntry layoutPageTemplateEntry =
-                    addOrFetchLayoutPageTemplateEntry(
-                            ddmStructure.getStructureId(),
-                            ddmStructure.getName(getDefaultLocale()),
-                            organizationMap.getDesGroupId(),
-                            layoutPageTemplateEntryServiceContext);
-
-
-			List<HashMap<String, Object>> news = finder.findNewsBySubid(
-				organizationMap.getSrcOrganizationId());
-
-			for (HashMap hashMap : news) {
-
-                Document document = SAXReaderUtil.createDocument();
-
-                Set<Locale> availableLocales =
-                        LanguageUtil.getAvailableLocales();
-
-                com.liferay.portal.kernel.xml.Element newRootElement =
-                        JournalUtil.getRootElement(
-                                document,
-                                XMLLUtil.getAvailableLocals(
-                                        availableLocales.toArray(new Locale[0])));
-
-				String titr = (String)hashMap.get("titr");
-                int code = (Integer)hashMap.get("code");
-				String comment = (String)hashMap.get("comment");
-				String summery = (String)hashMap.get("summery");
-				String file1 = (String)hashMap.get("file1");
-				String secondTitr = (String)hashMap.get("secondtitr");
-				String newsGroupName = (String)hashMap.get("name");
-				String date1 = (String)hashMap.get("date1");
-				String date2 = (String)hashMap.get("date2");
-
-				Date createDate = _parseJalaliDate(date1, new Date());
-
-				Date modifiedDate = _parseJalaliDate(date2, createDate);
-
-
-
-                ServiceContext journalServiceContext =
-                        _getJournalArticleServiceContext(null, httpServletRequest);
-
-
-                File smallImageFile = null;
-
-                if (Validator.isNotNull(file1)) {
-                    smallImageFile = _getFile(file1);
-                }
-
-                if (Validator.isNotNull(comment)) {
-                    comment = _replaceOldLinks(comment);
-
-                    addDynamicElement(
-                            newRootElement, "content",
-                            JournalUtil.ELEMENT_TYPE_TEXT_AREA,
-                            JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-                            comment);
-                }
-
-                if (Validator.isNotNull(secondTitr)) {
-                    addDynamicElement(
-                            newRootElement, "lead", JournalUtil.ELEMENT_TYPE_TEXT,
-                            JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
-                            secondTitr);
-                }
-
-                if (Validator.isNotNull(newsGroupName)) {
-                    journalServiceContext.setAssetTagNames(new String[]{newsGroupName});
-                }
-
-                _log.info("Final Content: " + document.asXML());
-
-                journalMapLocalService.addJournalMap(
-                        organizationMap.getSrcGroupId(), String.valueOf(code),
-                        getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
-                        ddmStructure.getName(getDefaultLocale()),
-                        getFieldMap(
-                                getFieldValues(
-                                        _getLiferayLanguageId(_getDorsaLangID()), titr)),
-                        getFieldMap(
-                                getFieldValues(
-                                        _getLiferayLanguageId(_getDorsaLangID()), summery)),
-                        document.asXML(), ddmStructure.getStructureKey(),
-                        ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
-                        createDate, modifiedDate, modifiedDate, layoutPageTemplateEntry,
-                        true, smallImageFile != null && smallImageFile.exists(), "", smallImageFile, journalFolderServiceContext,
-                        journalServiceContext, assetDisplayPageEntryServiceContext);
-
-                _log.warn(
-                        "Finished converting of Dorsa HTAML Page with Id: " + code);
-
-
-                System.out.println("titr = " + titr);
-                System.out.println("secondTitr = " + secondTitr);
-
-			}
-
-			_log.info(
-				"Finish " +
-					this.getClass(
-					).getName());
-		}
 
 	private int _getDorsaLangID() {
 		return 1;
@@ -789,9 +815,25 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			if (file.exists()) {
 				return file;
 			}
-
-			_log.error("File with path " + pathName + " does not exist");
 		}
+
+		// Test file finding
+
+		for (String rootFilePath : _rootFilePaths) {
+			String pathName = rootFilePath + fileName;
+
+			File found = CaseInsensitivePathFinder.findFile(pathName);
+
+			if ((found != null) && found.exists()) {
+				_log.info(
+					"Found file with CaseInsensitivePathFinder : " +
+						found.getAbsolutePath());
+
+				return found;
+			}
+		}
+
+		_log.error("File with name " + fileName + " does not exist");
 
 		return file;
 	}
@@ -811,16 +853,19 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 		FileEntry fileEntry = null;
 
 		if ((file != null) && file.exists()) {
-			_log.info("File exist with path " + file.getAbsolutePath());
+			_log.info("Actual File exist with path " + file.getAbsolutePath());
+
+			if (_dorsaJournalArticleConvertConfiguration.enableDebug())
+
+				return null;
 
 			fileEntry = _addFileEntry(
 				_organizationMap.getDesGroupId(), folder.getFolderId(),
 				mimeType, title, FileUtil.getBytes(file),
 				_dlFileServiceContext);
 		}
-		else {
-			_log.warn("Actual File does not exist: " + fileName);
-		}
+
+		_log.warn("Actual File does not exist: " + fileName);
 
 		return fileEntry;
 	}
@@ -1129,12 +1174,14 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				previewURL = DLURLHelperUtil.getDownloadURL(
 					fileEntry, fileEntry.getLatestFileVersion(), null,
 					StringPool.BLANK, false, false);
+
+				_log.info("Liferay previewURL = " + previewURL);
 			}
 			else {
-				_log.warn("File Entry does not found: " + fileName);
+				if (!_dorsaJournalArticleConvertConfiguration.enableDebug()) {
+					_log.warn("File Entry does not found: " + fileName);
+				}
 			}
-
-			_log.info("Final previewURL = " + previewURL);
 		}
 
 		return previewURL;
