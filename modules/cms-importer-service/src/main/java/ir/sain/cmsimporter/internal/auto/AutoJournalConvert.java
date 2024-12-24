@@ -29,15 +29,17 @@ import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
-import com.liferay.portal.kernel.language.LanguageUtil;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.service.*;
+import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
+import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
+import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.StringBundler;
 import com.liferay.portal.kernel.util.Validator;
-
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.exception.NoSuchStructureMapException;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
@@ -53,25 +55,17 @@ import ir.sain.cmsimporter.util.LiferayJournalTransformer;
 import ir.sain.cmsimporter.util.UnicodePropertiesSettingUtil;
 import ir.sain.cmsimporter.util.XMLParserUtil;
 import ir.sain.cmsimporter.util.XSDToDDMFormConverter;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
+import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.io.IOException;
-
 import java.sql.SQLException;
-
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-
-import javax.servlet.http.HttpServletRequest;
-
-import org.apache.commons.lang3.time.StopWatch;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author S.Abolfazl Eftekhari
@@ -304,7 +298,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 		String type, long id, Map<Locale, String> names, Locale locale) {
 
 		return String.format(
-			"Created new %s with ID: %d and Name: %s successfully.", type, id,
+			"Created new %s with id::: %d and Name::: %s successfully.", type, id,
 			names.get(locale));
 	}
 
@@ -585,7 +579,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 //	private static final long _DES_GLOBAL_GROUP_ID = 45008;
 
-	private static final Log _log = LogFactory.getLog(AutoJournalConvert.class);
+	private static final Log _log = LogFactoryUtil.getLog(AutoJournalConvert.class);
 
 	@Reference
 	private JournalMapLocalService _journalMapLocalService;
