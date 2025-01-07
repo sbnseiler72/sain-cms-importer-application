@@ -700,6 +700,11 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 			String titr = (String)hashMap.get("titr");
 			int code = (Integer)hashMap.get("code");
+
+			/*if (code != 25244) {
+				continue;
+			}*/
+
 			String comment = (String)hashMap.get("comment");
 			String summery = (String)hashMap.get("summery");
 			String file1 = (String)hashMap.get("file1");
@@ -744,18 +749,11 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				continue;
 
 			String date1 = (String)hashMap.get("date1");
-			String date2 = (String)hashMap.get("date2");
 
 			Date createDate = _parseJalaliDate(date1, new Date());
 
 			if (DateUtil.compareTo(createDate, new Date()) > 0) {
 				createDate = new Date();
-			}
-
-			Date modifiedDate = _parseJalaliDate(date2, createDate);
-
-			if (DateUtil.compareTo(modifiedDate, new Date()) > 0) {
-				modifiedDate = createDate;
 			}
 
 			journalMapLocalService.addJournalMap(
@@ -770,7 +768,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 						_getLiferayLanguageId(_getDorsaLangID()), summery)),
 				document.asXML(), ddmStructure.getStructureKey(),
 				ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
-				createDate, modifiedDate, modifiedDate, layoutPageTemplateEntry,
+				createDate, createDate, createDate, layoutPageTemplateEntry,
 				true, (smallImageFile != null) && smallImageFile.exists(), "",
 				smallImageFile, journalFolderServiceContext,
 				journalServiceContext, assetDisplayPageEntryServiceContext);

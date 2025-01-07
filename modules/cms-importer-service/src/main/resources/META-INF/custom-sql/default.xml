@@ -396,7 +396,7 @@
 	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
 		<![CDATA[
 			SELECT
-				*
+				news.*,newsG.name
 			FROM
 				NewS
 			LEFT JOIN newsG

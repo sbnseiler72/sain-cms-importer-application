@@ -31,6 +31,23 @@ import java.time.Month;
  */
 public class DateConverter {
 
+	/*	public static void main(String[] args) {
+			DateConverter dateConverter = new DateConverter();
+			String date = "1403/06/24";
+
+			String[] dateParts = date.split(StringPool.SLASH);
+			int year = Integer.parseInt(dateParts[0]);
+			int month = Integer.parseInt(dateParts[1]);
+			int day = Integer.parseInt(dateParts[2]);
+			LocalDate localDate = dateConverter.jalaliToGregorian(year, month, day);
+
+			ZonedDateTime zonedDateTime = localDate.atStartOfDay(
+				ZoneId.systemDefault());
+
+			Date finalDate = Date.from(zonedDateTime.toInstant());
+			System.out.println("finalDate = " + finalDate);
+		}*/
+
 	/**
 	 * converts gregorian date based on input arguments to jalali date.
 	 * It's smart enough to calculate target date with every input so instead of month from 1 to 12 it's possible to enter
