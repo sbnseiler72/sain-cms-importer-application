@@ -408,6 +408,21 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findLinksBySubId">
+		<![CDATA[
+			SELECT
+				Link.*,LinkG.name
+			FROM
+				Link
+			LEFT JOIN LinkG
+				on LinkG.codeg = Link.codeg
+			WHERE
+				Link.sub = [$SUB_ID$]
+			AND
+				Link.active = 1
+		]]>
+	</sql>
+
 	<!--	SBU finders -->
 
 	<sql id="ir.sain.cmsimporter.finders.SBUFinder.countAllDocsByL_P_D_T">
