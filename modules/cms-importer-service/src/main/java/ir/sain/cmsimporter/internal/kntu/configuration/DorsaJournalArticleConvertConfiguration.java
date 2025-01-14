@@ -43,7 +43,6 @@ public interface DorsaJournalArticleConvertConfiguration {
 	)
 	public boolean enableDorsaNewsConvert();
 
-
 	@Meta.AD(deflt = "0", name = "links-structure-id", required = false)
 	public long linksStructureId();
 
@@ -51,7 +50,7 @@ public interface DorsaJournalArticleConvertConfiguration {
 	public long linksTemplateId();
 
 	@Meta.AD(
-			deflt = "false", name = "enable-dorsa-links-convert", required = false
+		deflt = "false", name = "enable-dorsa-links-convert", required = false
 	)
 	public boolean enableDorsaLinksConvert();
 

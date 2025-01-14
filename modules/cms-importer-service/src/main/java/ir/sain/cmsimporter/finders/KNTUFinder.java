@@ -61,10 +61,11 @@ public class KNTUFinder extends FinderImpl implements Finder {
 	public static final String FIND_HTML_CODE_BY_SUBID =
 		KNTUFinder.class.getName() + ".findHTMLCodeBySubId";
 
-	public static final String FIND_NEWS_BY_SUBID =
-		KNTUFinder.class.getName() + ".findNewsBySubId";
 	public static final String FIND_LINKS_BY_SUBID =
 		KNTUFinder.class.getName() + ".findLinksBySubId";
+
+	public static final String FIND_NEWS_BY_SUBID =
+		KNTUFinder.class.getName() + ".findNewsBySubId";
 
 	public KNTUFinder(
 		DatabaseConnector databaseConnector, CustomSQL customSQL) {
@@ -154,10 +155,10 @@ public class KNTUFinder extends FinderImpl implements Finder {
 		return executeQuery(sql);
 	}
 
-	public List<HashMap<String, Object>> findNewsBySubid(String subid)
+	public List<HashMap<String, Object>> findLinksBySubid(String subid)
 		throws ClassNotFoundException, SQLException {
 
-		String sql = _customSQL.get(KNTUFinder.class, FIND_NEWS_BY_SUBID);
+		String sql = _customSQL.get(KNTUFinder.class, FIND_LINKS_BY_SUBID);
 
 		sql = StringUtil.replace(sql, "[$SUB_ID$]", subid);
 
@@ -166,10 +167,10 @@ public class KNTUFinder extends FinderImpl implements Finder {
 		return executeQuery(sql);
 	}
 
-	public List<HashMap<String, Object>> findLinksBySubId(String subid)
+	public List<HashMap<String, Object>> findNewsBySubid(String subid)
 		throws ClassNotFoundException, SQLException {
 
-		String sql = _customSQL.get(KNTUFinder.class, FIND_LINKS_BY_SUBID);
+		String sql = _customSQL.get(KNTUFinder.class, FIND_NEWS_BY_SUBID);
 
 		sql = StringUtil.replace(sql, "[$SUB_ID$]", subid);
 

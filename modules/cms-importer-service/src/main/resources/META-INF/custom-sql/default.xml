@@ -391,21 +391,7 @@
 				htmlcode.lang = [$LANG_ID$]
 			ORDER BY EPage.codep ASC
 		]]>
-	</sql>
 
-	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
-		<![CDATA[
-			SELECT
-				news.*,newsG.name
-			FROM
-				NewS
-			LEFT JOIN newsG
-				on newsG.codeg = newS.codeg
-			WHERE
-				newsG.sub = [$SUB_ID$]
-			AND
-				NewS.active = 1
-		]]>
 	</sql>
 
 	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findLinksBySubId">
@@ -420,6 +406,21 @@
 				Link.sub = [$SUB_ID$]
 			AND
 				Link.active = 1
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
+		<![CDATA[
+			SELECT
+				news.*,newsG.name
+			FROM
+				NewS
+			LEFT JOIN newsG
+				on newsG.codeg = newS.codeg
+			WHERE
+				newsG.sub = [$SUB_ID$]
+			AND
+				NewS.active = 1
 		]]>
 	</sql>
 
