@@ -75,4 +75,16 @@ public interface DorsaJournalArticleConvertConfiguration {
 	@Meta.AD(deflt = "false", name = "enable-debug", required = false)
 	public boolean enableDebug();
 
+	@Meta.AD(deflt = "fa_IR", name = "lang-1", required = false)
+	public String lang1();
+
+	@Meta.AD(deflt = "en_US", name = "lang-2", required = false)
+	public String lang2();
+
+	@Meta.AD(deflt = "ar_SA", name = "lang-3", required = false)
+	public String lang3();
+
+	@Meta.AD(deflt = "ar_SA", name = "lang-4", required = false)
+	public String lang4();
+
 }

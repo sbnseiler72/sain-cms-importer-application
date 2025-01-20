@@ -143,7 +143,7 @@ public class EditOrganizationMapMVCActionCommand extends BaseMVCActionCommand {
 					sourceOrganization.getDomain(), sourceOrganization.getURL(),
 					sourceOrganization.getLanguageId(),
 					organization.getOrganizationId(), organization.getGroupId(),
-					"", "", sourceOrganization.getName(),
+					sourceOrganization.getDestLanguageId(), "", sourceOrganization.getName(),
 					organizationMapServiceContext);
 			}
 		}

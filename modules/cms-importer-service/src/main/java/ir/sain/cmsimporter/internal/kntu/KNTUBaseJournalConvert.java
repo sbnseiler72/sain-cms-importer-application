@@ -40,13 +40,7 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.repository.model.Folder;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
-import com.liferay.portal.kernel.util.ArrayUtil;
-import com.liferay.portal.kernel.util.DateUtil;
-import com.liferay.portal.kernel.util.FileUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
-import com.liferay.portal.kernel.util.MimeTypesUtil;
-import com.liferay.portal.kernel.util.StringUtil;
-import com.liferay.portal.kernel.util.Validator;
+import com.liferay.portal.kernel.util.*;
 import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 
@@ -396,12 +390,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 					organizationMap.getSrcGroupId(), String.valueOf(code),
 					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(getFieldValues(_getLiferayLanguageId(), name)),
 					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()), name)),
-					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()), tooltip)),
+						getFieldValues(_getLiferayLanguageId(), tooltip)),
 					document.asXML(), ddmStructure.getStructureKey(),
 					ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
 					createDate, createDate, createDate, layoutPageTemplateEntry,
@@ -633,12 +624,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
 					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()),
-							eToolsTitle)),
+						getFieldValues(_getLiferayLanguageId(), eToolsTitle)),
 					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()), summery)),
+						getFieldValues(_getLiferayLanguageId(), summery)),
 					document.asXML(), ddmStructure.getStructureKey(),
 					ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
 					modifiedDate, modifiedDate, modifiedDate,
@@ -780,19 +768,17 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 					organizationMap.getSrcGroupId(), String.valueOf(code),
 					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(getFieldValues(_getLiferayLanguageId(), titr)),
 					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()), titr)),
-					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()), summery)),
+						getFieldValues(_getLiferayLanguageId(), summery)),
 					document.asXML(), ddmStructure.getStructureKey(),
 					ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
 					createDate, createDate, createDate, layoutPageTemplateEntry,
 					true, false, "", null, journalFolderServiceContext,
 					journalServiceContext, assetDisplayPageEntryServiceContext);
 
-				_log.warn("Finished converting of Dorsa links with Id: " + code);
+				_log.warn(
+					"Finished converting of Dorsa links with Id: " + code);
 			}
 			catch (Exception exception) {
 				_log.error(exception);
@@ -909,12 +895,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 					organizationMap.getSrcGroupId(), String.valueOf(code),
 					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
+					getFieldMap(getFieldValues(_getLiferayLanguageId(), titr)),
 					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()), titr)),
-					getFieldMap(
-						getFieldValues(
-							_getLiferayLanguageId(_getDorsaLangID()), summery)),
+						getFieldValues(_getLiferayLanguageId(), summery)),
 					document.asXML(), ddmStructure.getStructureKey(),
 					ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
 					createDate, createDate, createDate, layoutPageTemplateEntry,
@@ -940,7 +923,13 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 	}
 
 	private int _getDorsaLangID() {
-		return 1;
+		String srcLanguageId = _organizationMap.getSrcLanguageId();
+
+		if (Validator.isNull(srcLanguageId)) {
+			return 1;
+		}
+
+		return GetterUtil.getInteger(srcLanguageId.trim());
 	}
 
 	private File _getFile(String fileName) {
@@ -1034,21 +1023,8 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 		return journalServiceContext;
 	}
 
-	private String _getLiferayLanguageId(int dorsaLangId) {
-		String languageId = LanguageUtil.getLanguageId(
-			LocaleUtil.getSiteDefault());
-
-		if (dorsaLangId == 1) {
-			languageId = "fa_IR";
-		}
-		else if (dorsaLangId == 2) {
-			languageId = "ar_SA";
-		}
-		else if (dorsaLangId == 3) {
-			languageId = "en_US";
-		}
-
-		return languageId;
+	private String _getLiferayLanguageId() {
+		return _organizationMap.getDesLanguageId();
 	}
 
 	private ServiceContext _getServiceContext(

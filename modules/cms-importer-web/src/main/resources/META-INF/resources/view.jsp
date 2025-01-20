@@ -96,11 +96,11 @@ SearchContainer<OrganizationMap> commerceWishListSearchContainer = cmsImporterDi
 			keyProperty="organizationMapId"
 			modelVar="organizationMap"
 		>
-			<liferay-ui:search-container-column-text
+		<%--	<liferay-ui:search-container-column-text
 				cssClass="table-cell-content"
 				name="id"
 				property="organizationMapId"
-			/>
+			/>--%>
 
 			<liferay-ui:search-container-column-text
 				cssClass="important table-cell-content"
@@ -109,10 +109,30 @@ SearchContainer<OrganizationMap> commerceWishListSearchContainer = cmsImporterDi
 			/>
 
 			<liferay-ui:search-container-column-text
-				cssClass="important table-cell-content"
-				name="srcURL"
-				property="srcURL"
+					cssClass="important table-cell-content"
+					name="Source Group"
+					property="srcGroupId"
 			/>
+
+			<liferay-ui:search-container-column-text
+					cssClass="important table-cell-content"
+					name="Destination Group"
+					property="desGroupId"
+			/>
+
+			<liferay-ui:search-container-column-text
+					cssClass="important table-cell-content"
+					name="Language ID"
+					property="desLanguageId"
+			/>
+
+			<liferay-ui:search-container-column-text
+					cssClass="important table-cell-content"
+					name="Domain"
+					property="srcDomain"
+			/>
+
+
 
 			<liferay-ui:search-container-column-jsp
 				cssClass="entry-action-column"

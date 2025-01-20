@@ -19,6 +19,8 @@ package ir.sain.cmsimporter.source;
  */
 public interface SourceOrganization {
 
+	public String getDestLanguageId();
+
 	public String getDomain();
 
 	public String getGroupId();
@@ -30,6 +32,8 @@ public interface SourceOrganization {
 	public String getOrganizationId();
 
 	public String getURL();
+
+	public void setDestLanguageId(String destLanguageId);
 
 	public void setDomain(String domain);
 

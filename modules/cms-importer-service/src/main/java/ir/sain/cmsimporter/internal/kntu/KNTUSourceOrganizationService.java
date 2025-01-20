@@ -14,12 +14,12 @@
 
 package ir.sain.cmsimporter.internal.kntu;
 
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
-import com.liferay.portal.kernel.language.LanguageUtil;
-import com.liferay.portal.kernel.util.LocaleUtil;
 
 import ir.sain.cmsimporter.finders.KNTUFinder;
 import ir.sain.cmsimporter.finders.KNTUFinderUtils;
+import ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.source.SourceOrganization;
 import ir.sain.cmsimporter.source.SourceOrganizationService;
@@ -30,14 +30,18 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Nader Jafari
  */
 @Component(
+	configurationPid = "ir.sain.cmsimporter.internal.kntu.configuration.DorsaJournalArticleConvertConfiguration",
 	immediate = true,
 	property = "cms.importer.source.organization.key=" + KNTUSourceOrganizationService.KEY,
 	service = SourceOrganizationService.class
@@ -55,19 +59,20 @@ public class KNTUSourceOrganizationService
 
 		KNTUFinder finder = kntuFinderUtils.getFinder();
 
-		List<HashMap<String, Object>> myList = finder.findAllSubsites();
+		List<HashMap<String, Object>> allSubsites = finder.findAllSubsites();
 
 		List<SourceOrganization> sourceOrganizationList = new ArrayList<>(
-			myList.size());
+			allSubsites.size());
 
-		String languageId = LanguageUtil.getLanguageId(LocaleUtil.getDefault());
+		for (HashMap<String, Object> subSite : allSubsites) {
+			String lang = (String)subSite.get("lang");
 
-		for (HashMap<String, Object> hashMap : myList) {
 			SourceOrganization sourceOrganization = new SourceOrganizationImpl(
-				String.valueOf(hashMap.get("sub")), (String)hashMap.get("name"),
-				(String)hashMap.get("domain"), "", languageId);
+				String.valueOf(subSite.get("sub")), (String)subSite.get("name"),
+				(String)subSite.get("domain"), "", lang);
 
-			sourceOrganization.setGroupId(String.valueOf(hashMap.get("sub")));
+			sourceOrganization.setDestLanguageId(_getLanguageID(lang));
+			sourceOrganization.setGroupId(String.valueOf(subSite.get("sub")));
 
 			sourceOrganizationList.add(sourceOrganization);
 		}
@@ -80,13 +85,41 @@ public class KNTUSourceOrganizationService
 		return KEY;
 	}
 
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		Class<? extends KNTUSourceOrganizationService> aClass = getClass();
+
+		_dorsaJournalArticleConvertConfiguration =
+			ConfigurableUtil.createConfigurable(
+				DorsaJournalArticleConvertConfiguration.class, properties);
+	}
+
 	@Reference
 	protected KNTUFinderUtils kntuFinderUtils;
+
+	private String _getLanguageID(String lang) {
+		switch (lang.trim()) {
+			case "1":
+				return _dorsaJournalArticleConvertConfiguration.lang1();
+			case "2":
+				return _dorsaJournalArticleConvertConfiguration.lang2();
+			case "3":
+				return _dorsaJournalArticleConvertConfiguration.lang3();
+			case "4":
+				return _dorsaJournalArticleConvertConfiguration.lang4();
+			default:
+				return _dorsaJournalArticleConvertConfiguration.lang1();
+		}
+	}
 
 	@Reference
 	private ConvertSettingLocalService _convertSettingLocalService;
 
 	@Reference
 	private CustomSQL _customSQL;
+
+	private volatile DorsaJournalArticleConvertConfiguration
+		_dorsaJournalArticleConvertConfiguration;
 
 }
