@@ -387,8 +387,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				}
 
 				journalMapLocalService.addJournalMap(
-					organizationMap.getSrcGroupId(), String.valueOf(code),
-					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
+					organizationMap.getSrcGroupId(),
+					_getUniqueSourceArticleID(code, _HTML_CODE_TABLE), getKey(),
+					organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
 					getFieldMap(getFieldValues(_getLiferayLanguageId(), name)),
 					getFieldMap(
@@ -620,8 +621,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				}
 
 				journalMapLocalService.addJournalMap(
-					organizationMap.getSrcGroupId(), String.valueOf(code),
-					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
+					organizationMap.getSrcGroupId(),
+					_getUniqueSourceArticleID(code, _E_NEWS_TABLE), getKey(),
+					organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
 					getFieldMap(
 						getFieldValues(_getLiferayLanguageId(), eToolsTitle)),
@@ -765,8 +767,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				}
 
 				journalMapLocalService.addJournalMap(
-					organizationMap.getSrcGroupId(), String.valueOf(code),
-					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
+					organizationMap.getSrcGroupId(),
+					_getUniqueSourceArticleID(code, _LINK_TABLE), getKey(),
+					organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
 					getFieldMap(getFieldValues(_getLiferayLanguageId(), titr)),
 					getFieldMap(
@@ -892,8 +895,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				}
 
 				journalMapLocalService.addJournalMap(
-					organizationMap.getSrcGroupId(), String.valueOf(code),
-					getKey(), organizationMap.getDesGroupId(), StringPool.BLANK,
+					organizationMap.getSrcGroupId(),
+					_getUniqueSourceArticleID(code, _NEWS_TABLE), getKey(),
+					organizationMap.getDesGroupId(), StringPool.BLANK,
 					ddmStructure.getName(getDefaultLocale()),
 					getFieldMap(getFieldValues(_getLiferayLanguageId(), titr)),
 					getFieldMap(
@@ -1040,6 +1044,12 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 		serviceContext.setScopeGroupId(groupId);
 
 		return serviceContext;
+	}
+
+	private String _getUniqueSourceArticleID(int code, String prefix) {
+		String codeString = String.valueOf(code);
+
+		return prefix + StringPool.UNDERLINE + codeString;
 	}
 
 	private boolean _isDorsaLinkFile(String address) {
@@ -1335,6 +1345,14 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 	private static final String _DORSA_FILE_PREFIXE1 = "/DorsaPax/";
 
 	private static final String _DORSA_FILE_PREFIXE2 = "/Dorsapax/";
+
+	private static final String _E_NEWS_TABLE = "enews";
+
+	private static final String _HTML_CODE_TABLE = "htmlcode";
+
+	private static final String _LINK_TABLE = "link";
+
+	private static final String _NEWS_TABLE = "news";
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		KNTUBaseJournalConvert.class);
