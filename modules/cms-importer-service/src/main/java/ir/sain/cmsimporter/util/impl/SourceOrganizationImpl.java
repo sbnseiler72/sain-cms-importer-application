@@ -23,13 +23,19 @@ public class SourceOrganizationImpl implements SourceOrganization {
 
 	public SourceOrganizationImpl(
 		String organizationId, String name, String domain, String url,
-		String languageId) {
+		String srcLanguageId) {
 
 		_organizationId = organizationId;
 		_name = name;
 		_domain = domain;
 		_url = url;
-		_languageId = languageId;
+
+		_languageId = srcLanguageId;
+	}
+
+	@Override
+	public String getDestLanguageId() {
+		return _destLanguageId;
 	}
 
 	@Override
@@ -63,6 +69,11 @@ public class SourceOrganizationImpl implements SourceOrganization {
 	}
 
 	@Override
+	public void setDestLanguageId(String _destLanguageId) {
+		this._destLanguageId = _destLanguageId;
+	}
+
+	@Override
 	public void setDomain(String domain) {
 		_domain = domain;
 	}
@@ -91,6 +102,7 @@ public class SourceOrganizationImpl implements SourceOrganization {
 		_url = url;
 	}
 
+	private String _destLanguageId;
 	private String _domain;
 	private String _groupId;
 	private String _languageId;

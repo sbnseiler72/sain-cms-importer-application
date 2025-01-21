@@ -21,6 +21,7 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
+import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -109,6 +110,17 @@ import org.osgi.service.component.annotations.Reference;
 )
 public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
+	public static final char[] INVALID_CHARACTERS = {
+		CharPool.AMPERSAND, CharPool.APOSTROPHE, CharPool.AT,
+		CharPool.BACK_SLASH, CharPool.CLOSE_BRACKET, CharPool.CLOSE_CURLY_BRACE,
+		CharPool.COLON, CharPool.COMMA, CharPool.EQUAL, CharPool.GREATER_THAN,
+		CharPool.FORWARD_SLASH, CharPool.LESS_THAN, CharPool.NEW_LINE,
+		CharPool.OPEN_BRACKET, CharPool.OPEN_CURLY_BRACE, CharPool.PERCENT,
+		CharPool.PIPE, CharPool.PLUS, CharPool.POUND, CharPool.PRIME,
+		CharPool.QUESTION, CharPool.QUOTE, CharPool.RETURN, CharPool.SEMICOLON,
+		CharPool.SLASH, CharPool.STAR, CharPool.TILDE
+	};
+
 	public static final String KEY = "liferay-6-journal";
 
 	public static DocumentMap getDocumentMap(String url) {
@@ -122,7 +134,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			return null;
 		}
 
-		url = _getCleanResourceURL(url);
+		url = getCleanResourceURL(url);
+
 		url = URLDecoder.decode(url);
 
 		_log.warn("The clean and decoded URL : " + url);
@@ -150,6 +163,28 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return documentMap.getDesUrl();
 	}
 
+	public static String replaceInvalidCharacters(String input) {
+		if ((input == null) || input.isEmpty()) {
+			return input;
+		}
+
+		StringBuilder result = new StringBuilder(input);
+
+		for (int i = 0; i < result.length(); i++) {
+			char currentChar = result.charAt(i);
+
+			for (char invalidChar : INVALID_CHARACTERS) {
+				if (currentChar == invalidChar) {
+					result.setCharAt(i, '_');
+
+					break;
+				}
+			}
+		}
+
+		return result.toString();
+	}
+
 	@Override
 	public String getConfigurationMVCRenderCommand() {
 		return null;
@@ -162,6 +197,26 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	@Override
 	public boolean isEnabled() {
 		return true;
+	}
+
+	protected static String getCleanResourceURL(String url) {
+		if (Validator.isNull(url)) {
+			return StringPool.BLANK;
+		}
+
+		int pos1 = url.indexOf(StringPool.QUESTION);
+		int pos2 = url.indexOf(
+			Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
+
+		if (pos1 >= 0) {
+			url = url.substring(0, pos1);
+		}
+
+		if (pos2 > 0) {
+			url = url.substring(pos2);
+		}
+
+		return url;
 	}
 
 	@Activate
@@ -641,6 +696,9 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return null;
 	}
 
+	//    Todo: just for test purpose, remember to delete
+	//     and replace with correct configurations ...
+
 	protected File getSmallImageFile(SourceJournalArticle sourceJournalArticle)
 		throws ClassNotFoundException, SQLException {
 
@@ -670,9 +728,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	protected long getSourceOrganizationCompanyId() {
 		return liferay6Configuration.sourceCompanyId();
 	}
-
-	//    Todo: just for test purpose, remember to delete
-	//     and replace with correct configurations ...
 
 	protected boolean isRemote() {
 		String userName = convertSettingLocalService.getSetting(
@@ -839,8 +894,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 					journalMap.getDesJournalId());
 
 			if (journalArticle != null) {
-				JournalArticleLocalServiceUtil.deleteJournalArticle(
-					journalArticle);
+				JournalArticleLocalServiceUtil.deleteArticle(journalArticle);
 
 				journalMapLocalService.deleteJournalMap(
 					journalMap.getJournalMapId());
@@ -950,28 +1004,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 	protected volatile Liferay6JournalArticleConfiguration
 		liferay6JournalArticleConfiguration;
-
-	private static String _getCleanResourceURL(String url) {
-		System.out.println("url = " + url);
-
-		if (Validator.isNull(url)) {
-			return StringPool.BLANK;
-		}
-
-		int pos1 = url.indexOf(StringPool.QUESTION);
-		int pos2 = url.indexOf(
-			Liferay6DocumentConvert.LIFERAY_DOCUMENTS_URL_PREFIX);
-
-		if (pos1 >= 0) {
-			url = url.substring(0, pos1);
-		}
-
-		if (pos2 > 0) {
-			url = url.substring(pos2);
-		}
-
-		return url;
-	}
 
 	private static boolean _isLiferayResource(String url) {
 		if (Validator.isNull(url)) {

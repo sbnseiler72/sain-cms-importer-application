@@ -26,6 +26,7 @@ import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.image.ImageToolUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.service.ClassNameLocalService;
@@ -38,6 +39,7 @@ import ir.sain.cmsimporter.model.OrganizationMap;
 import ir.sain.cmsimporter.service.base.JournalMapLocalServiceBaseImpl;
 
 import java.io.File;
+import java.io.IOException;
 
 import java.util.Calendar;
 import java.util.Date;
@@ -328,6 +330,17 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 		return journalMapPersistence.findBysrcGroupId(srcGroupId);
 	}
 
+	protected void validate(File smalImageFile) throws PortalException {
+		try {
+			if (smalImageFile != null) {
+				ImageToolUtil.getImage(smalImageFile);
+			}
+		}
+		catch (IOException ioException) {
+			throw new PortalException(ioException);
+		}
+	}
+
 	private JournalArticle _addJournalArticle(
 			long groupId, long folderId, Map<Locale, String> titleMap,
 			Map<Locale, String> descriptionMap, String content,
@@ -341,6 +354,8 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 
 		long classNameId = _classNameLocalService.getClassNameId(
 			JournalArticle.class.getName());
+
+		validate(smallImageFile);
 
 		Calendar displayCalendar = CalendarFactoryUtil.getCalendar(
 			displayDate.getTime());

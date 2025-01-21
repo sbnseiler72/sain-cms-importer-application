@@ -15,6 +15,7 @@
 package ir.sain.cmsimporter.util;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.ArrayUtil;
@@ -28,15 +29,27 @@ import com.liferay.portal.kernel.xml.SAXReaderUtil;
 
 import java.io.IOException;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * @author Nader Jafari
  */
 public class XMLLUtil {
+
+	public static String[] getAvailableLocals(Locale[] locales) {
+		Stream<Locale> stream = Arrays.stream(locales);
+
+		return stream.map(
+			LanguageUtil::getLanguageId
+		).toArray(
+			String[]::new
+		);
+	}
 
 	public static String[] getAvailableLocals(String xmlDocument) {
 		if (Validator.isNull(xmlDocument)) {

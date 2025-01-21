@@ -311,6 +311,119 @@
 		]]>
 	</sql>
 
+	<!-- KNTU Finders -->
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findAllSubSite">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				SubSite
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findDorsaNewsByS_L">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				enews
+			WHERE
+				enews.sub = [$SUB_ID$]
+			AND
+				enews.active = 1
+			AND
+				enews.lang = [$LANG_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findEToolsGroup_BY_S_L_P">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				ETools_Group
+			WHERE
+				ETools_Group.sub = [$SUB_ID$]
+			AND
+				ETools_Group.lang = [$LANG$]
+			AND
+				ETools_Group.parent = [$PARENT$]
+			ORDER by (CASE WHEN [Parent] IS NULL THEN 0 ELSE 1 END),Parent
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findEToolsGroup_Item_By_I">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				ETools_Item_Group
+			WHERE
+				ETools_Item_Group.ETools_Item_ID = [$ITEM_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findEToolsRelatedFiles_BY_I">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				ETools_Item_RelatedFile
+			WHERE
+				ETools_Item_RelatedFile.Etools_Item_Id = [$ITEM_ID$]
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findHTMLCodeBySubId">
+		<![CDATA[
+			SELECT
+				htmlcode.code,htmlcode,name,codep,date,tooltip
+			FROM
+				htmlcode
+			LEFT JOIN
+				Epage
+			ON
+				EPage.menu = htmlcode.code
+			WHERE
+				htmlcode.active = 1 AND
+				htmlcode.sub = [$SUB_ID$] AND
+				htmlcode.lang = [$LANG_ID$]
+			ORDER BY EPage.codep ASC
+		]]>
+
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findLinksBySubId">
+		<![CDATA[
+			SELECT
+				Link.*,LinkG.name
+			FROM
+				Link
+			LEFT JOIN LinkG
+				on LinkG.codeg = Link.codeg
+			WHERE
+				Link.sub = [$SUB_ID$]
+			AND
+				Link.active = 1
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
+		<![CDATA[
+			SELECT
+				news.*,newsG.name
+			FROM
+				NewS
+			LEFT JOIN newsG
+				on newsG.codeg = newS.codeg
+			WHERE
+				newsG.sub = [$SUB_ID$]
+			AND
+				NewS.active = 1
+		]]>
+	</sql>
+
 	<!--	SBU finders -->
 
 	<sql id="ir.sain.cmsimporter.finders.SBUFinder.countAllDocsByL_P_D_T">
