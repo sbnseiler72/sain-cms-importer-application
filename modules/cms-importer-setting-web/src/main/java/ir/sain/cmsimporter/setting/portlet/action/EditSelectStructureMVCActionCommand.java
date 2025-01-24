@@ -74,7 +74,8 @@ public class EditSelectStructureMVCActionCommand extends BaseMVCActionCommand {
 		String commaSeparatedStructure = ParamUtil.get(
 			actionRequest, "preferences--exceptionStructures--", "");
 
-        System.out.println("commaSeparatedStructure = " + commaSeparatedStructure);
+		System.out.println(
+			"commaSeparatedStructure = " + commaSeparatedStructure);
 
 		unicodeProperties.put(
 			ConvertSettingConstants.STRUCTURE_SETTING, commaSeparatedStructure);

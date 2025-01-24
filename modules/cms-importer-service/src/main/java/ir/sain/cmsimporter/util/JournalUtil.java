@@ -177,13 +177,16 @@ public class JournalUtil {
 		Element dynamicElementElement, FileEntry fileEntry, String type,
 		String languageId) {
 
-		String json = generateDocumentJSONOString(fileEntry, type);
-
 		Element dynamicContentElement = dynamicElementElement.addElement(
 			"dynamic-content");
 
 		dynamicContentElement.addAttribute("language-id", languageId);
-		dynamicContentElement.addCDATA(json);
+
+		if (fileEntry != null) {
+			String json = generateDocumentJSONOString(fileEntry, type);
+
+			dynamicContentElement.addCDATA(json);
+		}
 	}
 
 	protected static Element createDynamicElementElement(

@@ -29,14 +29,9 @@ taglib uri="http://liferay.com/tld/util" prefix="liferay-util" %>
 <%@ page import="com.liferay.petra.string.StringPool" %><%@
 page import="com.liferay.portal.kernel.dao.orm.QueryUtil" %><%@
 page import="com.liferay.portal.kernel.dao.search.ResultRow" %><%@
-page import="com.liferay.portal.kernel.dao.search.SearchContainer" %><%@
-page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
 page import="com.liferay.portal.kernel.model.Organization" %><%@
 page import="com.liferay.portal.kernel.service.OrganizationLocalServiceUtil" %><%@
-page import="com.liferay.portal.kernel.util.Constants" %><%@
-page import="com.liferay.portal.kernel.util.ParamUtil" %><%@
-page import="com.liferay.portal.kernel.util.Validator" %><%@
-page import="com.liferay.portal.kernel.util.WebKeys" %>
+page import="com.liferay.portal.kernel.util.*" %>
 
 <%@ page import="ir.sain.cmsimporter.constants.ContentTypeConstants" %><%@
 page import="ir.sain.cmsimporter.constants.DocumentMapConstants" %><%@
@@ -57,4 +52,6 @@ page import="ir.sain.cmsimporter.web.internal.context.CMSImporterDisplayContext"
 
 <%
 String redirect = ParamUtil.getString(request, "redirect");
+
+String currentPage = GetterUtil.getString(renderRequest.getAttribute("currentPage"), "/view_organization_map.jsp");
 %>

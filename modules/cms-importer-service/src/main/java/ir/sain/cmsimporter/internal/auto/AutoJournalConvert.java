@@ -25,7 +25,6 @@ import com.liferay.dynamic.data.mapping.service.DDMStructureLocalServiceUtil;
 import com.liferay.dynamic.data.mapping.service.DDMTemplateLocalServiceUtil;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.model.JournalFolder;
-import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.exception.PortalException;
@@ -36,10 +35,10 @@ import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ClassNameLocalServiceUtil;
 import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.ServiceContext;
-import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.Validator;
+
 import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.exception.NoSuchStructureMapException;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
@@ -55,17 +54,21 @@ import ir.sain.cmsimporter.util.LiferayJournalTransformer;
 import ir.sain.cmsimporter.util.UnicodePropertiesSettingUtil;
 import ir.sain.cmsimporter.util.XMLParserUtil;
 import ir.sain.cmsimporter.util.XSDToDDMFormConverter;
-import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
 
-import javax.servlet.http.HttpServletRequest;
 import java.io.File;
 import java.io.IOException;
+
 import java.sql.SQLException;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author S.Abolfazl Eftekhari
@@ -106,11 +109,11 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 		_log.warn("Call AutoJournalConvert.doConvert");
 
 		try {
-			ServiceContext serviceContext = ServiceContextFactory.getInstance(
+			ServiceContext ddmStrutureServiceContext = getServiceContext(
 				DDMStructure.class.getName(), httpServletRequest);
 
-            Group globalGroup = groupLocalService.getCompanyGroup(
-                    organizationMap.getCompanyId());
+			Group globalGroup = groupLocalService.getCompanyGroup(
+				organizationMap.getCompanyId());
 
 			Liferay6Finder liferay6Finder = _liferay6FinderUtils.getFinder();
 
@@ -121,159 +124,142 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 			List<Long> exceptionStructures =
 				UnicodePropertiesSettingUtil.getExceptionStructures();
 
-			for (HashMap<String, Object> liferay6Structure :
-					liferay6Structures) {
+			if (globalGroup.getGroupId() == organizationMap.getDesGroupId()) {
+				for (HashMap<String, Object> liferay6Structure :
+						liferay6Structures) {
 
-				long srcStructureId = GetterUtil.getLong(
+					long srcStructureId = GetterUtil.getLong(
 						String.valueOf(liferay6Structure.get("structureid")));
 
+					StructureMap structureMap = null;
 
-				StructureMap structureMap = null;
+					try {
+						structureMap =
+							_structureMapLocalService.getStructureMapBySG_SS(
+								organizationMap.getSrcGroupId(),
+								String.valueOf(
+									liferay6Structure.get("structureid")));
+					}
+					catch (NoSuchStructureMapException
+								noSuchStructureMapException) {
+					}
 
-				try {
-					structureMap = _structureMapLocalService.getStructureMapBySG_SS(
-							organizationMap.getSrcGroupId(), String.valueOf(liferay6Structure.get("structureid")));
+					if (structureMap != null) {
+						long desStructureId = structureMap.getDesStructureId();
 
-				} catch (NoSuchStructureMapException noSuchStructureMapException) {
-				}
+						String title = structureMap.getTitle(
+							LocaleUtil.getDefault());
 
-				if (structureMap != null) {
+						_log.info(
+							"Structure with id " + srcStructureId +
+								" Already converted! Structure: " +
+									desStructureId + " :: " + title);
 
-					_log.info("Structure with id " + srcStructureId + " Already converted! Structure: " +
-							structureMap.getDesStructureId() + " :: " +
-							structureMap.getTitle(LocaleUtil.getDefault()));
+						continue;
+					}
 
-					continue;
-				}
-
-
-				if (!_exception(exceptionStructures, srcStructureId)) {
-					_processStructure(
-							liferay6Structure, serviceContext, organizationMap,
-							liferay6Finder, httpServletRequest);
+					if (!_exception(exceptionStructures, srcStructureId)) {
+						_log.info(
+							"Process convert structure with src ID:: " +
+								srcStructureId);
+						_processStructure(
+							liferay6Structure, ddmStrutureServiceContext,
+							organizationMap, liferay6Finder);
+					}
 				}
 			}
 
 			// Convert journals for organizations which don't have structure
 
-			Group group = GroupLocalServiceUtil.getGroup(organizationMap.getDesGroupId());
+			Group group = GroupLocalServiceUtil.getGroup(
+				organizationMap.getDesGroupId());
 
-			_convertAllStructure(organizationMap, httpServletRequest, serviceContext, globalGroup, exceptionStructures);
-//			_convertAllStructure(organizationMap, httpServletRequest, serviceContext,group , exceptionStructures);
+			if (group.getGroupId() != globalGroup.getGroupId()) {
+				_convertAllStructure(
+					organizationMap, httpServletRequest,
+					ddmStrutureServiceContext, globalGroup,
+					exceptionStructures);
+			}
 
+			//TODO: Handle site based structures
 
+			/*
+						_convertAllStructure(organizationMap, httpServletRequest, serviceContext,group , exceptionStructures);
+			*/
 
 		}
 		catch (Exception exception) {
+			exception.printStackTrace();
+
 			_log.error(exception.getMessage());
 		}
 	}
 
-	private void _convertAllStructure(OrganizationMap organizationMap, HttpServletRequest httpServletRequest,
-									  ServiceContext serviceContext, Group structureGroup,
-									  List<Long> exceptionStructures) throws NoSuchStructureMapException, ClassNotFoundException, SQLException {
+	private void _convertAllStructure(
+			OrganizationMap organizationMap,
+			HttpServletRequest httpServletRequest,
+			ServiceContext serviceContext, Group structureGroup,
+			List<Long> exceptionStructures)
+		throws ClassNotFoundException, NoSuchStructureMapException,
+			   SQLException {
+
 		List<DDMStructure> ddmStructures =
 			DDMStructureLocalServiceUtil.getStructures(
-			structureGroup.getGroupId());
+				structureGroup.getGroupId());
 
 		for (DDMStructure ddmStructure : ddmStructures) {
 			long desStructureId = ddmStructure.getStructureId();
-
-			System.out.println("desStructureId = " + desStructureId);
 
 			StructureMap structureMap = null;
 
 			try {
 				structureMap = _structureMapLocalService.getStructureMapByDG_DS(
-						structureGroup.getGroupId(), desStructureId);
-
-			} catch (NoSuchStructureMapException noSuchStructureMapException) {
-				_log.warn("No structure map for this structure: "+ desStructureId +
+					structureGroup.getGroupId(), desStructureId);
+			}
+			catch (NoSuchStructureMapException noSuchStructureMapException) {
+				_log.warn(
+					"No structure map for this structure: " + desStructureId +
 						"::" + ddmStructure.getName(LocaleUtil.getDefault()));
+
 				continue;
 			}
 
-			long srcStructureId = Long.parseLong(
+			_log.warn(
+				">>> Start convert journals for this structure: " +
+					desStructureId + "::" +
+						ddmStructure.getName(LocaleUtil.getDefault()));
+
+			long srcStructureId = GetterUtil.getLong(
 				structureMap.getSrcStructureId());
 
 			if (!_exception(exceptionStructures, srcStructureId)) {
 				List<DDMTemplate> ddmTemplates =
 					DDMTemplateLocalServiceUtil.getTemplates(
 						structureGroup.getGroupId(),
-							ClassNameLocalServiceUtil.getClassNameId(DDMStructure.class.getName()),
-							desStructureId);
+						ClassNameLocalServiceUtil.getClassNameId(
+							DDMStructure.class.getName()),
+						desStructureId);
 
-				_log.warn("DDM Templates size: "+ (ddmTemplates == null ? 0 : ddmTemplates.size()));
+				_log.warn(
+					"DDM Templates size: " +
+						((ddmTemplates == null) ? 0 : ddmTemplates.size()));
 
 				for (DDMTemplate ddmTemplate : ddmTemplates) {
-					_log.info("Convert " + ddmTemplate.getTemplateKey()  + "::" +
+					_log.info(
+						"Convert " + ddmTemplate.getTemplateKey() + "::" +
 							ddmTemplate.getName(LocaleUtil.getDefault()));
 					_processJournal(
 						organizationMap.getSrcGroupId(), srcStructureId,
 						ddmStructure, ddmTemplate, httpServletRequest,
-							organizationMap, serviceContext);
+						organizationMap, serviceContext);
 				}
 			}
+
+			_log.warn(
+				"<<< Finish convert journals for this structure: " +
+					desStructureId + "::" +
+						ddmStructure.getName(LocaleUtil.getDefault()));
 		}
-	}
-
-	@Override
-	protected void revertConvert(
-		OrganizationMap organizationMap,
-		HttpServletRequest httpServletRequest) throws Exception {
-
-
-		_log.warn(
-				"Start Revert JournalArticles for organization: " +
-						organizationMap.getTitle() + " By desOrganizationId: " +
-						organizationMap.getDesOrganizationId());
-
-		List<JournalMap> journalMapList =
-				journalMapLocalService.getJournalMapBySrcGroupId(
-						organizationMap.getSrcGroupId());
-
-
-		List<StructureMap> structureMaps = _structureMapLocalService.getStructureMaps(
-						-1, -1);
-
-		for (JournalMap journalMap : journalMapList) {
-			JournalArticle journalArticle =
-					JournalArticleLocalServiceUtil.fetchLatestArticle(
-							journalMap.getDesJournalId());
-
-			if (journalArticle != null) {
-				JournalArticleLocalServiceUtil.deleteJournalArticle(
-						journalArticle);
-
-				journalMapLocalService.deleteJournalMap(
-						journalMap.getJournalMapId());
-
-				_log.info(
-						"Delete successfully journalArticle by " +
-								"resourcePrimaryKey: " +
-								journalArticle.getResourcePrimKey());
-			}
-			else {
-				System.out.println(
-						"Not found journal article by " +
-								journalMap.getDesJournalId());
-			}
-		}
-
-		_log.error("Finished Revert JournalArticles");
-
-		for (int i = 0; i < structureMaps.size(); i++) {
-			StructureMap structureMap =  structureMaps.get(i);
-
-			if (structureMap.getDesGroupId() == organizationMap.getDesGroupId()) {
-					DDMStructureLocalServiceUtil.deleteDDMStructure(structureMap.getDesStructureId());
-					_structureMapLocalService.deleteStructureMap(structureMap);
-			}
-		}
-
-		_log.error("Finished Revert Journal structure!");
-
-		_log.warn("All data was deleted!");
 	}
 
 	private boolean _exception(
@@ -284,12 +270,11 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 		for (long exceptionStructure : exceptionStructures) {
 			if (srcStructureId == exceptionStructure) {
 				exception = true;
-				_log.info("Skip: "+srcStructureId);
+				_log.info("Skip: " + srcStructureId);
+
 				break;
 			}
 		}
-
-
 
 		return exception;
 	}
@@ -298,8 +283,8 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 		String type, long id, Map<Locale, String> names, Locale locale) {
 
 		return String.format(
-			"Created new %s with id::: %d and Name::: %s successfully.", type, id,
-			names.get(locale));
+			"Created new %s with id::: %d and Name::: %s successfully.", type,
+			id, names.get(locale));
 	}
 
 	private void _processJournal(
@@ -314,16 +299,31 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 		try {
 			for (String journalArticleId : journalArticleIds) {
-				_log.warn(
-					"START converting Journal Article Id: " + journalArticleId);
+
+				/*if (!journalArticleId.equals("78527845")) {
+					continue;
+				}*/
 
 				SourceJournalArticle sourceJournalArticle = getJournalArticle(
 					getSourceOrganizationCompanyId(), srcGroupId,
 					journalArticleId);
 
-				if (sourceJournalArticle.getTemplateId().equals(ddmTemplate.getTemplateKey())) {
-					_log.info("Skip " + sourceJournalArticle.getStructureId());
+				String templateId = sourceJournalArticle.getTemplateId();
+
+				if (!templateId.equals(ddmTemplate.getTemplateKey())) {
+					_log.debug("Skip " + sourceJournalArticle.getStructureId());
+
+					continue;
 				}
+
+				if (journalMapLocalService.alreadyConverted(
+						sourceJournalArticle.getExternalReferenceCode())) {
+
+					continue;
+				}
+
+				_log.warn(
+					"START converting Journal Article Id: " + journalArticleId);
 
 				String smallImageURL = getSmallImageURL(sourceJournalArticle);
 
@@ -412,8 +412,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 	private void _processStructure(
 			HashMap<String, Object> liferay6Structure,
 			ServiceContext serviceContext, OrganizationMap organizationMap,
-			Liferay6Finder liferay6Finder,
-			HttpServletRequest httpServletRequest)
+			Liferay6Finder liferay6Finder)
 		throws Exception {
 
 		long srcStructureId = GetterUtil.getLong(
@@ -428,18 +427,19 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 				String.valueOf(liferay6Structure.get("description")),
 				"Description");
 
-        Map<Locale, String> newStructureDescription = new HashMap<>();
+		Map<Locale, String> newStructureDescription = new HashMap<>();
 
-        for (Map.Entry<Locale, String> entry : structureDescription.entrySet()) {
-            Locale key = entry.getKey();
-            String value = entry.getValue();
-            newStructureDescription.put(key, value + " Auto Generated");
-        }
+		for (Map.Entry<Locale, String> entry :
+				structureDescription.entrySet()) {
 
-		if (newStructureDescription.isEmpty()) {
-			newStructureDescription.put(LocaleUtil.getDefault(), "Auto Generated");
+			newStructureDescription.put(
+				entry.getKey(), entry.getValue() + " Auto Generated");
 		}
 
+		if (newStructureDescription.isEmpty()) {
+			newStructureDescription.put(
+				LocaleUtil.getDefault(), "Auto Generated");
+		}
 
 		String xsd = String.valueOf(liferay6Structure.get("xsd"));
 
@@ -447,7 +447,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 		DDMFormLayout ddmFormLayout = new DDMFormLayout();
 
-		ddmFormLayout.setDefaultLocale(LocaleUtil.fromLanguageId("fa_IR"));
+		ddmFormLayout.setDefaultLocale(LocaleUtil.getSiteDefault());
 
 		long structureClassId = ClassNameLocalServiceUtil.getClassNameId(
 			JournalArticle.class);
@@ -474,20 +474,20 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 			_processTemplates(
 				srcStructureId, ddmStructure, structureClassId, serviceContext,
-				organizationMap, liferay6Finder, httpServletRequest);
+				organizationMap, liferay6Finder);
 		}
 		catch (Exception exception) {
 			_log.error(
 				exception.getMessage() + " - Liferay6StructureId: " +
 					srcStructureId);
+			exception.printStackTrace();
 		}
 	}
 
 	private void _processTemplate(
 		HashMap<String, Object> liferay6Template, DDMStructure ddmStructure,
 		long structureClassId, ServiceContext serviceContext,
-		OrganizationMap organizationMap,
-		HttpServletRequest httpServletRequest) {
+		OrganizationMap organizationMap) {
 
 		long templateClassId = ClassNameLocalServiceUtil.getClassNameId(
 			DDMStructure.class);
@@ -504,16 +504,16 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 				String.valueOf(liferay6Template.get("description")),
 				"Description");
 
-        Map<Locale, String> newTemplateDescription = new HashMap<>();
+		Map<Locale, String> newTemplateDescription = new HashMap<>();
 
-        for (Map.Entry<Locale, String> entry : templateDescription.entrySet()) {
-            Locale key = entry.getKey();
-            String value = entry.getValue();
-            newTemplateDescription.put(key, value + " Auto Generated");
-        }
+		for (Map.Entry<Locale, String> entry : templateDescription.entrySet()) {
+			newTemplateDescription.put(
+				entry.getKey(), entry.getValue() + " Auto Generated");
+		}
 
 		if (newTemplateDescription.isEmpty()) {
-			newTemplateDescription.put(LocaleUtil.getDefault(), "Auto Generated");
+			newTemplateDescription.put(
+				LocaleUtil.getDefault(), "Auto Generated");
 		}
 
 		String xsl = String.valueOf(liferay6Template.get("xsl"));
@@ -529,7 +529,8 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 			DDMTemplate ddmTemplate = DDMTemplateLocalServiceUtil.addTemplate(
 				serviceContext.getUserId(), organizationMap.getDesGroupId(),
 				templateClassId, ddmStructure.getStructureId(),
-				structureClassId, String.valueOf(srcTemplateId), templateName, newTemplateDescription,
+				structureClassId, String.valueOf(srcTemplateId), templateName,
+				newTemplateDescription,
 				DDMTemplateConstants.TEMPLATE_TYPE_DISPLAY, null, "vm", xsl,
 				true, false, null, null, serviceContext);
 
@@ -538,19 +539,6 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 				serviceContext.getLocale());
 
 			_log.info(successMessage);
-
-			StructureMap structureMap =
-				_structureMapLocalService.getStructureMapByDG_DS(
-					organizationMap.getDesGroupId(),
-					ddmStructure.getStructureId());
-
-			long srcStructureId = Long.parseLong(
-				structureMap.getSrcStructureId());
-
-//			_processJournal(
-//				organizationMap.getSrcGroupId(), srcStructureId, ddmStructure,
-//				ddmTemplate, httpServletRequest, organizationMap,
-//				serviceContext);
 		}
 		catch (Exception exception) {
 			_log.error(
@@ -562,8 +550,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 	private void _processTemplates(
 			long srcStructureId, DDMStructure ddmStructure,
 			long structureClassId, ServiceContext serviceContext,
-			OrganizationMap organizationMap, Liferay6Finder liferay6Finder,
-			HttpServletRequest httpServletRequest)
+			OrganizationMap organizationMap, Liferay6Finder liferay6Finder)
 		throws Exception {
 
 		List<HashMap<String, Object>> liferay6Templates =
@@ -573,13 +560,14 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 		for (HashMap<String, Object> liferay6Template : liferay6Templates) {
 			_processTemplate(
 				liferay6Template, ddmStructure, structureClassId,
-				serviceContext, organizationMap, httpServletRequest);
+				serviceContext, organizationMap);
 		}
 	}
 
-//	private static final long _DES_GLOBAL_GROUP_ID = 45008;
+	//	private static final long _DES_GLOBAL_GROUP_ID = 45008;
 
-	private static final Log _log = LogFactoryUtil.getLog(AutoJournalConvert.class);
+	private static final Log _log = LogFactoryUtil.getLog(
+		AutoJournalConvert.class);
 
 	@Reference
 	private JournalMapLocalService _journalMapLocalService;

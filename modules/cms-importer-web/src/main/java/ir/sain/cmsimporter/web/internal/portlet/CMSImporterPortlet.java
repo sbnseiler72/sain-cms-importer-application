@@ -84,7 +84,7 @@ public class CMSImporterPortlet extends MVCPortlet {
 				sourceOrganizationServiceRegistry, organizationMapLocalService,
 				dlAppLocalService, documentMapLocalService,
 				_convertSettingLocalService, _sbuFinderUtils,
-				httpServletRequest);
+				httpServletRequest, renderRequest, renderResponse, "main");
 
 		renderRequest.setAttribute(
 			WebKeys.PORTLET_DISPLAY_CONTEXT, cmsImporterDisplayContext);

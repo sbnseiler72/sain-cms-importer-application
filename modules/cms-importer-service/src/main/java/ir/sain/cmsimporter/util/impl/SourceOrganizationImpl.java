@@ -69,8 +69,8 @@ public class SourceOrganizationImpl implements SourceOrganization {
 	}
 
 	@Override
-	public void setDestLanguageId(String _destLanguageId) {
-		this._destLanguageId = _destLanguageId;
+	public void setDestLanguageId(String destLanguageId) {
+		_destLanguageId = destLanguageId;
 	}
 
 	@Override

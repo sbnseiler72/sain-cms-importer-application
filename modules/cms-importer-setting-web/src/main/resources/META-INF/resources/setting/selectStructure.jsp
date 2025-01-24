@@ -22,7 +22,7 @@ page import="ir.sain.cmsimporter.service.OrganizationMapLocalServiceUtil" %>
 <%@ page import="java.util.ArrayList" %><%@
 page import="java.util.List" %>
 
-<%@ include file="../init.jsp" %>
+<%@ include file="/init.jsp" %>
 
 <%
 ConvertSetting structureConvertSetting = ConvertSettingLocalServiceUtil.getConvertSettingByType(ConvertSettingConstants.STRUCTURE_SETTING);
@@ -40,15 +40,14 @@ if (structureConvertSetting != null) {
 
 	exceptionStructures = exceptionStructure.split(",");
 
-    // Pre-populate the rightList with saved exception structures
-    for (String structureKey : exceptionStructures) {
-        if (Validator.isNotNull(structureKey)) {
-            rightList.add(new KeyValuePair(structureKey, structureKey));
-        }
-    }
-}
+	// Pre-populate the rightList with saved exception structures
 
-    System.out.println("exceptionStructure = " + exceptionStructure);
+	for (String structureKey : exceptionStructures) {
+		if (Validator.isNotNull(structureKey)) {
+			rightList.add(new KeyValuePair(structureKey, structureKey));
+		}
+	}
+}
 
 List<OrganizationMap> organizations = OrganizationMapLocalServiceUtil.getOrganizationMaps(-1, -1);
 
@@ -166,28 +165,29 @@ for (OrganizationMap organizationMap : organizations) {
 	var leftSelect = document.getElementsByName('<portlet:namespace />currentStructureColumns')[0];
 	var rightSelect = document.getElementsByName('<portlet:namespace />exceptionStructuresColumns')[0];
 
-    // Get current selections before clearing
-    var currentExceptions = Array.from(rightSelect.options).map(opt => opt.value);
+	// Get current selections before clearing
+	var currentExceptions = Array.from(rightSelect.options).map(getOptValue);
 
+	function getOptValue(opt){ return opt.value; }
 
-    leftSelect.innerHTML = '';
+	leftSelect.innerHTML = '';
 	rightSelect.innerHTML = '';
 
 	response.regular.forEach(function(structure) {
-    if (currentExceptions.includes(structure.value)) {
-    var option = new Option(structure.label, structure.value);
-    rightSelect.add(option);
-    } else {
-    var option = new Option(structure.label, structure.value);
-    leftSelect.add(option);
-    }
+	if (currentExceptions.includes(structure.value)) {
+	var option = new Option(structure.label, structure.value);
+	rightSelect.add(option);
+	} else {
+	var option = new Option(structure.label, structure.value);
+	leftSelect.add(option);
+	}
 	});
 
 	response.exceptions.forEach(function(structure) {
 	if (!currentExceptions.includes(structure.value)) {
-                            var option = new Option(structure.label, structure.value);
-                            rightSelect.add(option);
-                        }
+	var option = new Option(structure.label, structure.value);
+	rightSelect.add(option);
+	}
 	});
 	},
 	error: function(event, id, obj) {

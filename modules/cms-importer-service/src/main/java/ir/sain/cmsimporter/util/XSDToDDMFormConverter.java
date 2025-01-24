@@ -18,7 +18,10 @@ import com.liferay.dynamic.data.mapping.model.DDMForm;
 import com.liferay.dynamic.data.mapping.model.DDMFormField;
 import com.liferay.dynamic.data.mapping.model.DDMFormFieldOptions;
 import com.liferay.dynamic.data.mapping.model.LocalizedValue;
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Validator;
 
 import java.io.StringReader;
 
@@ -26,7 +29,9 @@ import java.net.URLDecoder;
 
 import java.nio.charset.StandardCharsets;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -35,6 +40,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import org.xml.sax.InputSource;
@@ -58,22 +64,43 @@ public class XSDToDDMFormConverter {
 
 		DDMForm ddmForm = _createBaseDDMForm();
 
-		NodeList dynamicElements = rootElement.getElementsByTagName(
-			"dynamic-element");
+		NodeList dynamicElements = _getRootElements(
+			rootElement, "dynamic-element");
 
 		for (int i = 0; i < dynamicElements.getLength(); i++) {
 			Element element = (Element)dynamicElements.item(i);
 
 			String name = _decodeFieldName(element.getAttribute("name"));
+			String type = _decodeFieldName(element.getAttribute("type"));
 
-			if (_fieldNameMap.containsKey(name))
+			_log.info("Root Element " + name);
 
-				continue;
+			DDMFormField ddmFormField = _convertElementToDDMFormField(
+				element, "");
 
-			ddmForm.addDDMFormField(_convertElementToDDMFormField(element, ""));
+			if (ddmFormField != null) {
+				ddmForm.addDDMFormField(ddmFormField);
+			}
+			else {
+				_log.warn("Not supported " + name + "::" + type);
+			}
 		}
 
 		return ddmForm;
+	}
+
+	public static String generateUniqueName(String name, String parentName) {
+		String uniqueName =
+			Validator.isNull(parentName) ? name : parentName + "_" + name;
+
+		uniqueName = uniqueName.replace('-', '_');
+		uniqueName = uniqueName.replace(' ', '_');
+
+		_fieldNameMap.putIfAbsent(name, uniqueName);
+
+		//		return URLEncoder.encode(uniqueName);
+
+		return uniqueName;
 	}
 
 	public static Map<String, String> getAllFieldsName() {
@@ -81,16 +108,19 @@ public class XSDToDDMFormConverter {
 	}
 
 	private static void _addNestedFields(
-		DDMFormField ddmFormField, Element element, String uniqueName) {
+		DDMFormField ddmFormField, Element element, String parentName) {
 
-		NodeList nestedElements = element.getElementsByTagName(
-			"dynamic-element");
+		NodeList nestedElements = _getRootElements(element, "dynamic-element");
 
 		for (int i = 0; i < nestedElements.getLength(); i++) {
 			Element nestedElement = (Element)nestedElements.item(i);
 
-			ddmFormField.addNestedDDMFormField(
-				_convertElementToDDMFormField(nestedElement, uniqueName));
+			DDMFormField selDDLFOrmField = _convertElementToDDMFormField(
+				nestedElement, parentName);
+
+			if (selDDLFOrmField != null) {
+				ddmFormField.addNestedDDMFormField(selDDLFOrmField);
+			}
 		}
 	}
 
@@ -99,20 +129,36 @@ public class XSDToDDMFormConverter {
 
 		String name = _decodeFieldName(element.getAttribute("name"));
 
-		String type = _mapType(element.getAttribute("type"));
+		String liferay6Type = element.getAttribute("type");
 
-		String uniqueName = _generateUniqueName(name, parentName);
+		_log.info(
+			"Convert Filed " + parentName + " > " + name + "::" + liferay6Type);
+
+		String type = _mapType(liferay6Type);
+
+		String uniqueName = generateUniqueName(name, parentName);
 
 		DDMFormField ddmFormField = new DDMFormField(uniqueName, type);
 
 		_setFieldProperties(ddmFormField, element);
 		_setFieldValues(ddmFormField, element);
 
-		if (type.equals("select")) {
+		if (liferay6Type.equals("select") || liferay6Type.equals("list")) {
 			_setFieldOptions(ddmFormField, element);
 		}
-		else {
+
+		if (liferay6Type.equals("select") || liferay6Type.equals("list") ||
+			liferay6Type.equals("text") ||
+			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY) ||
+			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_IMAGE) ||
+			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_TEXT_AREA) ||
+			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_TEXT_BOX) ||
+			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_BOOLEAN)) {
+
 			_addNestedFields(ddmFormField, element, uniqueName);
+		}
+		else {
+			return null;
 		}
 
 		return ddmFormField;
@@ -129,6 +175,8 @@ public class XSDToDDMFormConverter {
 	}
 
 	private static String _decodeFieldName(String name) {
+		//TODO: Why???
+
 		try {
 			return URLDecoder.decode(name, StandardCharsets.UTF_8.name());
 		}
@@ -137,15 +185,37 @@ public class XSDToDDMFormConverter {
 		}
 	}
 
-	private static String _generateUniqueName(String name, String parentName) {
-		String uniqueName =
-			parentName.isEmpty() ? name : parentName + "_" + name;
+	private static NodeList _getRootElements(
+		Element rootElement, String tagName) {
 
-		uniqueName = uniqueName.replace('-', '_');
+		List<Element> rootElements = new ArrayList<>();
+		NodeList allElements = rootElement.getChildNodes();
 
-		_fieldNameMap.putIfAbsent(name, uniqueName);
+		for (int i = 0; i < allElements.getLength(); i++) {
+			if (allElements.item(i) instanceof Element) {
+				Element element = (Element)allElements.item(i);
 
-		return uniqueName;
+				String tagName1 = element.getTagName();
+
+				if (tagName1.equals(tagName)) {
+					rootElements.add(element);
+				}
+			}
+		}
+
+		return new NodeList() {
+
+			@Override
+			public int getLength() {
+				return rootElements.size();
+			}
+
+			@Override
+			public Node item(int index) {
+				return rootElements.get(index);
+			}
+
+		};
 	}
 
 	private static String _mapDataType(String liferay6Type) {
@@ -166,6 +236,8 @@ public class XSDToDDMFormConverter {
 	private static String _mapType(String liferay6Type) {
 		switch (liferay6Type) {
 			case "text_area":
+				return "ddm-text-html";
+			case "text_box":
 				return "textarea";
 			case "image":
 				return "ddm-image";
@@ -229,8 +301,7 @@ public class XSDToDDMFormConverter {
 
 		options.setDefaultLocale(_FARSI_LOCALE);
 
-		NodeList optionElements = element.getElementsByTagName(
-			"dynamic-element");
+		NodeList optionElements = _getRootElements(element, "dynamic-element");
 
 		for (int i = 0; i < optionElements.getLength(); i++) {
 			Element optionElement = (Element)optionElements.item(i);
@@ -238,7 +309,8 @@ public class XSDToDDMFormConverter {
 			String optionName = optionElement.getAttribute("name");
 			String optionValue = optionElement.getAttribute("type");
 
-			options.addOptionLabel(optionValue, _FARSI_LOCALE, optionName);
+			options.addOptionLabel(
+				optionValue, _FARSI_LOCALE, _decodeFieldName(optionName));
 			options.addOptionLabel(optionValue, LocaleUtil.US, optionName);
 		}
 
@@ -272,12 +344,12 @@ public class XSDToDDMFormConverter {
 		LocalizedValue predefinedValue = new LocalizedValue(_FARSI_LOCALE);
 		LocalizedValue tip = new LocalizedValue(_FARSI_LOCALE);
 
-		NodeList metaData = element.getElementsByTagName("meta-data");
+		NodeList metaData = _getRootElements(element, "meta-data");
 
 		if (metaData.getLength() > 0) {
 			Element metaDataElement = (Element)metaData.item(0);
 
-			NodeList entries = metaDataElement.getElementsByTagName("entry");
+			NodeList entries = _getRootElements(metaDataElement, "entry");
 
 			for (int i = 0; i < entries.getLength(); i++) {
 				Element entry = (Element)entries.item(i);
@@ -298,6 +370,9 @@ public class XSDToDDMFormConverter {
 
 	private static final Locale _FARSI_LOCALE = LocaleUtil.fromLanguageId(
 		"fa_IR");
+
+	private static final Log _log = LogFactoryUtil.getLog(
+		XSDToDDMFormConverter.class);
 
 	private static final Map<String, String> _fieldNameMap = new HashMap<>();
 

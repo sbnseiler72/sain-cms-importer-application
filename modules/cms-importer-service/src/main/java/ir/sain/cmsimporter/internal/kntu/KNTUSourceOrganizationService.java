@@ -64,15 +64,15 @@ public class KNTUSourceOrganizationService
 		List<SourceOrganization> sourceOrganizationList = new ArrayList<>(
 			allSubsites.size());
 
-		for (HashMap<String, Object> subSite : allSubsites) {
-			String lang = (String)subSite.get("lang");
+		for (HashMap<String, Object> subsite : allSubsites) {
+			String lang = (String)subsite.get("lang");
 
 			SourceOrganization sourceOrganization = new SourceOrganizationImpl(
-				String.valueOf(subSite.get("sub")), (String)subSite.get("name"),
-				(String)subSite.get("domain"), "", lang);
+				String.valueOf(subsite.get("sub")), (String)subsite.get("name"),
+				(String)subsite.get("domain"), "", lang);
 
 			sourceOrganization.setDestLanguageId(_getLanguageID(lang));
-			sourceOrganization.setGroupId(String.valueOf(subSite.get("sub")));
+			sourceOrganization.setGroupId(String.valueOf(subsite.get("sub")));
 
 			sourceOrganizationList.add(sourceOrganization);
 		}
@@ -88,8 +88,6 @@ public class KNTUSourceOrganizationService
 	@Activate
 	@Modified
 	protected void activate(Map<String, Object> properties) {
-		Class<? extends KNTUSourceOrganizationService> aClass = getClass();
-
 		_dorsaJournalArticleConvertConfiguration =
 			ConfigurableUtil.createConfigurable(
 				DorsaJournalArticleConvertConfiguration.class, properties);

@@ -14,16 +14,23 @@
 
 package ir.sain.cmsimporter.service.impl;
 
+import com.liferay.dynamic.data.mapping.exception.NoSuchStructureException;
+import com.liferay.dynamic.data.mapping.service.DDMStructureLocalService;
 import com.liferay.portal.aop.AopService;
 import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.model.SystemEventConstants;
 import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.search.Indexable;
+import com.liferay.portal.kernel.search.IndexableType;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.systemevent.SystemEvent;
 
 import ir.sain.cmsimporter.exception.NoSuchStructureMapException;
 import ir.sain.cmsimporter.model.StructureMap;
 import ir.sain.cmsimporter.service.base.StructureMapLocalServiceBaseImpl;
 
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author S.Abolfazl Eftekhari
@@ -70,6 +77,27 @@ public class StructureMapLocalServiceImpl
 		return structureMapPersistence.update(structureMap);
 	}
 
+	@Indexable(type = IndexableType.DELETE)
+	@Override
+	@SystemEvent(type = SystemEventConstants.TYPE_DELETE)
+	public StructureMap deleteStructureMap(long structureMapId)
+		throws PortalException {
+
+		StructureMap structureMap = structureMapPersistence.fetchByPrimaryKey(
+			structureMapId);
+
+		try {
+			ddmStructureLocalService.deleteStructure(
+				structureMap.getDesStructureId());
+		}
+		catch (NoSuchStructureException noSuchStructureException) {
+		}
+
+		structureMapPersistence.remove(structureMapId);
+
+		return structureMap;
+	}
+
 	public StructureMap getStructureMapByDG_DS(
 			long desGroupId, long desStructureId)
 		throws NoSuchStructureMapException {
@@ -77,15 +105,18 @@ public class StructureMapLocalServiceImpl
 		return structureMapPersistence.findByDG_DS(desStructureId, desGroupId);
 	}
 
-    public void removeAll() {
-        structureMapPersistence.removeAll();
-    }
-
 	public StructureMap getStructureMapBySG_SS(
 			String srcGroupId, String srcStructureId)
 		throws NoSuchStructureMapException {
 
 		return structureMapPersistence.findBySG_SS(srcStructureId, srcGroupId);
 	}
+
+	public void removeAll() {
+		structureMapPersistence.removeAll();
+	}
+
+	@Reference
+	protected DDMStructureLocalService ddmStructureLocalService;
 
 }

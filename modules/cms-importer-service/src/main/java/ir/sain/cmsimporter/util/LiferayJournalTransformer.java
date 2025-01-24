@@ -58,7 +58,7 @@ public class LiferayJournalTransformer extends Liferay6BaseJournalConvert {
 
 			// Transform all dynamic elements recursively
 
-			_processElement(rootElement, newRootElement, defaultFileEntry);
+			_processElement(rootElement, newRootElement, defaultFileEntry, "");
 
 			return document.asXML();
 		}
@@ -72,26 +72,27 @@ public class LiferayJournalTransformer extends Liferay6BaseJournalConvert {
 	private String _mapType(String liferay6Type) {
 		switch (liferay6Type) {
 			case "text_area":
-				return "ddm-text-html";
+				return "text_area";
 			case "image":
-				return "ddm-image";
+				return "image";
 			case "document_library":
-				return "ddm-documentlibrary";
+				return "document_library";
 			case "boolean":
-				return "checkbox";
+				return "boolean";
 			case "list":
+				return "list";
 			case "multi-list":
-				return "select";
+				return "multi-list";
 			case "link_to_layout":
-				return "ddm-link-to-page";
+				return "link_to_layout";
 			default:
 				return "text";
 		}
 	}
 
 	private void _processElement(
-		Element rootElement, Element newRootElement,
-		FileEntry defaultFileEntry) {
+		Element rootElement, Element newRootElement, FileEntry defaultFileEntry,
+		String parentName) {
 
 		try {
 
@@ -101,7 +102,26 @@ public class LiferayJournalTransformer extends Liferay6BaseJournalConvert {
 				String name = element.attributeValue("name");
 				String type = element.attributeValue("type");
 
+				Map<String, String> fieldValues =
+					XMLLUtil.getFieldDynamicContentMap(element);
+
+				for (Map.Entry<String, String> stringStringEntry :
+						fieldValues.entrySet()) {
+
+					String key = stringStringEntry.getKey();
+					String value = stringStringEntry.getValue();
+
+					_log.info(
+						parentName + "/" + name + "@" + type + "[" + key +
+							"]:: " + value);
+				}
+
+				String liferay7ElementName =
+					XSDToDDMFormConverter.generateUniqueName(name, parentName);
+
 				// Get field values based on type
+
+				Element newNestedParent = null;
 
 				if (type.equals(JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY) ||
 					type.equals(JournalUtil.ELEMENT_TYPE_IMAGE)) {
@@ -111,86 +131,53 @@ public class LiferayJournalTransformer extends Liferay6BaseJournalConvert {
 					String fieldValue = XMLLUtil.getFieldValue(
 						rootElement, name);
 
-					if (fieldValue != null) {
-						FileEntry fileEntry = getLiferayFileEntry(fieldValue);
+					FileEntry fileEntry = getLiferayFileEntry(fieldValue);
 
-						if (fileEntry == null) {
-							fileEntry = defaultFileEntry;
-						}
-
-						if (fileEntry != null) {
-							Map<String, FileEntry> fileEntries =
-								new HashMap<>();
-
-							String defaultLocale = rootElement.attributeValue(
-								"default-locale");
-
-							if (defaultLocale == null) {
-								defaultLocale = LocaleUtil.toLanguageId(
-									LocaleUtil.getDefault());
-							}
-
-							fileEntries.put(defaultLocale, fileEntry);
-
-							addDynamicDocumentElement(
-								newRootElement, name,
-								JournalUtil.DOCUMENT_TYPE_DOCUMENT, type,
-								JournalUtil.ELEMENT_INDEX_TYPE_NONE,
-								getInstanceId(), fileEntries);
-						}
+					if ((fileEntry == null) && (defaultFileEntry != null)) {
+						fileEntry = defaultFileEntry;
 					}
+
+					//					if (fileEntry != null) {
+					Map<String, FileEntry> fileEntries = new HashMap<>();
+
+					String defaultLocale = rootElement.attributeValue(
+						"default-locale");
+
+					if (defaultLocale == null) {
+						defaultLocale = LocaleUtil.toLanguageId(
+							LocaleUtil.getDefault());
+					}
+
+					fileEntries.put(defaultLocale, fileEntry);
+
+					newNestedParent = addDynamicDocumentElement(
+						newRootElement, liferay7ElementName,
+						JournalUtil.DOCUMENT_TYPE_DOCUMENT, type,
+						JournalUtil.ELEMENT_INDEX_TYPE_NONE, getInstanceId(),
+						fileEntries);
 				}
 				else {
-
-					// Handle regular content
-
-					Map<String, String> fieldValues =
-						XMLLUtil.getFieldValuesMap(rootElement, name);
-
-					// Check for nested elements
-
-					Element[] nestedElements = XMLLUtil.getElements(
-						element, name);
-
-					if ((nestedElements != null) &&
-						(nestedElements.length > 0)) {
-
-						// Handle multiple elements
-
-						addMultipleDynamicElements(
-							newRootElement, name, nestedElements);
-					}
-					else {
-
-						// Process content based on type
-
-						if (type.equals(JournalUtil.ELEMENT_TYPE_TEXT_AREA)) {
-							fieldValues = replaceOldLinks(fieldValues);
-						}
-
-						// Add the element
-
-						addDynamicElement(
-							newRootElement, name, _mapType(type),
-							JournalUtil.ELEMENT_INDEX_TYPE_TEXT,
-							getInstanceId(), fieldValues);
+					if (type.equals(JournalUtil.ELEMENT_TYPE_TEXT_AREA)) {
+						fieldValues = replaceOldLinks(fieldValues);
 					}
 
-					// Process nested dynamic-elements recursively
+					// Add the element
 
-					List<Element> nestedDynamicElements = element.elements(
-						"dynamic-element");
+					newNestedParent = addDynamicElement(
+						newRootElement, liferay7ElementName, _mapType(type),
+						JournalUtil.ELEMENT_INDEX_TYPE_TEXT, getInstanceId(),
+						fieldValues);
+				}
 
-					if (!nestedDynamicElements.isEmpty()) {
-						Element newNestedParent = newRootElement.element(
-							"dynamic-element");
+				// Process nested dynamic-elements recursively
 
-						for (Element nestedElement : nestedDynamicElements) {
-							_processElement(
-								nestedElement, newNestedParent,
-								defaultFileEntry);
-						}
-					}
+				List<Element> nestedDynamicElements = element.elements(
+					"dynamic-element");
+
+				if (!nestedDynamicElements.isEmpty()) {
+					_processElement(
+						element, newNestedParent, defaultFileEntry,
+						liferay7ElementName);
 				}
 			}
 		}

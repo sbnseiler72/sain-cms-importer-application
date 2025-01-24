@@ -37,6 +37,7 @@ import java.io.PrintWriter;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -85,7 +86,8 @@ public class GetStructuresMVCResourceCommand implements MVCResourceCommand {
 					ConvertSettingConstants.STRUCTURE_SETTING, "");
 
 				if (!exceptionStructure.isEmpty()) {
-					Set<String> exceptionStructures = new java.util.HashSet<>(Collections.emptySet());
+					Set<String> exceptionStructures = new HashSet<>(
+						Collections.emptySet());
 
 					Collections.addAll(
 						exceptionStructures, exceptionStructure.split(","));
