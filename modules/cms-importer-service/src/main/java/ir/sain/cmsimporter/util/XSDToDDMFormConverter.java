@@ -149,6 +149,7 @@ public class XSDToDDMFormConverter {
 
 		if (liferay6Type.equals("select") || liferay6Type.equals("list") ||
 			liferay6Type.equals("text") ||
+			liferay6Type.equals("link_to_layout") ||
 			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY) ||
 			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_IMAGE) ||
 			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_TEXT_AREA) ||

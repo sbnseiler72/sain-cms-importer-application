@@ -175,17 +175,17 @@ for (OrganizationMap organizationMap : organizations) {
 
 	response.regular.forEach(function(structure) {
 	if (currentExceptions.includes(structure.value)) {
-	var option = new Option(structure.label, structure.value);
+	var option = new Option(structure.label+' ['+structure.value+']', structure.value);
 	rightSelect.add(option);
 	} else {
-	var option = new Option(structure.label, structure.value);
+	var option = new Option(structure.label+' ['+structure.value+']', structure.value);
 	leftSelect.add(option);
 	}
 	});
 
 	response.exceptions.forEach(function(structure) {
 	if (!currentExceptions.includes(structure.value)) {
-	var option = new Option(structure.label, structure.value);
+	var option = new Option(structure.label+' ['+structure.value+']', structure.value);
 	rightSelect.add(option);
 	}
 	});
