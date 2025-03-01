@@ -200,6 +200,10 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			_convertDorsaNews(finder, organizationMap, httpServletRequest);
 		}
 
+
+//		_galleryMigrationService.migrateGalleryData(organizationMap.getDesGroupId(), _dlFileServiceContext.getUserId(),
+//				organizationMap.getSrcGroupId(),finder.getDatabaseConnector().getConnection(), "/");
+
 		_convertNews(finder, organizationMap, httpServletRequest);
 
 		_convertDorsaHtmlPages(finder, organizationMap, httpServletRequest);
@@ -637,7 +641,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 						getFieldValues(_getLiferayLanguageId(), summery)),
 					document.asXML(), ddmStructure.getStructureKey(),
 					ddmStructure.getStructureId(), ddmTemplate.getTemplateKey(),
-					modifiedDate, modifiedDate, modifiedDate,
+					createDate, modifiedDate, createDate,
 					layoutPageTemplateEntry, true,
 					(smallImageFile != null) && smallImageFile.exists(), "",
 					smallImageFile, journalFolderServiceContext,
@@ -1365,6 +1369,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 	@Reference
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
+
+	@Reference
+	private GalleryMigrationService _galleryMigrationService;
 
 	@Reference
 	private CategoryMapLocalService _categoryMapLocalService;

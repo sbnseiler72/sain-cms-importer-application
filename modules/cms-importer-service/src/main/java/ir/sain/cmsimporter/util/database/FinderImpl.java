@@ -47,6 +47,15 @@ public class FinderImpl implements Finder {
 		}
 	}
 
+
+
+	@Override
+	public  DatabaseConnector getDatabaseConnector()
+			throws ClassNotFoundException, SQLException {
+
+		return _databaseConnector;
+	}
+
 	protected static final String ORDER_BY_ASC = " ASC";
 
 	protected static final String ORDER_BY_ASC_HAS_NEXT = " ASC, ";
