@@ -51,6 +51,7 @@ import com.liferay.portal.kernel.xml.Document;
 import com.liferay.portal.kernel.xml.SAXReaderUtil;
 
 import ir.sain.cmsimporter.convert.ConvertProcess;
+import ir.sain.cmsimporter.database.DatabaseConnector;
 import ir.sain.cmsimporter.exception.NoSuchCategoryMapException;
 import ir.sain.cmsimporter.finders.KNTUFinder;
 import ir.sain.cmsimporter.finders.KNTUFinderUtils;
@@ -200,9 +201,12 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			_convertDorsaNews(finder, organizationMap, httpServletRequest);
 		}
 
+		DatabaseConnector databaseConnector = finder.getDatabaseConnector();
 
-//		_galleryMigrationService.migrateGalleryData(organizationMap.getDesGroupId(), _dlFileServiceContext.getUserId(),
-//				organizationMap.getSrcGroupId(),finder.getDatabaseConnector().getConnection(), "/");
+		_galleryMigrationService.migrateGalleryData(
+			organizationMap.getDesGroupId(), _dlFileServiceContext.getUserId(),
+			organizationMap.getSrcGroupId(), databaseConnector.getConnection(),
+			_dorsaJournalArticleConvertConfiguration.dorsaDataPath());
 
 		_convertNews(finder, organizationMap, httpServletRequest);
 
@@ -1371,9 +1375,6 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 	private AssetVocabularyLocalService _assetVocabularyLocalService;
 
 	@Reference
-	private GalleryMigrationService _galleryMigrationService;
-
-	@Reference
 	private CategoryMapLocalService _categoryMapLocalService;
 
 	@Reference
@@ -1383,6 +1384,10 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 	private ServiceContext _dlFolderServiceContext;
 	private volatile DorsaJournalArticleConvertConfiguration
 		_dorsaJournalArticleConvertConfiguration;
+
+	@Reference
+	private GalleryMigrationService _galleryMigrationService;
+
 	private OrganizationMap _organizationMap;
 	private String[] _rootFilePaths = {};
 

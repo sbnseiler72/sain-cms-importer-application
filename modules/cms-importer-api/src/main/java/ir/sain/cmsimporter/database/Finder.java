@@ -36,12 +36,10 @@ public interface Finder {
 		throw new UnsupportedOperationException();
 	}
 
-
 	public default DatabaseConnector getDatabaseConnector()
-			throws ClassNotFoundException, SQLException {
+		throws ClassNotFoundException, SQLException {
 
 		throw new UnsupportedOperationException();
 	}
-
 
 }

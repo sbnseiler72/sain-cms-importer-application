@@ -1104,13 +1104,11 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 					continue;
 				}
 
-
-
 				try {
 					HashMap<String, JSONObject> pageJSONMap = _buildPageJSONMap(
-							layoutTemplateGridMap, layoutTemplateId,
-							themeSettingsUnicodeProperties, layoutMap, sourceCompanyId,
-							friendlyURL);
+						layoutTemplateGridMap, layoutTemplateId,
+						themeSettingsUnicodeProperties, layoutMap,
+						sourceCompanyId, friendlyURL);
 
 					_updatePageDefinition(pageJSONMap, layout);
 				}
@@ -1595,19 +1593,19 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						" plid: " + layout.getPlid());
 
 			try {
-
 				if (selLayout != null) {
 					List<PortletPreferences> portletPreferencesList =
-							_portletPreferencesLocalService.getPortletPreferences(
-									PortletKeys.PREFS_OWNER_ID_DEFAULT,
-									PortletKeys.PREFS_OWNER_TYPE_LAYOUT, layout.getPlid());
+						_portletPreferencesLocalService.getPortletPreferences(
+							PortletKeys.PREFS_OWNER_ID_DEFAULT,
+							PortletKeys.PREFS_OWNER_TYPE_LAYOUT,
+							layout.getPlid());
 
 					if ((portletPreferencesList != null) &&
-							!portletPreferencesList.isEmpty()) {
+						!portletPreferencesList.isEmpty()) {
 
 						_log.info(
-								"Preferences size is: " +
-										portletPreferencesList.size());
+							"Preferences size is: " +
+								portletPreferencesList.size());
 					}
 					else {
 						_log.warn("No portlet in this page!");
@@ -1617,53 +1615,54 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 							portletPreferencesList) {
 
 						_log.info(
-								"Post Portlet Convert for portlet: " +
-										portletPreferences.getPortletId());
-
-						String portletName = PortletIdCodec.decodePortletName(
+							"Post Portlet Convert for portlet: " +
 								portletPreferences.getPortletId());
 
-						String liferay6PortletKey = portlet7To6Map.get(portletName);
+						String portletName = PortletIdCodec.decodePortletName(
+							portletPreferences.getPortletId());
+
+						String liferay6PortletKey = portlet7To6Map.get(
+							portletName);
 
 						String liferay6PortletId = StringUtil.replace(
-								portletPreferences.getPortletId(), portletName,
-								liferay6PortletKey);
+							portletPreferences.getPortletId(), portletName,
+							liferay6PortletKey);
 
 						if (liferay6PortletKey == null) {
 							_log.warn(
-									"This portlet does NOT supported yet: " +
-											portletName);
+								"This portlet does NOT supported yet: " +
+									portletName);
 
 							continue;
 						}
 
 						HashMap<String, Object> portletPreferencesMap =
-								liferay6Finder.findPortletPreferences(
-										layoutMap.getSrcLayoutId(), liferay6PortletId);
+							liferay6Finder.findPortletPreferences(
+								layoutMap.getSrcLayoutId(), liferay6PortletId);
 
 						if ((portletPreferencesMap == null) ||
-								portletPreferencesMap.isEmpty()) {
+							portletPreferencesMap.isEmpty()) {
 
 							_log.warn(
-									"Preferences does not found for " +
-											liferay6PortletId);
+								"Preferences does not found for " +
+									liferay6PortletId);
 
 							continue;
 						}
 
 						PortletToWidgetMap portletToWidgetMap =
-								_getPortletToWidgetMapTracker(liferay6PortletKey);
+							_getPortletToWidgetMapTracker(liferay6PortletKey);
 
 						Portlet portlet = _portletLocalService.getPortletById(
-								portletName);
+							portletName);
 
 						String preferences = (String)portletPreferencesMap.get(
-								"preferences");
+							"preferences");
 
 						if (portlet != null) {
 							_log.info(
-									"Liferay 7 Portlet Name: " +
-											portlet.getDisplayName());
+								"Liferay 7 Portlet Name: " +
+									portlet.getDisplayName());
 						}
 						else if (portletToWidgetMap == null) {
 							_log.info("Liferay 7 portlet does not found");
@@ -1672,35 +1671,39 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 						StringBuffer logBuffer = new StringBuffer();
 
 						portletToWidgetMap.postConvert(
-								liferay6PortletId, preferences, sourceCompanyId,
-								layoutMap, organizationMap, _getLiferay6CalssNamesMap(),
-								portletPreferences.getPortletPreferencesId(),
-								logBuffer);
+							liferay6PortletId, preferences, sourceCompanyId,
+							layoutMap, organizationMap,
+							_getLiferay6CalssNamesMap(),
+							portletPreferences.getPortletPreferencesId(),
+							logBuffer);
 
 						if (Validator.isNotNull(logBuffer.toString())) {
 							String friendlyURL = (String)selLayout.get(
-									"friendlyurl");
+								"friendlyurl");
 
 							_portletPostConvertCSVReport.addRecord(
-									CSVReportUtil.createHyperLink(
-											_getDestLayoutURL(
-													layout.getFriendlyURL(
-															LocaleUtil.getDefault()))),
-									CSVReportUtil.createHyperLink(
-											_getSrcLayoutURL(friendlyURL)),
-									layout.getName(LocaleUtil.getDefault()),
-									logBuffer.toString());
+								CSVReportUtil.createHyperLink(
+									_getDestLayoutURL(
+										layout.getFriendlyURL(
+											LocaleUtil.getDefault()))),
+								CSVReportUtil.createHyperLink(
+									_getSrcLayoutURL(friendlyURL)),
+								layout.getName(LocaleUtil.getDefault()),
+								logBuffer.toString());
 						}
 					}
 				}
 				else {
-					_log.info(
-							"Skip Post Portlet Convert because source layout does " +
-									"not found for layout " +
-									layout.getFriendlyURL(LocaleUtil.getSiteDefault()));
-				}
+					String message =
+						"Skip Post Portlet Convert because source layout " +
+							"does not found for layout ";
 
-			} catch (Exception exception) {
+					_log.info(
+						message +
+							layout.getFriendlyURL(LocaleUtil.getSiteDefault()));
+				}
+			}
+			catch (Exception exception) {
 				_log.error("Error in post portlet convert");
 				_log.error(exception);
 			}

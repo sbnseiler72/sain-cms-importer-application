@@ -47,11 +47,9 @@ public class FinderImpl implements Finder {
 		}
 	}
 
-
-
 	@Override
-	public  DatabaseConnector getDatabaseConnector()
-			throws ClassNotFoundException, SQLException {
+	public DatabaseConnector getDatabaseConnector()
+		throws ClassNotFoundException, SQLException {
 
 		return _databaseConnector;
 	}
