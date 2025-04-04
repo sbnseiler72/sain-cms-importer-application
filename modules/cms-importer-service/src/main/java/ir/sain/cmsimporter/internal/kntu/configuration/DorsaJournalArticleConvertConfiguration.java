@@ -72,6 +72,11 @@ public interface DorsaJournalArticleConvertConfiguration {
 	@Meta.AD(deflt = "", name = "dorsa-user-profile-path", required = false)
 	public String dorsaUserProfilePath();
 
+	@Meta.AD(
+		deflt = "false", name = "enable-dorsa-gallery-convert", required = false
+	)
+	public boolean enableDorsaGalleryConvert();
+
 	@Meta.AD(deflt = "false", name = "enable-debug", required = false)
 	public boolean enableDebug();
 

@@ -69,11 +69,6 @@ public class GalleryMigrationService {
 			serviceContext.setAddGroupPermissions(true);
 			serviceContext.setAddGuestPermissions(true);
 
-			// Step 1: Create gallery folders and track them
-			//            Map<Long, Folder> galleryFolders = createGalleryFolders(con, groupId, userId, subId, serviceContext);
-
-			// Step 2: Create group folders under each gallery
-
 			Map<Long, Folder> groupFolders = createGroupFolders(
 				con, groupId, userId, subId, serviceContext);
 
@@ -603,7 +598,6 @@ public class GalleryMigrationService {
 		String galleryBasePath =
 			filesPath + "/Data/Sub_" + subId + "/File/Gallery/image";
 
-		//        File filesDir = new File(galleryBasePath);
 
 		File filesDir = new File(galleryBasePath);
 

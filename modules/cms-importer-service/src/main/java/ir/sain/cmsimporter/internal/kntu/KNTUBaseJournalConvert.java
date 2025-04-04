@@ -200,13 +200,9 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 			_convertDorsaNews(finder, organizationMap, httpServletRequest);
 		}
-
-		DatabaseConnector databaseConnector = finder.getDatabaseConnector();
-
-		_galleryMigrationService.migrateGalleryData(
-			organizationMap.getDesGroupId(), _dlFileServiceContext.getUserId(),
-			organizationMap.getSrcGroupId(), databaseConnector.getConnection(),
-			_dorsaJournalArticleConvertConfiguration.dorsaDataPath());
+		else {
+			_log.warn("Dorsa news convert disabled!");
+		}
 
 		_convertNews(finder, organizationMap, httpServletRequest);
 
@@ -216,6 +212,25 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				enableDorsaLinksConvert()) {
 
 			_convertLinks(finder, organizationMap, httpServletRequest);
+		}
+		else {
+			_log.warn("Dorsa link convert disabled!");
+		}
+
+		if (_dorsaJournalArticleConvertConfiguration.
+				enableDorsaGalleryConvert()) {
+
+			DatabaseConnector databaseConnector = finder.getDatabaseConnector();
+
+			_galleryMigrationService.migrateGalleryData(
+				organizationMap.getDesGroupId(),
+				_dlFileServiceContext.getUserId(),
+				organizationMap.getSrcGroupId(),
+				databaseConnector.getConnection(),
+				_dorsaJournalArticleConvertConfiguration.dorsaDataPath());
+		}
+		else {
+			_log.warn("Dorsa Gallery convert disabled!");
 		}
 	}
 
@@ -326,6 +341,8 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
+		_log.info("Start HTML pages Convert");
+
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_dorsaJournalArticleConvertConfiguration.dorsaHTMLStructureId());
 		DDMTemplate ddmTemplate = ddmTemplateLocalService.getDDMTemplate(
@@ -426,15 +443,15 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 					news.size());
 		}
 
-		Class<? extends KNTUBaseJournalConvert> aClass = getClass();
-
-		_log.info("Finish " + aClass.getName());
+		_log.info("Start HTML pages Convert");
 	}
 
 	private void _convertDorsaNews(
 			KNTUFinder finder, OrganizationMap organizationMap,
 			HttpServletRequest httpServletRequest)
 		throws Exception {
+
+		_log.info("Strating Dorsa news Convert");
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_dorsaJournalArticleConvertConfiguration.dorsaNewsStructureId());
@@ -658,19 +675,19 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			}
 
 			_log.warn(
-				"Completed - Finished Converting Journal Articles with size: " +
+				"Completed - Finished  Dorsa ENews Journal with size: " +
 					news.size());
 		}
 
-		Class<? extends KNTUBaseJournalConvert> aClass = getClass();
-
-		_log.info("Finish " + aClass.getName());
+		_log.info("Finish Dorsa news Convert");
 	}
 
 	private void _convertLinks(
 			KNTUFinder finder, OrganizationMap organizationMap,
 			HttpServletRequest httpServletRequest)
 		throws Exception {
+
+		_log.info("Strating Dorsa Links Convert");
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_dorsaJournalArticleConvertConfiguration.linksStructureId());
@@ -802,13 +819,15 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			}
 		}
 
-		_log.info("Finish " + getClass().getName());
+		_log.info("Finish Dorsa Link Convert");
 	}
 
 	private void _convertNews(
 			KNTUFinder finder, OrganizationMap organizationMap,
 			HttpServletRequest httpServletRequest)
 		throws Exception {
+
+		_log.info("Start Basic News Convert");
 
 		DDMStructure ddmStructure = ddmStructureLocalService.getDDMStructure(
 			_dorsaJournalArticleConvertConfiguration.newsStructureId());
@@ -930,7 +949,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 			}
 		}
 
-		_log.info("Finish " + getClass().getName());
+		_log.info("Finish Basic News Convert");
 	}
 
 	private String _generateEToolsRelatedFilePath(
