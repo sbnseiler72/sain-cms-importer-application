@@ -150,6 +150,10 @@ public class XSDToDDMFormConverter {
 		if (liferay6Type.equals("select") || liferay6Type.equals("list") ||
 			liferay6Type.equals("text") ||
 			liferay6Type.equals("link_to_layout") ||
+			liferay6Type.equals("wcm-image") ||
+			liferay6Type.equals("ddm-text-html") ||
+			liferay6Type.equals("ddm-documentlibrary") ||
+			liferay6Type.equals("textarea") ||
 			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY) ||
 			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_IMAGE) ||
 			liferay6Type.equals(JournalUtil.ELEMENT_TYPE_TEXT_AREA) ||
@@ -237,16 +241,22 @@ public class XSDToDDMFormConverter {
 	private static String _mapType(String liferay6Type) {
 		switch (liferay6Type) {
 			case "text_area":
+			case "ddm-text-html":
 				return "ddm-text-html";
 			case "text_box":
+			case "textarea":
 				return "textarea";
 			case "image":
+			case "wcm-image":
 				return "ddm-image";
 			case "document_library":
+			case "ddm-documentlibrary":
 				return "ddm-documentlibrary";
+			case "checkbox":
 			case "boolean":
 				return "checkbox";
 			case "list":
+			case "select":
 			case "multi-list":
 				return "select";
 			case "link_to_layout":
@@ -307,12 +317,12 @@ public class XSDToDDMFormConverter {
 		for (int i = 0; i < optionElements.getLength(); i++) {
 			Element optionElement = (Element)optionElements.item(i);
 
-			String optionName = optionElement.getAttribute("name");
-			String optionValue = optionElement.getAttribute("type");
+			//			String optionName = optionElement.getAttribute("name");
+			String optionValue = optionElement.getAttribute("value");
 
 			options.addOptionLabel(
-				optionValue, _FARSI_LOCALE, _decodeFieldName(optionName));
-			options.addOptionLabel(optionValue, LocaleUtil.US, optionName);
+				optionValue, _FARSI_LOCALE, _decodeFieldName(optionValue));
+			options.addOptionLabel(optionValue, LocaleUtil.US, optionValue);
 		}
 
 		ddmFormField.setDDMFormFieldOptions(options);

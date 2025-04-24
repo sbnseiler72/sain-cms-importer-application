@@ -46,4 +46,11 @@ public interface Liferay6Configuration {
 	)
 	public String destPortalDomain();
 
+	@Meta.AD(
+		deflt = "6.1", name = "source-liferay-version",
+		optionLabels = {"Liferay 6.1", "Liferay 6.2"},
+		optionValues = {"6.1", "6.2"}, required = false
+	)
+	public double sourceLiferayVersion();
+
 }

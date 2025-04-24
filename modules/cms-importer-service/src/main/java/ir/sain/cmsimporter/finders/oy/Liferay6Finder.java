@@ -36,6 +36,9 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 	public static final String FIND_ALL_CLASS_NAMES =
 		Liferay6Finder.class.getName() + ".findAllClassNames";
 
+	public static final String FIND_ALL_JOURNAL_STRUCTURE_62_BY_GROUP_ID =
+		Liferay6Finder.class.getName() + ".findAllJournalStructure62ByGroupId";
+
 	public static final String FIND_ALL_JOURNAL_STRUCTURE_BY_GROUP_ID =
 		Liferay6Finder.class.getName() + ".findAllJournalStructureByGroupId";
 
@@ -116,11 +119,13 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		Liferay6Finder.class.getName() + ".findUserGroupBy_C";
 
 	public Liferay6Finder(
-		DatabaseConnector databaseConnector, CustomSQL customSQL) {
+		DatabaseConnector databaseConnector, CustomSQL customSQL,
+		double sourceLiferayVersion) {
 
 		super(databaseConnector);
 
 		_customSQL = customSQL;
+		_sourceLiferayVersion = sourceLiferayVersion;
 	}
 
 	public List<HashMap<String, Object>> findAllClassNames()
@@ -395,7 +400,10 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		throws ClassNotFoundException, SQLException {
 
 		String sql = _customSQL.get(
-			Liferay6Finder.class, FIND_ALL_JOURNAL_STRUCTURE_BY_GROUP_ID);
+			Liferay6Finder.class,
+			(getSourceLiferayVersion() == 6.2) ?
+				FIND_ALL_JOURNAL_STRUCTURE_62_BY_GROUP_ID :
+					FIND_ALL_JOURNAL_STRUCTURE_BY_GROUP_ID);
 
 		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
 
@@ -411,6 +419,11 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 			Liferay6Finder.class, FIND_JOURNAL_TEMPLATE_BY_G_S);
 
 		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
+
+		if (getSourceLiferayVersion() == 6.2) {
+			sql = StringUtil.replace(sql, "AND structureId", "AND classpk");
+		}
+
 		sql = StringUtil.replace(
 			sql, "[$STRUCTURE_ID$]", String.valueOf(structureId));
 
@@ -567,6 +580,11 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		return executeQuery(sql);
 	}
 
+	public double getSourceLiferayVersion() {
+		return _sourceLiferayVersion;
+	}
+
 	private CustomSQL _customSQL;
+	private double _sourceLiferayVersion = 6.1;
 
 }

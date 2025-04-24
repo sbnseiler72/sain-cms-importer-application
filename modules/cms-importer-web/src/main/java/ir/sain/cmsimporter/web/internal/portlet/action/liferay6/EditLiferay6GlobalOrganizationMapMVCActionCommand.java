@@ -19,12 +19,17 @@ import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.ListTypeConstants;
+import com.liferay.portal.kernel.model.Organization;
+import com.liferay.portal.kernel.model.OrganizationConstants;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
 import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.service.OrganizationService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.WebKeys;
 
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
@@ -87,13 +92,13 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 
 	protected volatile Liferay6Configuration liferay6Configuration;
 
-	private void _addGlobalSite(long companyId, ActionRequest actionRequest)
+	private void _addGlobalSite(long srcCompanyId, ActionRequest actionRequest)
 		throws ClassNotFoundException, PortalException, SQLException {
 
 		HashMap<String, Object> srcGlobalGroup = _finder.findGlobalGroup(
-			companyId);
+			srcCompanyId);
 
-		long srcGroupId = (long)srcGlobalGroup.get("groupid");
+		long srcGlobalGroupId = (long)srcGlobalGroup.get("groupid");
 
 		ServiceContext organizationMapServiceContext =
 			ServiceContextFactory.getInstance(
@@ -107,8 +112,9 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 
 		try {
 			_organizationMapLocalService.addOrganizationMap(
-				themeDisplay.getCompanyId(), "", String.valueOf(srcGroupId), "",
-				"", "fa_IR", 0, globalGroup.getGroupId(), "fa_IR", "", "Global",
+				themeDisplay.getCompanyId(), "",
+				String.valueOf(srcGlobalGroupId), "", "", "fa_IR", 0,
+				globalGroup.getGroupId(), "fa_IR", "", "Global",
 				organizationMapServiceContext);
 		}
 		catch (Exception exception) {
@@ -118,7 +124,7 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 		// Store User Group Site Map
 
 		List<HashMap<String, Object>> userGroups = _finder.findUserGroup(
-			companyId);
+			srcCompanyId);
 
 		for (HashMap<String, Object> map : userGroups) {
 			try {
@@ -129,6 +135,64 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 					globalGroup.getGroupId(), "fa_IR", "",
 					String.valueOf(map.get("name")),
 					organizationMapServiceContext);
+			}
+			catch (Exception exception) {
+				_log.error(exception.getMessage());
+			}
+		}
+
+		_log.info("Convert Websites to Organization...");
+
+		List<HashMap<String, Object>> websites = _finder.findSiteGroups(
+			srcCompanyId);
+
+		ServiceContext organizationServiceContext =
+			ServiceContextFactory.getInstance(
+				Organization.class.getName(), actionRequest);
+
+		for (HashMap<String, Object> website : websites) {
+			try {
+				long srcGroupId = GetterUtil.getLong(website.get("groupid"));
+
+				String name = (String)website.get("name");
+
+				OrganizationMap organizationMap =
+					_organizationMapLocalService.getOrganizationMapBySrcGroupId(
+						themeDisplay.getCompanyId(),
+						String.valueOf(srcGroupId));
+
+				if (organizationMap == null) {
+					String friendlyURL = (String)website.get("friendlyurl");
+
+					_log.info(
+						"Start Convert website to Organization: " + name + "[" +
+							srcGroupId + "]");
+
+					Organization organization =
+						_organizationService.addOrganization(
+							OrganizationConstants.
+								DEFAULT_PARENT_ORGANIZATION_ID,
+							name, OrganizationConstants.TYPE_ORGANIZATION, 0, 0,
+							ListTypeConstants.ORGANIZATION_STATUS_DEFAULT, "",
+							true, organizationServiceContext);
+
+					Group group = organization.getGroup();
+
+					_organizationMapLocalService.addOrganizationMap(
+						themeDisplay.getCompanyId(), "",
+						String.valueOf(srcGroupId), "", friendlyURL, "fa_IR", 0,
+						group.getGroupId(), "fa_IR", "", name,
+						organizationMapServiceContext);
+
+					_log.info(
+						"Convert website to Organization: " + name + "[" +
+							srcGroupId + "] Successfully!");
+				}
+				else {
+					_log.warn(
+						"This website already converted: " + name + "[" +
+							srcGroupId + "]");
+				}
 			}
 			catch (Exception exception) {
 				_log.error(exception.getMessage());
@@ -149,5 +213,8 @@ public class EditLiferay6GlobalOrganizationMapMVCActionCommand
 
 	@Reference
 	private OrganizationMapLocalService _organizationMapLocalService;
+
+	@Reference
+	private OrganizationService _organizationService;
 
 }

@@ -14,9 +14,13 @@
 
 package ir.sain.cmsimporter.internal.liferay6;
 
+import com.liferay.counter.kernel.service.CounterLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
+import com.liferay.portal.kernel.model.Image;
+import com.liferay.portal.kernel.service.ImageLocalServiceUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 
 import java.io.File;
@@ -36,6 +40,8 @@ public class Liferay6Util {
 			rootFolder + StringPool.SLASH + 0 + StringPool.SLASH + 0 +
 				StringPool.SLASH + fullImageName + "/1.0";
 
+		_log.info("Small Image File Path: " + filePath);
+
 		File file = new File(filePath);
 
 		if ((file != null) && file.exists()) {
@@ -50,6 +56,24 @@ public class Liferay6Util {
 		}
 
 		return smallImageFile;
+	}
+
+	/**
+	 * Store the image using Liferay's Image service.
+	 *
+	 * @param bytes The image bytes
+	 * @return The stored Image object
+	 * @throws PortalException If an error occurs
+	 */
+	public static Image storeLiferayImage(byte[] bytes) throws PortalException {
+
+		// Create a new image ID
+
+		long imageId = CounterLocalServiceUtil.increment(Image.class.getName());
+
+		// Add the image
+
+		return ImageLocalServiceUtil.updateImage(imageId, bytes);
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(Liferay6Util.class);

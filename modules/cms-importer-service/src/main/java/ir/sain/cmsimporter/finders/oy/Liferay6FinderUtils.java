@@ -15,6 +15,7 @@
 package ir.sain.cmsimporter.finders.oy;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.dao.orm.custom.sql.CustomSQL;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -23,17 +24,25 @@ import com.liferay.portal.kernel.util.StringUtil;
 import ir.sain.cmsimporter.constants.ConvertSettingConstants;
 import ir.sain.cmsimporter.database.DatabaseConnector;
 import ir.sain.cmsimporter.database.FinderUtils;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.service.ConvertSettingLocalService;
 import ir.sain.cmsimporter.util.database.OracleConnector;
 import ir.sain.cmsimporter.util.database.PostgresConnector;
 
+import java.util.Map;
+
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Nader Jafari
  */
-@Component(immediate = true, service = Liferay6FinderUtils.class)
+@Component(
+	configurationPid = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+	immediate = true, service = Liferay6FinderUtils.class
+)
 public class Liferay6FinderUtils implements FinderUtils {
 
 	public Liferay6Finder getFinder() {
@@ -90,8 +99,19 @@ public class Liferay6FinderUtils implements FinderUtils {
 			_log.debug("Return existing connector ");
 		}
 
-		return new Liferay6Finder(_connector, _customSQL);
+		return new Liferay6Finder(
+			_connector, _customSQL,
+			liferay6Configuration.sourceLiferayVersion());
 	}
+
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		liferay6Configuration = ConfigurableUtil.createConfigurable(
+			Liferay6Configuration.class, properties);
+	}
+
+	protected volatile Liferay6Configuration liferay6Configuration;
 
 	private static final Log _log = LogFactoryUtil.getLog(
 		Liferay6FinderUtils.class);

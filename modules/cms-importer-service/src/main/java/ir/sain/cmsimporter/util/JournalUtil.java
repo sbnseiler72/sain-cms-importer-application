@@ -17,7 +17,6 @@ package ir.sain.cmsimporter.util;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.repository.model.FileEntry;
-import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
@@ -62,12 +61,12 @@ public class JournalUtil {
 	public static final String ELEMENT_TYPE_TEXT_BOX = "text_box";
 
 	public static Element addDynamicDocumentElement(
-		Element rootElement, String fieldName, String documentType, String type,
-		String indexType, String instanceId,
+		Element rootElement, String fieldName, String documentType,
+		String elementType, String indexType, String instanceId,
 		Map<String, FileEntry> fileEntries) {
 
 		Element dynamicElementElement = createDynamicElementElement(
-			rootElement, fieldName, type, indexType, instanceId);
+			rootElement, fieldName, elementType, indexType, instanceId);
 
 		for (Map.Entry<String, FileEntry> entry : fileEntries.entrySet()) {
 			if (entry != null) {
@@ -131,9 +130,9 @@ public class JournalUtil {
 		FileEntry fileEntry, String type) {
 
 		return JSONUtil.put(
-			"alt", GetterUtil.getString(fileEntry.getTitle())
+			"alt", fileEntry.getTitle()
 		).put(
-			"classPK", GetterUtil.getString(fileEntry.getFileEntryId())
+			"classPK", fileEntry.getFileEntryId()
 		).put(
 			"fileEntryId", fileEntry.getFileEntryId()
 		).put(
@@ -174,7 +173,7 @@ public class JournalUtil {
 	}
 
 	protected static void addDynamicDocumentContentElement(
-		Element dynamicElementElement, FileEntry fileEntry, String type,
+		Element dynamicElementElement, FileEntry fileEntry, String documentType,
 		String languageId) {
 
 		Element dynamicContentElement = dynamicElementElement.addElement(
@@ -183,15 +182,15 @@ public class JournalUtil {
 		dynamicContentElement.addAttribute("language-id", languageId);
 
 		if (fileEntry != null) {
-			String json = generateDocumentJSONOString(fileEntry, type);
+			String json = generateDocumentJSONOString(fileEntry, documentType);
 
 			dynamicContentElement.addCDATA(json);
 		}
 	}
 
 	protected static Element createDynamicElementElement(
-		Element rootElement, String fieldName, String type, String indexType,
-		String instanceId) {
+		Element rootElement, String fieldName, String elementType,
+		String indexType, String instanceId) {
 
 		Element dynamicElementElement = rootElement.addElement(
 			"dynamic-element");
@@ -199,7 +198,7 @@ public class JournalUtil {
 		dynamicElementElement.addAttribute(
 			"default-language-id", _getLanguageId(LocaleUtil.getDefault()));
 		dynamicElementElement.addAttribute("name", fieldName);
-		dynamicElementElement.addAttribute("type", type);
+		dynamicElementElement.addAttribute("type", elementType);
 		dynamicElementElement.addAttribute("index-type", indexType);
 		dynamicElementElement.addAttribute("instance-id", instanceId);
 

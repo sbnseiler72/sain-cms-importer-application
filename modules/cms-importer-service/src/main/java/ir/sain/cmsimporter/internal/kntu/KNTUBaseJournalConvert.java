@@ -674,10 +674,12 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 				_log.error(exception);
 			}
 
-			_log.warn(
-				"Completed - Finished  Dorsa ENews Journal with size: " +
-					news.size());
+
 		}
+
+		_log.warn(
+				"Completed - Finished  Dorsa ENews Journal with size: " +
+						news.size());
 
 		_log.info("Finish Dorsa news Convert");
 	}

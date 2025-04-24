@@ -14,6 +14,8 @@
 
 package ir.sain.cmsimporter.util;
 
+import com.liferay.portal.kernel.log.Log;
+import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 
 import java.io.ByteArrayInputStream;
@@ -22,8 +24,6 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -48,7 +48,7 @@ public class XMLParserUtil {
 		if ((xml == null) || xml.isEmpty() || (element == null) ||
 			element.isEmpty()) {
 
-			_log.warning("Invalid input: XML or element name is empty");
+			_log.warn("Invalid input: XML or element name is empty");
 
 			return localeStringMap;
 		}
@@ -63,7 +63,13 @@ public class XMLParserUtil {
 			_handleSingleElementCase(localeStringMap);
 		}
 		catch (Exception exception) {
-			_log.log(Level.SEVERE, "Error parsing XML", exception);
+			String nameValue = xml;
+
+			Locale faIrLocale = LocaleUtil.fromLanguageId("fa_IR");
+
+			localeStringMap.put(faIrLocale, nameValue);
+
+			_log.warn("Error parsing XML" + exception.getMessage());
 		}
 
 		return localeStringMap;
@@ -106,7 +112,6 @@ public class XMLParserUtil {
 		}
 	}
 
-	private static final Logger _log = Logger.getLogger(
-		XMLParserUtil.class.getName());
+	private static final Log _log = LogFactoryUtil.getLog(XMLParserUtil.class);
 
 }

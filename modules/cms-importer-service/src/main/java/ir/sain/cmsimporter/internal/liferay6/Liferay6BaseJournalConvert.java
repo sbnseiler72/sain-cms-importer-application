@@ -45,6 +45,8 @@ import ir.sain.cmsimporter.convert.ConvertProcess;
 import ir.sain.cmsimporter.convert.ConvertProcessUtils;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.internal.auto.DLURLParameterExtractor;
+import ir.sain.cmsimporter.internal.auto.DocumentLinkGenerator;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6DocumentConvertConfiguration;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration;
@@ -75,7 +77,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -122,6 +127,33 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	};
 
 	public static final String KEY = "liferay-6-journal";
+
+	/**
+	 * Extracts the img_id parameter value from a URL string.
+	 *
+	 * @param url The URL containing the img_id parameter
+	 * @return An Optional containing the img_id value if found, or empty Optional if not found
+	 */
+	public static Optional<String> extractImgId(String url) {
+		if ((url == null) || url.isEmpty()) {
+			return Optional.empty();
+		}
+
+		// Pattern to match img_id parameter followed by its value
+
+		Pattern pattern = Pattern.compile(_IMAGE_ID_REGEX);
+
+		Matcher matcher = pattern.matcher(url);
+
+		if (matcher.find()) {
+
+			// Group 1 contains the captured digits
+
+			return Optional.of(matcher.group(1));
+		}
+
+		return Optional.empty();
+	}
 
 	public static DocumentMap getDocumentMap(String url) {
 		_log.warn("The Original URL :" + url);
@@ -234,30 +266,30 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 	protected com.liferay.portal.kernel.xml.Element addDynamicDocumentElement(
 		com.liferay.portal.kernel.xml.Element rootElement, String fieldName,
-		String documentType, String type, String indexType, String instanceId,
-		FileEntry fileEntry) {
+		String documentType, String elementType, String indexType,
+		String instanceId, FileEntry fileEntry) {
 
 		if ((fileEntry == null) || (rootElement == null)) {
 			return null;
 		}
 
 		return JournalUtil.addDynamicDocumentElement(
-			rootElement, fieldName, documentType, type, indexType, instanceId,
-			getDocumentFieldValues(_LANGUAGE_ID_FA, fileEntry));
+			rootElement, fieldName, documentType, elementType, indexType,
+			instanceId, getDocumentFieldValues(_LANGUAGE_ID_FA, fileEntry));
 	}
 
 	protected com.liferay.portal.kernel.xml.Element addDynamicDocumentElement(
 		com.liferay.portal.kernel.xml.Element rootElement, String fieldName,
-		String documentType, String type, String indexType, String instanceId,
-		Map<String, FileEntry> fileEntryMap) {
+		String documentType, String elementType, String indexType,
+		String instanceId, Map<String, FileEntry> fileEntryMap) {
 
 		if ((fileEntryMap == null) || (rootElement == null)) {
 			return null;
 		}
 
 		return JournalUtil.addDynamicDocumentElement(
-			rootElement, fieldName, documentType, type, indexType, instanceId,
-			fileEntryMap);
+			rootElement, fieldName, documentType, elementType, indexType,
+			instanceId, fileEntryMap);
 	}
 
 	protected com.liferay.portal.kernel.xml.Element addDynamicElement(
@@ -622,6 +654,9 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	}
 
 	protected FileEntry getLiferayFileEntry(String url) throws PortalException {
+
+		url = normalizeLiferay62DocumentURL(url);
+
 		DocumentMap documentMap = getDocumentMap(url);
 
 		if ((documentMap == null) || (documentMap.getDesFileEntryId() == 0)) {
@@ -633,6 +668,26 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		}
 
 		return dlAppService.getFileEntry(documentMap.getDesFileEntryId());
+	}
+
+	private String normalizeLiferay62DocumentURL(String url) {
+		if (liferay6Configuration.sourceLiferayVersion() == 6.2 &&
+				(url.contains("/c/document_library") || url.contains("/image/image_gallery")
+				)) {
+
+			Map<String, String> params = DLURLParameterExtractor.extractParametersRobust(url);
+
+			if (!params.isEmpty()) {
+				Optional<String> liferay61DocumentLinks = DocumentLinkGenerator.tryGenerateDocumentLink(params);
+				if (liferay61DocumentLinks.isPresent()) {
+					url = liferay61DocumentLinks.get();
+					_log.info("New liferay 6.1 document links generated https://" + liferay6Configuration.sourcePortalDomain() + url);
+				}
+			} else {
+				_log.error("We could not generate the liferay 6.1 links for old liferay document links: https://" + liferay6Configuration.sourcePortalDomain() + url);
+			}
+		}
+		return url;
 	}
 
 	protected Map<String, FileEntry> getLiferayFileEntryMap(
@@ -679,8 +734,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		if (smallImage != null) {
 			String type = (String)smallImage.get("type_");
 
-			String fullName =
-				String.valueOf(smallImageId) + StringPool.PERIOD + type;
+			String fullName = smallImageId + StringPool.PERIOD + type;
 
 			_log.warn("Small Image Full Name:" + fullName);
 
@@ -772,6 +826,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 					_log.warn("HTML img Tage found: " + src);
 
+					src = normalizeLiferay62DocumentURL(src);
+
 					String desUrl = getLiferayFileLink(src, true);
 
 					if (src.equals(desUrl)) {
@@ -821,6 +877,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 							(srcAttribute.getValue() != null)) {
 
 							String src = srcAttribute.getValue();
+
+							src = normalizeLiferay62DocumentURL(src);
 
 							_log.warn("HTML a Tage found: " + src);
 
@@ -1088,6 +1146,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	private static final String _ELEMENT_DESCRIPTION_NAME = "Description";
 
 	private static final String _ELEMENT_TITLE_NAME = "Title";
+
+	private static final String _IMAGE_ID_REGEX = "img_id=(\\d+)";
 
 	private static final String _LANGUAGE_ID_FA = "fa_IR";
 

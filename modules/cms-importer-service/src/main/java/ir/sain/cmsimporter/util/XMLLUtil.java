@@ -218,6 +218,12 @@ public class XMLLUtil {
 
 		Map<String, String> fieldValues = new HashMap<>(0);
 
+		if (!Validator.isXml(xmlDocument)) {
+			for (String languageId : languageIds) {
+				fieldValues.put(languageId, xmlDocument);
+			}
+		}
+
 		for (String languageId : languageIds) {
 			String fieldValue = getElementValue(
 				xmlDocument, elementName, languageId);
@@ -316,6 +322,10 @@ public class XMLLUtil {
 	}
 
 	public static Element readRootElement(String xmlContent) {
+		if (!Validator.isXml(xmlContent)) {
+			return null;
+		}
+
 		Document document = null;
 
 		try {

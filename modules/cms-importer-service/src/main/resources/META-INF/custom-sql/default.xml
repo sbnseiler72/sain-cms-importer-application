@@ -12,12 +12,26 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAllJournalStructure62ByGroupId">
+		<![CDATA[
+			SELECT
+				*
+			FROM
+				journalstructure
+			inner join
+			 	classname_ c on journalstructure.classnameid = c.classnameid
+			where
+				c.value = 'com.liferay.portlet.journal.model.JournalArticle' AND
+				groupId = [$GROUP_ID$]
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findAllJournalStructureByGroupId">
 		<![CDATA[
 			SELECT
 				*
 			FROM
-				JournalStructure
+				journalstructure
 			WHERE
 				groupId = [$GROUP_ID$]
 		]]>
@@ -224,7 +238,7 @@
 		SELECT
 			*
 		FROM
-			JournalTemplate
+			journaltemplate
 		WHERE
 			groupId = [$GROUP_ID$]
 			AND structureId = '[$STRUCTURE_ID$]'
@@ -313,12 +327,13 @@
 			SELECT
 				  *
 			FROM group_
+			INNER JOIN
+				classname_ c on group_.classnameid = c.classnameid
 		 	WHERE
 		 		companyid = [$COMPANY_ID$]
 		 		AND site = [$TRUE$]
 		 		AND active_ = [$TRUE$]
-		 		AND (type_ = 3 OR type_ = 1)
-		 		AND classnameid = 2
+		 		AND c.value = 'com.liferay.portal.model.Group'
 		]]>
 
 	</sql>
