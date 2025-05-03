@@ -447,6 +447,19 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewLinksBySubId">
+		<![CDATA[
+			SELECT
+				dorsaetoolsecommunique.*
+			FROM
+				dorsaetoolsecommunique
+			WHERE
+				dorsaetoolsecommunique.sub = [$SUB_ID$]
+			AND
+				dorsaetoolsecommunique.active = 1
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.KNTUFinder.findNewsBySubId">
 		<![CDATA[
 			SELECT
