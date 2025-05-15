@@ -805,7 +805,7 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 
 				journalMapLocalService.addJournalMap(
 						organizationMap.getSrcGroupId(),
-						_getUniqueSourceArticleID(code, _LINK_TABLE), getKey(),
+						_getUniqueSourceArticleID(code, _LINK_NEW_TABLE), getKey(),
 						organizationMap.getDesGroupId(), StringPool.BLANK,
 						ddmStructure.getName(getDefaultLocale()),
 						getFieldMap(getFieldValues(_getLiferayLanguageId(), titr)),
@@ -818,14 +818,14 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 						journalServiceContext, assetDisplayPageEntryServiceContext);
 
 				_log.warn(
-						"Finished converting of Dorsa links with Id: " + code);
+						"Finished converting of Dorsa New links with Id: " + code);
 			}
 			catch (Exception exception) {
 				_log.error(exception);
 			}
 		}
 
-		_log.info("Finish Dorsa Link Convert");
+		_log.info("Finish Dorsa New Link Convert");
 	}
 
 	private void _convertLinks(
@@ -1530,6 +1530,8 @@ public class KNTUBaseJournalConvert extends Liferay6BaseJournalConvert {
 	private static final String _HTML_CODE_TABLE = "htmlcode";
 
 	private static final String _LINK_TABLE = "link";
+
+	private static final String _LINK_NEW_TABLE = "linknew";
 
 	private static final String _NEWS_TABLE = "news";
 
