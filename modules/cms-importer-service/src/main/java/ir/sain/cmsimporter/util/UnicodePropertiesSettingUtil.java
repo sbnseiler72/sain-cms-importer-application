@@ -36,26 +36,31 @@ public class UnicodePropertiesSettingUtil {
 			ConvertSettingLocalServiceUtil.getConvertSettingByType(
 				ConvertSettingConstants.STRUCTURE_SETTING);
 
-		UnicodeProperties unicodeProperties =
-			exceptionStructuresConvertSetting.getSettingsProperties();
+		if (exceptionStructuresConvertSetting != null) {
+			UnicodeProperties unicodeProperties =
+				exceptionStructuresConvertSetting.getSettingsProperties();
 
-		String exceptionStructuresUnicode = unicodeProperties.getProperty(
-			ConvertSettingConstants.STRUCTURE_SETTING, "");
+			String exceptionStructuresUnicode = unicodeProperties.getProperty(
+				ConvertSettingConstants.STRUCTURE_SETTING, "");
 
-		if (exceptionStructuresUnicode.isEmpty()) {
-			return new ArrayList<>();
+			if (exceptionStructuresUnicode.isEmpty()) {
+				return new ArrayList<>();
+			}
+
+			String[] exceptionStructures = exceptionStructuresUnicode.split(
+				",");
+
+			Stream<String> exceptionStructuresStream = Arrays.stream(
+				exceptionStructures);
+
+			return exceptionStructuresStream.map(
+				Long::parseLong
+			).collect(
+				Collectors.toList()
+			);
 		}
 
-		String[] exceptionStructures = exceptionStructuresUnicode.split(",");
-
-		Stream<String> exceptionStructuresStream = Arrays.stream(
-			exceptionStructures);
-
-		return exceptionStructuresStream.map(
-			Long::parseLong
-		).collect(
-			Collectors.toList()
-		);
+		return new ArrayList<>();
 	}
 
 }

@@ -561,21 +561,17 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 				_log.info("Before content = " + content);
 
-				_log.info(
-					"<<<----------------------------------------------------->>>");
+				_log.info("<<<------------------->>>");
 
 				content = _transformXml(
 					organizationMap.getDesGroupId(),
 					organizationMap.getUserId(), content, defaultFileEntry);
 
-				_log.info(
-					"-----------------------------------------------------");
+				_log.info("-------------------");
 
 				_log.info("After content = " + content);
 
-
-				_log.info(
-						">>>-----------------------------------------------------<<<");
+				_log.info(">>>-------------------<<<");
 
 				ServiceContext journalServiceContext =
 					getJournalArticleServiceContext(

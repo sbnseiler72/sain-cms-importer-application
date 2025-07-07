@@ -64,7 +64,6 @@ public class KNTUFinder extends FinderImpl implements Finder {
 	public static final String FIND_LINKS_BY_SUBID =
 		KNTUFinder.class.getName() + ".findLinksBySubId";
 
-
 	public static final String FIND_NEW_LINKS_BY_SUBID =
 		KNTUFinder.class.getName() + ".findNewLinksBySubId";
 
@@ -172,7 +171,7 @@ public class KNTUFinder extends FinderImpl implements Finder {
 	}
 
 	public List<HashMap<String, Object>> findNewLinksBySubid(String subid)
-			throws ClassNotFoundException, SQLException {
+		throws ClassNotFoundException, SQLException {
 
 		String sql = _customSQL.get(KNTUFinder.class, FIND_NEW_LINKS_BY_SUBID);
 

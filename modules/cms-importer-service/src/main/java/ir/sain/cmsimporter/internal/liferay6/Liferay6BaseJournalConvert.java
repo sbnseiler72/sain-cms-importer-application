@@ -654,8 +654,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 	}
 
 	protected FileEntry getLiferayFileEntry(String url) throws PortalException {
-
-		url = normalizeLiferay62DocumentURL(url);
+		url = _normalizeLiferay62DocumentURL(url);
 
 		DocumentMap documentMap = getDocumentMap(url);
 
@@ -668,26 +667,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		}
 
 		return dlAppService.getFileEntry(documentMap.getDesFileEntryId());
-	}
-
-	private String normalizeLiferay62DocumentURL(String url) {
-		if (liferay6Configuration.sourceLiferayVersion() == 6.2 &&
-				(url.contains("/c/document_library") || url.contains("/image/image_gallery")
-				)) {
-
-			Map<String, String> params = DLURLParameterExtractor.extractParametersRobust(url);
-
-			if (!params.isEmpty()) {
-				Optional<String> liferay61DocumentLinks = DocumentLinkGenerator.tryGenerateDocumentLink(params);
-				if (liferay61DocumentLinks.isPresent()) {
-					url = liferay61DocumentLinks.get();
-					_log.info("New liferay 6.1 document links generated https://" + liferay6Configuration.sourcePortalDomain() + url);
-				}
-			} else {
-				_log.error("We could not generate the liferay 6.1 links for old liferay document links: https://" + liferay6Configuration.sourcePortalDomain() + url);
-			}
-		}
-		return url;
 	}
 
 	protected Map<String, FileEntry> getLiferayFileEntryMap(
@@ -750,9 +729,6 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return null;
 	}
 
-	//    Todo: just for test purpose, remember to delete
-	//     and replace with correct configurations ...
-
 	protected File getSmallImageFile(SourceJournalArticle sourceJournalArticle)
 		throws ClassNotFoundException, SQLException {
 
@@ -765,6 +741,9 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 		return smallImageFile;
 	}
+
+	//    Todo: just for test purpose, remember to delete
+	//     and replace with correct configurations ...
 
 	protected String getSmallImageURL(
 		SourceJournalArticle sourceJournalArticle) {
@@ -826,7 +805,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 					_log.warn("HTML img Tage found: " + src);
 
-					src = normalizeLiferay62DocumentURL(src);
+					src = _normalizeLiferay62DocumentURL(src);
 
 					String desUrl = getLiferayFileLink(src, true);
 
@@ -878,7 +857,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 							String src = srcAttribute.getValue();
 
-							src = normalizeLiferay62DocumentURL(src);
+							src = _normalizeLiferay62DocumentURL(src);
 
 							_log.warn("HTML a Tage found: " + src);
 
@@ -1141,6 +1120,37 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		result.putAll(convertProcessMap);
 
 		return result;
+	}
+
+	private String _normalizeLiferay62DocumentURL(String url) {
+		if ((liferay6Configuration.sourceLiferayVersion() == 6.2) &&
+			(url.contains("/c/document_library") ||
+			 url.contains("/image/image_gallery"))) {
+
+			Map<String, String> params =
+				DLURLParameterExtractor.extractParametersRobust(url);
+
+			if (!params.isEmpty()) {
+				Optional<String> liferay61DocumentLinks =
+					DocumentLinkGenerator.tryGenerateDocumentLink(params);
+
+				if (liferay61DocumentLinks.isPresent()) {
+					url = liferay61DocumentLinks.get();
+
+					_log.info(
+						"New liferay 6.1 document links generated https://" +
+							liferay6Configuration.sourcePortalDomain() + url);
+				}
+			}
+			else {
+				_log.error(
+					"We could not generate the liferay 6.1 links for old " +
+						"liferay document links: https://" +
+							liferay6Configuration.sourcePortalDomain() + url);
+			}
+		}
+
+		return url;
 	}
 
 	private static final String _ELEMENT_DESCRIPTION_NAME = "Description";
