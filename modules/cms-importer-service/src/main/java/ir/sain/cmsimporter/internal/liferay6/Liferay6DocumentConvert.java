@@ -287,12 +287,21 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 			String srcURL = _getFileSrcURL(
 				String.valueOf(srcFolderId), srcTitle);
 
+			_log.info(
+				"Add file entry with srcName: " + srcName + " srcURL: " + srcURL +
+					" srcExtension: " + srcExtension + " srcMimetype: " +
+						srcMimetype + " srcVersion: " + srcVersion);
+
 			if (liferay6DocumentConvertConfiguration.dbStore()) {
 				String repositoryId = organizationMap.getSrcGroupId();
 
 				if (folderDocumentMap != null) {
 					repositoryId = folderDocumentMap.getSrcFolderId();
 				}
+
+				_log.info(
+					"RepositoryId: " + repositoryId + "src Name: " + srcName +
+						"srcversion: " + srcVersion);
 
 				HashMap<String, Object> dlContent =
 					liferay6Finder.findDLContent(

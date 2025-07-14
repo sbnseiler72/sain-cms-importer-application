@@ -460,6 +460,14 @@ public class DocumentMapLocalServiceImpl
 			byte[] byteArray, ServiceContext serviceContext)
 		throws PortalException {
 
+		if (!title.endsWith(extension)) {
+			title += "." + extension;
+		}
+
+		_log.info(
+			"Add file entry with title = " + title + " mimeType = " + mimeType +
+				" extension = " + extension + " fileName = " + fileName);
+
 		return dlAppLocalService.addFileEntry(
 			serviceContext.getUserId(), groupId, parentFolderId,
 			fileName + extension, mimeType, title, description,

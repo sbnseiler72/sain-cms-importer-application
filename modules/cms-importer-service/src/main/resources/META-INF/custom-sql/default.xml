@@ -128,7 +128,7 @@
 		 	WHERE
 		 		REPOSITORYID = [$REPOSITORY_ID$]
 		 		AND PATH_ = [$PATH_$]
-		 		AND VERSION = [$VERSION$]
+		 		AND VERSION = '[$VERSION$]'
 		]]>
 	</sql>
 
