@@ -1110,13 +1110,13 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 		//TODO: Temporary disable convert basis journal articles
 
-		/*Map<String, ConvertProcess> generalConvertProcessMap =
+		Map<String, ConvertProcess> generalConvertProcessMap =
 			convertProcessUtils.getConvertProcesses(
-				Liferay6BaseOrganizationService.JOURNAL_KEY);*/
+				Liferay6BaseOrganizationService.JOURNAL_KEY);
 		Map<String, ConvertProcess> convertProcessMap =
 			convertProcessUtils.getConvertProcesses(getJournalKey());
 
-		//		result.putAll(generalConvertProcessMap);
+		result.putAll(generalConvertProcessMap);
 		result.putAll(convertProcessMap);
 
 		return result;
