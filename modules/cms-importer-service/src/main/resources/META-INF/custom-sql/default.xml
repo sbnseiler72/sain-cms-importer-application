@@ -127,7 +127,7 @@
 			FROM DLCONTENT
 		 	WHERE
 		 		REPOSITORYID = [$REPOSITORY_ID$]
-		 		AND PATH_ = [$PATH_$]
+		 		AND PATH_ = '[$PATH_$]'
 		 		AND VERSION = '[$VERSION$]'
 		]]>
 	</sql>

@@ -21,6 +21,7 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.layout.page.template.model.LayoutPageTemplateEntry;
 import com.liferay.layout.page.template.service.LayoutPageTemplateEntryService;
+import com.liferay.petra.io.StreamUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
@@ -34,6 +35,7 @@ import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextFactory;
 import com.liferay.portal.kernel.util.ArrayUtil;
+import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PwdGenerator;
 import com.liferay.portal.kernel.util.Validator;
@@ -70,6 +72,7 @@ import java.io.IOException;
 
 import java.net.URLDecoder;
 
+import java.sql.Blob;
 import java.sql.SQLException;
 
 import java.util.Date;
@@ -710,6 +713,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		HashMap<String, Object> smallImage = liferay6Finder.findImageBy(
 			smallImageId);
 
+		File file = null;
+
 		if (smallImage != null) {
 			String type = (String)smallImage.get("type_");
 
@@ -717,9 +722,32 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 			_log.warn("Small Image Full Name:" + fullName);
 
-			File file = Liferay6Util.getImageFile(
-				liferay6DocumentConvertConfiguration.sourceDocumentRootPath(),
-				fullName, type);
+			if (liferay6DocumentConvertConfiguration.dbStore()) {
+				HashMap<String, Object> dlContent =
+					liferay6Finder.findDLContent("0", fullName, "1.0");
+
+				if (dlContent != null) {
+					Blob data = (Blob)dlContent.get("data_");
+
+					if ((data != null) && (data.length() > 0)) {
+						try {
+							byte[] fileInByte = StreamUtil.toByteArray(
+								data.getBinaryStream());
+
+							file = FileUtil.createTempFile(fileInByte);
+						}
+						catch (IOException ioException) {
+							throw new RuntimeException(ioException);
+						}
+					}
+				}
+			}
+			else {
+				file = Liferay6Util.getImageFile(
+					liferay6DocumentConvertConfiguration.
+						sourceDocumentRootPath(),
+					fullName, type);
+			}
 
 			if ((file != null) && file.exists()) {
 				return file;
