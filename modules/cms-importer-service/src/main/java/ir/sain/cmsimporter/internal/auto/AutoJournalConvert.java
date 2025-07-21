@@ -393,8 +393,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 				if (type.equals(JournalUtil.ELEMENT_TYPE_DOCUMENT_LIBRARY) ||
 					type.equals(JournalUtil.ELEMENT_TYPE_IMAGE)) {
 
-					String fieldValue = XMLLUtil.getFieldValue(
-						rootElement, name);
+					String fieldValue = XMLLUtil.getContent(element);
 
 					FileEntry fileEntry = null;
 

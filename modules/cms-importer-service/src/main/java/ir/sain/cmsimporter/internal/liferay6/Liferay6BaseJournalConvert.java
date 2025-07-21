@@ -300,7 +300,11 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		String type, String indexType, String instanceId,
 		Map<String, String> fieldValueMap) {
 
-		if ((fieldValueMap == null) || (rootElement == null)) {
+		_log.info(
+			"Adding " + fieldName + " to " + instanceId + " of type " + type +
+				" with indexType " + indexType);
+
+		if (rootElement == null) {
 			return null;
 		}
 

@@ -107,6 +107,10 @@ public class JournalUtil {
 
 		String sourceContent = filedValues.get(languageId);
 
+		if (filedValues.isEmpty()) {
+			addDynamicContentElement(dynamicElementElement, "", languageId);
+		}
+
 		for (Map.Entry<String, String> entry : filedValues.entrySet()) {
 			if (Validator.isNotNull(entry.getValue())) {
 				anotherContent = entry.getValue();

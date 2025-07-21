@@ -315,6 +315,12 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 						fileInByte = StreamUtil.toByteArray(
 							data.getBinaryStream());
 					}
+					else {
+						_log.error("No dl file found for srcName: " + srcName);
+					}
+				}
+				else {
+					_log.error("No dlContent found for srcName: " + srcName);
 				}
 			}
 			else {

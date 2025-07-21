@@ -1057,19 +1057,18 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				String layoutTemplateId = themeSettingsUnicodeProperties.get(
 					"layout-template-id");
 
-				_log.info("Src Layout Template ID: " + layoutTemplateId);
-
 				Layout layout = _layoutLocalService.getLayout(
 					layoutMap.getDesLayoutId());
 
 				LayoutTemplateGridMap layoutTemplateGridMap =
 					_getLayoutTemplateGridMap(layoutTemplateId);
 
-				/*
-				if(!layout.getFriendlyURL(LocaleUtil.getSiteDefault()).
-				equals("/test-history")){
+				/*if(!layout.getFriendlyURL(LocaleUtil.getSiteDefault()).
+				equals("/history")){
 									continue;
 								}*/
+
+				_log.info("Src Layout Template ID: " + layoutTemplateId);
 
 				String layoutURL = _getDestLayoutURL(
 					layout.getFriendlyURL(LocaleUtil.getDefault()));
