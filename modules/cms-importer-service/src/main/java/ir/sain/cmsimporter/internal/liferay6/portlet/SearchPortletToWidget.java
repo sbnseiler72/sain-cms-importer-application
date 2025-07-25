@@ -28,6 +28,7 @@ import com.liferay.headless.delivery.dto.v1_0.RowViewportDefinition;
 import com.liferay.headless.delivery.dto.v1_0.WidgetInstance;
 import com.liferay.layout.responsive.ViewportSize;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -36,6 +37,8 @@ import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration;
 import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
 import ir.sain.cmsimporter.model.CategoryMap;
@@ -53,13 +56,19 @@ import java.util.Map;
 
 import javax.portlet.PortletPreferences;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Nader Jafari
  */
 @Component(
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+	},
 	immediate = true,
 	property = "liferay6.portlet.key=" + SearchPortletToWidget.PORTLET_KEY,
 	service = PortletToWidgetMap.class
@@ -81,8 +90,12 @@ public class SearchPortletToWidget
 			StringBuffer logBuffer)
 		throws IOException, PortalException {
 
-		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0], locale);
+		PageElement[] pageElements = {};
+
+		if (_liferay6Configuration.enablePortletTitle()) {
+			pageElements = addTitlePageElement(
+				srcPortletPreferences, pageElements, locale);
+		}
 
 		PortletPreferences portletPreferences = getPortletPreferences(
 			srcPortletPreferences);
@@ -124,6 +137,16 @@ public class SearchPortletToWidget
 		LayoutMap layoutMap, OrganizationMap organizationMap,
 		Map<Long, String> srcClassNameIdMap, long portletPreferencesId,
 		StringBuffer logBuffer) {
+	}
+
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		_liferay6JournalArticleConfiguration =
+			ConfigurableUtil.createConfigurable(
+				Liferay6JournalArticleConfiguration.class, properties);
+		_liferay6Configuration = ConfigurableUtil.createConfigurable(
+			Liferay6Configuration.class, properties);
 	}
 
 	@Reference(unbind = "-")
@@ -462,5 +485,9 @@ public class SearchPortletToWidget
 
 	@Reference
 	private CategoryMapLocalService _categoryMapLocalService;
+
+	private volatile Liferay6Configuration _liferay6Configuration;
+	private volatile Liferay6JournalArticleConfiguration
+		_liferay6JournalArticleConfiguration;
 
 }

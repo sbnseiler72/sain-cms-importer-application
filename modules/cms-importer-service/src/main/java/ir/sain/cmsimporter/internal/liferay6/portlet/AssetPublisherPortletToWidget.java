@@ -53,6 +53,7 @@ import com.liferay.portlet.display.template.PortletDisplayTemplate;
 import ir.sain.cmsimporter.constants.JournalMapConstants;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
 import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration;
 import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
@@ -83,7 +84,10 @@ import org.osgi.service.component.annotations.Reference;
  */
 @Component(
 	immediate = true,
-	configurationPid = "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration",
+	configurationPid =  {
+            "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+            "ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+    },
 //	enabled = false,
 	property = "liferay6.portlet.key=" + AssetPublisherPortletToWidget.PORTLET_KEY,
 	service = PortletToWidgetMap.class
@@ -104,8 +108,12 @@ public class AssetPublisherPortletToWidget
 			StringBuffer logBuffer)
 		throws IOException, JSONException {
 
-		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0], locale);
+		PageElement[] pageElements = {};
+
+		if (_liferay6Configuration.enablePortletTitle()) {
+			pageElements = addTitlePageElement(
+				srcPortletPreferences, pageElements, locale);
+		}
 
 		PageElement pageElement = new PageElement();
 
@@ -420,6 +428,8 @@ public class AssetPublisherPortletToWidget
 		_liferay6JournalArticleConfiguration =
 			ConfigurableUtil.createConfigurable(
 				Liferay6JournalArticleConfiguration.class, properties);
+		_liferay6Configuration = ConfigurableUtil.createConfigurable(
+			Liferay6Configuration.class, properties);
 	}
 
 	@Reference(unbind = "-")
@@ -614,6 +624,7 @@ public class AssetPublisherPortletToWidget
 	@Reference
 	private LayoutLocalService _layoutLocalService;
 
+	private volatile Liferay6Configuration _liferay6Configuration;
 	private volatile Liferay6JournalArticleConfiguration
 		_liferay6JournalArticleConfiguration;
 

@@ -974,9 +974,12 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 							journalArticle.getResourcePrimKey());
 			}
 			else {
-				System.out.println(
+				_log.warn(
 					"Not found journal article by " +
 						journalMap.getDesJournalId());
+
+				journalMapLocalService.deleteJournalMap(
+					journalMap.getJournalMapId());
 			}
 		}
 

@@ -15,6 +15,7 @@
 package ir.sain.cmsimporter.util;
 
 import com.liferay.petra.string.StringPool;
+import com.liferay.petra.xml.XMLUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -30,7 +31,9 @@ import com.liferay.portal.kernel.xml.SAXReaderUtil;
 import java.io.IOException;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -216,6 +219,9 @@ public class XMLLUtil {
 			return new HashMap<>(0);
 		}
 
+		String defaultSiteLanguageId = LanguageUtil.getLanguageId(
+			LocaleUtil.getSiteDefault());
+
 		Map<String, String> fieldValues = new HashMap<>(0);
 
 		if (!Validator.isXml(xmlDocument)) {
@@ -231,6 +237,16 @@ public class XMLLUtil {
 			if (Validator.isNotNull(fieldValue)) {
 				fieldValues.put(languageId, fieldValue);
 			}
+		}
+
+		if (!fieldValues.containsKey(defaultSiteLanguageId) &&
+			!fieldValues.isEmpty()) {
+
+			Collection<String> values = fieldValues.values();
+
+			Iterator<String> iteratored = values.iterator();
+
+			fieldValues.put(defaultSiteLanguageId, iteratored.next());
 		}
 
 		return fieldValues;
@@ -329,6 +345,9 @@ public class XMLLUtil {
 		Document document = null;
 
 		try {
+			xmlContent = XMLUtil.fixProlog(xmlContent);
+			xmlContent = XMLUtil.stripInvalidChars(xmlContent);
+
 			document = SAXReaderUtil.read(xmlContent);
 
 			return document.getRootElement();

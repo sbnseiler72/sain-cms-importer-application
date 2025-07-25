@@ -185,9 +185,6 @@ public class CMSImporterDisplayContext {
 
 		PortletURL portletURL1 = _renderResponse.createRenderURL();
 
-		portletURL1.setParameter(
-			"mvcRenderCommandName", "editPersianDatabaseSetting");
-
 		NavigationItem navigationItemPersianDatabase = _buildNavigationItem(
 			_currentNav.equals("main"), portletURL1.toString(), "main");
 
@@ -261,9 +258,13 @@ public class CMSImporterDisplayContext {
 			return _structureMapSearchContainer;
 		}
 
+		PortletURL portletURL = getPortletURL();
+
+		portletURL.setParameter("mvcRenderCommandName", "/structure-map");
+
 		_structureMapSearchContainer = new SearchContainer<>(
-			_cmsImporterRequestHelper.getLiferayPortletRequest(),
-			getPortletURL(), null, "no-structure-maps-were-found");
+			_cmsImporterRequestHelper.getLiferayPortletRequest(), portletURL,
+			null, "no-structure-maps-were-found");
 
 		_structureMapSearchContainer.setRowChecker(
 			new EmptyOnClickRowChecker(

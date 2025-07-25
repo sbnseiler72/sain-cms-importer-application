@@ -70,6 +70,7 @@ public class XMLParserUtil {
 			localeStringMap.put(faIrLocale, nameValue);
 
 			_log.warn("Error parsing XML" + exception.getMessage());
+			_log.warn("XML: " + xml);
 		}
 
 		return localeStringMap;

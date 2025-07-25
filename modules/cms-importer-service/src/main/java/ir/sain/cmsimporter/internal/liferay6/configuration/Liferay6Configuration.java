@@ -53,4 +53,7 @@ public interface Liferay6Configuration {
 	)
 	public double sourceLiferayVersion();
 
+	@Meta.AD(deflt = "true", name = "enable-portlet-title", required = false)
+	public boolean enablePortletTitle();
+
 }

@@ -24,6 +24,7 @@ import com.liferay.headless.delivery.dto.v1_0.PageFragmentInstanceDefinition;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.journal.service.JournalArticleLocalServiceUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.json.JSONException;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.language.LanguageUtil;
@@ -38,6 +39,8 @@ import com.liferay.portal.kernel.util.Validator;
 import ir.sain.cmsimporter.constants.JournalMapConstants;
 import ir.sain.cmsimporter.finders.oy.Liferay6Finder;
 import ir.sain.cmsimporter.finders.oy.Liferay6FinderUtils;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration;
+import ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration;
 import ir.sain.cmsimporter.liferay6.portlet.BasePortletToWidgetMap;
 import ir.sain.cmsimporter.liferay6.portlet.PortletToWidgetMap;
 import ir.sain.cmsimporter.model.JournalMap;
@@ -58,13 +61,19 @@ import java.util.Map;
 
 import javax.portlet.PortletPreferences;
 
+import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 
 /**
  * @author Nader Jafari
  */
 @Component(
+	configurationPid = {
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6Configuration",
+		"ir.sain.cmsimporter.internal.liferay6.configuration.Liferay6JournalArticleConfiguration"
+	},
 	immediate = true,
 	property = "liferay6.portlet.key=" + WebContentDisplayPortletToWidget.PORTLET_KEY,
 	service = PortletToWidgetMap.class
@@ -108,8 +117,12 @@ public class WebContentDisplayPortletToWidget
 		PortletPreferences portletPreferences = getPortletPreferences(
 			srcPortletPreferences);
 
-		PageElement[] pageElements = addTitlePageElement(
-			srcPortletPreferences, new PageElement[0], locale);
+		PageElement[] pageElements = {};
+
+		if (_liferay6Configuration.enablePortletTitle()) {
+			pageElements = addTitlePageElement(
+				srcPortletPreferences, pageElements, locale);
+		}
 
 		String articleId = portletPreferences.getValue("articleId", "");
 		String groupId = portletPreferences.getValue("groupId", "");
@@ -260,6 +273,16 @@ public class WebContentDisplayPortletToWidget
 		StringBuffer logBuffer) {
 	}
 
+	@Activate
+	@Modified
+	protected void activate(Map<String, Object> properties) {
+		_liferay6JournalArticleConfiguration =
+			ConfigurableUtil.createConfigurable(
+				Liferay6JournalArticleConfiguration.class, properties);
+		_liferay6Configuration = ConfigurableUtil.createConfigurable(
+			Liferay6Configuration.class, properties);
+	}
+
 	@Reference(unbind = "-")
 	protected void setLiferay6FinderUtils(
 		Liferay6FinderUtils liferay6FinderUtils) {
@@ -290,5 +313,9 @@ public class WebContentDisplayPortletToWidget
 
 	@Reference
 	private LayoutMapLocalService _layoutMapLocalService;
+
+	private volatile Liferay6Configuration _liferay6Configuration;
+	private volatile Liferay6JournalArticleConfiguration
+		_liferay6JournalArticleConfiguration;
 
 }

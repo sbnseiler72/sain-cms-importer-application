@@ -25,6 +25,22 @@ page import="com.liferay.portal.kernel.service.GroupLocalServiceUtil" %>
 CMSImporterDisplayContext cmsImporterDisplayContext = (CMSImporterDisplayContext)request.getAttribute(WebKeys.PORTLET_DISPLAY_CONTEXT);
 %>
 
+<liferay-frontend:management-bar
+	searchContainerId="commerceWishLists"
+>
+	<liferay-frontend:management-bar-buttons>
+		<portlet:actionURL name="/structure_map/edit" var="deleteAllStructureMap">
+			<portlet:param name="<%= Constants.CMD %>" value="delete-all-structure-maps" />
+			<portlet:param name="redirect" value="<%= currentURL %>" />
+		</portlet:actionURL>
+
+		<liferay-frontend:management-bar-button
+			href="<%= deleteAllStructureMap %>"
+			label="delete-all-structure-maps"
+		/>
+	</liferay-frontend:management-bar-buttons>
+</liferay-frontend:management-bar>
+
 <div class="container-fluid-1280">
 	<liferay-ui:search-container
 		id="commerceWishLists"

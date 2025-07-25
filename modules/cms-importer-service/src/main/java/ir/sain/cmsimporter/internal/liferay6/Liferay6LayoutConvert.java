@@ -40,6 +40,7 @@ import com.liferay.layout.util.structure.LayoutStructure;
 import com.liferay.layout.util.structure.LayoutStructureItem;
 import com.liferay.layout.util.template.LayoutTypeSettingsInspectorUtil;
 import com.liferay.petra.string.StringPool;
+import com.liferay.petra.xml.XMLUtil;
 import com.liferay.portal.configuration.metatype.bnd.util.ConfigurableUtil;
 import com.liferay.portal.kernel.exception.LayoutFriendlyURLsException;
 import com.liferay.portal.kernel.exception.NoSuchLayoutException;
@@ -669,6 +670,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 		String typesettings = (String)layout.get("typesettings");
 
+		_log.info("TypeSettings: " + typesettings);
+
 		UnicodeProperties themeSettingsUnicodeProperties =
 			new UnicodeProperties(true);
 
@@ -681,10 +684,20 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 		boolean privateLayout = getBooleanValue(
 			layout.get("privatelayout"), false);
 
-		String defaultURLLocaleValue = _getDefaultLocaleValue(url, "Url");
+		String defaultURLLocaleValue;
 
-		defaultURLLocaleValue = Liferay6BaseJournalConvert.getLiferayFileLink(
-			defaultURLLocaleValue, true);
+		if (liferay6Configuration.sourceLiferayVersion() == 6.2) {
+			defaultURLLocaleValue = _getTypeSettingValue(typesettings, "url");
+		}
+		else {
+			defaultURLLocaleValue = _getDefaultLocaleValue(url, "Url");
+		}
+
+		if (Validator.isNotNull(defaultURLLocaleValue)) {
+			defaultURLLocaleValue =
+				Liferay6BaseJournalConvert.getLiferayFileLink(
+					defaultURLLocaleValue, true);
+		}
 
 		long layoutId = (long)layout.get("layoutid");
 
@@ -735,6 +748,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 
 			if (Validator.isNotNull(defaultURLLocaleValue) &&
 				srcType.equals(LayoutConstants.TYPE_URL)) {
+
+				_log.info("URL set to: " + url);
 
 				UnicodeProperties typeSettingsUnicodeProperties =
 					destLayout.getTypeSettingsProperties();
@@ -812,7 +827,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				destLayout.getName(LocaleUtil.getDefault()), desType, srcType);
 		}
 		catch (Exception exception) {
-			_log.error(exception);
+			_log.info("Layout name: " + name);
+			_log.info("Layout path: " + path);
+			_log.info("Layout friendly URL: " + friendlyURL);
 
 			_log.error(
 				"Failed to converted: " +
@@ -821,6 +838,8 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 				"",
 				CSVReportUtil.createHyperLink(_getSrcLayoutURL(friendlyURL)),
 				"", srcType, desType, "Failed to converted layout");
+
+			_log.error(exception);
 		}
 
 		return destLayout;
@@ -1274,6 +1293,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 	private Map<Locale, String> _getLocalized(
 		String content, String fieldName) {
 
+		content = XMLUtil.fixProlog(content);
+		content = XMLUtil.stripInvalidChars(content);
+
 		String[] availableLocals = XMLLUtil.getAvailableLocals(content);
 
 		Map<String, String> valueMap = XMLLUtil.getElementValues(
@@ -1580,9 +1602,9 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			Layout layout = _layoutLocalService.getLayout(
 				layoutMap.getDesLayoutId());
 
-			/*String friendlyURL = (String)selLayout.get("friendlyurl");
+			/*String friendlyURL1 = (String)selLayout.get("friendlyurl");
 
-			if (!friendlyURL.equals("/گالری-چند-رسانه-ای")) {
+			if (!friendlyURL1.equals("/history")) {
 				continue;
 			}*/
 
@@ -1736,6 +1758,10 @@ public class Liferay6LayoutConvert extends BaseConvertProcess {
 			}
 
 			String friendlyURL = (String)layout.get("friendlyurl");
+
+			//            if (!friendlyURL.equals("/mosabegheh")) {
+			//                continue;
+			//            }
 
 			String selType = (String)layout.get("type_");
 
