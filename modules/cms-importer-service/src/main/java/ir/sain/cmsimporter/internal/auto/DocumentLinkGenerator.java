@@ -56,14 +56,13 @@ public class DocumentLinkGenerator {
 
 		else if (params.containsKey(_FOLDER_ID) && params.containsKey(_NAME)) {
 			String folderId = params.get(_FOLDER_ID);
-			String name = params.get(_NAME);
+			String title = params.getOrDefault(_TITLE, "undefined");
 			String groupId = params.getOrDefault(_GROUP_ID, "default");
 
 			_validateParameter(_FOLDER_ID, folderId);
-			_validateParameter(_NAME, name);
 
 			return String.format(
-				"%s/%s/%s/%s", _BASE_PATH, groupId, folderId, name);
+				"%s/%s/%s/%s", _BASE_PATH, groupId, folderId, title);
 		}
 
 		// Neither format matches
@@ -82,6 +81,28 @@ public class DocumentLinkGenerator {
 	 * Example usage demonstrating the document link generation.
 	 */
 	public static void main(String[] args) {
+		String[] testUrls = {
+			"/documents/10136/2558161" +
+				"/%D8%A8%D8%A7%D8%BA%D8%B3%D8%AA%D8%A7%D9%86-" +
+					"%D9%87%D8%A7%DB%8C-%D8%B3%D9%86%D8%AA%DB%8C.jpg" +
+						"/13f98f1c-d8d1-485f-90a3-9d02f241fa7e?t=1538805125193",
+			"/documents/10136/3903528/rahnama.jpg" +
+				"/8ff22345-6a6e-4708-96de-dba1601bb951?t=1550038793000",
+			"/documents/10136/2558161/qazvin+city.pdf" +
+				"/9ebca0e6-5112-4e44-ba86-e7507d5d107e",
+			"/documents/10136/2558161/no-extension-file/some-id",
+			"/documents/10136/2558161/file.txt", "/documents/folder/subfolder/"
+		};
+
+		System.out.println("Testing removeLastSlashAfterExtension:");
+
+		for (String url : testUrls) {
+			String result = removeLastSlashAfterExtension(url);
+
+			System.out.println("Input:  " + url);
+			System.out.println("Output: " + result);
+			System.out.println();
+		}
 
 		// Create a test parameter map with uuid and groupId
 
@@ -152,6 +173,51 @@ public class DocumentLinkGenerator {
 		System.out.println("Empty link present: " + emptyLinkOpt.isPresent());
 	}
 
+	public static String removeLastSlashAfterExtension(String url) {
+		if ((url == null) || url.isEmpty()) {
+			return url;
+		}
+
+		// Find the last slash
+
+		int lastSlashIndex = url.lastIndexOf('/');
+
+		if (lastSlashIndex == -1) {
+			return url; // No slash found
+		}
+
+		// Get the part before the last slash
+
+		String beforeLastSlash = url.substring(0, lastSlashIndex);
+
+		// Find the last slash before the current last slash
+		// to get the fileName part
+
+		int secondLastSlashIndex = beforeLastSlash.lastIndexOf('/');
+
+		String fileName;
+
+		if (secondLastSlashIndex == -1) {
+			fileName = beforeLastSlash;
+		}
+		else {
+			fileName = beforeLastSlash.substring(secondLastSlashIndex + 1);
+		}
+
+		// Check if the fileName has an extension
+		// (contains a dot and has characters after it)
+
+		int lastDotIndex = fileName.lastIndexOf('.');
+
+		if ((lastDotIndex != -1) && (lastDotIndex < (fileName.length() - 1))) {
+			return beforeLastSlash;
+		}
+
+		// No extension found, return original URL
+
+		return url;
+	}
+
 	/**
 	 * Tries to determine the most appropriate document link format based on available parameters.
 	 * Falls back to reasonable defaults when possible.
@@ -201,12 +267,12 @@ public class DocumentLinkGenerator {
 					if (!trim.isEmpty()) {
 						String groupId = params.getOrDefault(
 							_GROUP_ID, "unknown");
-						String name = params.getOrDefault(_NAME, "undefined");
+						String title = params.getOrDefault(_TITLE, "undefined");
 
 						return Optional.of(
 							String.format(
 								"%s/%s/%s/%s", _BASE_PATH, groupId, folderId,
-								name));
+								title));
 					}
 				}
 			}
@@ -249,6 +315,8 @@ public class DocumentLinkGenerator {
 		DocumentLinkGenerator.class.getName());
 
 	private static final String _NAME = "name";
+
+	private static final String _TITLE = "title";
 
 	/**
 	 * Required parameters for different link types

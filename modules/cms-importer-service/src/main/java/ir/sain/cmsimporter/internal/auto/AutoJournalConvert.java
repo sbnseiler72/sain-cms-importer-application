@@ -753,6 +753,9 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 			XSDToDDMFormConverter.getAllFieldsName();
 
 		for (Map.Entry<String, String> entry : fieldsName.entrySet()) {
+			_log.info(
+				"Replace field name: " + entry.getKey() + " with new name: " +
+					entry.getValue());
 			xsl = xsl.replace(entry.getKey(), entry.getValue());
 		}
 

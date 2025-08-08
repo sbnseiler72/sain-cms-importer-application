@@ -69,6 +69,9 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 	public static final String FIND_DL_FILE_ENTRIES_BY_C_G_F =
 		Liferay6Finder.class.getName() + ".findDlFileEntriesByC_G";
 
+	public static final String FIND_DL_FILE_ENTRIES_BY_NAME =
+		Liferay6Finder.class.getName() + ".findDlFileEntriesByName";
+
 	public static final String FIND_DL_FOLDERS_BYC_G_PF =
 		Liferay6Finder.class.getName() + ".findDlFoldersByC_G_PF";
 
@@ -271,6 +274,23 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 		sql = StringUtil.replace(sql, "[$GROUP_ID$]", groupId);
 
 		return executeQuery(sql);
+	}
+
+	public HashMap<String, Object> findDlFileEntry(String name)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_DL_FILE_ENTRIES_BY_NAME);
+
+		sql = StringUtil.replace(sql, "[$name$]", name);
+
+		List<HashMap<String, Object>> results = executeQuery(sql);
+
+		if ((results != null) && !results.isEmpty()) {
+			return results.get(0);
+		}
+
+		return null;
 	}
 
 	public List<HashMap<String, Object>> findDlFolders(

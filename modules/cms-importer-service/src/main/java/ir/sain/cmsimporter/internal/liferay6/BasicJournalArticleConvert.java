@@ -123,6 +123,10 @@ public class BasicJournalArticleConvert extends Liferay6BaseJournalConvert {
 				journalArticleIds.length);
 
 		for (String journalArticleId : journalArticleIds) {
+			/*            if (!journalArticleId.equals("12715709")) {
+			                    continue;
+			            }*/
+
 			try {
 				_log.warn(
 					"START converting Journal Article Id: " + journalArticleId);

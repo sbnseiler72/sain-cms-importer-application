@@ -38,6 +38,7 @@ import com.liferay.portal.kernel.util.ArrayUtil;
 import com.liferay.portal.kernel.util.FileUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PwdGenerator;
+import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.kernel.xml.DocumentException;
 import com.liferay.portlet.asset.util.AssetUtil;
@@ -330,7 +331,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			String newFieldName,
 			com.liferay.portal.kernel.xml.Element[] elements,
 			FileEntry defaultFileEntry)
-		throws PortalException {
+		throws ClassNotFoundException, PortalException, SQLException {
 
 		for (com.liferay.portal.kernel.xml.Element element : elements) {
 			Map<String, String> elementContent =
@@ -374,7 +375,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 			String newFieldName,
 			com.liferay.portal.kernel.xml.Element[] elements,
 			FileEntry defaultFileEntry)
-		throws PortalException {
+		throws ClassNotFoundException, PortalException, SQLException {
 
 		for (com.liferay.portal.kernel.xml.Element element : elements) {
 			Map<String, String> elementContent =
@@ -660,13 +661,17 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		throw new UnsupportedOperationException();
 	}
 
-	protected FileEntry getLiferayFileEntry(String url) throws PortalException {
-		url = _normalizeLiferay62DocumentURL(url);
+	protected FileEntry getLiferayFileEntry(String url)
+		throws ClassNotFoundException, PortalException, SQLException {
 
-		DocumentMap documentMap = getDocumentMap(url);
+		String normalizedURL = _normalizeLiferay62DocumentURL(url);
+
+		_log.info("Normalized URL: " + normalizedURL);
+
+		DocumentMap documentMap = getDocumentMap(normalizedURL);
 
 		if ((documentMap == null) || (documentMap.getDesFileEntryId() == 0)) {
-			if (_isLiferayResource(url)) {
+			if (_isLiferayResource(normalizedURL)) {
 				_log.error("We could not found File : " + url);
 			}
 
@@ -678,7 +683,7 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 	protected Map<String, FileEntry> getLiferayFileEntryMap(
 			Map<String, String> urlMap, FileEntry defaultFileEntry)
-		throws PortalException {
+		throws ClassNotFoundException, PortalException, SQLException {
 
 		Map<String, FileEntry> fileEntryMap = new HashMap<>(0);
 
@@ -839,6 +844,8 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 					src = _normalizeLiferay62DocumentURL(src);
 
+					_log.warn("normalized img src URL: " + src);
+
 					String desUrl = getLiferayFileLink(src, true);
 
 					if (src.equals(desUrl)) {
@@ -889,9 +896,11 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 
 							String src = srcAttribute.getValue();
 
+							_log.warn("HTML a Tage found: " + src);
+
 							src = _normalizeLiferay62DocumentURL(src);
 
-							_log.warn("HTML a Tage found: " + src);
+							_log.warn("normalized src URL: " + src);
 
 							String desUrl = getLiferayFileLink(src, true);
 
@@ -1157,7 +1166,13 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 		return result;
 	}
 
-	private String _normalizeLiferay62DocumentURL(String url) {
+	private String _normalizeLiferay62DocumentURL(String url)
+		throws ClassNotFoundException, SQLException {
+
+		if (liferay6Configuration.sourceLiferayVersion() == 6.2) {
+			url = DocumentLinkGenerator.removeLastSlashAfterExtension(url);
+		}
+
 		if ((liferay6Configuration.sourceLiferayVersion() == 6.2) &&
 			(url.contains("/c/document_library") ||
 			 url.contains("/image/image_gallery"))) {
@@ -1166,6 +1181,39 @@ public class Liferay6BaseJournalConvert extends BaseConvertProcess {
 				DLURLParameterExtractor.extractParametersRobust(url);
 
 			if (!params.isEmpty()) {
+				if (params.containsKey("name")) {
+					String name = params.get("name");
+
+					if (name.contains("DLFE-")) {
+						name = name.replace("DLFE-", "");
+
+						String[] nameParts = StringUtil.split(name, ".");
+
+						String actualName = nameParts[0];
+
+						Liferay6Finder liferay6Finder =
+							liferay6FinderUtils.getFinder();
+
+						HashMap<String, Object> dlFileEntry =
+							liferay6Finder.findDlFileEntry(actualName);
+
+						if (dlFileEntry != null) {
+							_log.info(
+								"Found dl file with name: " + actualName +
+									", Title: " + dlFileEntry.get("title") +
+										", url: " + url);
+							params.put(
+								"title", (String)dlFileEntry.get("title"));
+
+							if (!params.containsKey("groupId")) {
+								long groupId = (long)dlFileEntry.get("groupid");
+
+								params.put("groupId", String.valueOf(groupId));
+							}
+						}
+					}
+				}
+
 				Optional<String> liferay61DocumentLinks =
 					DocumentLinkGenerator.tryGenerateDocumentLink(params);
 

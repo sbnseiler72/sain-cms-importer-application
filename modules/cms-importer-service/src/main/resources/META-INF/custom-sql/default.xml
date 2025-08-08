@@ -132,6 +132,16 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlFileEntriesByName">
+		<![CDATA[
+			SELECT
+				  *
+			FROM dlfileentry
+		 	WHERE
+		 		name = '[$name$]'
+		]]>
+	</sql>
+
 	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findDlFileEntriesByC_G">
 		<![CDATA[
 			SELECT
