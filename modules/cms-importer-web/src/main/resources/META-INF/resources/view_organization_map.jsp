@@ -63,6 +63,10 @@ CMSImporterDisplayContext cmsImporterDisplayContext = (CMSImporterDisplayContext
 			<portlet:param name="redirect" value="<%= currentURL %>" />
 		</liferay-portlet:actionURL>
 
+		<liferay-portlet:actionURL name="convertGallery" var="convertGalleryURL">
+			<portlet:param name="redirect" value="<%= currentURL %>" />
+		</liferay-portlet:actionURL>
+
 		<liferay-frontend:add-menu
 			inline="<%= true %>"
 		>
@@ -84,6 +88,8 @@ CMSImporterDisplayContext cmsImporterDisplayContext = (CMSImporterDisplayContext
 		<liferay-frontend:management-bar-button href="<%= generateAllLiferay6JournalMap %>" label="add-liferay6-journals" />
 
 		<liferay-frontend:management-bar-button href="<%= automatedConverter %>" label="automated-converter" />
+
+		<liferay-frontend:management-bar-button href="<%= convertGalleryURL %>" label="convert-galleries" />
 	</liferay-frontend:management-bar-buttons>
 </liferay-frontend:management-bar>
 

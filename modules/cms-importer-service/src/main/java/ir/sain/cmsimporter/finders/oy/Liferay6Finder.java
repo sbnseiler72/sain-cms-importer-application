@@ -121,6 +121,12 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 	public static final String FIND_USER_GROUP_BY_C =
 		Liferay6Finder.class.getName() + ".findUserGroupBy_C";
 
+	public static final String FIND_GALLERIES_BY_GROUP_ID =
+		Liferay6Finder.class.getName() + ".findGalleriesByGroupId";
+
+	public static final String FIND_GALLERY_FILES_BY_GALLERY_ID =
+		Liferay6Finder.class.getName() + ".findGalleryFilesByGalleryId";
+
 	public Liferay6Finder(
 		DatabaseConnector databaseConnector, CustomSQL customSQL,
 		double sourceLiferayVersion) {
@@ -596,6 +602,29 @@ public class Liferay6Finder extends FinderImpl implements Finder {
 
 		sql = StringUtil.replace(
 			sql, "[$COMPANY_ID$]", String.valueOf(companyId));
+
+		return executeQuery(sql);
+	}
+
+	public List<HashMap<String, Object>> findGalleries(long groupId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(Liferay6Finder.class, FIND_GALLERIES_BY_GROUP_ID);
+
+		sql = StringUtil.replace(sql, "[$GROUP_ID$]", String.valueOf(groupId));
+
+		return executeQuery(sql);
+	}
+
+	public List<HashMap<String, Object>> findGalleryFilesByGalleryId(
+			long galleryId)
+		throws ClassNotFoundException, SQLException {
+
+		String sql = _customSQL.get(
+			Liferay6Finder.class, FIND_GALLERY_FILES_BY_GALLERY_ID);
+
+		sql = StringUtil.replace(
+			sql, "[$GALLERY_ID$]", String.valueOf(galleryId));
 
 		return executeQuery(sql);
 	}

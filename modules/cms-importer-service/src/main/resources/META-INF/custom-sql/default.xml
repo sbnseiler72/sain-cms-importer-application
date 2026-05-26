@@ -691,4 +691,22 @@
 		]]>
 	</sql>
 
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findGalleriesByGroupId">
+		<![CDATA[
+			SELECT galleryid, groupid, companyid, userid, username, createdate, name, date_, comment_, type_, folderid, uuid_
+			FROM gallery_gallery
+			WHERE groupid = [$GROUP_ID$]
+			ORDER BY createdate DESC
+		]]>
+	</sql>
+
+	<sql id="ir.sain.cmsimporter.finders.oy.Liferay6Finder.findGalleryFilesByGalleryId">
+		<![CDATA[
+			SELECT galleryfileid, galleryid, fileid, extrafileid, ordering, title, description
+			FROM gallery_galleryfile
+			WHERE galleryid = [$GALLERY_ID$]
+			ORDER BY ordering ASC
+		]]>
+	</sql>
+
 </custom-sql>
