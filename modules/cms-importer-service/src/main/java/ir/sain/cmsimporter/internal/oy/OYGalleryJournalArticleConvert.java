@@ -115,9 +115,20 @@ public class OYGalleryJournalArticleConvert extends BaseConvertProcess {
 			HttpServletRequest httpServletRequest)
 		throws Exception {
 
-		long srcGroupId = organizationMap.getSrcGroupId();
+		String srcGroupId = organizationMap.getSrcGroupId();
 
-		if (ArrayUtil.contains(_excludedSrcGroupIds, srcGroupId)) {
+		long srcGroupIdLong = 0;
+
+		try {
+			srcGroupIdLong = Long.parseLong(srcGroupId);
+		}
+		catch (NumberFormatException e) {
+			_log.error("Invalid srcGroupId: " + srcGroupId);
+
+			return;
+		}
+
+		if (ArrayUtil.contains(_excludedSrcGroupIds, srcGroupIdLong)) {
 			_log.warn(
 				"Skipping gallery conversion for excluded srcGroupId: " +
 					srcGroupId);
@@ -130,7 +141,7 @@ public class OYGalleryJournalArticleConvert extends BaseConvertProcess {
 		Liferay6Finder liferay6Finder = _liferay6FinderUtils.getFinder();
 
 		List<HashMap<String, Object>> galleries = liferay6Finder.findGalleries(
-			srcGroupId);
+			srcGroupIdLong);
 
 		if ((galleries == null) || galleries.isEmpty()) {
 			_log.warn("No galleries found for srcGroupId: " + srcGroupId);
@@ -251,7 +262,7 @@ public class OYGalleryJournalArticleConvert extends BaseConvertProcess {
 			fieldValues.put("fa_IR", imageJson);
 
 			String instanceId = PwdGenerator.getPassword(
-				PwdGenerator.KEY_ALPHANUM, 8);
+				PwdGenerator.KEY3, 8, false);
 
 			JournalUtil.addDynamicElementElement(
 				rootElement, _getFieldName(), _getFieldDataType(),
