@@ -171,8 +171,8 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 			HttpServletRequest httpServletRequest,
 			ServiceContext serviceContext, Group structureGroup,
 			List<Long> exceptionStructures)
-		throws ClassNotFoundException, NoSuchStructureMapException,
-			   SQLException {
+            throws ClassNotFoundException, PortalException,
+            SQLException {
 
 		List<DDMStructure> ddmStructures =
 			DDMStructureLocalServiceUtil.getStructures(
@@ -202,6 +202,11 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 			long srcStructureId = GetterUtil.getLong(
 				structureMap.getSrcStructureId());
+
+//            if (srcStructureId != 2989279) {
+//                _log.info("Skip for debugging! Src Structure Id: " + srcStructureId);
+//                continue;
+//            }
 
 			if (!_exception(exceptionStructures, srcStructureId)) {
 				List<DDMTemplate> ddmTemplates =
@@ -351,8 +356,8 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 	}
 
 	private void _processElement(
-		long groupId, long userId, Element rootElement, Element newRootElement,
-		FileEntry defaultFileEntry, String parentName) {
+            long groupId, long userId, Element rootElement, Element newRootElement,
+            FileEntry defaultFileEntry, String parentName, String defaultGroupLanguageId) {
 
 		try {
 
@@ -454,12 +459,16 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 					String defaultLocale = rootElement.attributeValue(
 						"default-locale");
 
-					if (defaultLocale == null) {
+					if (Validator.isNull(defaultLocale)) {
 						defaultLocale = LocaleUtil.toLanguageId(
 							LocaleUtil.getDefault());
 					}
 
 					fileEntries.put(defaultLocale, fileEntry);
+
+                    if(!defaultLocale.equals(defaultGroupLanguageId)){
+                        fileEntries.put(defaultGroupLanguageId, fileEntry);
+                    }
 
 					newNestedParent = addDynamicDocumentElement(
 						newRootElement, liferay7ElementName,
@@ -488,7 +497,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 				if (!nestedDynamicElements.isEmpty()) {
 					_processElement(
 						groupId, userId, element, newNestedParent,
-						defaultFileEntry, liferay7ElementName);
+						defaultFileEntry, liferay7ElementName, defaultGroupLanguageId );
 				}
 			}
 		}
@@ -501,7 +510,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 			String srcGroupId, long srcStructureId, DDMStructure ddmStructure,
 			DDMTemplate ddmTemplate, HttpServletRequest httpServletRequest,
 			OrganizationMap organizationMap, ServiceContext serviceContext)
-		throws ClassNotFoundException, SQLException {
+            throws ClassNotFoundException, SQLException, PortalException {
 
 		if ((liferay6Configuration.sourceLiferayVersion() == 6.2) &&
 			Validator.isNull(ddmStructure.getStructureKey())) {
@@ -509,7 +518,15 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 			_log.warn("Structure key is required to convert liferay 6.2");
 		}
 
-		String[] journalArticleIds = getJournalArticleIds(
+//        _log.warn("Site default language is: "+ LocaleUtil.getSiteDefault().getLanguage());
+
+        Group group = GroupLocalServiceUtil.getGroup(organizationMap.getDesGroupId());
+
+        String defaultLanguageId = group.getDefaultLanguageId();
+
+        _log.warn("Site default language is: "+ defaultLanguageId);
+
+        String[] journalArticleIds = getJournalArticleIds(
 			getSourceOrganizationCompanyId(), srcGroupId,
 			(liferay6Configuration.sourceLiferayVersion() == 6.2) ?
 				ddmStructure.getStructureKey() :
@@ -518,9 +535,9 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 		try {
 			for (String journalArticleId : journalArticleIds) {
 
-				//				if (!journalArticleId.equals("579827")) {
-				//					continue;
-				//				}
+//                if (!journalArticleId.equals("672964")) {
+//                    continue;
+//                }
 
 				SourceJournalArticle sourceJournalArticle = getJournalArticle(
 					getSourceOrganizationCompanyId(), srcGroupId,
@@ -564,7 +581,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 				content = _transformXml(
 					organizationMap.getDesGroupId(),
-					organizationMap.getUserId(), content, defaultFileEntry);
+					organizationMap.getUserId(), content, defaultFileEntry,defaultLanguageId );
 
 				_log.info("-------------------");
 
@@ -734,7 +751,9 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 		Map<Locale, String> newTemplateDescription = new HashMap<>();
 
-		for (Map.Entry<Locale, String> entry : templateDescription.entrySet()) {
+
+
+        for (Map.Entry<Locale, String> entry : templateDescription.entrySet()) {
 			newTemplateDescription.put(
 				entry.getKey(), entry.getValue() + " Auto Generated");
 		}
@@ -801,8 +820,8 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 	}
 
 	private String _transformXml(
-			long groupId, long userId, String inputXml,
-			FileEntry defaultFileEntry)
+            long groupId, long userId, String inputXml,
+            FileEntry defaultFileEntry, String defaultGroupLanguageId)
 		throws Exception {
 
 		Document document = SAXReaderUtil.createDocument();
@@ -821,7 +840,7 @@ public class AutoJournalConvert extends Liferay6BaseJournalConvert {
 
 			_processElement(
 				groupId, userId, rootElement, newRootElement, defaultFileEntry,
-				"");
+				"", defaultGroupLanguageId);
 		}
 		catch (Exception exception) {
 			_log.error("Error transforming XML: " + exception.getMessage());

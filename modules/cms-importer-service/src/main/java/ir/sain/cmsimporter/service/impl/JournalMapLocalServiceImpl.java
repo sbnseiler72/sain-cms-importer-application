@@ -81,24 +81,28 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 		ServiceContext journalArticleServiceContext,
 		ServiceContext assetDisplayServiceContext) {
 
+        JournalMap journalMap = null;
+
 		if (alreadyConverted(srcJournalId)) {
 			List<JournalMap> journalMapList = getJournalMapBYSJ_S(
 				srcJournalId, JournalMapConstants.STATUS_CONVERTED);
 
-			return journalMapList.get(0);
-		}
+            journalMap = journalMapList.get(0);
+		}else{
+            journalMap = getFailedJournalMap(srcJournalId);
 
-		JournalMap journalMap = getFailedJournalMap(srcJournalId);
+            if (journalMap == null) {
+                long journalMapId = counterLocalService.increment();
 
-		if (journalMap == null) {
-			long journalMapId = counterLocalService.increment();
+                journalMap = journalMapPersistence.create(journalMapId);
+            }
 
-			journalMap = journalMapPersistence.create(journalMapId);
-		}
+            journalMap.setSrcGroupId(srcGroupId);
+            journalMap.setSrcJournalId(srcJournalId);
+            journalMap.setType(type);
+        }
 
-		journalMap.setSrcGroupId(srcGroupId);
-		journalMap.setSrcJournalId(srcJournalId);
-		journalMap.setType(type);
+
 
 		JournalArticle journalArticle = null;
 		JournalFolder journalFolder = null;
@@ -108,12 +112,12 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 				desGroupId, folderName, rootFolderName,
 				journalFolderServiceContext);
 
-			journalArticle = _addJournalArticle(
+			journalArticle = _addOrUpdateJournalArticle(
 				desGroupId, journalFolder.getFolderId(), titleMap,
 				descriptionMap, journalContent, structureKey, templateKey,
 				createDate, modifiedDate, displayDate, layoutPageTemplateEntry,
 				indexable, smallImage, smallImageURL, smallImageFile,
-				journalArticleServiceContext, assetDisplayServiceContext);
+				journalArticleServiceContext, assetDisplayServiceContext, journalMap.getDesJournalId());
 		}
 		catch (Exception exception) {
 			_log.error(exception);
@@ -188,7 +192,7 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 						desGroupId, srcNameDocumentMap, titleDocumentMap,
 						rootFolderName, serviceContext);
 
-					journalArticle = _addJournalArticle(
+					journalArticle = _addOrUpdateJournalArticle(
 						desGroupId, journalFolder.getFolderId(), titleMap,
 						descriptionMap, journalContent, structureKey,
 						templateKey, structureId, createDate, modifiedDate,
@@ -201,7 +205,7 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 						desGroupId, rootFolderName, "Root Folder",
 						serviceContext);
 
-					journalArticle = _addJournalArticle(
+					journalArticle = _addOrUpdateJournalArticle(
 						desGroupId, rootFolder.getFolderId(), titleMap,
 						descriptionMap, journalContent, structureKey,
 						templateKey, structureId, createDate, modifiedDate,
@@ -214,7 +218,7 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 						desGroupId, type, "News Journal Folder", rootFolderName,
 						serviceContext);
 
-					journalArticle = _addJournalArticle(
+					journalArticle = _addOrUpdateJournalArticle(
 						desGroupId, journalFolder.getFolderId(), titleMap,
 						descriptionMap, journalContent, structureKey,
 						templateKey, structureId, createDate, modifiedDate,
@@ -341,15 +345,15 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 		}
 	}
 
-	private JournalArticle _addJournalArticle(
-			long groupId, long folderId, Map<Locale, String> titleMap,
-			Map<Locale, String> descriptionMap, String content,
-			String structureKey, String templateKey, Date createDate,
-			Date modifiedDate, Date displayDate,
-			LayoutPageTemplateEntry layoutPageTemplateEntry, boolean indexable,
-			boolean smallImage, String smallImageURL, File smallImageFile,
-			ServiceContext journalServiceContext,
-			ServiceContext assetDisplayServiceContext)
+	private JournalArticle _addOrUpdateJournalArticle(
+            long groupId, long folderId, Map<Locale, String> titleMap,
+            Map<Locale, String> descriptionMap, String content,
+            String structureKey, String templateKey, Date createDate,
+            Date modifiedDate, Date displayDate,
+            LayoutPageTemplateEntry layoutPageTemplateEntry, boolean indexable,
+            boolean smallImage, String smallImageURL, File smallImageFile,
+            ServiceContext journalServiceContext,
+            ServiceContext assetDisplayServiceContext, long resourcePrimKey)
 		throws PortalException {
 
 		long classNameId = _classNameLocalService.getClassNameId(
@@ -366,13 +370,43 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 		int displayDateHour = displayCalendar.get(Calendar.HOUR);
 		int displayDateMinute = displayCalendar.get(Calendar.MINUTE);
 
-		JournalArticle journalArticle = journalArticleLocalService.addArticle(
-			journalServiceContext.getUserId(), groupId, folderId, 0, 0, null,
-			true, 1.0, titleMap, descriptionMap, content, structureKey,
-			templateKey, null, displayDateMonth, displayDateDay,
-			displayDateYear, displayDateHour, displayDateMinute, 0, 0, 0, 0, 0,
-			true, 0, 0, 0, 0, 0, true, indexable, smallImage, smallImageURL,
-			smallImageFile, null, null, journalServiceContext);
+        JournalArticle latestJournalArticle= journalArticleLocalService.fetchLatestArticle(resourcePrimKey);
+
+        JournalArticle journalArticle = null;
+
+        if (resourcePrimKey > 0) {
+
+            if (latestJournalArticle == null) {
+                _log.warn("Latest journal article is null for " + resourcePrimKey);
+            } else if (latestJournalArticle.getVersion() != 1.0) {
+                _log.warn("Skip to update journal article because" +
+                        " the latest journal article updated manually! article Id: " + latestJournalArticle.getArticleId());
+                return latestJournalArticle;
+            }
+
+            _log.info("Try to update journalArticle with resourcePrimKey: " + resourcePrimKey + "and article Id: "+
+                    latestJournalArticle.getArticleId());
+
+
+            journalArticle = journalArticleLocalService.updateArticle(
+                    journalServiceContext.getUserId(), groupId, folderId, latestJournalArticle.getArticleId(),
+                    latestJournalArticle.getVersion(),
+                    titleMap, descriptionMap, content, structureKey,
+                    templateKey, null, displayDateMonth, displayDateDay,
+                    displayDateYear, displayDateHour, displayDateMinute, 0, 0, 0, 0, 0,
+                    true, 0, 0, 0, 0, 0, true, indexable, smallImage, smallImageURL,
+                    smallImageFile, null, null, journalServiceContext);
+        }else{
+
+            journalArticle = journalArticleLocalService.addArticle(
+                    journalServiceContext.getUserId(), groupId, folderId, 0, 0, null,
+                    true, 1.0, titleMap, descriptionMap, content, structureKey,
+                    templateKey, null, displayDateMonth, displayDateDay,
+                    displayDateYear, displayDateHour, displayDateMinute, 0, 0, 0, 0, 0,
+                    true, 0, 0, 0, 0, 0, true, indexable, smallImage, smallImageURL,
+                    smallImageFile, null, null, journalServiceContext);
+
+        }
 
 		journalArticle.setCreateDate(createDate);
 		journalArticle.setModifiedDate(modifiedDate);
@@ -432,7 +466,8 @@ public class JournalMapLocalServiceImpl extends JournalMapLocalServiceBaseImpl {
 		return journalArticle;
 	}
 
-	private JournalArticle _addJournalArticle(
+
+	private JournalArticle _addOrUpdateJournalArticle(
 		long groupId, long folderId, Map<Locale, String> titleMap,
 		Map<Locale, String> descriptionMap, String content, String structureKey,
 		String templateKey, long structureId, Date createDate,

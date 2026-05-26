@@ -311,10 +311,18 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 				if (dlContent != null) {
 					Blob data = (Blob)dlContent.get("data_");
 
-					if ((data != null) && (data.length() > 0)) {
-						fileInByte = StreamUtil.toByteArray(
-							data.getBinaryStream());
-					}
+                    if ((data != null) && (data.length() > 0)) {
+                        try {
+                            fileInByte = data.getBytes(1, (int) data.length());
+                        }
+                        catch (SQLException e) {
+                            _log.error(
+                                    "Failed to materialize BLOB for srcName: " + srcName, e);
+                        }
+                        finally {
+                            try { data.free(); } catch (SQLException ignored) {}
+                        }
+                    }
 					else {
 						_log.error("No dl file found for srcName: " + srcName);
 					}
@@ -397,6 +405,8 @@ public class Liferay6DocumentConvert extends BaseConvertProcess {
 
 		for (HashMap<String, Object> hashMap : allRootFolders) {
 			long srcFolderId = (long)hashMap.get("folderid");
+
+            _log.info("Convert src folder id : " + srcFolderId);
 
 			DocumentMap documentMap =
 				documentMapLocalService.fetchFolderDocumentMaps(

@@ -268,12 +268,15 @@ public class XMLLUtil {
 		for (Element dynamicContentElement : elements) {
 			String elementLanguageId = dynamicContentElement.attributeValue(
 				"language-id");
+           _log.info("elementLanguageId = " + elementLanguageId);
 
 			if (Validator.isNull(elementLanguageId)) {
 				elementLanguageId = LocaleUtil.toLanguageId(defaultLocale);
 			}
 
 			String fieldValue = dynamicContentElement.getText();
+
+            _log.info("fieldValue = " + fieldValue);
 
 			if (Validator.isNotNull(fieldValue)) {
 				fieldValues.put(elementLanguageId, fieldValue);

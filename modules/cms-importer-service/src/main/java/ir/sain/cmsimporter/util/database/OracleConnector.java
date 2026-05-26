@@ -52,6 +52,7 @@ public class OracleConnector extends DatabaseConnectorImpl {
 
 		_props.setProperty("username", userId);
 		_props.setProperty("password", password);
+		_props.setProperty("oracle.jdbc.defaultLobPrefetchSize", "65536");
 	}
 
 	@Override
