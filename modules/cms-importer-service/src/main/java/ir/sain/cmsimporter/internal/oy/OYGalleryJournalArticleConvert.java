@@ -166,7 +166,7 @@ public class OYGalleryJournalArticleConvert extends BaseConvertProcess {
 
 		for (HashMap<String, Object> gallery : galleries) {
 			_convertGallery(
-				gallery, srcGroupId, desGroupId, structureKey, templateKey,
+				gallery, srcGroupIdLong, desGroupId, structureKey, templateKey,
 				structureId, liferay6Finder, serviceContext,
 				pageTemplateServiceContext, assetDisplayServiceContext);
 		}
