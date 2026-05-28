@@ -38,7 +38,7 @@ public interface OYGalleryConvertConfiguration {
 		name = "excluded-src-group-ids",
 		required = false
 	)
-	public long[] excludedSrcGroupIds();
+	public String[] excludedSrcGroupIds();
 
 	@Meta.AD(name = "structure-id", required = false)
 	public long structureId();

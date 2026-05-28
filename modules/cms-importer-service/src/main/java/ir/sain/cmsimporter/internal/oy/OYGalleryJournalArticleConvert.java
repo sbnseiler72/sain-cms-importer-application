@@ -107,6 +107,10 @@ public class OYGalleryJournalArticleConvert extends BaseConvertProcess {
 			OYGalleryConvertConfiguration.class, properties);
 
 		_excludedSrcGroupIds = _configuration.excludedSrcGroupIds();
+
+		if (_excludedSrcGroupIds == null) {
+			_excludedSrcGroupIds = new String[0];
+		}
 	}
 
 	@Override
@@ -128,7 +132,7 @@ public class OYGalleryJournalArticleConvert extends BaseConvertProcess {
 			return;
 		}
 
-		if (ArrayUtil.contains(_excludedSrcGroupIds, srcGroupIdLong)) {
+		if (ArrayUtil.contains(_excludedSrcGroupIds, srcGroupId)) {
 			_log.warn(
 				"Skipping gallery conversion for excluded srcGroupId: " +
 					srcGroupId);
@@ -522,7 +526,7 @@ public class OYGalleryJournalArticleConvert extends BaseConvertProcess {
 	@Reference
 	private DocumentMapLocalService _documentMapLocalService;
 
-	private long[] _excludedSrcGroupIds = new long[0];
+	private String[] _excludedSrcGroupIds = new String[0];
 
 	@Reference
 	private JournalMapLocalService _journalMapLocalService;
